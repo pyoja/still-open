@@ -5,6 +5,12 @@
   --paper: #eef1f4;
   --ink: #1a1f26;
   --ink-2: #5b6470;
+  --sheet: #ffffff;
+  --office: #24406b;
+  --sign: #f2b630;
+  --seal: #c2362b;
+  --open: #1e8a5a;
+  --night: #0d0f13;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -12,6 +18,8 @@
     --paper: #111418;
     --ink: #e6e9ee;
     --ink-2: #a2aab5;
+    --sheet: #1a1f26;
+    --office: #7da2d8;
   }
 }
 
@@ -19,6 +27,12 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
+  --color-sheet: var(--sheet);
+  --color-office: var(--office);
+  --color-sign: var(--sign);
+  --color-seal: var(--seal);
+  --color-open: var(--open);
+  --color-night: var(--night);
   --font-sign: var(--font-sign), sans-serif;
 }
 

@@ -36,3 +36,9 @@ export function share(id: string, label: string): number {
   if (!hit) throw new Error(`분포에 칸 없음: ${id} / ${label}`);
   return hit.value;
 }
+
+/** 화면에 붙이는 출처 한 줄용: 이름·연도·등급 */
+export function cite(id: string): { source: string; year: number; grade: string } {
+  const d = get(id);
+  return { source: d.source, year: d.year, grade: d.grade };
+}
