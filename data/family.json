@@ -1,0 +1,722 @@
+[
+  {
+    "id": "family.first_marriage_age.national",
+    "values": [
+      {
+        "label": "남편",
+        "value": 33.85
+      },
+      {
+        "label": "아내",
+        "value": 31.62
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 시도별 평균초혼연령",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05",
+    "grade": "A",
+    "note": "초혼 부부의 평균 초혼 연령(혼인신고 기준). 결혼 사건의 시기와 배우자 나이를 정할 때 쓴다."
+  },
+  {
+    "id": "family.first_marriage_age.husband.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 34.18
+      },
+      {
+        "label": "부산",
+        "value": 34
+      },
+      {
+        "label": "대구",
+        "value": 33.77
+      },
+      {
+        "label": "인천",
+        "value": 33.93
+      },
+      {
+        "label": "광주",
+        "value": 33.94
+      },
+      {
+        "label": "대전",
+        "value": 33.18
+      },
+      {
+        "label": "울산",
+        "value": 33.23
+      },
+      {
+        "label": "세종",
+        "value": 34.13
+      },
+      {
+        "label": "경기",
+        "value": 33.78
+      },
+      {
+        "label": "강원",
+        "value": 33.65
+      },
+      {
+        "label": "충북",
+        "value": 33.35
+      },
+      {
+        "label": "충남",
+        "value": 33.77
+      },
+      {
+        "label": "전북",
+        "value": 33.98
+      },
+      {
+        "label": "전남",
+        "value": 33.71
+      },
+      {
+        "label": "경북",
+        "value": 33.79
+      },
+      {
+        "label": "경남",
+        "value": 33.85
+      },
+      {
+        "label": "제주",
+        "value": 34.03
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 시도별 평균초혼연령",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05",
+    "grade": "A",
+    "note": "시·도별 남성(남편)의 평균 초혼 연령. 서울이 가장 높다."
+  },
+  {
+    "id": "family.first_marriage_age.wife.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 32.4
+      },
+      {
+        "label": "부산",
+        "value": 31.99
+      },
+      {
+        "label": "대구",
+        "value": 31.61
+      },
+      {
+        "label": "인천",
+        "value": 31.82
+      },
+      {
+        "label": "광주",
+        "value": 31.7
+      },
+      {
+        "label": "대전",
+        "value": 31.24
+      },
+      {
+        "label": "울산",
+        "value": 31.19
+      },
+      {
+        "label": "세종",
+        "value": 32.01
+      },
+      {
+        "label": "경기",
+        "value": 31.73
+      },
+      {
+        "label": "강원",
+        "value": 31.32
+      },
+      {
+        "label": "충북",
+        "value": 30.99
+      },
+      {
+        "label": "충남",
+        "value": 31.07
+      },
+      {
+        "label": "전북",
+        "value": 31.27
+      },
+      {
+        "label": "전남",
+        "value": 31
+      },
+      {
+        "label": "경북",
+        "value": 31.24
+      },
+      {
+        "label": "경남",
+        "value": 31.59
+      },
+      {
+        "label": "제주",
+        "value": 31.67
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 시도별 평균초혼연령",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05",
+    "grade": "A",
+    "note": "시·도별 여성(아내)의 평균 초혼 연령."
+  },
+  {
+    "id": "family.remarriage_age.national",
+    "values": [
+      {
+        "label": "남편",
+        "value": 51.93
+      },
+      {
+        "label": "아내",
+        "value": 47.46
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 평균 재혼연령(시도)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=INH_1B83A10",
+    "grade": "A",
+    "note": "재혼 부부의 평균 재혼 연령."
+  },
+  {
+    "id": "family.first_marriage_age.husband.dist",
+    "values": [
+      {
+        "label": "19세 이하",
+        "value": 0.1
+      },
+      {
+        "label": "20~24세",
+        "value": 1.7
+      },
+      {
+        "label": "25~29세",
+        "value": 20.6
+      },
+      {
+        "label": "30~34세",
+        "value": 47.6
+      },
+      {
+        "label": "35~39세",
+        "value": 21
+      },
+      {
+        "label": "40~44세",
+        "value": 6.5
+      },
+      {
+        "label": "45세 이상",
+        "value": 2.5
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 초혼부부의 연령별 혼인",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A36",
+    "grade": "A",
+    "note": "초혼 부부 중 남편의 혼인 연령 구간 비중(5세 구간으로 합산, 연령 미상 제외). 결혼 나이를 뽑는 데 쓴다."
+  },
+  {
+    "id": "family.first_marriage_age.wife.dist",
+    "values": [
+      {
+        "label": "19세 이하",
+        "value": 0.6
+      },
+      {
+        "label": "20~24세",
+        "value": 4.2
+      },
+      {
+        "label": "25~29세",
+        "value": 33.5
+      },
+      {
+        "label": "30~34세",
+        "value": 45
+      },
+      {
+        "label": "35~39세",
+        "value": 12.7
+      },
+      {
+        "label": "40~44세",
+        "value": 3
+      },
+      {
+        "label": "45세 이상",
+        "value": 1
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 초혼부부의 연령별 혼인",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A36",
+    "grade": "A",
+    "note": "초혼 부부 중 아내의 혼인 연령 구간 비중(5세 구간으로 합산, 연령 미상 제외)."
+  },
+  {
+    "id": "family.marriage.count",
+    "value": 240326,
+    "unit": "건",
+    "source": "국가데이터처 인구동향조사 · 인구동태건수 및 동태율 추이",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000F",
+    "grade": "A",
+    "note": "혼인신고 건수(전국)."
+  },
+  {
+    "id": "family.marriage.rate",
+    "value": 4.7,
+    "unit": "천명당",
+    "source": "국가데이터처 인구동향조사 · 인구동태건수 및 동태율 추이",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000F",
+    "grade": "A",
+    "note": "인구 1천 명당 혼인 건수(조혼인율)."
+  },
+  {
+    "id": "family.divorce.count",
+    "value": 88130,
+    "unit": "건",
+    "source": "국가데이터처 인구동향조사 · 인구동태건수 및 동태율 추이",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000F",
+    "grade": "A",
+    "note": "이혼신고 건수(전국)."
+  },
+  {
+    "id": "family.divorce.rate",
+    "value": 1.7,
+    "unit": "천명당",
+    "source": "국가데이터처 인구동향조사 · 인구동태건수 및 동태율 추이",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000F",
+    "grade": "A",
+    "note": "인구 1천 명당 이혼 건수(조이혼율)."
+  },
+  {
+    "id": "family.marriage_type.dist",
+    "values": [
+      {
+        "label": "두 사람 모두 초혼",
+        "value": 83.2
+      },
+      {
+        "label": "한쪽만 재혼",
+        "value": 7.7
+      },
+      {
+        "label": "두 사람 모두 재혼",
+        "value": 9.1
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 시도/부부의 혼인종류별 혼인",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A11",
+    "grade": "A",
+    "note": "혼인신고 부부를 초혼·재혼 조합별로 나눈 비중(혼인 종류 미상 제외). 한쪽이라도 재혼인 부부가 약 17%다."
+  },
+  {
+    "id": "family.divorce.duration.dist",
+    "values": [
+      {
+        "label": "0~4년",
+        "value": 16.3
+      },
+      {
+        "label": "5~9년",
+        "value": 17.3
+      },
+      {
+        "label": "10~14년",
+        "value": 15.9
+      },
+      {
+        "label": "15~19년",
+        "value": 13.8
+      },
+      {
+        "label": "20년 이상",
+        "value": 36.7
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 시도/혼인지속기간(동거기간)별 이혼",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B85006",
+    "grade": "A",
+    "note": "이혼한 부부가 함께 산 기간별 비중(미상 제외). 결혼 후 20년 이상 산 뒤의 이혼(황혼 이혼)이 가장 큰 구간이다."
+  },
+  {
+    "id": "family.divorce.minor_children.dist",
+    "values": [
+      {
+        "label": "없음",
+        "value": 56.9
+      },
+      {
+        "label": "1명",
+        "value": 22.8
+      },
+      {
+        "label": "2명",
+        "value": 16.9
+      },
+      {
+        "label": "3명 이상",
+        "value": 3.4
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 시도/미성년자녀수별 이혼",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B85007",
+    "grade": "A",
+    "note": "이혼한 부부의 미성년 자녀 수별 비중(미상 제외). 이혼 때 자녀가 있는지 정하는 데 쓴다."
+  },
+  {
+    "id": "family.single_household.rate.national",
+    "value": 36.6,
+    "unit": "%(비율)",
+    "source": "국가데이터처 · 1인가구비율(시도/시/군/구)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21161",
+    "grade": "A",
+    "note": "전체 일반가구 가운데 혼자 사는 가구의 비율. 전국 값은 national, 시·도별은 sido."
+  },
+  {
+    "id": "family.single_household.rate.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 40.5
+      },
+      {
+        "label": "부산",
+        "value": 37.8
+      },
+      {
+        "label": "대구",
+        "value": 36.1
+      },
+      {
+        "label": "인천",
+        "value": 33.1
+      },
+      {
+        "label": "광주",
+        "value": 37.7
+      },
+      {
+        "label": "대전",
+        "value": 40.3
+      },
+      {
+        "label": "울산",
+        "value": 32.3
+      },
+      {
+        "label": "세종",
+        "value": 33.3
+      },
+      {
+        "label": "경기",
+        "value": 32.2
+      },
+      {
+        "label": "강원",
+        "value": 40.1
+      },
+      {
+        "label": "충북",
+        "value": 39.7
+      },
+      {
+        "label": "충남",
+        "value": 38.7
+      },
+      {
+        "label": "전북",
+        "value": 38.9
+      },
+      {
+        "label": "전남",
+        "value": 38.3
+      },
+      {
+        "label": "경북",
+        "value": 39.6
+      },
+      {
+        "label": "경남",
+        "value": 36.2
+      },
+      {
+        "label": "제주",
+        "value": 34.3
+      }
+    ],
+    "unit": "%(비율)",
+    "source": "국가데이터처 · 1인가구비율(시도/시/군/구)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21161",
+    "grade": "A",
+    "note": "전체 일반가구 가운데 혼자 사는 가구의 비율. 전국 값은 national, 시·도별은 sido."
+  },
+  {
+    "id": "family.elderly_alone.rate.national",
+    "value": 10.9,
+    "unit": "%(비율)",
+    "source": "국가데이터처 · 독거노인가구비율(시도/시/군/구)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL12701",
+    "grade": "A",
+    "note": "전체 일반가구 가운데 65세 이상이 혼자 사는 가구의 비율. 전국 값은 national, 시·도별은 sido."
+  },
+  {
+    "id": "family.elderly_alone.rate.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 9.1
+      },
+      {
+        "label": "부산",
+        "value": 13.5
+      },
+      {
+        "label": "대구",
+        "value": 12
+      },
+      {
+        "label": "인천",
+        "value": 9.5
+      },
+      {
+        "label": "광주",
+        "value": 10.3
+      },
+      {
+        "label": "대전",
+        "value": 9.5
+      },
+      {
+        "label": "울산",
+        "value": 9.4
+      },
+      {
+        "label": "세종",
+        "value": 5.6
+      },
+      {
+        "label": "경기",
+        "value": 8.6
+      },
+      {
+        "label": "강원",
+        "value": 14.7
+      },
+      {
+        "label": "충북",
+        "value": 12.2
+      },
+      {
+        "label": "충남",
+        "value": 12.3
+      },
+      {
+        "label": "전북",
+        "value": 14.8
+      },
+      {
+        "label": "전남",
+        "value": 16.7
+      },
+      {
+        "label": "경북",
+        "value": 15
+      },
+      {
+        "label": "경남",
+        "value": 13.4
+      },
+      {
+        "label": "제주",
+        "value": 9.6
+      }
+    ],
+    "unit": "%(비율)",
+    "source": "국가데이터처 · 독거노인가구비율(시도/시/군/구)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL12701",
+    "grade": "A",
+    "note": "전체 일반가구 가운데 65세 이상이 혼자 사는 가구의 비율. 전국 값은 national, 시·도별은 sido."
+  },
+  {
+    "id": "family.parental_leave.rate.by_parent",
+    "values": [
+      {
+        "label": "아버지",
+        "value": 10.2
+      },
+      {
+        "label": "어머니",
+        "value": 72.2
+      },
+      {
+        "label": "부모 전체",
+        "value": 34.7
+      }
+    ],
+    "unit": "%(사용률)",
+    "source": "국가데이터처 · 출생아 부모의 육아휴직 사용률",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_CC2024D002",
+    "grade": "A",
+    "note": "그 해 태어난 아이의 부모 가운데 육아휴직을 쓴 사람의 비율(분모 정의는 표 확인 필요). 어머니가 아버지의 약 7배."
+  },
+  {
+    "id": "family.parental_leave.rate.by_age.mother",
+    "values": [
+      {
+        "label": "30세 미만",
+        "value": 75.9
+      },
+      {
+        "label": "30~34세",
+        "value": 74.6
+      },
+      {
+        "label": "35~39세",
+        "value": 68.1
+      },
+      {
+        "label": "40세 이상",
+        "value": 61.6
+      }
+    ],
+    "unit": "%(사용률)",
+    "source": "국가데이터처 · 출생아 부모의 육아휴직 사용률",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_CC2024D002",
+    "grade": "A",
+    "note": "출생아 어머니의 연령대별 육아휴직 사용률."
+  },
+  {
+    "id": "family.parental_leave.rate.by_age.father",
+    "values": [
+      {
+        "label": "30세 미만",
+        "value": 11.8
+      },
+      {
+        "label": "30~34세",
+        "value": 11
+      },
+      {
+        "label": "35~39세",
+        "value": 9.9
+      },
+      {
+        "label": "40세 이상",
+        "value": 8
+      }
+    ],
+    "unit": "%(사용률)",
+    "source": "국가데이터처 · 출생아 부모의 육아휴직 사용률",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_CC2024D002",
+    "grade": "A",
+    "note": "출생아 아버지의 연령대별 육아휴직 사용률."
+  },
+  {
+    "id": "family.parental_leave.rate.by_size.mother",
+    "values": [
+      {
+        "label": "300명 이상",
+        "value": 78.4
+      },
+      {
+        "label": "200~299명",
+        "value": 80.8
+      },
+      {
+        "label": "100~199명",
+        "value": 80
+      },
+      {
+        "label": "50~99명",
+        "value": 79.2
+      },
+      {
+        "label": "5~49명",
+        "value": 67.5
+      },
+      {
+        "label": "4명 이하",
+        "value": 41
+      }
+    ],
+    "unit": "%(사용률)",
+    "source": "국가데이터처 · 기업체 규모별 출생아 부모의 육아휴직 사용률",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_CC2024D003",
+    "grade": "A",
+    "note": "직장 규모별 어머니의 육아휴직 사용률. 4명 이하 사업장은 절반 수준이다(겹치지 않는 구간만 사용)."
+  },
+  {
+    "id": "family.parental_leave.rate.by_size.father",
+    "values": [
+      {
+        "label": "300명 이상",
+        "value": 12.5
+      },
+      {
+        "label": "200~299명",
+        "value": 10.4
+      },
+      {
+        "label": "100~199명",
+        "value": 9.4
+      },
+      {
+        "label": "50~99명",
+        "value": 8.1
+      },
+      {
+        "label": "5~49명",
+        "value": 7.2
+      },
+      {
+        "label": "4명 이하",
+        "value": 6.2
+      }
+    ],
+    "unit": "%(사용률)",
+    "source": "국가데이터처 · 기업체 규모별 출생아 부모의 육아휴직 사용률",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_CC2024D003",
+    "grade": "A",
+    "note": "직장 규모별 아버지의 육아휴직 사용률."
+  }
+]

@@ -122,4 +122,18 @@ export const REQUIRED: Required[] = [
     "work.wage.median.by_age",
     "work.wage.avg.by_age",
   ]),
+  ...r("R13", [
+    "family.first_marriage_age.national",
+    "family.first_marriage_age.husband.dist",
+    "family.first_marriage_age.wife.dist",
+    "family.remarriage_age.national",
+    "family.marriage.count",
+    "family.divorce.rate",
+    "family.marriage_type.dist",
+    "family.divorce.duration.dist",
+    "family.divorce.minor_children.dist",
+    "family.single_household.rate.sido",
+    "family.elderly_alone.rate.sido",
+    "family.parental_leave.rate.by_parent",
+  ]),
 ];
