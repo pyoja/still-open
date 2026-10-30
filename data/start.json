@@ -28,7 +28,7 @@
       }
     ],
     "unit": "%",
-    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 ([object Object])",
+    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (전체 업종)",
     "year": 2025,
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A",
     "grade": "A",
@@ -63,7 +63,7 @@
       }
     ],
     "unit": "%",
-    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 ([object Object])",
+    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (숙박 및 음식점업)",
     "year": 2025,
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A",
     "grade": "A",
@@ -98,7 +98,7 @@
       }
     ],
     "unit": "%",
-    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 ([object Object])",
+    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (도매 및 소매업)",
     "year": 2025,
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A",
     "grade": "A",
@@ -133,7 +133,7 @@
       }
     ],
     "unit": "%",
-    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 ([object Object])",
+    "source": "중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (정보통신업)",
     "year": 2025,
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A",
     "grade": "A",

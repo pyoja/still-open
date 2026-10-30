@@ -18,8 +18,8 @@ const pct = (vals) => {
   const y = Number(r[0].PRD_DE);
   const ages = ["30세미만", "30세~39세", "40세~49세", "50세~59세", "60세이상", "기타"];
   for (const [suffix, nm, label] of [["", "합계", "전체 업종"], [".food", "숙박 및 음식점업", "숙박 및 음식점업"], [".retail", "도매 및 소매업", "도매 및 소매업"], [".ict", "정보통신업", "정보통신업"]]) {
-    const label = { "30세미만": "30세 미만", "30세~39세": "30~39세", "40세~49세": "40~49세", "50세~59세": "50~59세", "60세이상": "60세 이상", 기타: "기타(연령 미상)" };
-    const n = ages.map((a) => ({ label: label[a], n: num(one(r, (x) => t(x.C1_NM) === nm && t(x.C2_NM) === a && x.ITM_NM === "전체", nm + a).DT) }));
+    const ageLabel = { "30세미만": "30세 미만", "30세~39세": "30~39세", "40세~49세": "40~49세", "50세~59세": "50~59세", "60세이상": "60세 이상", 기타: "기타(연령 미상)" };
+    const n = ages.map((a) => ({ label: ageLabel[a], n: num(one(r, (x) => t(x.C1_NM) === nm && t(x.C2_NM) === a && x.ITM_NM === "전체", nm + a).DT) }));
     const total = num(one(r, (x) => t(x.C1_NM) === nm && t(x.C2_NM) === "소계" && x.ITM_NM === "전체", nm + "소계").DT);
     if (n.reduce((s, v) => s + v.n, 0) !== total) throw new Error("연령 합계 불일치 " + nm);
     add({ id: `start.founder.age_dist${suffix}`, values: pct(n), unit: "%", source: `중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (${label})`, year: y, url: kosisUrl(...T), grade: "A", note: `${y}년 새로 생긴 창업기업(${total.toLocaleString()}개) 대표자 연령별 비중. '기타'는 연령 미상. 법인·개인 모두 포함. 내가 몇 살에 열었는지와 비교하는 값.` });

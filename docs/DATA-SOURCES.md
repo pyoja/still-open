@@ -1,0 +1,282 @@
+# 통계 출처 표 (자동 생성)
+
+> `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
+> 총 256개: A 원표·원문 189개 · B 보도자료·공식 안내 10개 · C 기사·정리 글 51개 · D 대체값(추정) 6개.
+> 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
+
+## D 대체값(추정) (6개)
+
+| id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
+|---|---|---|---|---|---|
+| online.sales.dist | 211,258,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) — 분포 대신 평균(대체값) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| store.chicken.food_ratio | 63.3 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.delivery.order_share | 37 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (치킨 전문점) 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023) |
+| store.cafe.food_ratio | 54.8 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함)) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.delivery.order_share_cafe | 9.5 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (비알코올 음료점업(카페 포함)) 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023) |
+| store.cost.food_ratio | 57.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+
+## C 기사·정리 글 (51개)
+
+| id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
+|---|---|---|---|---|---|
+| ai.genai.paid_rate | 7.9 | % | 2025 | 과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용) | [열기](https://newsseoul.co.kr/news/view/1065588010791034) |
+| ai.saas.median_revenue | 500 | 달러/월 | 2026 | Dodo Payments 블로그 micro-saas-ideas-2026 (해외 업체 정리글) | [열기](https://dodopayments.com/blogs/micro-saas-ideas-2026) |
+| ai.saas.under_1000_share | 70 | % | 2026 | Dodo Payments 블로그 micro-saas-ideas-2026 (해외 업체 정리글) | [열기](https://dodopayments.com/blogs/micro-saas-ideas-2026) |
+| ai.genai.usage_rate_msit | 44.5 | % | 2025 | 과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용) | [열기](https://newsseoul.co.kr/news/view/1065588010791034) |
+| ai.app.median_under50_monthly | 50 | 달러/월 | 2024 | RevenueCat 2024 구독 앱 보고서 (TechCrunch·iMore 등 보도 인용) | [열기](https://techcrunch.com/2024/03/12/most-subscription-mobile-apps-dont-make-money-new-report-shows/) |
+| events.wage.minimum_2027 | 10,700 | 원/시간 | 2026 | 최저임금위원회·고용노동부 결정 (언론 보도 인용) | [열기](https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4905) |
+| online.sidejob.count | 540,000 | 명 | 2023 | 부업 직장인 수 (이투데이 기사 인용) | [열기](https://www.etoday.co.kr/news/view/2215395) |
+| online.fee.rate | 1.77 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.payment_small1 | 2.33 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.payment_small2 | 2.48 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.payment_small3 | 2.73 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.payment_general | 3.3 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.sales_search | 2.73 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.sales_marketing_link | 0.91 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| online.fee.total_small_search | 4.5 | % | 2025 | 네이버 스마트스토어 수수료 안내 (계산: 결제 1.77% + 판매 2.73%) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
+| store.delivery.fee_rate_before | 9.8 | % | 2024 | 배달의민족·쿠팡이츠 중개수수료 (한국경제 기사 인용) | [열기](https://www.hankyung.com/article/2025061791837) |
+| store.delivery.fee_rate | 7.8 | % | 2025 | 배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용) | [열기](https://www.hankyung.com/article/2025061791837) |
+| store.delivery.fee_rate_mid | 6.8 | % | 2025 | 배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용) | [열기](https://www.hankyung.com/article/2025061791837) |
+| store.delivery.fee_rate_low | 2 | % | 2025 | 배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용) | [열기](https://www.hankyung.com/article/2025061791837) |
+| store.loan.total_balance | 1,067,600,000,000,000 | 원 | 2025 | 한국은행 2025년 상반기 금융안정보고서 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/06/25/2025062500337.amp.html) |
+| support.hope_return | 4 | 개 지원 항목 | 2026 | 소상공인시장진흥공단 희망리턴패키지 원스톱 폐업지원 (2026년 정리 글 인용 — 공식 사이트는 읽지 못함) | [열기](https://blanclucy.co.kr/hope-return-package-startup-2026/) |
+| support.hope_return.demolition_cap | 6,000,000 | 원 | 2026 | 소상공인시장진흥공단 희망리턴패키지 점포 철거비 (2026년 정리 글 인용) | [열기](https://blanclucy.co.kr/hope-return-package-startup-2026/) |
+| support.hope_return.job_allowance_max | 1,000,000 | 원 | 2026 | 소상공인시장진흥공단 희망리턴패키지 전직장려수당 (2026년 정리 글 인용) | [열기](https://blanclucy.co.kr/hope-return-package-startup-2026/) |
+| support.selfemployed_insurance | 60 | % | 2026 | 자영업자 고용보험 실업급여 (2026년 정리 글 인용 — 근로복지공단 공식 페이지는 읽지 못함) | [열기](https://foxcg.com/self-employed-unemployment-benefits/) |
+| support.selfemployed_insurance.premium_rate | 2.25 | % | 2026 | 자영업자 고용보험 보험료율 (2026년 정리 글 인용) | [열기](https://studygov.kr/blog/0449-self-employed-employment-insurance-2026/) |
+| support.restart | 90 | % | 2026 | 금융위원회 새출발기금 제도 개편 보도 (뉴스서울 기사 인용) | [열기](https://newsseoul.co.kr/news/view/1065582015185743) |
+| support.restart.avg_reduction | 73 | % | 2026 | 새출발기금 채무조정 확정자 평균 원금감면율 (언론 보도 인용) | [열기](https://www.dailian.co.kr/news/view/1689486) |
+| support.restart.applicants | 200,000 | 명 | 2026 | 새출발기금 채무조정 신청자 (SBS Biz 기사 인용) | [열기](https://biz.sbs.co.kr/amp/article/20000318901) |
+| market.startups.tech_share | 19.5 | % | 2025 | 중소벤처기업부 2025 연간 창업기업동향 (아시아경제 기사 인용) | [열기](https://view.asiae.co.kr/article/2026022516495939459) |
+| market.nonwage.total | 6,554,000 | 명 | 2025 | 경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html) |
+| market.selfemployed.no_employee | 4,241,000 | 명 | 2025 | 경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html) |
+| market.selfemployed.with_employee | 1,435,000 | 명 | 2025 | 경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html) |
+| market.livingbiz.businesses | 3,000,000 | 곳 | 2023 | 국세청 100대 생활업종 (SBS Biz 기사 인용) | [열기](https://biz.sbs.co.kr/amp/article/20000178813) |
+| survival.all.lifespan | 105 | 개월 | 2022 | 국세청 국세통계포털 (택스타임즈 기사 인용) | [열기](https://taxtimes.co.kr/mobile/article.html?no=259484) |
+| survival.cafe.lifespan | 37 | 개월 | 2022 | 국세청 국세통계포털 (택스타임즈 기사 인용) | [열기](https://taxtimes.co.kr/mobile/article.html?no=259484) |
+| survival.online_seller.lifespan | 31 | 개월 | 2022 | 국세청 국세통계포털 (택스타임즈 기사 인용) | [열기](https://taxtimes.co.kr/mobile/article.html?no=259484) |
+| store.startup_cost.chicken_article | 93,940,000 | 원 | 2025 | 치킨집 창업 비용 (세계일보 기사 인용) | [열기](https://www.segye.com/newsView/20250708505520) |
+| survival.seoul.closures.total | 6696 | 곳 | 2025 | 서울시 상권분석서비스 (머니투데이 기사 인용) | [열기](https://www.mt.co.kr/living/2026/03/25/2026032515485442938) |
+| survival.seoul.closures.chicken | 1031 | 곳 | 2025 | 서울시 상권분석서비스 (머니투데이 기사 인용) | [열기](https://www.mt.co.kr/living/2026/03/25/2026032515485442938) |
+| survival.closure.avg_years | 6.5 | 년 | 2025 | 중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html) |
+| survival.closure.within3y_share | 39.9 | % | 2025 | 중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html) |
+| survival.closure.debt_avg | 102,360,000 | 원 | 2025 | 중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html) |
+| survival.closure.cost_avg | 21,880,000 | 원 | 2025 | 중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용) | [열기](https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html) |
+| survival.closure.rate_all | 8.64 | % | 2025 | 중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용) | [열기](https://www.segye.com/newsView/20260630507808) |
+| survival.closure.rate_6sectors | 11.08 | % | 2025 | 중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용) | [열기](https://www.segye.com/newsView/20260630507808) |
+| survival.closure.debt_avg_closed_survey | 85,310,000 | 원 | 2025 | 중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용) | [열기](https://www.segye.com/newsView/20260630507808) |
+| survival.livingbiz.1y.avg | 77.9 | % | 2023 | 국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 한국세정신문 인용) | [열기](https://www.taxtimes.co.kr/news/article.html?no=269466) |
+| survival.closure.aftermath | 4칸 분포 | % | 2026 | 중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용) | [열기](https://www.m-i.kr/news/articleView.html?idxno=1418601) |
+| survival.closure.hardship | 4칸 분포 | % | 2026 | 중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용) | [열기](https://www.m-i.kr/news/articleView.html?idxno=1418601) |
+| survival.closure.had_debt_share | 68.5 | % | 2026 | 중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용) | [열기](https://www.m-i.kr/news/articleView.html?idxno=1418601) |
+| survival.closure.prefer_job_share | 59.3 | % | 2025 | 중소기업중앙회 2025 폐업 소상공인 실태조사 (뉴시스 등 보도 인용) | [열기](https://www.newsis.com/view/NISX20250319_0003104135) |
+
+## B 보도자료·공식 안내 (10개)
+
+| id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
+|---|---|---|---|---|---|
+| ai.toss.revenue_share | 71 | % | 2026 | 토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계) | [열기](https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss) |
+| ai.toss.days_to_first_revenue | 3 | 일 | 2026 | 토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계) | [열기](https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss) |
+| ai.toss.revenue_share_all_accounts | 74 | % | 2026 | 토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계) | [열기](https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss) |
+| ai.app.revenue_dist | 2칸 분포 | %(누적 도달) | 2025 | RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android) | [열기](https://www.revenuecat.com/state-of-subscription-apps-2025/) |
+| ai.app.year1_top5_revenue | 8880 | 달러 | 2025 | RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android) | [열기](https://www.revenuecat.com/state-of-subscription-apps-2025/) |
+| ai.app.year1_bottom25_revenue | 19 | 달러 | 2025 | RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android) | [열기](https://www.revenuecat.com/state-of-subscription-apps-2025/) |
+| events.wage.minimum | 10,320 | 원/시간 | 2026 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05 고시) | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
+| events.wage.minimum_2025 | 10,030 | 원/시간 | 2025 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05)에서 역산 | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
+| support.yellow_umbrella | 6,000,000 | 원/년 | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 소득공제 한도 | [열기](https://www.8899.or.kr) |
+| support.yellow_umbrella.rate_example | 3.4 | % | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 계산기 예시 이율 | [열기](https://www.8899.or.kr) |
+
+## A 원표·원문 (189개)
+
+| id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
+|---|---|---|---|---|---|
+| ai.genai.usage_rate | 38.9 | % | 2025 | 방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175) |
+| ai.app.firms.count | 82,930 | 개 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| ai.app.sales.avg_annual | 252,816,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| ai.app.sales.net_income_avg | 31,039,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| ai.app.sales.net_margin | 12.3 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| ai.app.debt.avg | 77,561,000 | 원 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| ai.app.first_sale.dist | 5칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034) |
+| ai.app.first_sale.avg_months | 4.5 | 개월 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034) |
+| ai.app.breakeven.dist | 6칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050) |
+| ai.app.breakeven.avg_months | 37.3 | 개월 | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050) |
+| ai.app.main_trade.dist | 5칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A056) |
+| ai.app.closure.reasons | 11칸 분포 | %(중복응답) | 2024 | 중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A018) |
+| ai.genai.usage_rate_20s | 51.9 | % | 2025 | 방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175) |
+| ai.genai.usage_rate_30s | 65.4 | % | 2025 | 방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175) |
+| events.compare.median_wage | 2,882,830 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
+| events.first_job.months | 11.2 | 개월 | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 첫 취업 소요기간 (15~29세 졸업·중퇴 후 취업 유경험자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9058S) |
+| events.health.cancer_share | 24.9 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인/성/연령별 사망자수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| events.compare.avg_wage | 3,751,998 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
+| events.compare.median_wage_25_29 | 2,841,350 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
+| events.compare.avg_wage_25_29 | 3,035,060 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
+| events.compare.wage_dist_25_29 | 10칸 분포 | % | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
+| events.first_job.duration_dist | 6칸 분포 | % | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 첫 취업 소요기간 (15~29세 졸업·중퇴 후 취업 유경험자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9058S) |
+| events.health.cancer_deaths | 90,203 | 명 | 2025 | 국가데이터처 사망원인통계 · 사망원인/성/연령별 사망자수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| events.economy.growth_volatility | 1.75 | %p | 2025 | 한국은행 경제통계 · 주요지표(연간지표) 국내총생산(실질성장률) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_200Y101) |
+| events.economy.growth_avg_20y | 3.06 | % | 2025 | 한국은행 경제통계 · 주요지표(연간지표) 국내총생산(실질성장률) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_200Y101) |
+| events.economy.growth_series_20y | 20칸 분포 | %(연도별) | 2025 | 한국은행 경제통계 · 주요지표(연간지표) 국내총생산(실질성장률) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_200Y101) |
+| events.economy.negative_growth_years | 3칸 분포 | %(연도별) | 2025 | 한국은행 경제통계 · 주요지표(연간지표) 국내총생산(실질성장률) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_200Y101) |
+| events.care.longterm | 1,235,045 | 명 | 2025 | 국민건강보험공단 노인장기요양보험 통계 · 시·도별 등급별 인정신청 구분별 인정 현황 (합계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=350&tblId=DT_35006_N010) |
+| events.care.longterm_grade_dist | 6칸 분포 | % | 2025 | 국민건강보험공단 노인장기요양보험 통계 · 시·도별 등급별 인정신청 구분별 인정 현황 (합계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=350&tblId=DT_35006_N010) |
+| events.rent.increase_cap | 5 | % | 2018 | 상가건물 임대차보호법 시행령 제4조(차임 등 증액청구의 기준) — 한국법제연구원 법령 국·영문 서비스 | [열기](https://elaw.klri.re.kr/kor_service/lawViewMultiContent.do?hseq=69179) |
+| events.rent.renewal_years | 10 | 년 | 2025 | 상가건물 임대차보호법 제10조 제2항 (국가법령정보센터) | [열기](https://law.go.kr/LSW/lsLinkCommonInfo.do?ancYnChk=&chrClsCd=010202&lsJoLnkSeq=1013685301) |
+| online.firms.count | 324,637 | 개 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| online.sales.avg_annual | 211,258,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| online.sales.net_income_avg | 21,604,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| online.sales.net_margin | 10.2 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| online.debt.avg | 37,972,000 | 원 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
+| online.first_sale.dist | 5칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034) |
+| online.first_sale.avg_months | 2.4 | 개월 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034) |
+| online.breakeven.dist | 6칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050) |
+| online.breakeven.avg_months | 21.8 | 개월 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050) |
+| online.main_trade.dist | 5칸 분포 | % | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A056) |
+| online.closure.reasons | 11칸 분포 | %(중복응답) | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A018) |
+| online.sellers.closures | 152,688 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (통신판매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
+| online.market.size | 274,944,156,000,000 | 원/년 | 2025 | 국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071) |
+| online.market.mobile_share | 77.5 | % | 2025 | 국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071) |
+| start.founder.age_dist | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (전체 업종) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
+| start.founder.age_dist.food | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
+| start.founder.age_dist.retail | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (도매 및 소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
+| start.founder.age_dist.ict | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (정보통신업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
+| market.startups.count | 1,135,561 | 개 | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (합계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
+| start.founder.first_age_dist | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 대표자 최초 창업 연령 (소상공인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_D24018) |
+| start.founder.first_age_avg | 47.21 | 세 | 2024 | 중소벤처기업부 소상공인실태조사 · 대표자 최초 창업 연령 (소상공인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_D24018) |
+| start.youth.assets_20s | 154,996,831 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.assets_20s_median | 72,600,000 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.financial_assets_20s | 88,431,091 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.savings_20s_median | 19,300,000 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.debt_20s | 47,033,064 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.household_income_20s | 45,086,143 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주연령계층별 자산, 부채, 소득 현황 (가구주 29세 이하) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA06) |
+| start.youth.income_20s | 3,469,000 | 원/월 | 2025 | 고용노동부 임금 및 근로조건 · 규모,학력,연령계층,성별 (25~29세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| start.youth.income_20s_small_firm | 2,754,000 | 원/월 | 2025 | 고용노동부 임금 및 근로조건 · 규모,학력,연령계층,성별 (25~29세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| start.youth.income_20s_by_edu | 3칸 분포 | 원/월 | 2025 | 고용노동부 임금 및 근로조건 · 규모,학력,연령계층,성별 (25~29세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| start.youth.workers_20s | 1,341,403 | 명 | 2025 | 고용노동부 임금 및 근로조건 · 규모,학력,연령계층,성별 (25~29세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| start.youth.first_job_wage_dist | 6칸 분포 | % | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 첫 일자리 월평균임금 (15~29세 졸업·중퇴 후 취업 경험자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9080S) |
+| start.status.dist | 3칸 분포 | % | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 연령별 경제활동상태 (25~29세, 졸업·중퇴) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9046S) |
+| start.household.networth_dist | 5칸 분포 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 순자산5분위별 자산, 부채, 소득 현황 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA12) |
+| start.motive.dist | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업동기별 기업체수 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0112) |
+| start.status.before_founding | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업직전 종사상지위별 기업체수 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0110) |
+| start.motive.dist.retail | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업동기별 기업체수 (소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0112) |
+| start.status.before_founding.retail | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업직전 종사상지위별 기업체수 (소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0110) |
+| start.motive.dist.all | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업동기별 기업체수 (전산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0112) |
+| start.status.before_founding.all | 4칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업직전 종사상지위별 기업체수 (전산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0110) |
+| start.prep.months_dist | 5칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업준비 기간별 기업체수 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0113) |
+| start.prep.months_avg | 12.4 | 개월 | 2024 | 중소벤처기업부 소상공인실태조사 · 창업준비 기간별 기업체수 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0113) |
+| start.funds.dist | 8칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업 당시 자금 조달경로 (전체 업종) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A035) |
+| start.funds.total_avg | 63,750,000 | 원 | 2024 | 중소벤처기업부 소상공인실태조사 · 창업 당시 자금 조달경로 (전체 업종) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A035) |
+| start.funds.dist.online | 8칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 창업 당시 자금 조달경로 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A035) |
+| start.funds.total_avg.online | 32,255,000 | 원 | 2024 | 중소벤처기업부 소상공인실태조사 · 창업 당시 자금 조달경로 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A035) |
+| start.region.dist | 17칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 창업기업수(시도) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL20551E_1) |
+| store.cafe.monthly_revenue | 14,695,231 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.operating_profit_rate | 8.3 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.labor_ratio | 15.9 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.rent_monthly | 846,957 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.employees_per_shop | 2.74 | 명 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.shop_count | 107,055 | 개 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.monthly_revenue | 20,850,532 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.operating_profit_rate | 8.4 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.labor_ratio | 7.5 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.rent_monthly | 714,739 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.employees_per_shop | 2.01 | 명 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.chicken.shop_count | 39,853 | 개 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.restaurant.monthly_revenue | 21,010,461 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.restaurant.operating_profit_rate | 8.2 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cost.labor_ratio | 14.4 | % | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.rent.monthly_avg | 1,041,653 | 원/월 | 2024 | 국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001) |
+| store.cafe.delivery_adoption | 28.9 | % | 2024 | 국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (커피 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031) |
+| store.chicken.delivery_adoption | 83 | % | 2024 | 국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031) |
+| store.restaurant.delivery_adoption | 32.3 | % | 2024 | 국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031) |
+| store.sbiz.restaurant.revenue_annual | 156,000,000 | 원/년 | 2023 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100) |
+| store.sbiz.restaurant.cost_annual | 124,000,000 | 원/년 | 2023 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100) |
+| store.sbiz.restaurant.profit_annual | 33,000,000 | 원/년 | 2023 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100) |
+| store.sbiz.restaurant.startup_cost | 101,000,000 | 원 | 2024 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126) |
+| store.sbiz.restaurant.startup_cost_dist | 3칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126) |
+| store.sbiz.restaurant.own_funds | 74,000,000 | 원 | 2024 | 중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126) |
+| store.chicken.operating_profit_rate_survey | 9.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.chicken.food_labor_ratio | 70.8 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.startup_cost.chicken | 58,299,000 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 개업 시 투자 비용 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_072) |
+| store.delivery.app_use.chicken | 74.5 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_use.chicken | 69.8 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.app_cost.chicken | 555,376 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_cost.chicken | 860,806 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.cafe.operating_profit_rate_survey | 9.1 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.cafe.food_labor_ratio | 70.7 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.startup_cost.cafe | 79,157,000 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 개업 시 투자 비용 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_072) |
+| store.delivery.app_use.cafe | 31.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_use.cafe | 31.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.app_cost.cafe | 214,963 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_cost.cafe | 957,302 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.restaurant.operating_profit_rate_survey | 8.7 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.restaurant.food_labor_ratio | 71.6 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
+| store.delivery.app_use.restaurant | 30 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_use.restaurant | 29.4 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.app_cost.restaurant | 358,404 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.delivery.agency_cost.restaurant | 882,387 | 원 | 2025 | 농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016) |
+| store.rent.per_sqm | 20,646 | 원/㎡ | 2026 | 한국부동산원 상업용부동산 임대동향조사 · 상권별 소규모 상가 임대료 (전국) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_40801_N4203_06) |
+| store.loan.interest_rate | 4.63 | % | 2026 | 한국은행 예금은행 대출금리(신규취급액 기준) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y006) |
+| store.loan.interest_rate_credit | 6.49 | % | 2026 | 한국은행 예금은행 대출금리(신규취급액 기준) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y006) |
+| store.loan.interest_rate_bank_credit_sme | 5.24 | % | 2025 | 중소기업은행 중소기업금융실태조사 · 은행 신규대출 평균 금리(신용대출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=303&tblId=DT_303003_722) |
+| store.loan.interest_rate_policy_fund | 3.11 | % | 2025 | 중소기업은행 중소기업금융실태조사 · 정책자금 평균 대출금리 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=303&tblId=DT_303003_739) |
+| store.loan.avg_balance | 124,794,027 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주 종사상지위별 자산, 부채, 소득 현황 (자영업자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA09) |
+| store.loan.median_balance | 80,000,000 | 원 | 2025 | 국가데이터처 가계금융복지조사 · 가구주 종사상지위별 자산, 부채, 소득 현황 (자영업자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA09) |
+| survival.livingbiz.3y.avg | 53.8 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (100대 생활업종 3년 생존율 평균) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.salon.3y | 73.4 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (미용실 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.pension.3y | 73.1 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (펜션·게스트하우스 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.chicken.3y | 45.4 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (치킨전문점 3년 생존율(보도자료 본문의 3년 생존율 순위: 제과점 58.5, 커피음료점 53.2, 피자·햄버거 51.0, 치킨전문점 45.4). 표에는 따로 행이 없고 본문 순위에만 나온다) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.firm.1y | 63.9 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.firm.5y | 36.5 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.firm.2y | 53.5 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.firm.3y | 46.5 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.firm.4y | 40.2 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.1y | 67.2 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.2y | 50.5 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.3y | 39.6 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.4y | 32.3 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.5y | 27.8 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.retail.1y | 54.1 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.retail.3y | 37.3 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.retail.5y | 32.2 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.ict.1y | 64 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.ict.3y | 45 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.ict.5y | 39.4 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103) |
+| survival.food_lodging.individual_3y | 39.4 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 조직형태별 신생기업 생존율 (숙박 및 음식점업, 개인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1105) |
+| survival.food_lodging.individual_5y | 27.6 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 조직형태별 신생기업 생존율 (숙박 및 음식점업, 개인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1105) |
+| survival.food_lodging.solo_3y | 37.2 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 1인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101) |
+| survival.food_lodging.solo_5y | 26.2 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 1인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101) |
+| survival.food_lodging.multi_3y | 51.3 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 2인 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101) |
+| survival.food_lodging.multi_5y | 36.1 | % | 2024 | 국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 2인 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101) |
+| survival.cafe.openings | 17,477 | 명 | 2025 | 국세청 100대 생활밀접업종 신규 사업자 현황 (커피음료점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825) |
+| survival.cafe.closures | 18,579 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (커피음료점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
+| survival.online_seller.openings | 202,480 | 명 | 2025 | 국세청 100대 생활밀접업종 신규 사업자 현황 (통신판매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825) |
+| survival.online_seller.closures | 152,688 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (통신판매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
+| survival.hansik.openings | 64,149 | 명 | 2025 | 국세청 100대 생활밀접업종 신규 사업자 현황 (한식음식점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825) |
+| survival.hansik.closures | 68,363 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (한식음식점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
+| survival.openings.annual | 513,669 | 명 | 2025 | 국세청 100대 생활밀접업종 신규 사업자 현황 (100대 생활밀접업종 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825) |
+| survival.closures.annual | 456,106 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (100대 생활밀접업종 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
+| survival.closure.reasons | 8칸 분포 | % | 2025 | 국세청 폐업자 현황 Ⅳ(폐업사유, 지역, 업태) (음식업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=TX_13301_A169) |
+| survival.closure.plan_reasons | 8칸 분포 | % | 2024 | 중소벤처기업부 소상공인실태조사 · 폐업 계획 이유 (소상공인) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_D24069) |
+| survival.chicken.lifespan | 9.6 | 년 | 2025 | 농림축산식품부 외식업체경영실태조사 · 종사기간 및 운영기간 (치킨 전문점) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_002) |
+| survival.cafe.operating_years | 5.8 | 년 | 2025 | 농림축산식품부 외식업체경영실태조사 · 종사기간 및 운영기간 (비알코올 음료점업(카페 포함)) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_002) |
+| survival.cafe.3y | 53.2 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (커피음료점 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.online_seller.3y | 45.7 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (통신판매업 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.livingbiz.5y.avg | 39.6 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (100대 생활업종 5년 생존율 평균) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.cafe.1y | 83.5 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (커피음료점 1년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.cafe.5y | 34.6 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (커피음료점 5년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.online_seller.1y | 69.8 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (통신판매업 1년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.online_seller.5y | 33.6 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (통신판매업 5년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.hansik.3y | 50.1 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (한식음식점 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.hansik.5y | 34 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (한식음식점 5년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.cafe.2y | 65 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (커피음료점 2년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.cafe.4y | 43.5 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (커피음료점 4년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.online_seller.2y | 55.3 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (통신판매업 2년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.online_seller.4y | 41.1 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (통신판매업 4년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.hansik.1y | 80.3 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (한식음식점 1년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.hansik.2y | 61.1 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (한식음식점 2년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.hansik.4y | 41.4 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (한식음식점 4년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.convenience.1y | 90.3 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (편의점 1년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.convenience.3y | 69.1 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (편의점 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.convenience.5y | 48.9 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (편의점 5년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.fastfood.3y | 46.8 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (패스트푸드점 3년 생존율(치킨·피자·햄버거 등을 묶은 분류)) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+| survival.snackbar.3y | 46.6 | % | 2023 | 국세청 보도자료 '창업, 첫해가 고비! 국세통계가 말해주는 생활업종 생존율'(2025.4.29)와 보도참고자료 PDF (분식점 3년 생존율) | [열기](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1342284) |
+

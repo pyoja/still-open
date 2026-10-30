@@ -26,18 +26,20 @@ describe("통계 데이터 검사 (docs/M1-DATA.md 3절)", () => {
       expect(d.note.trim()).not.toBe("");
     });
 
+    it("글 칸에 깨진 문구가 없다", () => {
+      for (const text of [d.source, d.note, d.unit, ...(d.values ?? []).map((v) => v.label)]) {
+        expect(text).not.toMatch(/\[object Object\]|undefined|NaN/);
+      }
+    });
+
     it("출처 링크는 https다", () => {
       expect(d.url).toMatch(/^https:\/\//);
     });
 
-    it("연도가 올바르다 (null은 등급 C '연도 미확인'만)", () => {
-      if (d.year === null) {
-        expect(d.grade).toBe("C");
-        expect(d.note).toContain("연도 미확인");
-      } else {
-        expect(d.year).toBeGreaterThanOrEqual(1990);
-        expect(d.year).toBeLessThanOrEqual(thisYear);
-      }
+    it("연도가 있다 (M1 마감 이후 null 금지, 기준 연도를 모르면 게시·보도 연도를 적고 note에 밝힌다)", () => {
+      expect(d.year).not.toBeNull();
+      expect(d.year as number).toBeGreaterThanOrEqual(1990);
+      expect(d.year as number).toBeLessThanOrEqual(thisYear);
     });
 
     it("등급이 A~D이고, D는 대체한 이유를 적었다", () => {
@@ -54,7 +56,7 @@ describe("통계 데이터 검사 (docs/M1-DATA.md 3절)", () => {
   });
 });
 
-// 필요한 숫자(★) 현황: `npm run data:status`로 본다. 모두 채워야 하는 M1 마감(R8)에서 DATA_STRICT=1로 강제한다.
+// 필요한 숫자(★) 현황은 `npm run data:status`로 본다. M1 마감(R8, 2026-10-30)부터 빠진 숫자가 있으면 테스트가 실패한다.
 describe("필요한 숫자 현황", () => {
   const have = new Set(all.map((a) => a.datum.id));
   const missing = REQUIRED.filter((r) => !have.has(r.id));
@@ -77,7 +79,7 @@ describe("필요한 숫자 현황", () => {
     expect(true).toBe(true);
   });
 
-  it.skipIf(!process.env.DATA_STRICT)("필요한 숫자가 모두 있다 (R8에서 강제)", () => {
+  it("필요한 숫자가 모두 있다", () => {
     expect(missing.map((m) => m.id)).toEqual([]);
   });
 });

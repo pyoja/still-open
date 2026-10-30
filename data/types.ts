@@ -7,7 +7,7 @@ export interface Datum {
   values?: { label: string; value: number }[]; // 구간 비중처럼 여러 칸인 분포
   unit: string;
   source: string;
-  year: number | null; // null은 등급 C에서 "연도 미확인"일 때만
+  year: number; // 기준 연도. 모르면 게시·보도 연도를 적고 note에 밝힌다
   url: string;
   grade: Grade;
   note: string;
