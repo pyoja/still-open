@@ -63,31 +63,31 @@
     "id": "survival.livingbiz.3y.avg",
     "value": 53.8,
     "unit": "%",
-    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
-    "year": null,
-    "url": "https://www.segye.com/newsView/20250429516710",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 한국세정신문 인용)",
+    "year": 2023,
+    "url": "https://www.taxtimes.co.kr/news/article.html?no=269466",
     "grade": "C",
-    "note": "연도 미확인(보도 2025-04-29). 100대 생활업종 3년 생존율 평균. 기준 연도와 원표 확인 필요. M2 보정 정답지 후보."
+    "note": "100대 생활업종 3년 생존율 평균. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
   },
   {
     "id": "survival.salon.3y",
     "value": 73.4,
     "unit": "%",
-    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
-    "year": null,
-    "url": "https://www.segye.com/newsView/20250429516710",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 아시아경제 인용)",
+    "year": 2023,
+    "url": "https://view.asiae.co.kr/article/2025043017182550660",
     "grade": "C",
-    "note": "연도 미확인(보도 2025-04-29). 미용실 3년 생존율. 원표 확인 필요."
+    "note": "미용실 3년 생존율(최고). 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
   },
   {
     "id": "survival.pension.3y",
     "value": 73.1,
     "unit": "%",
-    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
-    "year": null,
-    "url": "https://www.segye.com/newsView/20250429516710",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 아시아경제 인용)",
+    "year": 2023,
+    "url": "https://view.asiae.co.kr/article/2025043017182550660",
     "grade": "C",
-    "note": "연도 미확인(보도 2025-04-29). 펜션 3년 생존율. 원표 확인 필요."
+    "note": "펜션·게스트하우스 3년 생존율. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
   },
   {
     "id": "survival.all.lifespan",
@@ -123,11 +123,11 @@
     "id": "survival.chicken.3y",
     "value": 45.4,
     "unit": "%",
-    "source": "치킨집 3년 생존율 (세계일보 기사 인용)",
-    "year": null,
-    "url": "https://www.segye.com/newsView/20250708505520",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 아시아경제 인용)",
+    "year": 2023,
+    "url": "https://view.asiae.co.kr/article/2025043017182550660",
     "grade": "C",
-    "note": "연도 미확인(보도 2025-07-08). 기사가 인용한 원 기관 확인 필요."
+    "note": "치킨전문점 3년 생존율. 일부 기사는 '패스트푸드점 46.8%'로 묶어 표기. M2 보정 정답지. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
   },
   {
     "id": "store.startup_cost.chicken_article",
@@ -163,21 +163,21 @@
     "id": "survival.firm.1y",
     "value": 63.9,
     "unit": "%",
-    "source": "기업생멸행정통계 (한국센터 기사 인용)",
-    "year": null,
-    "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1428239",
-    "grade": "C",
-    "note": "연도 미확인. 신생기업 1년 생존율. KOSIS에서 원표 확인 예정(R2)."
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "전체 산업 신생기업 1년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
   },
   {
     "id": "survival.firm.5y",
     "value": 36.5,
     "unit": "%",
-    "source": "기업생멸행정통계 (한국센터 기사 인용)",
-    "year": null,
-    "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1428239",
-    "grade": "C",
-    "note": "연도 미확인. 신생기업 5년 생존율. KOSIS에서 원표 확인 예정(R2)."
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "전체 산업 신생기업 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
   },
   {
     "id": "survival.closure.avg_years",
@@ -247,6 +247,566 @@
     "year": 2025,
     "url": "https://www.segye.com/newsView/20260630507808",
     "grade": "C",
-    "note": "폐업자 평균 부채 8,531만 원(1,500명). 노란우산 조사(survival.closure.debt_avg)와 대상·표본이 달라 값이 다르다."
+    "note": "폐업자 평균 부채 8,531만 원(1,500명). 노란우산 조사(survival.closure.debt_avg)와 대상·표본이 달라 값이 다르다. 이 평균은 폐업 결심 당시 부채가 있던 응답자(68.5%)의 평균이다(매일일보 보도). 전체 폐업자 평균이 아니다."
+  },
+  {
+    "id": "survival.firm.2y",
+    "value": 53.5,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "전체 산업 신생기업 2년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.firm.3y",
+    "value": 46.5,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "전체 산업 신생기업 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.firm.4y",
+    "value": 40.2,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (전체 산업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "전체 산업 신생기업 4년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.1y",
+    "value": 67.2,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "숙박 및 음식점업 신생기업 1년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.2y",
+    "value": 50.5,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "숙박 및 음식점업 신생기업 2년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.3y",
+    "value": 39.6,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "숙박 및 음식점업 신생기업 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.4y",
+    "value": 32.3,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "숙박 및 음식점업 신생기업 4년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.5y",
+    "value": 27.8,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (숙박 및 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "숙박 및 음식점업 신생기업 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.retail.1y",
+    "value": 54.1,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "도매 및 소매업 신생기업 1년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.retail.3y",
+    "value": 37.3,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "도매 및 소매업 신생기업 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.retail.5y",
+    "value": 32.2,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (도매 및 소매업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "도매 및 소매업 신생기업 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.ict.1y",
+    "value": 64,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "정보통신업 신생기업 1년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.ict.3y",
+    "value": 45,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "정보통신업 신생기업 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.ict.5y",
+    "value": 39.4,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 신생기업 생존율 (정보통신업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1103",
+    "grade": "A",
+    "note": "정보통신업 신생기업 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.individual_3y",
+    "value": 39.4,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 조직형태별 신생기업 생존율 (숙박 및 음식점업, 개인)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1105",
+    "grade": "A",
+    "note": "개인 기업만의 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.individual_5y",
+    "value": 27.6,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 조직형태별 신생기업 생존율 (숙박 및 음식점업, 개인)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1105",
+    "grade": "A",
+    "note": "개인 기업만의 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.solo_3y",
+    "value": 37.2,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 1인)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101",
+    "grade": "A",
+    "note": "종사자 1인 신생기업의 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.solo_5y",
+    "value": 26.2,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 1인)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101",
+    "grade": "A",
+    "note": "종사자 1인 신생기업의 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.multi_3y",
+    "value": 51.3,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 2인 이상)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101",
+    "grade": "A",
+    "note": "종사자 2인 이상 신생기업의 3년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.food_lodging.multi_5y",
+    "value": 36.1,
+    "unit": "%",
+    "source": "국가데이터처 기업생멸행정통계 · 산업별 종사자규모별 신생기업 생존율 (숙박 및 음식점업, 2인 이상)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2BD1101",
+    "grade": "A",
+    "note": "종사자 2인 이상 신생기업의 5년 생존율. 표 기준 연도 2024. n년 생존율은 (2024−n)년에 생긴 신생기업이 2024년에도 활동하는 비율(통계 정의, 방법서로 R8 확인). 개인·법인, 1인 기업을 모두 포함한다."
+  },
+  {
+    "id": "survival.cafe.openings",
+    "value": 17477,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 신규 사업자 현황 (커피음료점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825",
+    "grade": "A",
+    "note": "2025년 새로 사업자등록한 수(2024년 21,082명). 100대 생활밀접업종에 한정된 값이고 같은 사람의 중복 등록이 있을 수 있다."
+  },
+  {
+    "id": "survival.cafe.closures",
+    "value": 18579,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 폐업 사업자 현황 (커피음료점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832",
+    "grade": "A",
+    "note": "2025년 폐업한 사업자 수(2024년 20,247명). 100대 생활밀접업종 한정. 다른 업종으로 옮긴 폐업도 포함될 수 있다."
+  },
+  {
+    "id": "survival.online_seller.openings",
+    "value": 202480,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 신규 사업자 현황 (통신판매업)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825",
+    "grade": "A",
+    "note": "2025년 새로 사업자등록한 수(2024년 194,145명). 100대 생활밀접업종에 한정된 값이고 같은 사람의 중복 등록이 있을 수 있다."
+  },
+  {
+    "id": "survival.online_seller.closures",
+    "value": 152688,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 폐업 사업자 현황 (통신판매업)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832",
+    "grade": "A",
+    "note": "2025년 폐업한 사업자 수(2024년 156,772명). 100대 생활밀접업종 한정. 다른 업종으로 옮긴 폐업도 포함될 수 있다."
+  },
+  {
+    "id": "survival.hansik.openings",
+    "value": 64149,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 신규 사업자 현황 (한식음식점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825",
+    "grade": "A",
+    "note": "2025년 새로 사업자등록한 수(2024년 72,887명). 100대 생활밀접업종에 한정된 값이고 같은 사람의 중복 등록이 있을 수 있다."
+  },
+  {
+    "id": "survival.hansik.closures",
+    "value": 68363,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 폐업 사업자 현황 (한식음식점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832",
+    "grade": "A",
+    "note": "2025년 폐업한 사업자 수(2024년 71,662명). 100대 생활밀접업종 한정. 다른 업종으로 옮긴 폐업도 포함될 수 있다."
+  },
+  {
+    "id": "survival.openings.annual",
+    "value": 513669,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 신규 사업자 현황 (100대 생활밀접업종 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001N_9825",
+    "grade": "A",
+    "note": "2025년 새로 사업자등록한 수(2024년 536,964명). 100대 생활밀접업종에 한정된 값이고 같은 사람의 중복 등록이 있을 수 있다. 첫 화면 '문을 연 곳' 환산값의 기준(연간 합계를 초로 나눈다)."
+  },
+  {
+    "id": "survival.closures.annual",
+    "value": 456106,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 폐업 사업자 현황 (100대 생활밀접업종 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832",
+    "grade": "A",
+    "note": "2025년 폐업한 사업자 수(2024년 477,304명). 100대 생활밀접업종 한정. 다른 업종으로 옮긴 폐업도 포함될 수 있다. 첫 화면 '문을 닫은 곳' 환산값의 기준."
+  },
+  {
+    "id": "survival.closure.reasons",
+    "values": [
+      {
+        "label": "사업부진",
+        "value": 53.6
+      },
+      {
+        "label": "양도·양수",
+        "value": 6.5
+      },
+      {
+        "label": "해산·합병",
+        "value": 0.1
+      },
+      {
+        "label": "법인전환",
+        "value": 0.3
+      },
+      {
+        "label": "행정처분",
+        "value": 0.1
+      },
+      {
+        "label": "계절사업",
+        "value": 0.1
+      },
+      {
+        "label": "면세포기·적용",
+        "value": 0
+      },
+      {
+        "label": "기타",
+        "value": 39.2
+      }
+    ],
+    "unit": "%",
+    "source": "국세청 폐업자 현황 Ⅳ(폐업사유, 지역, 업태) (음식업)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=TX_13301_A169",
+    "grade": "A",
+    "note": "2025년 음식업 폐업 사업자 142,557명의 신고 사유 비중(법인·일반·간이·면세 사업자 합산). '사업부진'은 폐업자가 신고서에 적은 사유 분류이고 '기타'가 큰 비중이라 실제 원인은 알 수 없다. 반올림 때문에 합이 100에서 ±0.1 어긋날 수 있다."
+  },
+  {
+    "id": "survival.closure.plan_reasons",
+    "values": [
+      {
+        "label": "매출 부진 등 수익성이 낮아서",
+        "value": 56
+      },
+      {
+        "label": "향후 성장가능성이 낮아서",
+        "value": 6.7
+      },
+      {
+        "label": "현재 시장 환경과 맞지 않아서",
+        "value": 0.8
+      },
+      {
+        "label": "건강악화 등 개인적인 사정으로",
+        "value": 34.4
+      },
+      {
+        "label": "자금조달 곤란으로 지속 운영이 어려워서",
+        "value": 0.6
+      },
+      {
+        "label": "새로운 사업아이템을 발견하여",
+        "value": 0
+      },
+      {
+        "label": "경기불황으로",
+        "value": 0.7
+      },
+      {
+        "label": "기타",
+        "value": 0.8
+      }
+    ],
+    "unit": "%",
+    "source": "중소벤처기업부 소상공인실태조사 · 폐업 계획 이유 (소상공인)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_D24069",
+    "grade": "A",
+    "note": "폐업을 계획하고 있다고 답한 소상공인 13,959개(가중 추정) 기준. 이미 폐업한 사람의 이유가 아니라 계획 이유라 '건강악화 등 개인적인 사정'이 크게 나온다. 사건 카드(건강 악화)의 확률 근거."
+  },
+  {
+    "id": "survival.chicken.lifespan",
+    "value": 9.6,
+    "unit": "년",
+    "source": "농림축산식품부 외식업체경영실태조사 · 종사기간 및 운영기간 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_002",
+    "grade": "A",
+    "note": "현재 영업 중인 사업장의 운영기간 평균. 이미 문을 닫은 가게는 빠져 있어 생존자 편향으로 실제 수명보다 길게 나온다. KOSIS 표시 연도 2025."
+  },
+  {
+    "id": "survival.cafe.operating_years",
+    "value": 5.8,
+    "unit": "년",
+    "source": "농림축산식품부 외식업체경영실태조사 · 종사기간 및 운영기간 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_002",
+    "grade": "A",
+    "note": "현재 영업 중인 사업장의 운영기간 평균. 이미 문을 닫은 가게는 빠져 있어 생존자 편향으로 실제 수명보다 길게 나온다. KOSIS 표시 연도 2025."
+  },
+  {
+    "id": "survival.cafe.3y",
+    "value": 53.2,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 아시아경제 인용)",
+    "year": 2023,
+    "url": "https://view.asiae.co.kr/article/2025043017182550660",
+    "grade": "C",
+    "note": "커피음료점 3년 생존율(2020년 창업자 중 2023년까지 계속 사업한 비율). M2 보정 정답지. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.online_seller.3y",
+    "value": 45.7,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 아시아경제 인용)",
+    "year": 2023,
+    "url": "https://view.asiae.co.kr/article/2025043017182550660",
+    "grade": "C",
+    "note": "통신판매업 3년 생존율(100대 업종 중 최저). M2 보정 정답지(스마트스토어 포함 업종). 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.livingbiz.1y.avg",
+    "value": 77.9,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 한국세정신문 인용)",
+    "year": 2023,
+    "url": "https://www.taxtimes.co.kr/news/article.html?no=269466",
+    "grade": "C",
+    "note": "100대 생활업종 1년 생존율 평균. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.livingbiz.5y.avg",
+    "value": 39.6,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 한국세정신문 인용)",
+    "year": 2023,
+    "url": "https://www.taxtimes.co.kr/news/article.html?no=269466",
+    "grade": "C",
+    "note": "100대 생활업종 5년 생존율 평균(기준 연도 기사 미표기). 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.cafe.1y",
+    "value": 83.5,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 농민신문 인용)",
+    "year": 2023,
+    "url": "https://www.nongmin.com/article/20250429500244",
+    "grade": "C",
+    "note": "커피음료점 1년 생존율. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.cafe.5y",
+    "value": 34.6,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 택스워치 인용)",
+    "year": 2023,
+    "url": "https://www.taxwatch.co.kr/article/tax/2025/08/13/0002",
+    "grade": "C",
+    "note": "커피음료점 5년 생존율. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.online_seller.1y",
+    "value": 69.8,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 택스워치 인용)",
+    "year": 2023,
+    "url": "https://www.taxwatch.co.kr/article/tax/2025/08/13/0002",
+    "grade": "C",
+    "note": "통신판매업 1년 생존율(100대 업종 중 최저). 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.online_seller.5y",
+    "value": 33.6,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 택스워치 인용)",
+    "year": 2023,
+    "url": "https://www.taxwatch.co.kr/article/tax/2025/08/13/0002",
+    "grade": "C",
+    "note": "통신판매업 5년 생존율. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.hansik.3y",
+    "value": 50.1,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 한국세정신문·택스워치 인용)",
+    "year": 2023,
+    "url": "https://www.taxwatch.co.kr/article/tax/2025/08/13/0002",
+    "grade": "C",
+    "note": "한식음식점 3년 생존율(검색 요약 기준 50.1%, 본문 표 미확인). 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.hansik.5y",
+    "value": 34,
+    "unit": "%",
+    "source": "국세청 100대 생활업종 생존율 통계 (국세통계포털 테마통계 '통계로 보는 생활업종', 택스워치 인용)",
+    "year": 2023,
+    "url": "https://www.taxwatch.co.kr/article/tax/2025/08/13/0002",
+    "grade": "C",
+    "note": "한식음식점 5년 생존율. 국세청이 2025.4.29 공개한 '100대 생활업종 생존율'(2023년 기준, 분석 기간 2019~2023)을 여러 언론이 같은 수치로 보도. 국세통계포털 원표 직접 확인은 R8에서 시도."
+  },
+  {
+    "id": "survival.closure.aftermath",
+    "values": [
+      {
+        "label": "취업·취업 준비",
+        "value": 41.4
+      },
+      {
+        "label": "경제활동 포기·휴식",
+        "value": 29.3
+      },
+      {
+        "label": "재창업·재창업 준비",
+        "value": 26.9
+      },
+      {
+        "label": "그 밖(기사에 없는 나머지)",
+        "value": 2.4
+      }
+    ],
+    "unit": "%",
+    "source": "중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용)",
+    "year": 2026,
+    "url": "https://www.m-i.kr/news/articleView.html?idxno=1418601",
+    "grade": "C",
+    "note": "최근 1년간 폐업하고 희망리턴패키지 등 정부 사업에 참여한 소상공인 1,500명 대상. 지원 사업 참여자라 전체 폐업자와 다를 수 있고, '취업'은 취업 준비를 포함해 취업 성공률이 아니다. 마지막 칸은 100에서 세 값을 뺀 계산값. 중기부 원문 확인 필요."
+  },
+  {
+    "id": "survival.closure.hardship",
+    "values": [
+      {
+        "label": "가계 생계비 부족",
+        "value": 40.5
+      },
+      {
+        "label": "채무로 인한 경제활동 곤란",
+        "value": 22.1
+      },
+      {
+        "label": "향후 경제활동 대안 부재",
+        "value": 19.4
+      },
+      {
+        "label": "그 밖(기사에 없는 나머지)",
+        "value": 18
+      }
+    ],
+    "unit": "%",
+    "source": "중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용)",
+    "year": 2026,
+    "url": "https://www.m-i.kr/news/articleView.html?idxno=1418601",
+    "grade": "C",
+    "note": "폐업 후 가장 큰 어려움(희망리턴패키지 참여 1,500명). 마지막 칸은 계산값. 중기부 원문 확인 필요."
+  },
+  {
+    "id": "survival.closure.had_debt_share",
+    "value": 68.5,
+    "unit": "%",
+    "source": "중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용)",
+    "year": 2026,
+    "url": "https://www.m-i.kr/news/articleView.html?idxno=1418601",
+    "grade": "C",
+    "note": "폐업을 결심할 당시 부채가 있던 응답자 비중. 이들의 평균 부채가 8,531만원(survival.closure.debt_avg_closed_survey). 중기부 원문 확인 필요."
+  },
+  {
+    "id": "survival.closure.prefer_job_share",
+    "value": 59.3,
+    "unit": "%",
+    "source": "중소기업중앙회 2025 폐업 소상공인 실태조사 (뉴시스 등 보도 인용)",
+    "year": 2025,
+    "url": "https://www.newsis.com/view/NISX20250319_0003104135",
+    "grade": "C",
+    "note": "노란우산 폐업공제금 수급자 820명 중 폐업 후 재창업하지 않은 응답자의 59.3%가 '동일 소득수준이 예상되면 취업을 선호'. 검색 결과 요약으로 확인했고 본문 직접 확인은 R8."
   }
 ]
