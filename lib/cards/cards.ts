@@ -121,8 +121,8 @@ export const CARDS: Card[] = [
     ids: ["ai.genai.usage_rate_20s"],
     situation: "홍보 문구와 메뉴(상품) 설명을 AI로 쓰면 시간이 절반으로 준다는 이야기를 들었습니다.",
     choices: [
-      { label: "써 보고 쓸 만한 것만 쓴다", chips: ["시간 ▲", "비용 거의 없음"], effect: { rev: 0.02, stamina: 5 } },
-      { label: "유료 도구를 결제한다", chips: ["통장 ▼", "시간 ▲▲"], effect: { rev: 0.03, cash: -30 * 만, stamina: 8 } },
+      { label: "써 보고 쓸 만한 것만 쓴다", chips: ["여유 ▲", "비용 거의 없음"], effect: { rev: 0.02, stamina: 5 } },
+      { label: "유료 도구를 결제한다", chips: ["통장 ▼", "여유 ▲▲"], effect: { rev: 0.03, cash: -30 * 만, stamina: 8 } },
       { label: "하던 대로 한다", chips: ["변화 없음"], effect: {} },
     ],
   },
@@ -216,7 +216,7 @@ export const CARDS: Card[] = [
     ids: ["store.cafe.employees_per_shop"],
     situation: "내일부터 나오기 어렵다는 문자 한 통이 왔습니다. 주말이 코앞이에요.",
     choices: [
-      { label: "새로 사람을 구한다", chips: ["시간 ▼", "비용 ▲"], effect: { cash: -60 * 만, stamina: -6 } },
+      { label: "새로 사람을 구한다", chips: ["수고 ▲", "비용 ▲"], effect: { cash: -60 * 만, stamina: -6 } },
       { label: "한동안 혼자 감당한다", chips: ["체력 ▼▼", "비용 ▼"], effect: { cash: 50 * 만, stamina: -20 } },
       { label: "영업시간을 줄인다", chips: ["매출 ▼", "체력 ▲"], effect: { rev: -0.06, stamina: 5 } },
     ],
@@ -406,7 +406,7 @@ export const CARDS: Card[] = [
     ids: ["online.first_sale.avg_months"],
     situation: "며칠째 조회수만 쌓이고 결제는 없습니다. 상세 페이지를 다시 만들어야 할지 고민입니다.",
     choices: [
-      { label: "사진과 문구를 다시 만든다", chips: ["시간 ▲", "전환 ▲(불확실)"], effect: { rev: 0.04, stamina: -8 } },
+      { label: "사진과 문구를 다시 만든다", chips: ["수고 ▲", "전환 ▲(불확실)"], effect: { rev: 0.04, stamina: -8 } },
       { label: "가격을 낮춰 본다", chips: ["매출 ▲", "마진 ▼"], effect: { rev: 0.05, cash: -50 * 만 } },
       { label: "한 달을 더 기다려 본다", chips: ["변화 없음"], effect: {} },
     ],
@@ -434,7 +434,7 @@ export const CARDS: Card[] = [
     situation: "검색 결과에서 내 상품 바로 위에 비슷한 상품이 더 싸게 올라와 있습니다.",
     choices: [
       { label: "가격을 맞춘다", chips: ["매출 ▲", "마진 ▼▼"], effect: { rev: 0.03, cash: -110 * 만 } },
-      { label: "차별점을 만들어 가격을 지킨다", chips: ["시간 ▲", "마진 유지"], effect: { rev: 0.01, stamina: -8 } },
+      { label: "차별점을 만들어 가격을 지킨다", chips: ["수고 ▲", "마진 유지"], effect: { rev: 0.01, stamina: -8 } },
       { label: "다른 상품으로 갈아탄다", chips: ["재고 부담 ▲", "새 시작"], effect: { rev: -0.02, cash: -90 * 만 } },
     ],
   },
@@ -473,8 +473,8 @@ export const CARDS: Card[] = [
     ids: ["online.market.mobile_share"],
     situation: "손님 대부분이 휴대폰 화면으로 봅니다. 긴 이미지에 작은 글씨가 읽기 불편하다는 문의가 왔어요.",
     choices: [
-      { label: "상세 페이지를 모바일에 맞게 다시 만든다", chips: ["시간 ▲", "전환 ▲"], effect: { rev: 0.05, stamina: -8 } },
-      { label: "핵심 문구만 크게 고친다", chips: ["시간 조금", "전환 조금 ▲"], effect: { rev: 0.02, stamina: -3 } },
+      { label: "상세 페이지를 모바일에 맞게 다시 만든다", chips: ["수고 ▲", "전환 ▲"], effect: { rev: 0.05, stamina: -8 } },
+      { label: "핵심 문구만 크게 고친다", chips: ["수고 조금 ▲", "전환 조금 ▲"], effect: { rev: 0.02, stamina: -3 } },
       { label: "그대로 둔다", chips: ["변화 없음"], effect: {} },
     ],
   },
@@ -489,7 +489,7 @@ export const CARDS: Card[] = [
     situation: "다운로드는 조금씩 늘지만 결제 알림은 조용합니다. 가격 모델이 맞는지 의심이 들기 시작합니다.",
     choices: [
       { label: "무료 기능을 줄이고 유료 구간을 앞당긴다", chips: ["전환 ▲(불확실)", "이용자 ▼"], effect: { rev: 0.04 } },
-      { label: "사용자 인터뷰를 5명 해 본다", chips: ["시간 ▲", "방향 ▲"], effect: { rev: 0.03, stamina: -6 } },
+      { label: "사용자 인터뷰를 5명 해 본다", chips: ["수고 ▲", "방향 ▲"], effect: { rev: 0.03, stamina: -6 } },
       { label: "광고를 붙인다", chips: ["매출 조금 ▲", "경험 ▼"], effect: { rev: 0.02 } },
     ],
   },
@@ -515,8 +515,8 @@ export const CARDS: Card[] = [
     ids: ["ai.app.breakeven.avg_months"],
     situation: "생활비는 계속 나가는데 서비스는 아직 돈이 되지 않습니다. 부업을 시작하면 시간이 줄어요.",
     choices: [
-      { label: "외주 개발 일을 받는다", chips: ["통장 ▲", "앱 시간 ▼"], effect: { rev: -0.03, cash: 200 * 만, stamina: -8 } },
-      { label: "생활비를 줄이고 계속 만든다", chips: ["통장 ▼", "집중 ▲"], effect: { cash: 60 * 만, stamina: -4 } },
+      { label: "외주 개발 일을 받는다", chips: ["통장 ▲", "개발 시간 ▼"], effect: { rev: -0.03, cash: 200 * 만, stamina: -8 } },
+      { label: "생활비를 줄이고 계속 만든다", chips: ["통장 ▲(조금)", "체력 ▼(조금)"], effect: { cash: 60 * 만, stamina: -4 } },
       { label: "지금처럼 간다", chips: ["변화 없음"], effect: {} },
     ],
   },
@@ -543,7 +543,7 @@ export const CARDS: Card[] = [
     situation: "열심히 만든 기능을 아무도 안 씁니다. 방향을 틀지, 더 밀어붙일지 정해야 합니다.",
     note: "(기사 인용) 한 분석 보고서의 수치입니다.",
     choices: [
-      { label: "방향을 틀어 다른 문제를 푼다", chips: ["시간 ▼▼", "가능성 ▲"], effect: { rev: -0.05, stamina: -10 } },
+      { label: "방향을 틀어 다른 문제를 푼다", chips: ["쌓은 시간 ▼▼", "가능성 ▲"], effect: { rev: -0.05, stamina: -10 } },
       { label: "홍보에 더 쓴다", chips: ["통장 ▼", "이용자 ▲(불확실)"], effect: { rev: 0.03, cash: -100 * 만 } },
       { label: "기능을 줄이고 한 가지만 다듬는다", chips: ["비용 ▼", "품질 ▲"], effect: { rev: 0.02 } },
     ],

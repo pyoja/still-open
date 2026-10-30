@@ -45,3 +45,16 @@ describe("한 판 진행", () => {
     for (const p of PATHS) for (let s = 0; s < 4; s++) expect(shopName(s, p)).not.toMatch(/스타벅스|네이버|배민|토스/);
   });
 });
+
+describe("길 뽑기", () => {
+  it("같은 씨앗이면 같은 길이고, 여러 씨앗에서 네 길이 고르게 나온다", async () => {
+    const { pickPath } = await import("./play");
+    const count: Record<string, number> = {};
+    for (let s = 1; s <= 4000; s++) {
+      const p = pickPath(s);
+      expect(pickPath(s)).toBe(p);
+      count[p] = (count[p] ?? 0) + 1;
+    }
+    for (const p of PATHS) expect(count[p]).toBeGreaterThan(850);
+  });
+});

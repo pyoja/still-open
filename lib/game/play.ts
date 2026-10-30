@@ -1,7 +1,8 @@
 // 화면이 쓰는 한 판의 진행. 엔진은 20년을 한 번에 굴리므로, 고른 선택을 모아 다시 굴려 현재 상태를 만든다.
 import { CARDS_BY_ID } from "../cards/cards";
 import { simulateLife, type LifeResult } from "../engine/simulate";
-import type { Path } from "../engine/params";
+import { PATHS, type Path } from "../engine/params";
+import { createRng } from "../engine/rng";
 
 export interface PlayOptions {
   waitYears: number;
@@ -48,4 +49,9 @@ const NAMES: Record<Path, string[]> = {
 };
 export function shopName(seed: number, path: Path): string {
   return NAMES[path][seed % NAMES[path].length];
+}
+
+/** 길은 고르는 게 아니라 뽑힌다(같은 씨앗이면 같은 길). 네 길의 확률은 같다. */
+export function pickPath(seed: number): Path {
+  return createRng(seed).fork("path").pickWeighted(PATHS, [1, 1, 1, 1]);
 }

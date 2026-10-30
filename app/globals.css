@@ -6,6 +6,10 @@
   --ink: #1a1f26;
   --ink-2: #5b6470;
   --sheet: #ffffff;
+  --sheet-2: #f6f8fa;
+  --rule: #d3d9e0;
+  --warn: #a86a0c;
+  --neon: #ffd36b;
   --office: #24406b;
   --sign: #f2b630;
   --seal: #c2362b;
@@ -18,8 +22,14 @@
     --paper: #111418;
     --ink: #e6e9ee;
     --ink-2: #a2aab5;
-    --sheet: #1a1f26;
-    --office: #7da2d8;
+    --sheet: #181c22;
+    --sheet-2: #1e232a;
+    --rule: #2c333c;
+    --office: #8fb0e0;
+    --sign: #f5c451;
+    --seal: #ee6a5c;
+    --open: #43c08a;
+    --warn: #e0a23c;
   }
 }
 
@@ -28,12 +38,17 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-sheet: var(--sheet);
+  --color-sheet-2: var(--sheet-2);
+  --color-rule: var(--rule);
+  --color-warn: var(--warn);
+  --color-neon: var(--neon);
   --color-office: var(--office);
   --color-sign: var(--sign);
   --color-seal: var(--seal);
   --color-open: var(--open);
   --color-night: var(--night);
   --font-sign: var(--font-sign), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
 body {
@@ -42,4 +57,51 @@ body {
   font-family:
     "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Malgun Gothic", system-ui, sans-serif;
+}
+
+/* 간판 버튼: 노랑 바탕, 짙은 테두리, 단단한 그림자(누르면 눌림) — DESIGN.md 5절 */
+.sign-btn {
+  display: block;
+  width: 100%;
+  background: var(--sign);
+  color: #1a1f26;
+  border: 2px solid #1a1f26;
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 3px 3px 0 #1a1f26;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.sign-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1a1f26;
+}
+.sign-btn:disabled {
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 2px solid var(--office);
+  outline-offset: 2px;
+}
+
+/* 뽑기 칸이 하나씩 나타난다. 움직임 줄이기면 바로 보인다 */
+.reveal {
+  opacity: 0;
+  animation: reveal 0.45s ease-out forwards;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.stamp-in {
+  animation: stamp 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes stamp {
+  from { opacity: 0; transform: scale(2.2) rotate(-20deg); }
+  to { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; animation: none; }
+  .stamp-in { animation: none; transform: rotate(-10deg); }
 }
