@@ -8,7 +8,7 @@ import { choice, story } from "./content/define";
 
 const ctx: SCtx = {
   age: 3, sex: "female", status: "baby", marital: "single", children: 0, owner: false, sido: "경기", region: "경기 화성시", area: "metro", quintile: 3,
-  family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(),
+  family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(), job: null, shop: null, kidAge: null, mYears: 0,
 };
 
 describe("콘텐츠 검사기", () => {

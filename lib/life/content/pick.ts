@@ -97,6 +97,12 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
     if (w.memAgo && (c.age - at < w.memAgo[0] || c.age - at > w.memAgo[1])) return false;
   }
   if (w.noMem !== undefined && c.mem.has(w.noMem)) return false;
+  if (w.industry && !(c.job && w.industry.some((k) => c.job!.industry.includes(k)))) return false;
+  if (w.size && !(c.job && w.size.includes(c.job.size))) return false;
+  if (w.jobType && !(c.job && w.jobType.includes(c.job.type))) return false;
+  if (w.shop && !(c.shop && w.shop.includes(c.shop))) return false;
+  if (w.kid && !(c.kidAge !== null && c.kidAge >= w.kid[0] && c.kidAge <= w.kid[1])) return false;
+  if (w.mYears && (c.mYears < w.mYears[0] || c.mYears > w.mYears[1])) return false;
   return true;
 }
 

@@ -40,6 +40,14 @@ export interface SCtx {
   name: string;
   /** 선택·사건이 남긴 기억 태그 → 남긴 나이 */
   mem: ReadonlyMap<string, number>;
+  /** 첫 직장(통지서)의 업종·규모·고용형태. 아직 직장이 없으면 null */
+  job: { industry: string; size: string; type: string } | null;
+  /** 지금 운영 중인 가게의 종류(cafe·chicken·online·ai). 가게가 없으면 null */
+  shop: string | null;
+  /** 막내 자녀의 나이(자녀가 없으면 null) */
+  kidAge: number | null;
+  /** 지금 결혼 생활 몇 해째인가(결혼 중이 아니면 0) */
+  mYears: number;
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
@@ -64,6 +72,18 @@ export interface Cond {
   mem?: string;
   noMem?: string;
   memAgo?: [number, number];
+  /** 업종 이름에 이 글자 중 하나가 들어 있다(예: "제조", "정보통신", "숙박", "보건", "교육", "금융", "건설", "도매", "공공") */
+  industry?: string[];
+  /** 일터 규모("5인 미만" · "5~49인" · "50~299인" · "300인 이상") */
+  size?: string[];
+  /** 고용 형태("상용" · "임시·일용") */
+  jobType?: string[];
+  /** 운영 중인 가게 종류 */
+  shop?: string[];
+  /** 막내 자녀 나이 범위(포함). 자녀가 없으면 맞지 않는다 */
+  kid?: [number, number];
+  /** 결혼 생활 햇수 범위(포함) */
+  mYears?: [number, number];
 }
 
 export interface NoteDef { id: string; text: () => string }

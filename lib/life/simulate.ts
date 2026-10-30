@@ -228,6 +228,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let marital: Marital = "single";
   let spouseAge = 0;
   let marriedAt = 0;
+  let lastBirthAge = 0;
   let children = 0;
   let studyLeft = college ? 4 : 0;
   let milLeft = serve ? 2 : 0;
@@ -413,6 +414,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (rm.chance(Math.min(0.9, h)) && (yield* ask("child", age, true))) {
           children++;
           births.push({ motherAge: wifeAge, order: children });
+          lastBirthAge = age;
           events.push(`${children}째 출생`);
           if (status === "job" || status === "selfemp") {
             if (rw.chance(sex === "female" ? PARENTAL_MOTHER : PARENTAL_FATHER)) leave = 1;
@@ -456,7 +458,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
-    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem };
+    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       st = applyFx(st, l.fx ?? {});
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v });
