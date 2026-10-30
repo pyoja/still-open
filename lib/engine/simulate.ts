@@ -141,6 +141,9 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
   return { seed, path, start, openedAge: start.age, startupCost: cost, years, closedYear, cause, netWorthAtEnd, ending: endingName(closedYear, cause, netWorthAtEnd), aftermath };
 }
 
+/** 지금 나올 수 있는 결말 전부(도감용). endingName의 반환값과 같아야 한다 */
+export const ENDING_NAMES = ["20년을 채운 가게", "10년 넘게 버틴 가게", "건강 때문에 멈춘 가게", "조용히 내린 셔터", "빚이 남은 셔터"] as const;
+
 /** 첫 버전에서 가능한 결말(나머지 — 2호점·권리금 매각·월천·앱 매각 — 은 M3 선택지와 함께). */
 export function endingName(closedYear: number | null, cause: Cause, netWorth: number): string {
   if (closedYear === null) return "20년을 채운 가게";

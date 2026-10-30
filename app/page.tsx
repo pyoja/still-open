@@ -1,5 +1,84 @@
-import { Game } from "@/components/Game";
+import Link from "next/link";
+import { AlleyCanvas } from "@/components/landing/AlleyCanvas";
+import { CodexSummary, DailyCard, Memorial } from "@/components/landing/Collection";
+import { Info } from "@/components/landing/Info";
+import { LiveCounters } from "@/components/landing/LiveCounters";
+import { StartBar } from "@/components/landing/StartBar";
+import { CARDS } from "@/lib/cards/cards";
+import { dist } from "@/lib/engine/data";
+import { PATHS, PATH_NAME } from "@/lib/engine/params";
+import { gradeCounts } from "@/lib/landing/info";
+
+const PATH_NOTE: Record<(typeof PATHS)[number], string> = {
+  cafe: "한 잔씩 내리며 오래 서 있는 일",
+  chicken: "밤마다 불이 켜지는 가게",
+  online: "집에서 시작하는 작은 가게",
+  ai: "혼자 만들어 세상에 내놓는 일",
+};
 
 export default function Home() {
-  return <Game />;
+  const total = gradeCounts().total;
+  return (
+    <>
+      <header className="border-b border-rule">
+        <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3 text-sm" aria-label="사이트 메뉴">
+          <Link href="/" className="font-sign text-lg">아직 영업 중</Link>
+          <span className="flex gap-5 font-bold">
+            <Link href="/codex" className="hover:underline">도감·추모관</Link>
+            <Link href="/sources" className="hover:underline">출처</Link>
+          </span>
+        </nav>
+      </header>
+
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-32 pt-8">
+        <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
+          <div className="flex flex-col gap-6">
+            <p className="font-mono text-xs text-ink-2">v0.1 베타 · 무료 · 통계 {total}개 · 출처 공개 · 만 15세 이상</p>
+            <h1>
+              <span className="inline-block rounded-md border-[3px] border-[#1a1f26] bg-sign px-5 py-2 font-sign text-6xl leading-none text-[#1a1f26] shadow-[5px_5px_0_#1a1f26] sm:text-7xl">
+                아직 영업 <span className="text-seal">중</span>
+              </span>
+            </h1>
+            <p className="max-w-[34rem] text-lg leading-relaxed">
+              지금 이 순간에도 가게는 1분에 한 곳꼴로 문을 열고, 또 한 곳이 문을 닫습니다. 그중 한 곳의 사장님이 되어 문을 닫거나 버티는 날까지를 10분 안에 살아 봅니다. 어떤 가게를 열게 될지, 누가 될지는 고를 수 없습니다.
+            </p>
+            <LiveCounters />
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="mb-2 text-sm font-bold">골목의 하루</h2>
+              <AlleyCanvas />
+              <p className="mt-2 text-xs leading-relaxed text-ink-2">
+                사람이 걷고 가게가 열고 닫는 모습은 통계의 <b>비율</b>(문 연 곳 : 닫은 곳 = 1407 : 1250)을 따른 연출이고, 속도는 실제보다 훨씬 빠릅니다. 접속한 시각이 밤이면 밤 장면이 나옵니다.
+              </p>
+            </div>
+            <section className="rounded-md border border-rule bg-sheet p-4" aria-label="어떤 가게를 받게 될까요">
+              <h2 className="text-sm font-bold">어떤 가게를 받게 될까요?</h2>
+              <p className="text-xs text-ink-2">네 길이 똑같은 확률로 뽑힙니다.</p>
+              <ul className="mt-3 flex flex-col gap-2.5">
+                {PATHS.map((p) => (
+                  <li key={p}>
+                    <p className="flex items-baseline justify-between text-sm"><b>{PATH_NAME[p]}</b><span className="font-mono text-xs font-bold">25%</span></p>
+                    <span className="mt-0.5 block h-2.5 overflow-hidden rounded-full bg-rule"><span className="block h-full bg-office" style={{ width: "25%" }} /></span>
+                    <p className="mt-0.5 text-xs text-ink-2">{PATH_NOTE[p]}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-12">
+          <Memorial totalStats={total} />
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <CodexSummary totalStats={total} totalCards={CARDS.length} totalRegions={dist("start.region.dist").length} />
+            <DailyCard />
+          </div>
+          <Info />
+        </div>
+      </main>
+      <StartBar />
+    </>
+  );
 }

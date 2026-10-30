@@ -105,3 +105,14 @@ body {
   .reveal { opacity: 1; animation: none; }
   .stamp-in { animation: none; transform: rotate(-10deg); }
 }
+
+/* 랜딩: 숫자가 굴러 올라가고, "방금" 점이 숨 쉬고, 촛불이 깜빡인다. 움직임 줄이기면 모두 멈춘다 */
+.roll { display: inline-block; animation: roll 0.5s ease-out; }
+@keyframes roll { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.candle { display: inline-block; animation: candle 1.4s steps(2, end) infinite; }
+@keyframes candle { 50% { transform: translateY(-1px) scale(1.06); filter: brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .roll, .pulse, .candle { animation: none; }
+}

@@ -1,36 +1,71 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { dailySeed, dateKST } from "@/lib/game/daily";
+import { pickPath, runLife, type Choices, type PlayOptions } from "@/lib/game/play";
+import { addRun, clearGame, loadGame, makeRecord, saveGame } from "@/lib/records/store";
 import type { Path } from "@/lib/engine/params";
 import type { LifeResult } from "@/lib/engine/simulate";
-import { pickPath, runLife, type Choices, type PlayOptions } from "@/lib/game/play";
 import { Ending, Result } from "./EndScreens";
+import { notifyChange } from "./landing/hooks";
 import { Play } from "./PlayScreen";
-import { Draw, Intro, License } from "./StartScreens";
+import { Draw, License } from "./StartScreens";
 
-type Screen = "intro" | "draw" | "license" | "play" | "ending" | "result";
+type Screen = "draw" | "license" | "play" | "ending" | "result";
+export type GameMode = "new" | "daily" | "resume";
 
-export function Game() {
-  const [screen, setScreen] = useState<Screen>("intro");
-  const [seed, setSeed] = useState(1);
-  const [waitYears, setWaitYears] = useState(0);
-  const [sideJob, setSideJob] = useState(false);
-  const [choices, setChoices] = useState<Choices>({});
-  const [year, setYear] = useState(1);
-  const [phase, setPhase] = useState<"card" | "result">("card");
+function initial(mode: GameMode) {
+  if (mode === "resume") {
+    const g = loadGame(localStorage);
+    if (g) return { ...g, screen: "play" as Screen };
+  }
+  const daily = mode === "daily" ? dateKST(Date.now()) : undefined;
+  return {
+    seed: daily ? dailySeed(daily) : 1 + Math.floor(Math.random() * 2 ** 30), // 길도 이 씨앗으로 뽑힌다
+    waitYears: 0,
+    sideJob: false,
+    choices: {} as Choices,
+    year: 1,
+    phase: "card" as const,
+    daily,
+    screen: "draw" as Screen,
+  };
+}
+
+/** 랜딩에서 들어와 한 판을 한다. 브라우저에서만 그려지므로(저장된 판을 읽는다) 서버 렌더와 어긋날 일이 없다. */
+export function Game({ mode }: { mode: GameMode }) {
+  const router = useRouter();
+  const [init] = useState(() => initial(mode));
+  const { seed, daily } = init;
+  const [screen, setScreen] = useState<Screen>(init.screen);
+  const [waitYears, setWaitYears] = useState(init.waitYears);
+  const [sideJob, setSideJob] = useState(init.sideJob);
+  const [choices, setChoices] = useState<Choices>(init.choices);
+  const [year, setYear] = useState(init.year);
+  const [phase, setPhase] = useState<"card" | "result">(init.phase);
 
   const path: Path = useMemo(() => pickPath(seed), [seed]);
   const opts: PlayOptions = useMemo(() => ({ waitYears, sideJob }), [waitYears, sideJob]);
   const life = useMemo(() => runLife(seed, path, opts, choices), [seed, path, opts, choices]);
 
-  const start = () => {
-    setSeed(1 + Math.floor(Math.random() * 2 ** 30)); // 길도 이 씨앗으로 뽑힌다
-    setWaitYears(0);
-    setSideJob(false);
-    setChoices({});
-    setYear(1);
-    setScreen("draw");
-  };
+  // 하던 판 저장(이어서 하기)
+  useEffect(() => {
+    if (screen !== "play") return;
+    saveGame(localStorage, { seed, waitYears, sideJob, choices, year, phase, ...(daily ? { daily } : {}) });
+    notifyChange();
+  }, [screen, seed, waitYears, sideJob, choices, year, phase, daily]);
+
+  // 결말에 닿으면 기록에 남기고 하던 판을 지운다
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (screen !== "ending" || recorded.current) return;
+    recorded.current = true;
+    addRun(localStorage, makeRecord(life, seed, new Date().toISOString(), daily));
+    clearGame(localStorage);
+    notifyChange();
+  }, [screen, life, seed, daily]);
+
   const enterYear = (y: number, l: LifeResult) => {
     setYear(y);
     setPhase(l.years[y - 1]?.card ? "card" : "result");
@@ -38,8 +73,7 @@ export function Game() {
 
   return (
     <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-4 px-4 py-6">
-      {screen === "intro" && <Intro onStart={start} />}
-      {screen === "draw" && <Draw life={life} path={path} waitYears={waitYears} setWaitYears={setWaitYears} sideJob={sideJob} setSideJob={setSideJob} onNext={() => setScreen("license")} />}
+      {screen === "draw" && <Draw life={life} path={path} waitYears={waitYears} setWaitYears={setWaitYears} sideJob={sideJob} setSideJob={setSideJob} onNext={() => setScreen("license")} daily={daily} />}
       {screen === "license" && (
         <License
           life={life}
@@ -71,7 +105,7 @@ export function Game() {
         />
       )}
       {screen === "ending" && <Ending life={life} path={path} onNext={() => setScreen("result")} />}
-      {screen === "result" && <Result life={life} path={path} seed={seed} opts={opts} onAgain={() => setScreen("intro")} />}
+      {screen === "result" && <Result life={life} path={path} seed={seed} opts={opts} onAgain={() => router.push("/")} />}
       <p className="mt-auto pt-4 text-center text-xs text-ink-2">게임이며 창업·투자 조언이 아닙니다.</p>
     </main>
   );

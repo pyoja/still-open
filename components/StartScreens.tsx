@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { num, share } from "@/lib/engine/data";
-import { PATHS, PATH_NAME, TARGET_3Y, type Path } from "@/lib/engine/params";
+import { share } from "@/lib/engine/data";
+import { PATH_NAME, type Path } from "@/lib/engine/params";
 import type { LifeResult } from "@/lib/engine/simulate";
 import { formatWon } from "@/lib/game/format";
 import { shopName } from "@/lib/game/play";
@@ -16,57 +16,6 @@ const PATH_INTRO: Record<Path, string> = {
   ai: "혼자 만들어 세상에 내놓는 일",
 };
 
-const perDay = (annual: number) => Math.round(annual / 365).toLocaleString("ko-KR");
-
-export function Intro({ onStart }: { onStart: () => void }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <header className="pt-8 text-center">
-        <div className="mx-auto inline-block rounded-md border-[3px] border-[#1a1f26] bg-sign px-6 py-3 shadow-[4px_4px_0_#1a1f26]">
-          <h1 className="font-sign text-5xl leading-none text-[#1a1f26]">아직 영업 중</h1>
-        </div>
-        <p className="mt-4 text-ink-2">실제 통계로 굴리는 가게 하나의 일생</p>
-      </header>
-
-      <p className="text-center text-sm leading-relaxed">
-        어느 날 사장님이 된 평범한 사람의 이야기입니다. 어떤 가게를 열게 될지, 어떤 사람일지는 <b>통계의 비율대로 뽑힙니다.</b> 10분 안에, 가게가 문을 닫거나 버티는 날까지를 살아 봅니다.
-      </p>
-
-      <section className="grid grid-cols-2 gap-3 text-center" aria-label="하루에 문을 열고 닫는 가게">
-        <div className="rounded-md border border-rule bg-sheet px-2 py-3">
-          <p className="text-xs text-ink-2">하루에 새로 문을 여는 곳</p>
-          <p className="font-mono text-2xl font-bold tabular-nums text-open">{perDay(num("survival.openings.annual"))}</p>
-        </div>
-        <div className="rounded-md border border-rule bg-sheet px-2 py-3">
-          <p className="text-xs text-ink-2">하루에 문을 닫는 곳</p>
-          <p className="font-mono text-2xl font-bold tabular-nums text-seal">{perDay(num("survival.closures.annual"))}</p>
-        </div>
-        <p className="col-span-2 -mt-1 text-[11px] leading-snug text-ink-2">
-          연간 합계를 365로 나눈 환산값 · 100대 생활밀접업종 기준 · <Cite id="survival.openings.annual" />
-        </p>
-      </section>
-
-      <SignButton onClick={onStart}>창업하기</SignButton>
-
-      <section className="rounded-md border border-rule bg-sheet p-4" aria-label="업종별 3년 생존율">
-        <h2 className="mb-3 text-sm font-bold">문을 열고 3년을 버틴 가게는</h2>
-        <ul className="flex flex-col gap-2">
-          {PATHS.map((p) => (
-            <li key={p} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-2 text-sm">
-              <span>{PATH_NAME[p]}</span>
-              <span className="h-3 overflow-hidden rounded-full bg-rule">
-                <span className="block h-full bg-open" style={{ width: `${TARGET_3Y[p].value}%` }} />
-              </span>
-              <span className="text-right font-mono text-xs font-bold tabular-nums">{TARGET_3Y[p].value}%</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-[11px] text-ink-2">국세청·통계청 생존율 · 기준 연도는 결과 화면과 출처 페이지에서 확인할 수 있습니다.</p>
-      </section>
-    </div>
-  );
-}
-
 /** 뽑기: 칸이 하나씩 열린다. 움직임 줄이기면 바로 보인다. */
 export function Draw(p: {
   life: LifeResult;
@@ -76,6 +25,7 @@ export function Draw(p: {
   sideJob: boolean;
   setSideJob: (v: boolean) => void;
   onNext: () => void;
+  daily?: string;
 }) {
   const s = p.life.start;
   const rows: { k: string; v: string; pct?: number; id?: string }[] = [
@@ -96,7 +46,7 @@ export function Draw(p: {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="reveal text-center text-sm text-ink-2">당신은 오늘, 이 가게의 사장님이 됩니다.</p>
+      <p className="reveal text-center text-sm text-ink-2">{p.daily ? `오늘의 공채 · ${p.daily} — 오늘은 누구나 이 가게입니다` : "당신은 오늘, 이 가게의 사장님이 됩니다."}</p>
       <div className="reveal" style={{ animationDelay: "300ms" }}>
         <PixelScene path={p.path} state={{ night: p.path === "ai", crowd: 1, shutter: 0, lit: true }} className="rounded-md border border-rule" />
         <h2 className="mt-3 text-center font-sign text-4xl">{PATH_NAME[p.path]}</h2>

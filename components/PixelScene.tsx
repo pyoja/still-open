@@ -5,7 +5,7 @@ import { describeScene } from "@/lib/art/describe";
 import { GLOW_COLOR, type Painter } from "@/lib/art/painter";
 import { drawScene, SCENE_H, SCENE_W, type ArtPath, type SceneState } from "@/lib/art/scenes";
 
-class CanvasPainter implements Painter {
+export class CanvasPainter implements Painter {
   readonly width = SCENE_W;
   readonly height = SCENE_H;
   constructor(private ctx: CanvasRenderingContext2D) {}
