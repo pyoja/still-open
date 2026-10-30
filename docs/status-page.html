@@ -134,6 +134,23 @@ p{margin:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 .blink{animation:blink 2.4s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+.scene-box{display:flex;flex-direction:column;gap:10px}
+#scene{width:100%;max-width:640px;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid var(--ink);border-radius:4px;display:block;background:#0D0F13;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center}
+.ctrl>div{display:flex;align-items:center;gap:4px}
+.ctrl b{font-size:.85rem;margin-right:2px}
+.ctrl button{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:5px;padding:3px 10px}
+.ctrl button[aria-pressed="true"]{background:var(--sign);color:var(--sign-ink)}
+.ctrl button:focus-visible{outline:3px solid var(--open);outline-offset:2px}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mini-grid figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.mini-grid canvas{width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid var(--ink);border-radius:3px;display:block}
+.mini-grid figcaption{font-size:.8rem;text-align:center;color:var(--muted)}
+.pbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prompt{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);font-size:.78rem;line-height:1.55;background:var(--soft);border-radius:6px;padding:8px 10px;user-select:all}
+.copy{font:inherit;font-size:.8rem;cursor:pointer;border:2px solid var(--ink);background:var(--sign);color:var(--sign-ink);border-radius:5px;padding:2px 10px}
+.copy:focus-visible{outline:3px solid var(--open);outline-offset:2px}
 </style>
 
 <div class="wrap">
@@ -162,56 +179,146 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-decide" aria-controls="decide" class="new"><span class="emo">🧭</span><span class="lab">결정할 것</span><span class="num">01</span></button>
-    <button role="tab" id="tab-progress" aria-controls="progress"><span class="emo">🗺️</span><span class="lab">지금 어디까지 왔어?</span><span class="num">02</span></button>
-    <button role="tab" id="tab-m1" aria-controls="m1"><span class="emo">🔎</span><span class="lab">M1 숫자 찾기 계획</span><span class="num">03</span></button>
+    <button role="tab" id="tab-art" aria-controls="art" class="new"><span class="emo">🖼️</span><span class="lab">그림은 이렇게 만들어요</span><span class="num">01</span></button>
+    <button role="tab" id="tab-decide" aria-controls="decide"><span class="emo">🧭</span><span class="lab">결정할 것</span><span class="num">02</span></button>
+    <button role="tab" id="tab-progress" aria-controls="progress"><span class="emo">🗺️</span><span class="lab">지금 어디까지 왔어?</span><span class="num">03</span></button>
+    <button role="tab" id="tab-m1" aria-controls="m1"><span class="emo">🔎</span><span class="lab">M1 숫자 찾기 계획</span><span class="num">04</span></button>
   </nav>
 
   <!-- 02 -->
-<section class="sheet" id="decide" role="tabpanel" aria-labelledby="tab-decide">
-    <div class="sheet-head"><h2>🧭 결정할 것</h2><span class="stamp">01 / 03</span></div>
-    <div class="kid"><span class="e">🗳️</span><p><b>M2(계산기)가 끝났어요! 이제 M3(화면 만들기)로 가려면 아래 4가지가 필요해요.</b> 하나는 꼭 답해 주셔야 시작하고(돈이 들 수 있어서), 나머지는 추천대로 가도 돼요.</p></div>
-    <div class="opt pick" style="gap:6px"><h3>⚡ 가장 빠른 답: "그림은 최대 ○장 ○만 원, 나머지는 추천대로"</h3><p>예: "그림은 3장 시안만 먼저, 나머지는 추천대로"</p></div>
+<section class="sheet" id="art" role="tabpanel" aria-labelledby="tab-art">
+    <div class="sheet-head"><h2>🖼️ 그림은 이렇게 만들어요</h2><span class="stamp">01 / 04</span></div>
+    <div class="kid"><span class="e">🧱</span><p><b>레고 블록으로 가게를 짓는 것과 같아요.</b> 사진을 한 장씩 새로 찍는 대신, 작은 네모(점)로 가게·간판·손님 블록을 만들어 두고 <b>"손님 많이, 셔터 내려, 밤으로"</b> 하면 그 자리에서 다시 짓는 방식이에요. 같은 블록이라 그림 느낌이 늘 같아요. 그리고 <b>분위기를 잡는 그림은 Gemini에게 맡기면</b> 둘이 서로 부족한 곳을 채워 줘요.</p></div>
 
-    <h3>M3 시작 전 (4가지)</h3>
-    <div class="opt">
-      <span class="tag t-high">꼭 답해 주세요 · 돈이 들 수 있어요</span><h3>1. 그림 만드는 AI의 수량과 금액</h3>
-      <p class="muted">가게 앞 장면, 밤 골목 엔딩, 공유 카드 바탕 등 <b>약 12장</b>을 이미지 생성 AI로 만들기로 했어요. 쓰려는 서비스와 요금이 다를 수 있어서, <b>허락해 주시는 수량과 금액</b>이 있어야 시작해요.</p>
-      <div class="pc"><div><b>(가) 3장 시안 먼저</b><br>느낌을 보고 마음에 들면 나머지를 만들어요. 돈을 가장 적게 써요.</div><div><b>(나) 12장 한 번에</b><br>빠르지만 마음에 안 들면 다시 만드는 비용이 커요.</div></div>
-      <p class="rec"><b>추천:</b> (가). 허락해 주실 <b>최대 금액</b>(예: ○만 원)을 정해 주세요. 정하신 금액을 넘기 전에는 꼭 다시 여쭤볼게요.</p>
-    </div>
-    <div class="opt">
-      <span class="tag t-mid">추천대로 OK</span><h3>2. 사건 카드 약 40장, 어떻게 검토하실래요?</h3>
-      <p class="muted">카드는 "상황 2~3문장 + 통계 한 줄 + 선택지 2~4개"예요. 폐업·빚을 다루니 말투가 중요해요.</p>
-      <div class="pc"><div><b>(가) 샘플 5장 먼저</b><br>말투와 통계 띠를 보시고 고친 뒤 나머지를 써요.</div><div><b>(나) 40장 다 쓴 뒤 한 번에</b><br>한꺼번에 보시지만, 말투가 안 맞으면 다시 써야 해요.</div></div>
-      <p class="rec"><b>추천:</b> (가)</p>
-    </div>
-    <div class="opt">
-      <span class="tag t-mid">추천대로 OK</span><h3>3. 결말은 5개로 시작해도 될까요?</h3>
-      <p class="muted">지금 엔진이 만드는 결말은 5개예요(20년을 채운 가게 / 10년 넘게 버틴 가게 / 건강 때문에 멈춘 가게 / 조용히 내린 셔터 / 빚이 남은 셔터). 기획의 나머지 5개(2호점·권리금 매각·월천·앱 매각 등)는 <b>"확장하기·가게 넘기기" 선택지</b>가 있어야 만들 수 있어요.</p>
-      <div class="pc"><div><b>(가) 5개로 화면부터</b><br>화면을 먼저 완성하고, 선택지와 나머지 결말은 M3 뒤쪽에 더해요.</div><div><b>(나) 10개를 다 만든 뒤 화면</b><br>결말은 풍부하지만 화면이 늦어져요.</div></div>
-      <p class="rec"><b>추천:</b> (가)</p>
-    </div>
-    <div class="opt">
-      <span class="tag t-mid">추천대로 OK</span><h3>4. 결과 화면의 "이 선택이 없었다면"을 첫 버전에 넣을까요?</h3>
-      <p class="muted">같은 인생에서 가장 크게 영향을 준 선택 하나를 반대로 골랐다면 어땠을지 한 줄로 보여 주는 기능이에요. 엔진이 같은 씨앗값으로 다시 굴려서 계산해요.</p>
-      <div class="pc"><div><b>(가) 첫 버전에 포함</b><br>이 게임의 차별점이에요. 대신 "정확한 예언이 아니라 같은 조건의 한 번 더 굴림"이라고 밝혀요.</div><div><b>(나) 나중에</b><br>화면이 단순해져요.</div></div>
-      <p class="rec"><b>추천:</b> (가)</p>
+    <h3>먼저 답: 돈이 드나요? 클로드가 만들 수 있나요?</h3>
+    <div class="pc">
+      <div><span class="tag t-ok">가능해요 ✔ 추가 요금 없음</span><p><b>픽셀 그림은 제가 코드로 직접 그려요.</b> 아래 그림이 그 증거예요. 외부 그림 AI를 쓰지 않아서 <b>따로 결제할 일이 없어요</b>. 그리고 <b>Gemini는 이미 구독 중이시니</b> 추가 비용 없이 같이 쓸 수 있어요.</p></div>
+      <div><span class="tag t-mid">서로 잘하는 게 달라요</span><p><b>클로드(코드)</b>는 일관된 그림과 상태 변형(손님 수, 셔터, 낮/밤)을 잘해요. <b>Gemini</b>는 분위기 있는 한 장짜리 그림을 잘하지만, 같은 가게를 상태별로 똑같이 그리는 건 약해요.</p></div>
     </div>
 
+    <h3>👇 직접 눌러 보세요 (이게 클로드 시안이에요)</h3>
+    <p class="muted">카페 가게 앞 장면이에요. 버튼으로 상태를 바꾸면 그림이 바로 달라져요. 이 그림은 파일이 아니라 <b>글(코드)로 그린 것</b>이에요.</p>
+    <div class="scene-box">
+      <canvas id="scene" width="160" height="90" role="img" aria-label="카페 가게 앞 픽셀 그림"></canvas>
+      <p id="scene-cap" class="muted" style="margin:6px 0 0;text-align:center"></p>
+      <div class="ctrl" id="ctrl">
+        <div><b>시간</b><button data-k="night" data-v="0">낮</button><button data-k="night" data-v="1">밤</button></div>
+        <div><b>손님</b><button data-k="crowd" data-v="2">많음</button><button data-k="crowd" data-v="1">보통</button><button data-k="crowd" data-v="0">없음</button></div>
+        <div><b>셔터</b><button data-k="shutter" data-v="0">열림</button><button data-k="shutter" data-v="1">반쯤</button><button data-k="shutter" data-v="2">닫힘</button></div>
+        <div><b>간판</b><button data-k="lit" data-v="1">켜짐</button><button data-k="lit" data-v="0">꺼짐</button></div>
+      </div>
+    </div>
+
+    <h3>이 한 장으로 만들 수 있는 장면들</h3>
+    <div class="mini-grid" id="mini-grid"></div>
+    <p class="muted" style="font-size:.85rem">위 6장은 같은 코드에 상태만 바꿔 그린 거예요. 게임에서는 <b>해마다 통장·손님·평판이 바뀔 때</b> 이 그림이 따라 바뀌어요. 맨 오른쪽 "엔딩"은 간판 불이 꺼진 장면이에요.</p>
+
+    <h3>누가 무엇을 만들까요? (추천: 역할 나누기)</h3>
+    <div class="opt pick">
+      <span class="tag t-ok">추천 · C 역할 나누기</span><h3>게임 속 그림은 클로드 코드로, 분위기 그림은 Gemini로</h3>
+      <div class="pc"><div><b>🧱 클로드(코드)</b><br>게임 화면의 가게 장면 4개 길(카페·치킨집·스마트스토어·AI 앱) · 손님 수/셔터/낮밤 상태 변형 · 아이콘·도장 · 엔딩 간판 불 꺼짐 움직임 · 공유 카드 안의 글자와 숫자</div><div><b>🎨 Gemini(사용자 구독)</b><br>① 엔딩 "밤 골목" 일러스트 한 장 ② 공유 카드 배경 한 장 ③ 길 4개의 <b>컨셉 그림</b>(스마트스토어 작업방, AI 앱 책상 같은 것 — 제가 이걸 보고 같은 느낌으로 코드로 옮겨요) ④ 같은 날 창업한 4명의 얼굴 그림</div></div>
+      <p class="rec">왜 이렇게? Gemini 그림은 <b>장마다 화풍이 조금씩 달라지기 쉬워서</b> 게임 화면 전체를 맡기면 들쭉날쭉해지고, 손님·셔터 같은 <b>상태마다 새로 만들어야</b> 해서 장수가 폭증해요. 반대로 <b>한 장짜리 분위기 그림</b>은 Gemini가 훨씬 풍부해요.</p>
+    </div>
+    <div class="opt">
+      <span class="tag t-me">A</span><h3>클로드 코드만</h3>
+      <div class="pc"><div>👍 요금 없음 · 느낌이 늘 같음 · 변형이 공짜 · 파일이 작음</div><div>👎 섬세한 그림·표정은 단순함. 분위기 컷이 밋밋할 수 있음</div></div>
+    </div>
+    <div class="opt">
+      <span class="tag t-me">B</span><h3>Gemini만</h3>
+      <div class="pc"><div>👍 한 장 한 장이 풍부함</div><div>👎 장마다 화풍이 달라지기 쉬움 · 상태 변형을 못 맞춤 · 글자·간판이 깨져 나올 때가 많음 · 점이 깨끗한 "진짜 픽셀"이 아닌 경우가 많음</div></div>
+    </div>
+
+    <h3>🎨 Gemini로 만드는 방법 (순서대로 따라 하세요)</h3>
+    <ol class="road">
+      <li class="step"><span class="dot">1</span><div><h3>참고 이미지 준비</h3><p>제가 만든 시안을 PNG로 저장해 뒀어요. 이 폴더에서 가져가세요:<br><span class="mono">C:\Users\wjdgn\Desktop\mycode\still-open\docs\art\</span><br>• <span class="mono">reference-cafe-day.png</span> (낮 · 기본 그림체) • <span class="mono">reference-cafe-ending-night.png</span> (엔딩 느낌) • <span class="mono">reference-cafe-6-states.png</span> (상태 6장 모음)</p></div></li>
+      <li class="step"><span class="dot">2</span><div><h3>Gemini에서 이미지 만들기</h3><p>Gemini 앱(gemini.google.com)에서 <b>새 대화를 열고</b> 이미지 만들기를 선택해요. <b>참고 이미지를 첨부</b>한 뒤, 아래 <b>"공통 스타일" 글을 먼저 붙여 넣고 그 아래에 "장면 글"</b>을 이어 붙여요. 장면마다 새 대화로 시작하면 그림체가 덜 흔들려요.</p></div></li>
+      <li class="step"><span class="dot">3</span><div><h3>마음에 드는 1~2장 고르기</h3><p>여러 장이 나오면 <b>제일 나은 1~2장만</b> 저장해요(PNG). 마음에 안 들면 "더 단순하게, 점을 크게, 색을 줄여서"처럼 한 줄만 덧붙여 다시 만들어요.</p></div></li>
+      <li class="step"><span class="dot">4</span><div><h3>저에게 보내 주세요</h3><p>이 대화에 <b>이미지 파일을 끌어다 놓고</b> "프롬프트 ①번 결과"처럼 번호만 적어 주세요(또는 <span class="mono">docs/art/gemini/</span> 폴더에 저장하고 파일 이름만 알려 주세요).</p></div></li>
+      <li class="step"><span class="dot">5</span><div><h3>제가 판단하고 쓰임을 정해요</h3><p>아래 <b>평가표</b>로 보고 ① 그대로 쓰기(공유 카드 배경 등) ② 컨셉만 가져가 <b>코드 픽셀로 다시 그리기</b> ③ 다시 만들기 중에서 정해 드려요.</p></div></li>
+    </ol>
+
+    <h3>📋 프롬프트 모음 (복사해서 붙여 넣으세요)</h3>
+    <p class="muted">영어로 써야 그림 AI가 더 잘 알아들어서 영어로 적었어요. 설명은 한글이에요. <b>모든 장면 글 앞에 "공통 스타일"을 먼저 붙여요.</b></p>
+
+    <div class="pbox">
+      <div class="phead"><b>공통 스타일 (항상 맨 앞에)</b><button class="copy" data-target="p0">복사</button></div>
+      <pre id="p0" class="prompt">Pixel art, 16:9 landscape. Chunky square pixels like a 320x180 grid, crisp hard edges, NO anti-aliasing, NO gradients, NO blur, flat shading. Limited palette of about 24 colors: warm beige #E9DCC6, navy #24406B, signboard yellow #F2B630, seal red #C2362B, green #1E8A5A, ink #1A1F26, light sky blue #CFE3F2, night #0D0F13. A small Korean neighborhood street, front view. NO text, NO letters, NO logos, NO real brands. Respectful, calm, slightly nostalgic mood. Match the attached reference image's art style, proportions and level of detail exactly.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>① 엔딩 "밤 골목" (참고: reference-cafe-ending-night.png)</b><button class="copy" data-target="p1">복사</button></div>
+      <pre id="p1" class="prompt">Scene: a row of small shops at night, seen from the street. The main shop's signboard is dark and turned off, its metal shutter is fully down. One street lamp glows warm yellow. A few stars and a thin crescent moon. Quiet and gentle, not scary. No people, no text.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>② 공유 카드 배경 (세로 4:5)</b><button class="copy" data-target="p2">복사</button></div>
+      <pre id="p2" class="prompt">Make it vertical 4:5 instead of 16:9. Scene: a night street with a row of small shops. Only one shop's signboard glows warm yellow, the others are dark. Leave the top third as empty dark sky for text to be placed later. No text.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>③ 스마트스토어 작업방 컨셉</b><button class="copy" data-target="p3">복사</button></div>
+      <pre id="p3" class="prompt">Scene: a small home workspace shown as a cutaway front view. A desk with a laptop and a monitor, a shelf with plain brown parcel boxes, a roll of packing tape, a small window with daylight. Cozy and slightly cluttered. No text, no logos on the boxes.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>④ AI 앱 책상 컨셉</b><button class="copy" data-target="p4">복사</button></div>
+      <pre id="p4" class="prompt">Scene: a small desk at night shown as a cutaway front view. A laptop with an abstract colorful screen (no text), a mug, headphones, a window with distant city lights. Calm and focused mood.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>⑤ 치킨집 컨셉</b><button class="copy" data-target="p5">복사</button></div>
+      <pre id="p5" class="prompt">Scene: a small Korean fried-chicken shop, front view. Red-and-white striped awning, a plain yellow signboard with only a simple chicken drawing (no letters), a delivery scooter parked in front, warmly lit window. No text, no brand.</pre>
+    </div>
+    <div class="pbox">
+      <div class="phead"><b>⑥ 같은 날 창업한 4명 얼굴 (2x2 한 장)</b><button class="copy" data-target="p6">복사</button></div>
+      <pre id="p6" class="prompt">Make a 2x2 sheet of four small pixel-art character busts (each about a 32x32 grid look), ordinary Korean adults in their late 20s to 40s, different hairstyles and plain everyday clothes, friendly neutral expressions, flat colors, plain light background. No text.</pre>
+    </div>
+
+    <h3>🔎 제가 그림을 보는 기준 (평가표)</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🎨</span><div><p><b>색:</b> 정해 둔 팔레트(노랑·남색·빨강·초록 + 밤색) 안에 있나</p></div></li>
+      <li class="item"><span class="e">🔤</span><div><p><b>글자·상표:</b> 깨진 글자나 실제 브랜드가 없나(있으면 쓸 수 없어요)</p></div></li>
+      <li class="item"><span class="e">🔲</span><div><p><b>점의 깨끗함:</b> 점이 네모 격자에 맞고 번지지 않았나(번졌으면 "컨셉만" 쓰고 제가 다시 그려요)</p></div></li>
+      <li class="item"><span class="e">🧩</span><div><p><b>일관성:</b> 참고 그림과 같은 세계로 보이나(건물 높이·사람 크기·선 굵기)</p></div></li>
+      <li class="item"><span class="e">🕊️</span><div><p><b>말투(분위기):</b> 폐업 장면이 우습거나 무섭지 않고 존중하는 느낌인가</p></div></li>
+      <li class="item"><span class="e">📜</span><div><p><b>사용 조건:</b> 지금은 무료·비영리 공개지만, 광고를 붙이는 날(2027-05-17 이후)을 대비해 <b>생성 이미지의 이용 조건을 그때 한 번 확인</b>해요. 어떤 프롬프트로 만들었는지 <span class="mono">docs/art/gemini/</span>에 기록해 둘게요.</p></div></li>
+    </ul>
+
+    <h3>제작 계획 (단계마다 이 링크에서 확인받아요)</h3>
+    <ol class="road">
+      <li class="step now"><span class="dot">1</span><div><h3>시안 확인 <span class="here">지금 여기</span></h3><p>위 카페 장면이 마음에 드는지 알려 주세요. <b>(선택)</b> Gemini로 ①번(엔딩 밤 골목) 한 장만 먼저 만들어 보내 주시면, 두 방식의 그림체가 어울리는지 바로 볼 수 있어요.</p></div></li>
+      <li class="step"><span class="dot">2</span><div><h3>블록 상자 만들기</h3><p>건물·간판·창·문·셔터·손님·소품을 <b>코드 부품</b>으로 정리해요(<span class="mono">lib/art/</span>). 색은 정해 둔 팔레트만 써요.</p></div></li>
+      <li class="step"><span class="dot">3</span><div><h3>길 4개 장면</h3><p>☕ 카페 · 🍗 치킨집 · 🛒 스마트스토어 작업방 · 🤖 AI 앱 책상. Gemini 컨셉 그림이 있으면 그것을 보고 같은 느낌으로 옮겨요.</p></div></li>
+      <li class="step"><span class="dot">4</span><div><h3>상태 변형 연결</h3><p>엔진의 숫자(통장·손님·평판·영업 중/폐업)가 그림에 바로 반영되게 이어요.</p></div></li>
+      <li class="step"><span class="dot">5</span><div><h3>엔딩 밤 골목</h3><p>간판 불이 하나씩 꺼지는 짧은 장면. <b>"움직임 줄이기" 설정이면 꺼진 그림 한 장</b>. Gemini 일러스트를 배경으로 쓸지 코드 그림을 쓸지는 둘을 나란히 보고 정해요.</p></div></li>
+      <li class="step"><span class="dot">6</span><div><h3>공유 카드 (M4)</h3><p>결과 화면을 그림 한 장(PNG)으로 저장. 배경은 Gemini ②번, 글자와 숫자는 코드로 올려요.</p></div></li>
+      <li class="step"><span class="dot">7</span><div><h3>손보기</h3><p>모든 그림에 설명 글(눈이 불편한 분용), 어두운 화면과 밝은 화면에서의 글자 대비 확인.</p></div></li>
+    </ol>
+
+    <h3>M3 시작 전 결정 4가지, 이렇게 정리됐어요</h3>
+    <ul class="list">
+      <li class="item"><span class="e">①</span><div><span class="tag t-ok">정리됨</span><h3>그림: 역할 나누기(게임 그림은 클로드 코드, 분위기 그림은 Gemini). 추가 요금 없음</h3><p>그림 AI 수량·금액 결정은 필요 없어졌어요. 시안만 봐 주세요.</p></div></li>
+      <li class="item"><span class="e">②</span><div><span class="tag t-ok">추천대로 확정</span><h3>사건 카드 40장은 샘플 5장 먼저 보여 드리고 나머지를 써요</h3></div></li>
+      <li class="item"><span class="e">③</span><div><span class="tag t-ok">추천대로 확정</span><h3>결말 5개로 화면부터, 나머지는 선택지(확장·가게 넘기기)와 함께 뒤에</h3></div></li>
+      <li class="item"><span class="e">④</span><div><span class="tag t-ok">추천대로 확정</span><h3>"이 선택이 없었다면"을 첫 버전에 포함 (같은 조건으로 한 번 더 굴린 결과라고 밝힘)</h3></div></li>
+    </ul>
+    <p class="rec"><b>이제 해 주실 것:</b> ① 클로드 시안이 마음에 드나요? ② <b>(선택이지만 추천)</b> Gemini로 프롬프트 ①번 한 장만 만들어 보내 주세요. 두 그림을 나란히 보고 역할 나누기를 확정해요.</p>
+  </section>
+
+
+  <section class="sheet" id="decide" role="tabpanel" aria-labelledby="tab-decide">
+    <div class="sheet-head"><h2>🧭 결정할 것</h2><span class="stamp">02 / 04</span></div>
+    <div class="kid"><span class="e">🗳️</span><p><b>M3 시작 전 결정 4가지 중 3가지는 추천대로 확정됐고, 남은 하나는 "시안이 마음에 드는지"예요.</b> 돈이 드는 결정은 없어졌어요(그림 값 0원).</p></div>
+    <div class="opt pick"><span class="tag t-high">지금 답해 주세요</span><h3>🖼️ 그림 시안과 역할 나누기, 이 방향으로 갈까요?</h3>
+      <p class="muted">첫 번째 버튼 <a href="#art">🖼️ 그림은 이렇게 만들어요</a>의 카페 장면을 눌러 보세요.</p>
+      <div class="pc"><div><b>(가) 좋아, 이 방향으로</b><br>블록 상자 만들기(단계 2)로 넘어가요. (선택) Gemini ①번 한 장을 보내 주시면 두 그림체가 어울리는지 먼저 봐요.</div><div><b>(나) 이런 점 고쳐 줘</b><br>예: 더 밝게 · 간판 크게 · 손님 모양 · 건물 색. 고친 시안을 다시 보여 드려요.</div></div>
+      <p class="rec"><b>(다)</b> 코드 그림이 부족하면 Gemini 비중을 늘려요(구독이라 추가 요금 없음).</p></div>
     <h3>이미 정한 것 (기록)</h3>
     <ul class="list">
-      <li class="item"><span class="e">✔</span><div><h3>M2 시작 전 결정 A1~A6과 B1~B3 — 모두 추천대로</h3><p>"구직 중"은 통계 칸 그대로 / 스마트스토어 매출은 가정하고 "추정" 표기 / 기사 근거(C)는 "기사 인용" 표기 / AI 앱 정답지는 통계청 정보통신업 3년 45.0% / 확률은 통계 그대로 / 출발 나이 25~29세 뽑기 / 폐업 뒤는 한 문장 / 부업은 단순하게.</p></div></li>
-      <li class="item"><span class="e">✔</span><div><h3>그 전에 정한 것</h3><p>시작은 B(길 고르기 + 이력 뽑기 + 창업 계기), 25세 출발 + 여는 날 직접 정하기, 사건 카드 약 40장, 결과 고정 링크는 나중, Vercel 연결 완료, 도메인은 나중.</p></div></li>
+      <li class="item"><span class="e">✔</span><div><h3>M3 전 결정 — 추천대로</h3><p>사건 카드는 샘플 5장 먼저 / 결말 5개로 화면부터(확장·가게 넘기기 선택지와 나머지 결말은 뒤에) / "이 선택이 없었다면" 첫 버전에 포함 / 그림은 역할 나누기(게임 그림은 클로드 코드, 분위기 그림은 Gemini 구독 — 추가 요금 없음).</p></div></li>
+      <li class="item"><span class="e">✔</span><div><h3>M2 전 결정 A1~A6, B1~B3 — 추천대로</h3><p>"구직 중"은 통계 칸 그대로 / 스마트스토어 매출은 가정하고 "추정" 표기 / 기사 근거(C)는 "기사 인용" 표기 / AI 앱 정답지는 통계청 정보통신업 3년 45.0% / 확률은 통계 그대로 / 출발 나이 25~29세 뽑기 / 폐업 뒤는 한 문장 / 부업은 단순하게.</p></div></li>
     </ul>
     <h3>그다음 (M4~M5)</h3>
-    <ul class="list">
-      <li class="item"><span class="e">🗄️</span><div><p><b>Supabase 계정</b>(익명 한 줄 후기용, 사용자 몫) · <b>도메인</b>(공개 직전) · <b>공개 승인과 홍보 글</b>(M5). 광고·결제는 2027-05-17 이후.</p></div></li>
-    </ul>
+    <ul class="list"><li class="item"><span class="e">🗄️</span><div><p><b>Supabase 계정</b>(익명 한 줄 후기용, 사용자 몫) · <b>도메인</b>(공개 직전) · <b>공개 승인과 홍보 글</b>(M5). 광고·결제는 2027-05-17 이후.</p></div></li></ul>
   </section>
 
   <section class="sheet" id="progress" role="tabpanel" aria-labelledby="tab-progress">
-    <div class="sheet-head"><h2>🗺️ 지금 어디까지 왔어?</h2><span class="stamp">02 / 03</span></div>
+    <div class="sheet-head"><h2>🗺️ 지금 어디까지 왔어?</h2><span class="stamp">03 / 04</span></div>
     <div class="kid"><span class="e">🧱</span><p><b>레고 성은 설명서 순서대로 쌓아요.</b> 1층을 다 쌓아야 2층으로 가요. 지금은 레고 상자를 막 열었고, 설명서를 상자에 넣기 직전이에요.</p></div>
     <ol class="road">
       <li class="step done"><span class="dot">📁</span><div><h3>폴더·저장소 만들기 ✔</h3><p class="who">사용자 · 끝났어요</p></div></li>
@@ -229,7 +336,7 @@ p{margin:0}
 
   <!-- 11 -->
   <section class="sheet" id="m1" role="tabpanel" aria-labelledby="tab-m1">
-    <div class="sheet-head"><h2>🔎 M1 숫자 찾기 계획</h2><span class="stamp">03 / 03</span></div>
+    <div class="sheet-head"><h2>🔎 M1 숫자 찾기 계획</h2><span class="stamp">04 / 04</span></div>
     <div class="kid"><span class="e">🧸</span><p><b>장난감 가게 놀이에 쓸 "진짜 가격표"를 모으러 도서관에 가요.</b> 한 번에 다 못 들고 오니까 서가 하나씩 여러 번 다녀와요. 그리고 가격표마다 <b>"어디서 봤는지, 진짜 책에서 봤는지 친구한테 들었는지"</b>를 꼭 적어 두는 거예요.</p></div>
 
     <h3>이렇게 나눠서 해요 (한 번에 한 칸)</h3>
@@ -261,7 +368,7 @@ p{margin:0}
     <div class="opt pick" id="next-box">
       <h3>📍 지금 상태 · 다음 차례 · 결정할 것 <span class="muted" style="font-weight:400">(라운드가 끝날 때마다 고쳐요)</span></h3>
       <p><b>M1 끝:</b> R0 ~ R8 전부, 필요한 숫자 51/51, 전체 256개(원표·원문 189 · 공식 안내 10 · 기사·정리 글 51 · 추정 6). <b>M2도 끝</b>(커밋 09c61d4).</p>
-      <p><b>다음 차례:</b> <b>M3 화면 그리기.</b> 시작 전에 <a href="#decide">🧭 결정할 것</a> 4가지(그림 AI 수량·금액이 필수)가 필요해요.</p>
+      <p><b>다음 차례:</b> <b>M3 화면 그리기.</b> 시작 전에 <a href="#art">🖼️ 그림 시안</a>을 보시고 방향만 알려 주세요(돈이 드는 결정은 없어졌어요).</p>
     </div>
 
     <h3>숫자마다 붙는 이름표 (등급)</h3>
@@ -315,4 +422,74 @@ p{margin:0}
   window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
   show(location.hash.slice(1));
 })();
+</script>
+<script>
+(function(){
+  var W=160,H=90;
+  var FONT={
+    C:['01110','10001','10000','10000','10000','10001','01110'],
+    A:['01110','10001','10001','11111','10001','10001','10001'],
+    F:['11111','10000','11110','10000','10000','10000','10000'],
+    E:['11111','10000','11110','10000','10000','10000','11111']
+  };
+  function hex(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+  function dim(h,k){var c=hex(h);return 'rgb('+Math.round(c[0]*k)+','+Math.round(c[1]*k)+','+Math.round(c[2]*k)+')';}
+  var DAY={sky1:'#CFE3F2',sky2:'#E3EEF6',wall:'#E9DCC6',wallShade:'#D3C3A6',roof:'#5B6470',roofHi:'#7A828E',awA:'#C2362B',awB:'#F7F7F4',sign:'#F2B630',signOff:'#CFC7B0',signInk:'#1A1F26',glass:'#A9D6EE',glassHi:'#D8EEF9',navy:'#24406B',walk:'#CBD0D8',walkLine:'#B3B9C3',road:'#6E7581',roadLine:'#E6E9EE',pot:'#8A5A3C',leaf:'#1E8A5A',chalk:'#2B3140',ink:'#1A1F26',table:'#7A5A3C'};
+  var NIGHT={sky1:'#0D0F13',sky2:'#151A23',wall:'#2A2F3A',wallShade:'#222733',roof:'#14171E',roofHi:'#232833',awA:'#7A2A23',awB:'#A9A9A6',sign:'#FFD36B',signOff:'#343945',signInk:'#1A1F26',glass:'#1B2230',glassHi:'#26304A',navy:'#16253D',walk:'#2E343F',walkLine:'#252A33',road:'#1A1E26',roadLine:'#4A515E',pot:'#5A3C28',leaf:'#14603F',chalk:'#1A1F2A',ink:'#0D0F13',table:'#4A3A28'};
+  var SHIRT=['#C2362B','#24406B','#1E8A5A','#F2B630','#7A5AA6','#2E8FA3'],SKIN=['#F1C9A5','#D9A47E','#B87F5A'],HAIR=['#1A1F26','#4A3426','#6B4A2B'];
+
+  function draw(ctx,s){
+    var P=s.night?NIGHT:DAY,lit=!!s.lit;
+    function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+    function disc(x,y,c){var rows=['.XXX.','XXXXX','XXXXX','XXXXX','.XXX.'];for(var r=0;r<5;r++)for(var q=0;q<5;q++)if(rows[r][q]==='X')R(x+q,y+r,1,1,c);}
+    function glow(x,y,w,h,a){for(var g=0;g<3;g++){ctx.fillStyle='rgba(255,226,140,'+(a/(g+1.4)).toFixed(3)+')';ctx.fillRect(x+g*2,y+g*2,w-g*4,h-g*4);}}
+    function T(str,x,y,c){for(var i=0;i<str.length;i++){var g=FONT[str[i]];for(var r=0;r<7;r++)for(var q=0;q<5;q++)if(g[r][q]==='1')R(x+i*6+q,y+r,1,1,c);}}
+    R(0,0,W,H,P.sky1);R(0,36,W,30,P.sky2);
+    if(s.night){[[8,6],[30,12],[52,4],[88,9],[120,5],[148,14],[142,30],[12,30],[70,26]].forEach(function(p){R(p[0],p[1],1,1,'#FFFFFF');});disc(124,6,'#F4EBC8');disc(126,5,P.sky1);}
+    R(16,16,128,50,P.wall);R(16,16,5,50,P.wallShade);R(139,16,5,50,P.wallShade);
+    for(var by=20;by<40;by+=4){for(var bx=22;bx<138;bx+=8){R(bx+((by/4)%2?4:0),by,6,1,P.wallShade);}}
+    R(14,12,132,6,P.roof);R(14,12,132,1,P.roofHi);
+    if(s.night&&lit)glow(40,13,80,23,0.2);
+    R(46,18,68,13,P.signInk);R(47,19,66,11,lit?P.sign:P.signOff);
+    T('CAFE',68,21,lit?P.signInk:(s.night?'#59606C':'#8B846F'));
+    [52,103].forEach(function(cx){R(cx,22,5,4,lit?'#F7F7F4':'#B9B2A0');R(cx+5,23,1,2,lit?'#F7F7F4':'#B9B2A0');R(cx+1,21,1,1,lit?'#C2362B':'#8B846F');R(cx+3,20,1,2,lit?'#C2362B':'#8B846F');});
+    for(var i=0;i<27;i++){var c=i%2?P.awB:P.awA;R(24+i*4,32,4,6,c);if(i%2===0)R(24+i*4+1,38,2,2,c);else R(24+i*4+1,38,2,1,c);}
+    R(30,43,46,21,P.navy);R(32,45,42,17,s.night?(s.shutter===2?P.glass:'#F2B630'):P.glass);
+    if(!s.night){R(34,46,2,10,P.glassHi);R(38,46,1,7,P.glassHi);}
+    var inner=s.night?'#7A4A12':P.table;R(38,56,10,2,inner);R(42,58,2,4,inner);R(56,56,10,2,inner);R(60,58,2,4,inner);
+    if(s.night&&s.shutter!==2){R(44,52,4,3,'#FFF1C2');R(62,52,4,3,'#FFF1C2');}
+    R(92,43,20,23,P.navy);R(94,45,16,15,s.night?(s.shutter===2?P.glass:'#F2B630'):P.glass);R(106,54,2,3,'#F2B630');
+    R(97,47,10,5,s.shutter===2?'#C2362B':'#1E8A5A');R(100,49,4,1,'#F7F7F4');
+    R(80,50,8,12,P.chalk);R(82,52,4,1,'#D9DEE6');R(82,55,4,1,'#D9DEE6');R(82,58,3,1,'#D9DEE6');
+    R(118,58,7,6,P.pot);R(117,50,9,9,P.leaf);R(119,48,5,3,P.leaf);
+    if(s.shutter>0){var h=s.shutter===1?11:25;for(var y=41;y<41+h;y+=2){R(28,y,104,2,(y/2)%2?'#8C939E':'#7A818C');}R(28,41+h,104,2,'#5B6470');}
+    R(0,66,W,6,P.walk);for(var sx=0;sx<W;sx+=16)R(sx,66,1,6,P.walkLine);R(0,72,W,2,P.walkLine);R(0,74,W,16,P.road);for(var dx=6;dx<W;dx+=22)R(dx,82,10,1,P.roadLine);
+    if(s.night&&s.shutter!==2){glow(30,66,46,6,0.2);}
+    R(8,30,2,40,P.roof);R(5,28,8,3,P.roof);if(s.night){glow(0,24,18,18,0.2);R(6,31,6,1,'#FFE9A8');}
+    var spots=s.crowd===2?[34,48,62,84,122,138]:s.crowd===1?[52,118]:[];
+    if(s.shutter===2)spots=[];
+    spots.forEach(function(x,i){var y=61,sh=SHIRT[i%6],sk=SKIN[i%3],hr=HAIR[(i+1)%3],k=s.night?0.6:1;
+      R(x+1,y,3,3,s.night?dim(sk,k):sk);R(x+1,y,3,1,hr);R(x,y+3,5,4,s.night?dim(sh,k):sh);R(x+1,y+7,1,3,P.ink);R(x+3,y+7,1,3,P.ink);});
+  }
+  var st={night:0,crowd:1,shutter:0,lit:1};
+  function caption(s){return (s.night?'밤':'낮')+' · 손님 '+['없음','보통','많음'][s.crowd]+' · 셔터 '+['열림','반쯤 내림','닫힘'][s.shutter]+' · 간판 '+(s.lit?'켜짐':'꺼짐');}
+  var cv=document.getElementById('scene');if(!cv)return;
+  var ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+  function render(){
+    var s={night:!!st.night,crowd:+st.crowd,shutter:+st.shutter,lit:!!st.lit};
+    draw(ctx,s);
+    var cap=caption(s);document.getElementById('scene-cap').textContent=cap;cv.setAttribute('aria-label','카페 가게 앞 픽셀 그림: '+cap);
+    [].forEach.call(document.querySelectorAll('#ctrl button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===+st[b.getAttribute('data-k')]));});
+  }
+  document.getElementById('ctrl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[b.getAttribute('data-k')]=+b.getAttribute('data-v');if(+st.shutter===2)st.crowd=0;render();});
+  render();
+  var minis=[['낮 · 붐빔',{night:0,crowd:2,shutter:0,lit:1}],['낮 · 보통',{night:0,crowd:1,shutter:0,lit:1}],['낮 · 한산',{night:0,crowd:0,shutter:0,lit:1}],['낮 · 셔터 반쯤',{night:0,crowd:0,shutter:1,lit:1}],['밤 · 영업 중',{night:1,crowd:1,shutter:0,lit:1}],['엔딩 · 불 꺼짐',{night:1,crowd:0,shutter:2,lit:0}]];
+  var g=document.getElementById('mini-grid');
+  minis.forEach(function(m){var f=document.createElement('figure');var c=document.createElement('canvas');c.width=W;c.height=H;c.setAttribute('role','img');c.setAttribute('aria-label',m[0]);var x=c.getContext('2d');x.imageSmoothingEnabled=false;draw(x,m[1]);var cp=document.createElement('figcaption');cp.textContent=m[0];f.appendChild(c);f.appendChild(cp);g.appendChild(f);});
+  document.addEventListener('click',function(e){var b=e.target.closest('.copy');if(!b)return;var el=document.getElementById(b.getAttribute('data-target'));if(!el)return;var t=el.textContent;
+    function sel(){var r=document.createRange();r.selectNodeContents(el);var g=window.getSelection();g.removeAllRanges();g.addRange(r);b.textContent='선택됨 — 직접 복사';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){b.textContent='복사됨 ✔';setTimeout(function(){b.textContent='복사';},1800);},sel);}else{sel();}
+  });
+})();
+
 </script>
