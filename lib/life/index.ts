@@ -1,2 +1,2 @@
-export { drawBirth, simulateLife } from "./simulate";
-export type { BirthOptions, Life, Marital, Status, YearRow } from "./simulate";
+export { drawBirth, lifeRun, peekBirth, simulateLife } from "./simulate";
+export type { BirthOptions, DecisionId, Life, Marital, Status, Step, YearRow } from "./simulate";

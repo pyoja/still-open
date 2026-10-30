@@ -14,9 +14,13 @@ export function StartCta() {
   const path = saved ? pickPath(saved.seed) : null;
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <Link href="/play" className={`${cta} flex-1 bg-sign text-[#1a1f26]`}>
+      <Link href="/life" className={`${cta} flex-1 bg-sign text-[#1a1f26]`}>
+        일생 시작하기 <span className="text-xs font-bold">(시험판)</span>
+        <span className="block text-xs font-normal">태어나서 죽을 때까지 · 무료 · 가입 없음</span>
+      </Link>
+      <Link href="/play" className={`${cta} flex-1 bg-sheet`}>
         창업하기
-        <span className="block text-xs font-normal">약 10분 · 무료 · 가입 없음</span>
+        <span className="block text-xs font-normal text-ink-2">가게 편 · 약 10분</span>
       </Link>
       {saved && path && (
         <Link href="/play/resume" className={`${cta} flex-1 bg-sheet`}>

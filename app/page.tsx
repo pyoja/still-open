@@ -51,7 +51,7 @@ export default function Home() {
             <p className="max-w-[34rem] text-lg leading-relaxed">
               어디서 누구의 아이로 태어날지는 고를 수 없습니다. 한국의 한 동네에서 태어난 사람이 되어 직장도, 가게도, 가족도 겪으며 끝까지 살아 봅니다. 나오는 숫자는 모두 공개된 통계이고, 출처와 연도를 함께 보여 드립니다.
               <span className="mt-2 block rounded-md border border-rule bg-sheet-2 px-3 py-2 text-sm">
-                지금은 그중 <b>가게 편</b>(문을 열고 닫는 이야기)만 해 볼 수 있어요. 태어나서 죽을 때까지의 일생은 만드는 중입니다.
+                <b>일생 시험판</b>(태어나서 죽을 때까지)을 열었습니다. 직장·가정 이야기와 결말은 아직 만드는 중이고, <b>가게 편</b>(문을 열고 닫는 이야기)은 그대로 해 볼 수 있어요.
               </span>
             </p>
             <LiveCounters />

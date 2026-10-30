@@ -100,6 +100,19 @@ const sidoOf = (region: string) => region.split(" ")[0];
 export interface BirthOptions {
   /** births: 지금 태어나는 아기(기본) / pop: 지금 사는 사람 */
   basis?: "births" | "pop";
+  /** true면 중대 결정에서 멈추고 선택을 기다린다(게임 화면용). false면 기본 선택으로 끝까지 굴린다 */
+  interactive?: boolean;
+}
+
+/** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
+export type DecisionId = "college" | "marry" | "child" | "home";
+export type Step =
+  | { kind: "year"; row: YearRow; life: { region: string; sex: Sex } }
+  | { kind: "decision"; id: DecisionId; age: number; default: boolean };
+
+/** 씨앗값 → 어디서 누구로 태어나는지(룰렛이 보여 줄 값). simulateLife 안의 첫 난수와 같다 */
+export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
+  return drawBirth(createRng(seed).fork("birth"), basis);
 }
 
 export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
@@ -112,7 +125,23 @@ export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
   return { region, sido, sex, quintile };
 }
 
+/** 기본 선택으로 끝까지 굴린 인생 */
 export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
+  const run = lifeRun(seed, { ...opts, interactive: false });
+  for (;;) {
+    const r = run.next(undefined);
+    if (r.done) return r.value;
+  }
+}
+
+/** 한 해씩 굴리는 인생. 끝나면 Life를 돌려준다. interactive면 결정에서 멈춘다. */
+export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step, Life, boolean | undefined> {
+  const interactive = opts.interactive ?? false;
+  function* ask(id: DecisionId, age: number, def: boolean): Generator<Step, boolean, boolean | undefined> {
+    if (!interactive) return def;
+    const v = yield { kind: "decision", id, age, default: def };
+    return v ?? def;
+  }
   const root = createRng(seed);
   const rb = root.fork("birth");
   const rd = root.fork("death");
@@ -129,8 +158,8 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
   const zPerson = P.classZWeight * QUINTILE_Z[quintile - 1] + Math.sqrt(1 - P.classZWeight ** 2) * rb.normal(0, 1);
   const zAsset = P.assetRho * zPerson + Math.sqrt(1 - P.assetRho ** 2) * rh.normal(0, 1);
   const willMarry = rm.chance(P.everMarry);
-  const marryAge = willMarry ? pickRange(rm, MARRY_AGE[sex]) : Infinity;
-  const college = rw.chance(P.collegeRate);
+  let marryAge = willMarry ? pickRange(rm, MARRY_AGE[sex]) : Infinity;
+  let college = rw.chance(P.collegeRate);
   const serve = sex === "male" && rw.chance(P.serveRate);
   const wait = rw.pickWeighted(WAIT, WAIT.map((x) => x.w)).range;
   let waitLeft = Math.round(rw.int(wait[0], wait[1]) / 12);
@@ -156,6 +185,10 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
   let cause = "";
 
   for (let age = 0; age <= P.maxAge; age++) {
+    if (age === 18 && interactive) {
+      const go = yield* ask("college", age, college);
+      if (go !== college) { college = go; studyLeft = go ? 4 : 0; }
+    }
     const q = age >= P.maxAge ? 1 : Math.min(1, QX[sex][Math.min(age, 100)] * mortMult);
     if (rd.chance(q)) {
       deathAge = age;
@@ -187,7 +220,8 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
     let income = 0;
     if (status === "job" || status === "selfemp") {
       const med = MEDIAN_WAGE(age);
-      const sigma = Math.sqrt(2 * Math.log(AVG_WAGE(age) / med));
+      // 20~24세처럼 평균이 중위값보다 낮은 구간은 퍼짐을 최소값(평균/중위 1.05)으로 둔다 — 안 그러면 제곱근이 NaN이 된다
+      const sigma = Math.sqrt(2 * Math.log(Math.max(1.05, AVG_WAGE(age) / med)));
       income = Math.round(med * wageRegion * Math.exp(sigma * zNow));
     }
 
@@ -207,6 +241,9 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
         }
       }
     } else if (marital === "single") {
+      if (age === marryAge) {
+        if (!(yield* ask("marry", age, true))) marryAge = Infinity;
+      }
       if (age === marryAge) {
         marital = "married";
         marriedAt = age;
@@ -234,7 +271,7 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
       if (wifeAge >= 15 && wifeAge <= 49) {
         const f = (tfr * BIRTH_BAND(wifeAge)) / 100 / 5;
         const h = (P.birthK * (1 + P.birthLateBoost * Math.max(0, wifeAge - 32)) * f * P.parityMult[Math.min(children, P.parityMult.length - 1)]) / Math.max(0.25, WIFE_MARRIED(wifeAge));
-        if (rm.chance(Math.min(0.9, h))) {
+        if (rm.chance(Math.min(0.9, h)) && (yield* ask("child", age, true))) {
           children++;
           births.push({ motherAge: wifeAge, order: children });
           events.push(`${children}째 출생`);
@@ -255,12 +292,14 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
       } else {
         const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
         const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0));
-        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM))) { owner = true; events.push("집 장만"); }
+        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* ask("home", age, true))) { owner = true; events.push("집 장만"); }
       }
     }
 
     const assets = age < 19 ? 0 : Math.round(MEDIAN_ASSET(age) * Math.exp(Math.sqrt(2 * Math.log(AVG_ASSET(age) / MEDIAN_ASSET(age))) * zAsset));
-    rows.push({ age, status, marital, children, owner, income, assets, events });
+    const row: YearRow = { age, status, marital, children, owner, income, assets, events };
+    rows.push(row);
+    if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
   return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births };

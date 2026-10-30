@@ -1,0 +1,68 @@
+// 엔진이 굴린 한 해를 "인생 기록" 한 줄(과 근거 자료 줄)로 바꾼다. 문장만 만들고 숫자는 data에서 읽는다.
+import { dist, num } from "../engine/data";
+import { bandTable } from "./tables";
+import type { Status, YearRow } from "./simulate";
+
+export interface LogLine {
+  age: number;
+  text: string;
+  tone: "good" | "bad" | "plain";
+  /** 근거 자료 줄: 문장과 data id(출처·연도를 붙이는 데 쓴다) */
+  note?: { text: string; id: string };
+}
+
+export const STATUS_NAME: Record<Status, string> = {
+  baby: "아기",
+  school: "학생",
+  college: "대학생",
+  military: "군 복무",
+  job: "직장인",
+  selfemp: "자영업",
+  seeking: "구직 중",
+  prep: "취업 준비",
+  leave: "육아휴직",
+  retired: "은퇴",
+};
+
+const OWN = bandTable("money.homeownership.by_age");
+const won = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
+export const formatMan = won;
+
+export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): LogLine[] {
+  const out: LogLine[] = [];
+  const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"]) => out.push({ age: row.age, text, tone, note });
+  const was = prev?.status ?? "baby";
+  const changed = row.status !== was;
+
+  if (row.age === 6) add("초등학교에 입학합니다.");
+  if (row.age === 13) add("중학생이 됩니다.");
+  if (row.age === 16) add("고등학생이 됩니다.");
+
+  if (changed && row.age >= 19) {
+    if (row.status === "college") add("대학에 입학했습니다.");
+    else if (row.status === "military")
+      add("군에 입대했습니다.", "plain", { text: "현역 복무기간: 육군·해병대 18개월, 해군 20개월, 공군 21개월", id: "military.service_months" });
+    else if (was === "military") add("전역했습니다.", "good");
+    else if (row.status === "seeking" && (was === "college" || was === "school" || was === "prep"))
+      add("첫 일자리를 찾고 있습니다.", "plain", { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" });
+    else if (row.status === "prep") add("취업을 준비합니다.");
+    else if (row.status === "job" && !hadJob)
+      add(`첫 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
+    else if (row.status === "selfemp") add("자영업을 시작합니다.");
+    else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good");
+    else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" });
+    else if (row.status === "leave") add("육아휴직에 들어갑니다.");
+    else if (row.status === "retired") add("일에서 물러납니다.", "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" });
+  }
+
+  for (const e of row.events) {
+    if (e === "결혼") {
+      add("결혼했습니다.", "good", { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" });
+    } else if (e === "재혼") add("재혼했습니다.", "good");
+    else if (e === "이혼") add("이혼했습니다.", "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" });
+    else if (e === "사별") add("배우자와 사별했습니다.", "bad");
+    else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
+    else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
+  }
+  return out;
+}
