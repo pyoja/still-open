@@ -201,8 +201,8 @@ p{margin:0}
     <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② 앞으로 이 순서로 해요</h3>
       <ol class="road">
         <li class="step done"><span class="dot">0</span><div><h3>기획 확정 ✔</h3><p>제목 <b>「태어나 보니 한국」</b>(저장소 <span class="mono">born-in-korea</span>, 폴더·GitHub·Vercel 이름은 사용자가 직접), 한국만 비교, 직업 40종, 군 복무 포함, 랜덤 이름, 카카오톡은 링크 먼저.</p></div></li>
-        <li class="step now"><span class="dot">1</span><div><h3>통계 약 250개 더 모으기(G1) <span class="here">진행 중</span></h3><p><b>R9 지역 ✔</b> — 시·군·구 252곳의 인구·출생아 수·합계출산율(합계가 전국 값과 정확히 일치), 시·도별 기대수명(남·여)·가구소득·아파트 ㎡당 가격·출생성비. <b>다음 R10:</b> 생명표(성·연령별 사망확률)·사망원인·출생(어머니 나이·순위) → R11 학교·사교육·군 복무 → R12 일·임금·이직·퇴직 → R13 가족 → R14 집·돈 → R15 건강·미래. 라운드가 끝날 때마다 보고해요.</p></div></li>
-        <li class="step"><span class="dot">2</span><div><h3>인생 엔진</h3><p>사람·가족·돈·일·건강이 해마다 굴러가는 계산기. 1만 번 굴려 통계와 맞는지 시험해요.</p></div></li>
+        <li class="step done"><span class="dot">1</span><div><h3>통계 더 모으기(G1) ✔ R9~R15</h3><p>숫자 약 390개, 근거 숫자 126/126 완료. <b>R9</b> 시·군·구 252곳 인구·출생 · <b>R10</b> 생명표(성·나이별 사망확률)·사인별 사망 구성·출산 순위/어머니 나이 · <b>R11</b> 사교육·가구 소득·군 복무·학교폭력 · <b>R12</b> 첫 일자리 임금·취업 소요·퇴사 사유, 퇴직 나이·사유, 이직률, 실업률, 연령별 임금 · <b>R13</b> 초혼·재혼 나이, 혼인·이혼, 1인 가구, 육아휴직 · <b>R14</b> 연령별 집 소유율, 자가·전월세, 자산·부채, 예금 금리, 물가 · <b>R15</b> 암 유병률, 흡연·음주, 장래인구추계.</p></div></li>
+        <li class="step now"><span class="dot">2</span><div><h3>인생 엔진(G2) <span class="here">다음 차례</span></h3><p>사람·가족·돈·일·건강이 해마다 굴러가는 계산기를 만들어요. 출생지를 인구 비례로 뽑고, 나이별 사망확률로 죽는 해를 정하고, 결혼·출산·집·빚·퇴직을 위 통계대로 굴려요. 1만 번 굴려 사망 나이·결혼 나이·자가 보유율 등이 실제 통계와 ±5%p 안인지 시험해요. 도중에 빈 통계(아래 "알려진 빈틈")도 채워 넣어요.</p></div></li>
         <li class="step"><span class="dot">3</span><div><h3>시작 연출과 게임 화면</h3><p>출생 룰렛·출생 신고서·0세 아기 장면, 3단 화면, 결정 창·배속·자동 결정.</p></div></li>
         <li class="step"><span class="dot">4~5</span><div><h3>내용과 결과</h3><p>결정·줄기·직업·결말, 엔딩·결과·추모관·도감.</p></div></li>
         <li class="step"><span class="dot">6~7</span><div><h3>공유·공개</h3><p>카드·카카오톡·익명 한 줄(Supabase는 사용자가 계정 생성), 다듬기, 공개.</p></div></li>
@@ -290,9 +290,9 @@ p{margin:0}
 
     <h3>⑫ 만드는 순서</h3>
     <ol class="road">
-      <li class="step now"><span class="dot">G0</span><div><h3>이 기획 확정 <span class="here">지금</span></h3><p>아래 결정 6개</p></div></li>
-      <li class="step"><span class="dot">G1</span><div><h3>통계 약 250개 더 모으기</h3><p>생명표·시도별 기대수명·출산·혼인·주거·임금·이직·알바·연령별 순자산·투자 수익률·연금 등(총 약 500개)</p></div></li>
-      <li class="step"><span class="dot">G2</span><div><h3>인생 엔진</h3><p>1만 번 굴려 사망 나이·혼인·출산·자가·순자산·창업 생존율이 통계 ±5%p</p></div></li>
+      <li class="step done"><span class="dot">G0</span><div><h3>이 기획 확정 ✔</h3><p>결정 전부 확정</p></div></li>
+      <li class="step done"><span class="dot">G1</span><div><h3>통계 더 모으기 ✔</h3><p>약 390개(A 320 · B 11 · C 53 · D 6), 근거 숫자 126/126</p></div></li>
+      <li class="step now"><span class="dot">G2</span><div><h3>인생 엔진 <span class="here">다음 차례</span></h3><p>1만 번 굴려 사망 나이·혼인·출산·자가·순자산·창업 생존율이 통계 ±5%p</p></div></li>
       <li class="step"><span class="dot">G3</span><div><h3>시작 연출 + 게임 화면</h3><p>룰렛·출생 신고서·0세 장면, 3단 화면, 배속·자동 결정·내려 두기</p></div></li>
       <li class="step"><span class="dot">G4</span><div><h3>내용</h3><p>중대 결정 ~40 · 작은 선택 ~80 · 줄기 20 · 직업 40 · 결말 ~25</p></div></li>
       <li class="step"><span class="dot">G5</span><div><h3>엔딩·결과·추모관·도감</h3><p>인생 단위로</p></div></li>
@@ -307,7 +307,7 @@ p{margin:0}
 
     <h3>Claude가 순서대로 할 일</h3>
     <ol class="road">
-      <li class="step now"><span class="dot">1</span><div><h3>통계 더 모으기(G1) <span class="here">진행 중</span></h3><p>R9 지역(시·군·구 인구·출생, 시·도 기대수명·소득·집값) 완료. 다음 R10 생명표·사망원인 → 학교·군대 → 일·임금 → 가족 → 집·돈 → 건강·미래. 끝나면 인생 엔진(G2) → 시작 연출·게임 화면(G3) → 내용(G4) → 결과·도감(G5).</p></div></li>
+      <li class="step now"><span class="dot">1</span><div><h3>인생 엔진(G2) <span class="here">다음 차례</span></h3><p>통계 모으기(R9~R15)는 끝났어요. 이제 출생→죽음까지 해마다 굴러가는 계산기를 만들고 1만 번 굴려 통계와 맞춰요. 끝나면 시작 연출·게임 화면(G3) → 내용(G4) → 결과·도감(G5).</p></div></li>
       <li class="step"><span class="dot">2</span><div><h3>M4 · 친구에게 보내기</h3>
         <p>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 <b>익명 한 줄 후기</b>(금칙어·신고·하루 횟수 제한)</p></div></li>
       <li class="step"><span class="dot">3</span><div><h3>M5 · 마무리와 공개</h3>
@@ -324,6 +324,7 @@ p{margin:0}
 
     <h3>알려진 빈틈(숨기지 않고 적어 둬요)</h3>
     <ul class="list">
+      <li class="item"><span class="e">⚠️</span><div><p><b>못 찾은 통계:</b> 코스피·금·가상자산의 연도별 수익률과 아파트 장기 가격(통계청 표에 없어 다른 공식 출처가 필요), 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨(표는 있으나 조회가 안 돼요), 전국 대학 진학률, 시·도별 생명표. 엔진을 만들며 하나씩 다른 출처를 찾고, 끝내 못 찾으면 <b>D등급(추정)으로 이유를 적어</b> 써요.</p></div></li>
       <li class="item"><span class="e">⚠️</span><div><p>카드의 효과 숫자(예: 월세 협의 −60만 원)는 통계가 아니라 <b>게임용 가정</b>이에요. 직접 해 보고 조정해요.</p></div></li>
       <li class="item"><span class="e">⚠️</span><div><p>선택을 바꿔도 <b>결말까지 달라지는 판은 1~7%</b>뿐이에요(통계대로 운과 구조가 더 크기 때문). 그래서 결과 화면의 "이 선택이 없었다면"은 결말 대신 <b>마지막 통장 차이</b>로 보여 줘요.</p></div></li>
     </ul>
@@ -331,11 +332,11 @@ p{margin:0}
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map">
     <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
-    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 256개 · 가게 엔진과 보정 · 도트 그림과 가게 장면 · 사건 카드 43장 · 랜딩(움직이는 골목·숫자) · 가게 게임 첫 판 · 도감·추모관·출처 페이지. 이건 새 게임 안에서 다시 써요.</p></div>
+    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 약 390개 ·가게 엔진과 보정 · 도트 그림과 가게 장면 · 사건 카드 43장 · 랜딩(움직이는 골목·숫자) · 가게 게임 첫 판 · 도감·추모관·출처 페이지. 이건 새 게임 안에서 다시 써요.</p></div>
     <ol class="road">
-      <li class="step now"><span class="dot">G0</span><div><h3>두 게임 직접 플레이 조사 → 기획서 다시 쓰기 <span class="here">지금 여기</span></h3><p>화면·기능·플레이 흐름을 기록해 "80억분의 1의 한국 버전" 기획을 확정해요.</p></div></li>
-      <li class="step"><span class="dot">G1</span><div><h3>숫자 더 모으기</h3><p>생명표·결혼·출산·주거·임금·이직·알바·투자 수익률·연령별 순자산·연금 등 약 250개 추가</p></div></li>
-      <li class="step"><span class="dot">G2</span><div><h3>인생 엔진</h3><p>사람·가족·돈·일·건강의 해마다 순서. 1만 번 굴려 사망 나이·혼인·출산·자가·순자산이 통계 ±5%p</p></div></li>
+      <li class="step done"><span class="dot">G0</span><div><h3>두 게임 직접 플레이 조사 → 기획서 다시 쓰기 ✔</h3><p>"80억분의 1의 한국 버전" 기획 확정.</p></div></li>
+      <li class="step done"><span class="dot">G1</span><div><h3>숫자 더 모으기 ✔ (R9~R15)</h3><p>약 390개. 못 찾은 것은 "알려진 빈틈"에 적어 두고 G2 중에 채워요.</p></div></li>
+      <li class="step now"><span class="dot">G2</span><div><h3>인생 엔진 <span class="here">지금 여기</span></h3><p>사람·가족·돈·일·건강의 해마다 순서. 1만 번 굴려 사망 나이·혼인·출산·자가·순자산이 통계 ±5%p</p></div></li>
       <li class="step"><span class="dot">G3</span><div><h3>게임 화면</h3><p>출생 장면, 3단 넓은 화면, 결정 창(내려 두기·다시 펼치기), 배속·자동 결정, 올해의 초점, 인생 기록·지도·생존 곡선</p></div></li>
       <li class="step"><span class="dot">G4</span><div><h3>내용</h3><p>중대 결정·작은 선택·줄기·삶 결말·잠시 멈춤</p></div></li>
       <li class="step"><span class="dot">G5</span><div><h3>결과·추모관·도감</h3><p>인생 단위로 다시</p></div></li>
