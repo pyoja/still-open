@@ -29,7 +29,7 @@ export default function Home() {
     <>
       <header className="sticky top-0 z-20 border-b border-rule bg-paper/95 backdrop-blur">
         <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3 text-sm" aria-label="사이트 메뉴">
-          <Link href="/" className="font-sign text-lg">아직 영업 중</Link>
+          <Link href="/" className="font-sign text-lg">태어나 보니 한국</Link>
           <span className="flex gap-5 font-bold">
             <Link href="/codex" className="hover:underline">도감·추모관</Link>
             <Link href="/sources" className="hover:underline">출처</Link>
@@ -43,12 +43,16 @@ export default function Home() {
           <div className="flex flex-col gap-6">
             <p className="font-mono text-xs text-ink-2">v0.1 베타 · 무료 · 통계 {total}개 · 출처 공개 · 만 15세 이상</p>
             <h1>
-              <span className="inline-block rounded-md border-[3px] border-[#1a1f26] bg-sign px-5 py-2 font-sign text-6xl leading-none text-[#1a1f26] shadow-[5px_5px_0_#1a1f26] sm:text-7xl">
-                아직 영업 <span className="text-seal">중</span>
+              <span className="inline-block rounded-md border-[3px] border-[#1a1f26] bg-sign px-5 py-2 font-sign text-5xl leading-none text-[#1a1f26] shadow-[5px_5px_0_#1a1f26] sm:text-6xl">
+                태어나 보니 <span className="text-seal">한국</span>
               </span>
             </h1>
+            <p className="-mt-3 text-base font-bold">한국에서 태어난 한 사람의 일생</p>
             <p className="max-w-[34rem] text-lg leading-relaxed">
-              지금 이 순간에도 가게는 1분에 한 곳꼴로 문을 열고, 또 한 곳이 문을 닫습니다. 그중 한 곳의 사장님이 되어 문을 닫거나 버티는 날까지를 10분 안에 살아 봅니다. 어떤 가게를 열게 될지, 누가 될지는 고를 수 없습니다.
+              어디서 누구의 아이로 태어날지는 고를 수 없습니다. 한국의 한 동네에서 태어난 사람이 되어 직장도, 가게도, 가족도 겪으며 끝까지 살아 봅니다. 나오는 숫자는 모두 공개된 통계이고, 출처와 연도를 함께 보여 드립니다.
+              <span className="mt-2 block rounded-md border border-rule bg-sheet-2 px-3 py-2 text-sm">
+                지금은 그중 <b>가게 편</b>(문을 열고 닫는 이야기)만 해 볼 수 있어요. 태어나서 죽을 때까지의 일생은 만드는 중입니다.
+              </span>
             </p>
             <LiveCounters />
             <StartCta />

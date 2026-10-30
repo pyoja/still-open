@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { GAME_KEY, RUNS_KEY, parseGame, parseRuns } from "@/lib/records/store";
 
-const EVT = "still-open:change";
+const EVT = "born-in-korea:change";
 
 function subscribeStorage(cb: () => void) {
   window.addEventListener("storage", cb);

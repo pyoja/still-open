@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadAll } from "@/data/load";
 
-export const metadata = { title: "출처 · 아직 영업 중" };
+export const metadata = { title: "출처 · 태어나 보니 한국" };
 
 const GRADE: Record<string, string> = { A: "원표·원문", B: "공식 안내", C: "기사 인용", D: "추정" };
 

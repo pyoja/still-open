@@ -27,7 +27,7 @@ describe("내 기록", () => {
     expect(JSON.parse(exportRuns(s))).toHaveLength(2);
     clearRuns(s);
     expect(loadRuns(s)).toEqual([]);
-    s.setItem("still-open:runs", "{깨짐");
+    s.setItem("born-in-korea:runs", "{깨짐");
     expect(loadRuns(s)).toEqual([]);
   });
 

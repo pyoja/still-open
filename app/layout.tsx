@@ -15,7 +15,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "아직 영업 중",
+  title: "태어나 보니 한국",
   description: "실제 통계로 굴리는 가게 하나의 일생",
 };
 

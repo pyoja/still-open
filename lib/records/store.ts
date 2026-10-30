@@ -27,8 +27,8 @@ export interface StorageLike {
   removeItem(k: string): void;
 }
 
-export const RUNS_KEY = "still-open:runs";
-export const GAME_KEY = "still-open:game";
+export const RUNS_KEY = "born-in-korea:runs";
+export const GAME_KEY = "born-in-korea:game";
 const MAX_RUNS = 200;
 
 export function makeRecord(life: LifeResult, seed: number, endedAt: string, daily?: string): RunRecord {

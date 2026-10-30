@@ -1,13 +1,14 @@
-# 아직 영업 중
+# 태어나 보니 한국
 
-실제 통계로 굴리는 "가게 하나의 일생" 웹 게임. 평범한 사람이 동네 가게·스마트스토어·AI 앱 중 하나로 사장님이 되어, 문을 닫거나 버티는 날까지를 10분 안에 살아 본다. 참고: 「80억분의 1」, 「랜덤입사게임」.
+실제 통계로 굴리는 **"한국 버전 80억분의 1"** 웹 게임(2026-10-30 확정). 한국의 시·군·구 한 곳(인구 비례로 뽑힘)에서 태어난 평범한 한 사람이 죽는 날까지 산다 — 직장·창업·알바·구직·가족·집·투자가 모두 인생의 한 토막. 제목 「태어나 보니 한국」, 저장소 `born-in-korea`(폴더·GitHub·Vercel 이름은 사용자가 직접 바꿈). 지금 배포본은 그중 "가게 편"뿐이고, 일생 전체는 [docs/LIFE-PLAN.md](docs/LIFE-PLAN.md)대로 만드는 중. 참고: 「80억분의 1」(1in8b.life), 「랜덤입사게임」(excelkospi.ai/random-hire).
 
 ## 먼저 읽을 것 (순서대로)
 1. [docs/PLAN.md](docs/PLAN.md) — 단계와 끝의 기준. **지금 어느 단계인지 여기서 확인**
 2. [docs/GAME.md](docs/GAME.md) — 게임 기획 전체 (흐름, 갈림길, 사건 카드, 결말, 결과 화면, 공유, 익명 한 줄)
 3. [docs/DESIGN.md](docs/DESIGN.md) — 디자인 방향 (사업자등록증, 간판, 검은 엔딩, 색·글꼴 초안)
 4. [docs/STATS.md](docs/STATS.md) — 쓸 통계와 출처, 아직 못 찾은 것
-5. [docs/REFERENCE.md](docs/REFERENCE.md) — 참고 게임 두 개를 직접 해 본 분석
+5. [docs/LIFE-PLAN.md](docs/LIFE-PLAN.md) — **현재 기획(v2.1)**. [docs/LIFE-DATA-PLAN.md](docs/LIFE-DATA-PLAN.md) — 필요한 통계 기획
+6. [docs/REFERENCE-PLAYTHROUGH.md](docs/REFERENCE-PLAYTHROUGH.md)·[-B](docs/REFERENCE-PLAYTHROUGH-B.md) — 두 참고 게임을 처음부터 끝까지 직접 플레이한 기록(REFERENCE.md는 이전 요약)
 
 - 원본 기록은 옵시디언 vault: `C:/Users/wjdgn/Desktop/mycode/obsidian/03 Projects/아직 영업 중/`. 결정은 `아직 영업 중 결정 기록.md`, 남은 일은 `아직 영업 중 할 일.md`에도 남긴다.
 - 기획의 뿌리: vault `03 Projects/창업/아이디어/아이디어 - 통계 인생 게임.md`

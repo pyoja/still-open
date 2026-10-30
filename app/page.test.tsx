@@ -6,7 +6,7 @@ describe("랜딩 화면", () => {
   const html = renderToStaticMarkup(<Home />);
 
   it("제목, 조언 아님 문구, 시작 버튼, 네 길의 확률 막대를 보인다", () => {
-    expect(html).toContain("아직 영업");
+    expect(html).toContain("태어나 보니");
     expect(html).toContain("창업·투자 조언이 아닙니다");
     expect(html).toContain("창업하기");
     for (const name of ["카페", "치킨집", "스마트스토어", "AI 앱"]) expect(html).toContain(name);
