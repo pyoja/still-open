@@ -1,0 +1,157 @@
+[
+  {
+    "id": "birth.order.dist",
+    "values": [
+      {
+        "label": "첫째",
+        "value": 62.4
+      },
+      {
+        "label": "둘째",
+        "value": 31.2
+      },
+      {
+        "label": "셋째",
+        "value": 5.3
+      },
+      {
+        "label": "넷째 이상",
+        "value": 1.1
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 시도/성/모의 연령(5세계급)/출산순위별 출생",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A12",
+    "grade": "A",
+    "note": "태어난 아이 중 첫째·둘째·셋째·넷째 이상의 비중(출산 순위 미상 제외, 2025년). 출생 신고서의 \"위로 형제자매 수\"(순위 − 1명)에 쓴다."
+  },
+  {
+    "id": "birth.mother_age.dist",
+    "values": [
+      {
+        "label": "15~19세",
+        "value": 0.2
+      },
+      {
+        "label": "20~24세",
+        "value": 1.8
+      },
+      {
+        "label": "25~29세",
+        "value": 13.1
+      },
+      {
+        "label": "30~34세",
+        "value": 47.6
+      },
+      {
+        "label": "35~39세",
+        "value": 30.9
+      },
+      {
+        "label": "40~44세",
+        "value": 6.2
+      },
+      {
+        "label": "45~49세",
+        "value": 0.2
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28",
+    "grade": "A",
+    "note": "태어난 아이의 어머니 나이(5세 구간) 비중(2025년). 출생 신고서의 \"부모 나이\"에 쓴다(아버지는 어머니보다 평균 몇 살 많게 가정 — 별도 통계 필요)."
+  },
+  {
+    "id": "birth.mother_age.avg",
+    "value": 33.85,
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28",
+    "grade": "A",
+    "note": "전국 어머니의 평균 출산 나이(합계출산율 구성으로 환산한 모의 평균, 2025년)."
+  },
+  {
+    "id": "birth.mother_age.avg.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 34.76
+      },
+      {
+        "label": "부산",
+        "value": 34
+      },
+      {
+        "label": "대구",
+        "value": 33.73
+      },
+      {
+        "label": "인천",
+        "value": 33.78
+      },
+      {
+        "label": "광주",
+        "value": 33.47
+      },
+      {
+        "label": "대전",
+        "value": 33.45
+      },
+      {
+        "label": "울산",
+        "value": 33.38
+      },
+      {
+        "label": "세종",
+        "value": 34.01
+      },
+      {
+        "label": "경기",
+        "value": 33.95
+      },
+      {
+        "label": "강원",
+        "value": 33.07
+      },
+      {
+        "label": "충북",
+        "value": 33.08
+      },
+      {
+        "label": "충남",
+        "value": 33.12
+      },
+      {
+        "label": "전북",
+        "value": 33.2
+      },
+      {
+        "label": "전남",
+        "value": 33.1
+      },
+      {
+        "label": "경북",
+        "value": 33.33
+      },
+      {
+        "label": "경남",
+        "value": 33.52
+      },
+      {
+        "label": "제주",
+        "value": 33.63
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28",
+    "grade": "A",
+    "note": "시·도별 어머니의 평균 출산 나이(모의 평균). 서울이 가장 높다."
+  }
+]

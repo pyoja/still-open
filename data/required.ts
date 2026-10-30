@@ -87,4 +87,17 @@ export const REQUIRED: Required[] = [
     "region.apt_price.sido",
     "region.sex_ratio.sido",
   ]),
+  ...r("R10", [
+    "life.qx.male",
+    "life.qx.female",
+    "life.lx.male",
+    "life.lx.female",
+    "life.expectancy.male",
+    "life.expectancy.female",
+    "death.cause.male.age_40_49",
+    "death.cause.female.age_80_plus",
+    "birth.order.dist",
+    "birth.mother_age.dist",
+    "birth.mother_age.avg",
+  ]),
 ];
