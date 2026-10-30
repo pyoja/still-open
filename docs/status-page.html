@@ -164,7 +164,7 @@ p{margin:0}
     <div style="display:flex;flex-direction:column;gap:10px">
       <span class="stamp">앞으로의 계획 · 2026-10-30</span>
       <h1>아직 영업 중<br>한눈에 보기</h1>
-      <p class="lede">지금까지 만든 것은 접어 두고, <b>앞으로 무엇을 어떤 순서로 하는지</b>만 적었어요. 🪧</p>
+      <p class="lede">지금은 <b>게임 플레이를 처음부터 다시 기획</b>한 안을 보시는 단계예요. 🪧</p>
     </div>
     <svg viewBox="0 0 340 240" role="img" aria-label="간판에 아직 영업 중이라고 쓰인 작은 가게 그림">
       <rect x="0" y="210" width="340" height="30" fill="var(--line)"/>
@@ -184,20 +184,107 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-next" aria-controls="next" class="new"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">01</span></button>
-    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">02</span></button>
+    <button role="tab" id="tab-v2" aria-controls="v2" class="new"><span class="emo">🎮</span><span class="lab">게임 다시 기획</span><span class="num">01</span></button>
+    <button role="tab" id="tab-next" aria-controls="next"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">02</span></button>
+    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
   </nav>
 
 
 
+  <section class="sheet" id="v2" role="tabpanel" aria-labelledby="tab-v2">
+    <div class="sheet-head"><h2>🎮 게임 다시 기획 — 한 사장님의 일생</h2><span class="stamp">01 / 03</span></div>
+    <div class="kid"><span class="e">🎞️</span><p><b>지금 게임은 "가게 하나의 몇 해"를 보여 주는 사진 한 장이고, 두 참고 게임은 "한 사람의 평생"을 보여 주는 영화예요.</b> 그래서 사진을 영화로 바꿉니다. 태어나서 죽는 날까지 시간이 저절로 흐르고, 기록이 쌓이고, 결혼·아이·집·투자·직장을 고르고, 그 사이에 가게를 열고 닫고 다시 엽니다. <b>아직 만들지 않았어요. 맨 아래 결정 7개에 답해 주시면 시작해요.</b> (상세 기획서: 저장소 <span class="mono">docs/LIFE-PLAN.md</span>)</p></div>
+
+    <h3>① 왜 허접한가 — 세 가지</h3>
+    <table class="cmp"><thead><tr><th></th><th>지금</th><th>80억분의 1</th><th>랜덤입사게임</th></tr></thead><tbody>
+      <tr><td>주인공</td><td>가게 하나(평균 4~5년, 약 3.5분)</td><td>한 사람의 평생(30분~)</td><td>한 사람의 직장 인생(약 30분)</td></tr>
+      <tr><td>시간</td><td>버튼을 눌러야 다음 해</td><td>저절로 흐름 · 1~16배 · 다음 결정까지 · 자동 결정</td><td>저절로 흐름 · 2배 · 진행 막대</td></tr>
+      <tr><td>실패</td><td>확률 한 번에 끝</td><td>죽음만이 끝</td><td>퇴사·폐업해도 이어짐</td></tr>
+      <tr><td>기록</td><td>그 해만 보이고 사라짐</td><td>나이별 인생 기록이 쌓임</td><td>번호 매긴 기록 + 연간 결산</td></tr>
+      <tr><td>사람</td><td>나이·돈 숫자</td><td>신원 기록·가족·상태 4개·같은 1초 4명·인생 지도</td><td>사원증·상태 4개·결혼/아이/집/돈/태도·동기 4명·근속 지도</td></tr>
+    </tbody></table>
+
+    <h3>② 두 게임의 장점을 이렇게 합쳐요</h3>
+    <table class="cmp"><thead><tr><th>장치</th><th>어디서</th><th>우리 v2</th></tr></thead><tbody>
+      <tr><td>⭐ 무작위 출발 + 서류</td><td>출생 신고서 / 합격 통지서(칸마다 실제 비중 %)</td><td><b>출생 신고서 → 첫 일자리 통지서 → 사업자등록증</b>, 칸마다 실제 비중 %, 같은 해 태어난 한국인 평균과 나란히</td></tr>
+      <tr><td>⭐ 시간이 흐름</td><td>1~16배·다음 결정까지·자동 결정 / 진행 막대</td><td><b>1·2·4·8·16배 + 멈춤 + 다음 결정까지 + 자동 결정</b>, 위(인생)·아래(올해) 진행 막대, 키보드 1~4·스페이스·Enter</td></tr>
+      <tr><td>⭐ 3단 넓은 화면</td><td>둘 다</td><td>왼쪽 신원·상태·생활·돈 / 가운데 장면·초점·기록·결정·태도 / 오른쪽 가족·같은 날 4명·내 자리 통계·인생 지도</td></tr>
+      <tr><td>⭐ 기록이 쌓임</td><td>인생 기록(☆) / 장면 기록·연간 결산</td><td>나이별 줄이 쌓이고, 통계 줄·☆·<b>연 결산(번 돈·쓴 돈·순자산)</b>, 가게 하는 해엔 월별 매출 막대 12개</td></tr>
+      <tr><td>● 올해의 초점</td><td>80억</td><td>일·가게 / 가족 / 건강 / 공부 / 쉼 / 부업</td></tr>
+      <tr><td>● 태도 바</td><td>랜덤입사(버틴다·이직 준비·월급루팡)</td><td>직장: 버틴다·이직 준비·월급루팡 · 가게: 버틴다·키운다·정리 준비</td></tr>
+      <tr><td>● 자산 배분</td><td>랜덤입사</td><td>예금·지수 ETF·개별 주식·금·가상자산·집 — 실제 연도별 수익률, "100명 중 몇 명이 잃었나"부터</td></tr>
+      <tr><td>⭐ 상태 4개</td><td>건강·행복·지식·관계 / 체력·멘탈·역량·평판</td><td><b>건강·마음·역량·관계</b> — 결과에 실제로 영향</td></tr>
+      <tr><td>⭐ 함께 사는 4명</td><td>같은 1초에 태어난 사람 / 입사 동기</td><td><b>같은 날 태어난 4명</b>: 지금 이 나이에 무엇을 하는지, 월급·결혼·생존</td></tr>
+      <tr><td>● 줄기</td><td>랜덤입사 48줄기</td><td>20개로 시작, 한 인생에 3~4개(첫 가게·두 번째 가게·전세 사기·청약·부모님 간병·코인 열풍·평생의 라이벌…)</td></tr>
+      <tr><td>● 잠시 멈춤</td><td>80억(나이마다 질문 + 한 줄)</td><td>20·30·40·50·60·70세, 결과에 "그때 남긴 말"</td></tr>
+      <tr><td>⭐ 검은 엔딩·결과</td><td>사망 기록·가장 행복했던 해·삶의 결 / 결말 38개</td><td>"5,100만 명 가운데 단 한 번뿐인 인생이었습니다. 그중 N년은 사장님이었습니다." + 간판 불 꺼짐 → 결과 기록(6절)</td></tr>
+      <tr><td>고치는 아쉬움</td><td>80억: 선택 영향이 안 보임 / 랜덤입사: 느림·결과 놓침·코인 유도</td><td>숫자 효과 칩·연 결산 / 16배·결과 화면 자동 진행 금지 / 잃은 사람 비율부터</td></tr>
+    </tbody></table>
+
+    <h3>③ 한 판의 흐름 (약 30분)</h3>
+    <ol class="road">
+      <li class="step"><span class="dot">0</span><div><h3>출생 신고서</h3><p>출생 연도·지역·성별·가정 형편·부모 일, 칸마다 실제 비중 %, 같은 날 태어난 4명 · 1분</p></div></li>
+      <li class="step"><span class="dot">0~19</span><div><h3>어린 시절</h3><p>장면 몇 개와 올해의 초점, 수능·진학 — 8배속 권장 · 3분</p></div></li>
+      <li class="step"><span class="dot">20대</span><div><h3>사회 첫발</h3><p>진학·취업·군대·알바, 첫 일자리 통지서, 첫 월급 자산 배분, 연애 · 6분</p></div></li>
+      <li class="step"><span class="dot">25~60</span><div><h3>일과 가게, 가족과 집</h3><p>이직·승진, <b>창업 기회 → 사업자등록증 → 가게 줄기(카드 43장) → 버티기·키우기·넘기기·폐업 → 다시 취업·알바·재창업</b>, 결혼·아이·집·간병 · 12분</p></div></li>
+      <li class="step"><span class="dot">60~</span><div><h3>노년</h3><p>은퇴·연금·건강·손주 · 4분</p></div></li>
+      <li class="step"><span class="dot">끝</span><div><h3>검은 엔딩과 결과 기록</h3><p>사망 기록 · 일생 요약 · 순자산/행복 곡선 · 삶의 결 · 4명의 끝 · 그때 남긴 말 · 추모관 · 3분</p></div></li>
+    </ol>
+
+    <h3>④ 게임 화면</h3>
+<pre class="wire">┌ 위 바: 37세 2043년 · 김하늘 · 카페 3년차 ▓▓▓▓▓▓▓░░░░(인생, 점선=기대수명)              ┐
+│ [▶/⏸] [1×][2×][4×][8×][16×] [다음 결정까지] [자동 결정] [🌙] [나가기]                       │
+├ 왼쪽 ────────────┬ 가운데 ─────────────────────────────┬ 오른쪽 ───────────────┤
+│ 신원 기록(초본)   │ 장면(도트) "대구 · 2층 카페 · 손님 보통" │ 가족과 삶              │
+│  도트 얼굴(나이별)│ 올해의 초점 [일][가족][건강][공부][쉼][부업]│ 같은 날 태어난 4명      │
+│ 상태 건강·마음·   │ 인생 기록(최근 순, ☆)                   │ 지금 내 자리의 통계     │
+│      역량·관계    │  37세 배달앱 수수료가 바뀌었습니다…      │  (나 vs 통계)           │
+│ 생활 결혼·아이·집 │   └ 통계 치킨집의 74.5%가 배달앱… · 2025 │ 인생 지도(1칸=1년)      │
+│ 돈 월수입·통장·   │  36세 연 결산: 번 돈·쓴 돈·순자산        │  색=하던 일 ♥★⌂×        │
+│    순자산 vs 중위 │ 결정 창: 통계 한 줄 + 선택 1~4 + 효과 칩 │                         │
+│ [자산 배분]       │ ▓▓▓▓░░ 올해 진행 → 연말 결산             │                         │
+│                   │ 태도 [버틴다][키운다][정리 준비]          │                         │
+└───────────────────┴────────────────────────────────────────┴─────────────────────────┘</pre>
+    <p class="muted">폰: 위 바 고정, 가운데만 펼치고 왼쪽·오른쪽은 "상태 ▾" "사람들 ▾"로 접어요. 태도 바는 아래 고정.</p>
+
+    <h3>⑤ "50% 확률로 망함"을 고치는 네 가지 원칙</h3>
+    <ul class="list">
+      <li class="item"><span class="e">📉</span><div><h3>망함은 과정</h3><p>매출이 떨어지면 기록에 신호가 뜨고, 장면의 손님이 줄고, 통장이 빨개져요 → 가격·인력·메뉴·대출·알바 병행·정리 중에 고르고 → 결과가 나와요.</p></div></li>
+      <li class="item"><span class="e">💪</span><div><h3>상태와 돈이 결과를 바꿈</h3><p>건강·마음이 낮으면 실수와 병, 역량이 높으면 매출·승진, 관계가 좋으면 위기 때 도움. 연 결산과 "이 선택이 없었다면"으로 보여요.</p></div></li>
+      <li class="item"><span class="e">🔁</span><div><h3>닫혀도 산다</h3><p>폐업은 인생 기록의 한 줄. 빚 정리 안내 → 실제 통계가 흔한 길(취업 41.4%·휴식 29.3%·재창업 26.9%)을 보여 주고, 고르는 건 나.</p></div></li>
+      <li class="item"><span class="e">⚖️</span><div><h3>통계는 1만 판에서 맞음</h3><p>한 판은 이야기, 1만 판은 통계. 가게 생존율·사망 나이·혼인·출산·자가 보유율·순자산을 랜딩의 "실제 vs 시뮬레이션" 표로 계속 검증해요.</p></div></li>
+    </ul>
+
+    <h3>⑥ 만드는 순서</h3>
+    <ol class="road">
+      <li class="step now"><span class="dot">G0</span><div><h3>이 기획 확정 <span class="here">지금</span></h3><p>아래 결정 7개</p></div></li>
+      <li class="step"><span class="dot">G1</span><div><h3>숫자 더 모으기(M1b)</h3><p>생명표·결혼·출산·주거·임금·이직·알바·투자 수익률·연령별 순자산·연금 등 약 250개 → 총 500개</p></div></li>
+      <li class="step"><span class="dot">G2</span><div><h3>인생 엔진</h3><p>사람·가족·돈·일·가게·건강의 해마다 순서. 1만 번 굴려 사망 나이·혼인·출산·자가·순자산·가게 생존율이 통계 ±5%p</p></div></li>
+      <li class="step"><span class="dot">G3</span><div><h3>게임 화면</h3><p>3단 넓은 화면, 배속·자동 결정·진행 막대, 기록·지도·4명·가족</p></div></li>
+      <li class="step"><span class="dot">G4</span><div><h3>내용</h3><p>중대 결정 ~40 · 작은 선택 ~80 · 줄기 20 · 삶 결말 ~25 · 잠시 멈춤 6</p></div></li>
+      <li class="step"><span class="dot">G5</span><div><h3>결과·추모관·도감</h3><p>인생 단위로 다시</p></div></li>
+      <li class="step"><span class="dot">G6~7</span><div><h3>공유·익명 한 줄(Supabase) → 다듬기·공개</h3><p>(예전 M4·M5)</p></div></li>
+    </ol>
+    <p class="muted"><b>다시 쓰는 것:</b> 데이터 256개, 가게 엔진과 보정, 사건 카드 43장, 도트 부품, 칩·서류·도장, 랜딩, 추모관·도감 구조, 출처 페이지. <b>버리는 것:</b> "가게 하나 = 한 판", 버튼으로 한 해씩 넘기기.</p>
+
+    <h3>🗳️ 결정할 것 7개 (추천 포함)</h3>
+    <div class="opt pick"><span class="tag t-high">1</span><h3>어디서 시작하나</h3><div class="pc"><div><b>(가) 0세 출생부터 (추천)</b><br>어린 시절은 8배속 권장 구간, 3분 안에</div><div><b>(나) 20세부터</b><br>랜덤입사식, 빠르지만 "처음부터"가 아님</div></div></div>
+    <div class="opt"><span class="tag t-mid">2</span><h3>주인공</h3><div class="pc"><div><b>(가) 평범한 한국인, 가게가 인생의 중심 줄기 (추천)</b><br>누구에게나 창업 기회가 오고 가게 장면에 가장 공들임</div><div><b>(나) 처음부터 사장님 지망생으로 고정</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">3</span><h3>한 판 길이</h3><div class="pc"><div><b>(가) 기본 약 30분 + 약 15분·60분 설정 (추천)</b><br>두 게임과 같음</div><div><b>(나) 약 15분만</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">4</span><h3>투자 자산</h3><div class="pc"><div><b>(가) 예금·지수 ETF·개별 주식·금·가상자산·집 6종 (추천)</b><br>실제 연도별 수익률, 잃은 사람 비율부터</div><div><b>(나) 예금·집만</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">5</span><h3>무거운 일(이혼·사별·자살 통계)</h3><div class="pc"><div><b>(가) 통계대로 일어나되 장면은 그리지 않고 도움받을 곳 안내 (추천)</b><br>80억분의 1 방식</div><div><b>(나) 빼기</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">6</span><h3>시대</h3><div class="pc"><div><b>(가) 지금(2026년에 태어나 미래로) (추천)</b><br>미래 수치는 통계청 장래추계</div><div><b>(나) 지난 세상도 고르기(나중)</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">7</span><h3>지금 만든 가게 게임(/play)</h3><div class="pc"><div><b>(가) v2가 나올 때까지 그대로 두고, 엔진·카드·그림은 v2에서 다시 씀 (추천)</b></div><div><b>(나) 바로 내림</b></div></div></div>
+    <p class="rec"><b>"추천대로"</b>라고만 해 주시면 G1(숫자 더 모으기)부터 시작해요. 바꿀 번호가 있으면 번호와 함께 알려 주세요.</p>
+  </section>
+
   <section class="sheet" id="next" role="tabpanel" aria-labelledby="tab-next">
-    <div class="sheet-head"><h2>🧭 앞으로 할 일</h2><span class="stamp">01 / 02</span></div>
+    <div class="sheet-head"><h2>🧭 앞으로 할 일</h2><span class="stamp">02 / 03</span></div>
     <div class="kid"><span class="e">🎮</span><p><b>게임은 이제 처음부터 끝까지 한 판이 돌아가요.</b> 길 고르기 → 시작 뽑기 → 사업자등록증 → 해마다 사건 카드 → 결말 → 결과까지요. 앞으로는 <b>① 다듬기 → ② 친구에게 보내는 기능 → ③ 공개</b> 순서로 가요. 지금 <b>답해 주실 결정은 없어요.</b></p></div>
 
     <h3>Claude가 순서대로 할 일</h3>
     <ol class="road">
-      <li class="step now"><span class="dot">1</span><div><h3>M4 · 친구에게 보내기 <span class="here">다음 차례</span></h3>
-        <p><b>방금 끝낸 것:</b> 결말 5개 → 17개(가게 넘기기 3종 포함) · 스마트스토어 첫해 폐업 보정 · 체력이 카드와 실제 결과에 연결 · 한 판 길이 측정(중앙 약 3.5분, 최대 약 10분) · 게임 화면 넓은 3단<br><b>이제 할 것:</b><br>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 익명 한 줄 후기 + <b>공개 추모관</b> + 플레이 수 집계 (여기에 Supabase 계정이 필요해요)<br><b>나중에:</b> 2호점·월 천만 원 결말, 카페 5년 생존율 보정(27.9% ↔ 통계 34.6%), 폰 실기기 확인, 다크모드 버튼</p></div></li>
+      <li class="step now"><span class="dot">1</span><div><h3>게임을 "한 사장님의 일생"으로 다시 짓기 <span class="here">다음 차례</span></h3><p>🎮 첫 탭의 결정 7개에 답해 주시면 G1(숫자 더 모으기) → G2(인생 엔진) → G3(게임 화면) → G4(내용) → G5(결과·도감) 순서로 가요. 공유·익명 한 줄(Supabase)은 그 뒤예요.</p></div></li>
       <li class="step"><span class="dot">2</span><div><h3>M4 · 친구에게 보내기</h3>
         <p>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 <b>익명 한 줄 후기</b>(금칙어·신고·하루 횟수 제한)</p></div></li>
       <li class="step"><span class="dot">3</span><div><h3>M5 · 마무리와 공개</h3>
@@ -220,7 +307,7 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map">
-    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">02 / 02</span></div>
+    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
     <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 256개(M1) · 한 판 계산기와 보정 시험(M2) · 그림 4장면 · 사건 카드 40장 · 게임 화면 첫 판(M3). 자세한 기록은 저장소 <span class="mono">docs/</span>에 있어요.</p></div>
     <ol class="road">
       <li class="step now"><span class="dot">🎨</span><div><h3>M3 · 화면 다듬기 <span class="here">지금 여기</span></h3><p>끝의 기준: 폰 폭(400px)에서 한 판이 <b>10분 안</b>에 끝나고, 결과 화면을 실수로 넘기지 않아요.</p></div></li>
