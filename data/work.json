@@ -1,0 +1,440 @@
+[
+  {
+    "id": "work.first_job.wage.dist",
+    "values": [
+      {
+        "label": "50만 원 미만",
+        "value": 4.6
+      },
+      {
+        "label": "50~100만 원 미만",
+        "value": 11.8
+      },
+      {
+        "label": "100~150만 원 미만",
+        "value": 9.4
+      },
+      {
+        "label": "150~200만 원 미만",
+        "value": 23.3
+      },
+      {
+        "label": "200~300만 원 미만",
+        "value": 42.1
+      },
+      {
+        "label": "300만 원 이상",
+        "value": 8.8
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 청년층 경제활동인구 부가조사 · 성별 첫 일자리 월평균임금 (15~29세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9080S",
+    "grade": "A",
+    "note": "졸업·중퇴 후 취업 경험이 있는 15~29세가 처음 얻은 일자리의 월평균 임금 구간 비중(세전 여부는 표 정의 확인 필요). 첫 일자리 통지서의 첫 월급 칸에 쓴다."
+  },
+  {
+    "id": "work.first_job.wait.dist",
+    "values": [
+      {
+        "label": "3개월 미만",
+        "value": 47.1
+      },
+      {
+        "label": "3~6개월 미만",
+        "value": 11
+      },
+      {
+        "label": "6개월~1년 미만",
+        "value": 10.8
+      },
+      {
+        "label": "1~2년 미만",
+        "value": 14.5
+      },
+      {
+        "label": "2~3년 미만",
+        "value": 7
+      },
+      {
+        "label": "3년 이상",
+        "value": 9.6
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 청년층 경제활동인구 부가조사 · 성별/첫 취업 소요기간 및 평균소요기간 (15~29세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9058S",
+    "grade": "A",
+    "note": "졸업·중퇴 후 첫 일자리를 얻기까지 걸린 기간 구간 비중(임금근로자 기준)."
+  },
+  {
+    "id": "work.first_job.leave_reason.dist",
+    "values": [
+      {
+        "label": "근로 여건이 불만족스러워서(보수·근로시간 등)",
+        "value": 44.4
+      },
+      {
+        "label": "계약 기간이 끝나서(임시·계절 일의 완료)",
+        "value": 18
+      },
+      {
+        "label": "개인·가족 사정(건강·육아·결혼 등)",
+        "value": 14.5
+      },
+      {
+        "label": "전공·적성이 맞지 않아서",
+        "value": 7.2
+      },
+      {
+        "label": "전망이 없어서",
+        "value": 6.2
+      },
+      {
+        "label": "직장이 휴업·폐업해서",
+        "value": 3.1
+      },
+      {
+        "label": "그 밖의 이유",
+        "value": 6.6
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 청년층 경제활동인구 부가조사 · 성별 첫일자리를 그만둔 사유 (15~29세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9063S",
+    "grade": "A",
+    "note": "첫 일자리를 그만둔 15~29세가 든 사유 비중. 첫 이직·퇴사 사건의 이유를 뽑는 데 쓴다."
+  },
+  {
+    "id": "work.first_job.tenure_months",
+    "value": 18.8,
+    "unit": "개월",
+    "source": "국가데이터처 청년층 경제활동인구 부가조사 · 첫직장 근속기간 (15~29세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9059S",
+    "grade": "A",
+    "note": "졸업·중퇴 후 첫 일자리의 평균 근속 기간(현 직장 포함)."
+  },
+  {
+    "id": "work.first_job.tenure_months.left",
+    "value": 14.3,
+    "unit": "개월",
+    "source": "국가데이터처 청년층 경제활동인구 부가조사 · 첫직장 근속기간 (15~29세, 첫 일자리를 그만둔 경우, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9059S",
+    "grade": "A",
+    "note": "첫 일자리를 이미 그만둔 사람의 평균 근속 기간."
+  },
+  {
+    "id": "work.longest_job.leave_age.dist",
+    "values": [
+      {
+        "label": "30세 미만",
+        "value": 6.3
+      },
+      {
+        "label": "30~39세",
+        "value": 6.7
+      },
+      {
+        "label": "40~49세",
+        "value": 15
+      },
+      {
+        "label": "50~59세",
+        "value": 35.8
+      },
+      {
+        "label": "60~64세",
+        "value": 22.6
+      },
+      {
+        "label": "65~69세",
+        "value": 8.7
+      },
+      {
+        "label": "70~79세",
+        "value": 4.9
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 고령층 경제활동인구 부가조사 · 성별 가장 오래 근무한 일자리를 그만둔 연령 (55~79세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8036S",
+    "grade": "A",
+    "note": "55~79세가 평생 가장 오래 일한 일자리를 그만둔 나이 구간. 50대까지 그만둔 사람이 과반이다. 희망퇴직·정년 시기를 정할 때 쓴다."
+  },
+  {
+    "id": "work.longest_job.leave_age.avg",
+    "value": 53,
+    "unit": "세",
+    "source": "국가데이터처 고령층 경제활동인구 부가조사 · 가장 오래 근무한 일자리를 그만둔 평균 연령 (55~79세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8036S",
+    "grade": "A",
+    "note": "55~79세 전체의 평균."
+  },
+  {
+    "id": "work.longest_job.leave_reason.dist",
+    "values": [
+      {
+        "label": "정년퇴직",
+        "value": 13.2
+      },
+      {
+        "label": "권고사직·명예퇴직·정리해고",
+        "value": 9.9
+      },
+      {
+        "label": "사업 부진·조업 중단·휴업·폐업",
+        "value": 24.9
+      },
+      {
+        "label": "가족을 돌보기 위해",
+        "value": 15.2
+      },
+      {
+        "label": "건강이 좋지 않아서",
+        "value": 22.1
+      },
+      {
+        "label": "그만둘 나이가 되었다고 생각해서",
+        "value": 5.3
+      },
+      {
+        "label": "그 밖의 이유",
+        "value": 9.4
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 고령층 경제활동인구 부가조사 · 성별 가장 오래 근무한 일자리를 그만둔 이유 (55~79세, 2026년 5월 조사)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8037S",
+    "grade": "A",
+    "note": "55~79세가 평생 가장 오래 일한 일자리를 그만둔 이유. 정년퇴직은 일부이고 사업 부진·폐업, 건강, 가족 돌봄이 크다."
+  },
+  {
+    "id": "work.job_move.rate.by_age",
+    "values": [
+      {
+        "label": "15-29세",
+        "value": 21.4
+      },
+      {
+        "label": "30-39세",
+        "value": 15.7
+      },
+      {
+        "label": "40-49세",
+        "value": 12.4
+      },
+      {
+        "label": "50-59세",
+        "value": 13
+      },
+      {
+        "label": "60세 이상",
+        "value": 13.5
+      }
+    ],
+    "unit": "%(이동률)",
+    "source": "국가데이터처 일자리이동통계 · 연령별·기업규모별 일자리 이동 (1년 내 이동자 ÷ 근로자 총계)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1JTJ_A011",
+    "grade": "A",
+    "note": "한 해 동안 일터를 옮긴 사람의 비율. 15~29세가 가장 높다. 이직 확률에 쓴다."
+  },
+  {
+    "id": "work.job_move.rate.by_size",
+    "values": [
+      {
+        "label": "대기업",
+        "value": 12.8
+      },
+      {
+        "label": "중소기업",
+        "value": 16.8
+      }
+    ],
+    "unit": "%(이동률)",
+    "source": "국가데이터처 일자리이동통계 · 연령별·기업규모별 일자리 이동 (1년 내 이동자 ÷ 근로자 총계)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1JTJ_A011",
+    "grade": "A",
+    "note": "대기업과 중소기업 일터의 한 해 이동률. 중소기업이 더 많이 옮긴다."
+  },
+  {
+    "id": "work.unemployment.by_age",
+    "values": [
+      {
+        "label": "15~19세",
+        "value": 5.3
+      },
+      {
+        "label": "20~24세",
+        "value": 6.6
+      },
+      {
+        "label": "25~29세",
+        "value": 5.9
+      },
+      {
+        "label": "30~34세",
+        "value": 3.3
+      },
+      {
+        "label": "35~39세",
+        "value": 2.1
+      },
+      {
+        "label": "40~49세",
+        "value": 2
+      },
+      {
+        "label": "50~59세",
+        "value": 1.8
+      },
+      {
+        "label": "60세 이상",
+        "value": 2.8
+      }
+    ],
+    "unit": "%(실업률)",
+    "source": "국가데이터처 경제활동인구조사 · 성/연령별 실업률",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7102S",
+    "grade": "A",
+    "note": "경제활동인구 가운데 일자리를 찾고 있는데 못 구한 사람의 비율(연 평균). 구직 기간의 어려움을 보여 줄 때 쓴다."
+  },
+  {
+    "id": "work.unemployment.all",
+    "value": 2.8,
+    "unit": "%",
+    "source": "국가데이터처 경제활동인구조사 · 성/연령별 실업률",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7102S",
+    "grade": "A",
+    "note": "전체 실업률."
+  },
+  {
+    "id": "work.wage.median.by_age",
+    "values": [
+      {
+        "label": "19세 이하",
+        "value": 61.6
+      },
+      {
+        "label": "20~24세",
+        "value": 210
+      },
+      {
+        "label": "25~29세",
+        "value": 284.1
+      },
+      {
+        "label": "30~34세",
+        "value": 332.7
+      },
+      {
+        "label": "35~39세",
+        "value": 371.6
+      },
+      {
+        "label": "40~44세",
+        "value": 389.1
+      },
+      {
+        "label": "45~49세",
+        "value": 367.8
+      },
+      {
+        "label": "50~54세",
+        "value": 324.2
+      },
+      {
+        "label": "55~59세",
+        "value": 287.3
+      },
+      {
+        "label": "60~64세",
+        "value": 230
+      },
+      {
+        "label": "65~69세",
+        "value": 200.2
+      },
+      {
+        "label": "70세 이상",
+        "value": 90
+      }
+    ],
+    "unit": "만원/월",
+    "source": "국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006",
+    "grade": "A",
+    "note": "임금근로 일자리의 연령대별 중위 월 소득(일자리 단위, 세전 여부는 표 정의 확인 필요)."
+  },
+  {
+    "id": "work.wage.avg.by_age",
+    "values": [
+      {
+        "label": "19세 이하",
+        "value": 95.2
+      },
+      {
+        "label": "20~24세",
+        "value": 199.6
+      },
+      {
+        "label": "25~29세",
+        "value": 303.5
+      },
+      {
+        "label": "30~34세",
+        "value": 368.3
+      },
+      {
+        "label": "35~39세",
+        "value": 430.4
+      },
+      {
+        "label": "40~44세",
+        "value": 464
+      },
+      {
+        "label": "45~49세",
+        "value": 474
+      },
+      {
+        "label": "50~54세",
+        "value": 464.2
+      },
+      {
+        "label": "55~59세",
+        "value": 423.9
+      },
+      {
+        "label": "60~64세",
+        "value": 318.9
+      },
+      {
+        "label": "65~69세",
+        "value": 253.1
+      },
+      {
+        "label": "70세 이상",
+        "value": 165.2
+      }
+    ],
+    "unit": "만원/월",
+    "source": "국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006",
+    "grade": "A",
+    "note": "임금근로 일자리의 연령대별 평균 월 소득. 40~50대에 가장 높다."
+  }
+]

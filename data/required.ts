@@ -110,4 +110,16 @@ export const REQUIRED: Required[] = [
     "military.active_enlistees",
     "school.violence.victim_rate",
   ]),
+  ...r("R12", [
+    "work.first_job.wage.dist",
+    "work.first_job.wait.dist",
+    "work.first_job.leave_reason.dist",
+    "work.first_job.tenure_months",
+    "work.longest_job.leave_age.dist",
+    "work.longest_job.leave_reason.dist",
+    "work.job_move.rate.by_age",
+    "work.unemployment.by_age",
+    "work.wage.median.by_age",
+    "work.wage.avg.by_age",
+  ]),
 ];
