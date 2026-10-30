@@ -162,13 +162,89 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-progress" aria-controls="progress"><span class="emo">🗺️</span><span class="lab">지금 어디까지 왔어?</span><span class="num">01</span></button>
-    <button role="tab" id="tab-m1" aria-controls="m1"><span class="emo">🔎</span><span class="lab">M1 숫자 찾기 계획</span><span class="num">02</span></button>
+    <button role="tab" id="tab-decide" aria-controls="decide" class="new"><span class="emo">🧭</span><span class="lab">결정할 것</span><span class="num">01</span></button>
+    <button role="tab" id="tab-progress" aria-controls="progress"><span class="emo">🗺️</span><span class="lab">지금 어디까지 왔어?</span><span class="num">02</span></button>
+    <button role="tab" id="tab-m1" aria-controls="m1"><span class="emo">🔎</span><span class="lab">M1 숫자 찾기 계획</span><span class="num">03</span></button>
   </nav>
 
   <!-- 02 -->
+<section class="sheet" id="decide" role="tabpanel" aria-labelledby="tab-decide">
+    <div class="sheet-head"><h2>🧭 결정할 것</h2><span class="stamp">01 / 03</span></div>
+    <div class="kid"><span class="e">🗳️</span><p><b>M1(숫자 모으기)은 끝났어요. 이제 게임의 "계산기"(M2)를 만들려면, 사장님(사용자)만 정할 수 있는 것들이 있어요.</b> 아래 6개만 먼저 답해 주세요. 나머지는 만들면서, 그리고 더 나중에 물어볼게요.</p></div>
+    <div class="opt pick" style="gap:6px">
+      <h3>⚡ 가장 빠른 답: "추천대로 A1~A6"</h3>
+      <p>이렇게만 말씀하셔도 돼요. 일부만 바꾸고 싶으면 <b>"A1은 (나), 나머지는 추천대로"</b>처럼 적어 주세요.</p>
+    </div>
+
+    <h3>A. 지금 답해 주세요 — M2를 시작하기 전 (6개)</h3>
+    
+    <div class="opt pick">
+      <span class="tag t-high">A1</span><h3>"구직 중"인 사람을 어떻게 보여 줄까요?</h3>
+      <p class="muted">통계(소상공인실태조사)에는 창업 직전 상태가 <b>임금근로자 48.9% · 같은 업종 사업자 37.1% · 다른 업종 사업자 5.7% · 일을 하지 않았음 8.4%</b> 네 칸뿐이에요. "구직 중", "아르바이트"는 따로 없어요.</p>
+      <div class="pc"><div><b>(가) 통계 그대로</b><br>"일을 하지 않았음"으로 표시해요. 숫자가 정직해요. 시작 카드에 "구직 중"이라는 말은 안 나와요.</div><div><b>(나) 가정으로 쪼개기</b><br>8.4%를 "구직 중"과 "아르바이트"로 나눠 보여 줘요. 공감은 커지지만 <b>통계에 없는 비율을 지어내게 돼요</b>("추정" 표시 필요).</div></div>
+      <p class="rec"><b>추천:</b> (가). 이 게임의 약속이 "숫자마다 출처"라서, 지어낸 비율은 가장 피하고 싶어요. 대신 카드 문구를 "일을 하지 않았음(구직·휴식·돌봄 등)"처럼 풀어 쓰면 공감도 지켜요.</p>
+    </div>
+    
+    <div class="opt pick">
+      <span class="tag t-high">A2</span><h3>스마트스토어 매출은 "모양을 가정"해도 될까요?</h3>
+      <p class="muted">스마트스토어 판매자의 매출 <b>구간별 분포</b>는 통계에 없어요. 있는 것은 1인 온라인 판매업 평균(연매출 <b>2.11억</b>, 순이익률 <b>10.2%</b>), 손익분기점 평균 <b>21.8개월</b>(13.6%는 도달 못 함)뿐이에요.</p>
+      <div class="pc"><div><b>(가) 가정하고 "추정" 표시</b><br>평균·이익률·손익분기 기간에 맞춰 "소수가 크게 벌고 다수는 작은" 모양을 가정해요. 게임이 돌아가요.</div><div><b>(나) 가정 없이 보류</b><br>스마트스토어 갈림길을 첫 버전에서 빼고 동네 가게·AI 앱 2개로 시작해요. 정직하지만 갈림길이 줄어요.</div></div>
+      <p class="rec"><b>추천:</b> (가). 출처 페이지에 "분포는 평균에서 가정한 추정"이라고 밝히고, 평균·이익률·손익분기 3개는 시험(보정 테스트)으로 맞춰요.</p>
+    </div>
+    
+    <div class="opt pick">
+      <span class="tag t-mid">A3</span><h3>"기사 근거" 숫자 51개를 써도 될까요?</h3>
+      <p class="muted">원문을 못 구한 숫자예요: 배달 수수료율(배민·쿠팡이츠), 네이버 수수료, 최신 부업자 수, 지원 제도 세부 조건 등. 전체 256개 중 <b>원표·원문 189 · 공식 안내 10 · 기사 51 · 추정 6</b>이에요.</p>
+      <div class="pc"><div><b>(가) 쓰고 "기사 인용" 표기</b><br>출처 페이지의 표에 등급(A·B·C·D)을 그대로 보여 줘요.</div><div><b>(나) 원문 확인 전에는 안 쓰기</b><br>해당 사건·결말에서 숫자를 빼고 문장만 써요. 더 안전하지만 사건 카드가 밋밋해져요.</div></div>
+      <p class="rec"><b>추천:</b> (가). 지원 제도의 <b>금액은 이미 단정하지 않기로</b> 했고, 수수료율은 사건 카드의 "방향"(오른다/내린다)에만 써요. 공개(M5) 전에 한 번 더 확인해요.</p>
+    </div>
+    
+    <div class="opt pick">
+      <span class="tag t-mid">A4</span><h3>AI 앱의 "정답지"는 무엇으로 맞출까요?</h3>
+      <p class="muted">국세청 생활업종 표에는 <b>AI 앱 같은 업종이 없어요.</b> 카페·치킨·통신판매업은 국세청 값(53.2%·45.4%·45.7%)으로 맞추기로 이미 했어요.</p>
+      <div class="pc"><div><b>(가) 통계청 정보통신업 3년 생존율 45.0%</b><br>+ 토스 미니앱 "매출 발생 71%"를 보조로. 1인 정보서비스업의 손익분기점 평균 37.3개월도 참고해요.</div><div><b>(나) 토스 71%만</b><br>"매출이 한 번이라도 났나"만 맞춰요. 간단하지만 "버틴다"는 기준이 약해요.</div></div>
+      <p class="rec"><b>추천:</b> (가). 3개 갈림길을 모두 "3년 생존율" 하나의 잣대로 비교할 수 있어서, 결과 화면의 "나란히 보기"가 쉬워져요.</p>
+    </div>
+    
+    <div class="opt pick">
+      <span class="tag t-high">A5</span><h3>게임을 얼마나 "현실 그대로" 어렵게 할까요?</h3>
+      <p class="muted">통계 그대로 굴리면 <b>카페는 3년 안에 약 47%, 치킨집은 약 55%, 온라인 판매는 약 54%가 문을 닫아요.</b> 두 판 중 한 판은 3년 안에 끝난다는 뜻이에요.</p>
+      <div class="pc"><div><b>(가) 통계 그대로</b><br>"현실은 이렇다"를 보여 줘요. 대신 한 판이 짧게 끝나는 일이 많아서 <b>다시 하기가 아주 쉬워야</b> 해요.</div><div><b>(나) 조금 후하게</b><br>초반 몇 년은 확률을 낮춰 첫인상이 좋아요. 하지만 "실제 통계로 굴린다"는 약속이 흐려지고, 보정 테스트의 ±5%p 기준과 부딪혀요.</div></div>
+      <p class="rec"><b>추천:</b> (가). 대신 짧게 끝난 판도 결과 화면(통계 비교, "이 선택이 없었다면", 같은 날 창업한 4명)이 풍부하게 나오도록 만들어요. 실패를 가볍게 다루지 않는 말투도 그대로 지켜요.</p>
+    </div>
+    
+    <div class="opt pick">
+      <span class="tag t-ok">A6</span><h3>M2 엔진을 지금 시작할까요?</h3>
+      <p class="muted">M2는 화면 없이 계산만 만드는 단계예요. 끝의 기준은 "1만 판을 굴려 국세청 생존율과 ±5%p 안"이고, 같은 씨앗값이면 같은 인생이 나와야 해요.</p>
+      <div class="pc"><div><b>(가) 네, A1~A5 답 뒤에 바로 시작</b></div><div><b>(나) 잠깐 멈춤</b><br>M1 데이터(<span class="mono">docs/DATA-SOURCES.md</span>)를 먼저 훑어보고 싶을 때예요.</div></div>
+      <p class="rec"><b>추천:</b> (가). 데이터 표는 자동으로 만들어져 있으니 언제든 열어 볼 수 있어요.</p>
+    </div>
+
+    <h3>B. M2를 만들면서 곧 물어볼 것 (미리 생각해 두세요)</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🎂</span><div><h3>B1. 출발 나이: 25세 고정 vs 25~29세 중 뽑기</h3><p>25~29세 통계(월급·저축·취업 상태)를 쓰니 <b>25~29세 중 뽑기</b>가 통계와 맞아요. 고정 25세는 단순해요. <span class="rec" style="display:inline">추천: 25~29세 뽑기</span></p></div></li>
+      <li class="item"><span class="e">🌆</span><div><h3>B2. 문을 닫은 뒤를 어디까지 보여 줄까요?</h3><p>폐업 직후 결말 화면에서 "그 뒤"를 통계 확률(취업·준비 41.4% · 휴식 29.3% · 재창업 26.9%)로 한 문장 뽑아 보여 주거나, 새 턴을 더 이어 갈 수 있어요. <span class="rec" style="display:inline">추천: 한 문장(새 턴 없음). 재창업은 "나중" 범위</span></p></div></li>
+      <li class="item"><span class="e">💼</span><div><h3>B3. 회사를 다니면서 하는 "부업 시작"을 첫 버전에 넣을까요?</h3><p>처지가 선택지를 바꾸는 규칙(회사원은 부업, 구직 중은 올인)의 일부예요. 넣으면 "월급 + 시간·체력" 계산이 늘어요. <span class="rec" style="display:inline">추천: 넣되 단순하게(월급 유지, 체력만 소모)</span></p></div></li>
+    </ul>
+
+    <h3>C. M3(화면 만들기) 전에 정할 것</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🖼️</span><div><span class="tag t-high">돈이 들 수 있어요</span><h3>C1. 그림 만드는 AI의 <b>수량과 금액</b></h3><p>가게 앞 장면·밤 골목·공유 카드 바탕 등 <b>약 12장</b>을 이미지 생성 AI로 만들기로 했어요. 유료일 수 있어서 <b>허락할 수량과 금액(예: 최대 몇 장, 몇 만 원)</b>을 정해 주셔야 시작해요. <span class="rec" style="display:inline">추천: 먼저 3장 시안으로 느낌을 보고, 마음에 들면 나머지</span></p></div></li>
+      <li class="item"><span class="e">🎨</span><div><h3>C2. 디자인은 첫 화면을 보며 같이 고치기</h3><p>색·모양(<span class="mono">docs/DESIGN.md</span>)은 초안이라 첫 화면을 만든 뒤 보시고 말로 고치면 돼요. 미리 정할 건 없어요.</p></div></li>
+    </ul>
+
+    <h3>D. 공개 전(M4~M5)에 필요한 것</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🗄️</span><div><h3>D1. 익명 한 줄 후기용 Supabase 계정 (사용자 몫)</h3><p>계정·프로젝트는 사용자가 만들고, 키는 <span class="mono">.env.local</span>에만 넣어요(대화에 붙이지 않기). M4에서 필요해요.</p></div></li>
+      <li class="item"><span class="e">🌐</span><div><h3>D2. 도메인 (나중에 산다고 하셨어요)</h3><p>공개 직전(M5)에 후보(<span class="mono">stillopen.life</span> 등)를 다시 확인해요.</p></div></li>
+      <li class="item"><span class="e">🚀</span><div><h3>D3. 공개 승인과 홍보 글</h3><p>M5 끝에 "공개해도 좋다"는 확인이 필요해요. 홍보 글은 제가 초안을 쓰고 게시는 사용자가 해요. 광고·결제는 2027-05-17 이후로 미뤄 둔 상태예요.</p></div></li>
+    </ul>
+
+    <p class="muted" style="font-size:.85rem">이미 정한 것: 시작은 B(길 고르기 + 이력 뽑기 + 창업 계기), 나이는 25세 출발 + 여는 날 직접 정하기, 사건 카드 약 40장, 결과 고정 링크는 나중, Vercel 연결 완료, 도메인은 나중.</p>
+  </section>
+
   <section class="sheet" id="progress" role="tabpanel" aria-labelledby="tab-progress">
-    <div class="sheet-head"><h2>🗺️ 지금 어디까지 왔어?</h2><span class="stamp">01 / 02</span></div>
+    <div class="sheet-head"><h2>🗺️ 지금 어디까지 왔어?</h2><span class="stamp">02 / 03</span></div>
     <div class="kid"><span class="e">🧱</span><p><b>레고 성은 설명서 순서대로 쌓아요.</b> 1층을 다 쌓아야 2층으로 가요. 지금은 레고 상자를 막 열었고, 설명서를 상자에 넣기 직전이에요.</p></div>
     <ol class="road">
       <li class="step done"><span class="dot">📁</span><div><h3>폴더·저장소 만들기 ✔</h3><p class="who">사용자 · 끝났어요</p></div></li>
@@ -184,7 +260,7 @@ p{margin:0}
 
   <!-- 11 -->
   <section class="sheet" id="m1" role="tabpanel" aria-labelledby="tab-m1">
-    <div class="sheet-head"><h2>🔎 M1 숫자 찾기 계획</h2><span class="stamp">02 / 02</span></div>
+    <div class="sheet-head"><h2>🔎 M1 숫자 찾기 계획</h2><span class="stamp">03 / 03</span></div>
     <div class="kid"><span class="e">🧸</span><p><b>장난감 가게 놀이에 쓸 "진짜 가격표"를 모으러 도서관에 가요.</b> 한 번에 다 못 들고 오니까 서가 하나씩 여러 번 다녀와요. 그리고 가격표마다 <b>"어디서 봤는지, 진짜 책에서 봤는지 친구한테 들었는지"</b>를 꼭 적어 두는 거예요.</p></div>
 
     <h3>이렇게 나눠서 해요 (한 번에 한 칸)</h3>
@@ -217,11 +293,7 @@ p{margin:0}
       <h3>📍 지금 상태 · 다음 차례 · 결정할 것 <span class="muted" style="font-weight:400">(라운드가 끝날 때마다 고쳐요)</span></h3>
       <p><b>끝난 라운드:</b> R0 ~ R8 전부 &nbsp;|&nbsp; <b>필요한 숫자 51/51</b> &nbsp;|&nbsp; 전체 256개: 원표·원문(A) 189 · 공식 안내(B) 10 · 기사·정리 글(C) 51 · 추정(D) 6</p>
       <p><b>다음 차례:</b> <b>M2 엔진</b>(화면 없이 게임 속 계산을 만들고, 1만 판을 굴려 국세청 생존율과 ±5%p 안인지 시험). 아래 결정이 끝나면 시작해요.</p>
-      <p><b>결정할 것 (M2 시작 전, 4가지):</b><br>
-      ① <b>"구직 중" 처지</b>: 통계는 "일을 하지 않았음 8.4%" 한 칸이에요. (가) 그대로 "일을 하지 않았음"으로 표시(추천) / (나) 가정으로 쪼개 "구직 중(추정)"으로 표시<br>
-      ② <b>스마트스토어 매출</b>: 구간별 분포가 없어 평균(2.11억)·이익률·손익분기 21.8개월로 모양을 가정해도 될까요? (추천: 가정하고 출처 페이지에 "추정"이라고 밝히기)<br>
-      ③ <b>기사 근거(C) 51개</b>: 그대로 쓰되 출처 페이지에 "기사 인용"이라고 밝힐까요? (추천: 네) 배달 수수료·네이버 수수료·지원 제도가 여기에 있어요.<br>
-      ④ <b>M2를 지금 시작할까요?</b></p>
+      <p><b>결정할 것:</b> 6가지를 <a href="#decide">🧭 결정할 것</a>에 정리했어요(A1~A6). "추천대로 A1~A6"라고만 답하셔도 돼요.</p>
     </div>
 
     <h3>숫자마다 붙는 이름표 (등급)</h3>
