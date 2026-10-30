@@ -1,6 +1,6 @@
 "use client";
 // 화면 공통 부품. 모양은 docs/DESIGN.md 5절을 따른다.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cite } from "@/lib/engine/data";
 import { chipTone } from "@/lib/game/tone";
 import { formatWon } from "@/lib/game/format";
@@ -101,6 +101,25 @@ export function Cite({ id, dark }: { id: string; dark?: boolean }) {
       {c.source.length > 46 ? `${c.source.slice(0, 44)}…` : c.source} · {c.year}
       {c.grade === "C" || c.grade === "D" ? " · 기사 인용" : ""}
     </span>
+  );
+}
+
+/** 자료 줄: 초록 "자료" 라벨 + 한 문장 + `기관 · 연도`(회색 한 줄). 누르면 전체 출처가 펼쳐진다. */
+export function NoteLine({ text, id, className = "" }: { text: string; id: string; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const c = cite(id);
+  const org = c.source.split("·")[0].trim();
+  const mark = c.grade === "C" || c.grade === "D" ? " · 기사 인용" : "";
+  return (
+    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`자료: ${text}. 출처 ${c.source} ${c.year}`} className={`block w-full text-left ${className}`}>
+      <span className="flex items-start gap-1.5">
+        <span className="mt-0.5 shrink-0 rounded-sm bg-open/15 px-1.5 text-[10px] font-bold text-open">자료</span>
+        <span className="text-xs leading-snug">{text}</span>
+      </span>
+      <span className={`mt-0.5 block text-[11px] text-ink-2 ${open ? "whitespace-normal" : "truncate"}`}>
+        {open ? c.source : org} · {c.year}{mark}
+      </span>
+    </button>
   );
 }
 

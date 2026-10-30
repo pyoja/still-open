@@ -1,7 +1,7 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 394개: A 원표·원문 324개 · B 보도자료·공식 안내 11개 · C 기사·정리 글 53개 · D 대체값(추정) 6개.
+> 총 410개: A 원표·원문 339개 · B 보도자료·공식 안내 11개 · C 기사·정리 글 54개 · D 대체값(추정) 6개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
 ## D 대체값(추정) (6개)
@@ -15,7 +15,7 @@
 | store.delivery.order_share_cafe | 9.5 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (비알코올 음료점업(카페 포함)) 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023) |
 | store.cost.food_ratio | 57.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
 
-## C 기사·정리 글 (53개)
+## C 기사·정리 글 (54개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@
 | ai.saas.under_1000_share | 70 | % | 2026 | Dodo Payments 블로그 micro-saas-ideas-2026 (해외 업체 정리글) | [열기](https://dodopayments.com/blogs/micro-saas-ideas-2026) |
 | ai.genai.usage_rate_msit | 44.5 | % | 2025 | 과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용) | [열기](https://newsseoul.co.kr/news/view/1065588010791034) |
 | ai.app.median_under50_monthly | 50 | 달러/월 | 2024 | RevenueCat 2024 구독 앱 보고서 (TechCrunch·iMore 등 보도 인용) | [열기](https://techcrunch.com/2024/03/12/most-subscription-mobile-apps-dont-make-money-new-report-shows/) |
+| birth.religion.dist | 5칸 분포 | % | 2015 | 국가데이터처(구 통계청) 2015 인구주택총조사 종교 조사 — 코리아타임스 2017-01-10 보도(확인일 2026-10-30) | [열기](https://www.koreatimes.co.kr/amp/lifestyle/others/20170110/more-koreans-now-non-believers-census-shows) |
 | events.wage.minimum_2027 | 10,700 | 원/시간 | 2026 | 최저임금위원회·고용노동부 결정 (언론 보도 인용) | [열기](https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4905) |
 | online.sidejob.count | 540,000 | 명 | 2023 | 부업 직장인 수 (이투데이 기사 인용) | [열기](https://www.etoday.co.kr/news/view/2215395) |
 | online.fee.rate | 1.77 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
@@ -89,7 +90,7 @@
 | support.yellow_umbrella | 6,000,000 | 원/년 | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 소득공제 한도 | [열기](https://www.8899.or.kr) |
 | support.yellow_umbrella.rate_example | 3.4 | % | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 계산기 예시 이율 | [열기](https://www.8899.or.kr) |
 
-## A 원표·원문 (324개)
+## A 원표·원문 (339개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -111,6 +112,21 @@
 | birth.mother_age.dist | 7칸 분포 | % | 2025 | 국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28) |
 | birth.mother_age.avg | 33.85 | 세 | 2025 | 국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28) |
 | birth.mother_age.avg.sido | 17칸 분포 | 세 | 2025 | 국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28) |
+| early.daycare.children.by_age | 6칸 분포 | 명 | 2025 | 교육부 어린이집 현황 · 연령별 보육아동 현황 (매년 12월 말 기준) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005) |
+| early.daycare.rate.by_group | 2칸 분포 | %(같은 나이 인구 대비) | 2025 | 교육부 어린이집 현황 · 연령별 보육아동 현황 ÷ 국가데이터처 시군구/성/연령(1세)별 주민등록연앙인구 (2025) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005) |
+| early.preschool.share.age3_5 | 2칸 분포 | %(만 3~5세 인구 대비) | 2025 | 교육부 어린이집 현황(만 3~5세 보육아동) · 유치원 원아수(전국, 국가데이터처 KOSIS) ÷ 주민등록연앙인구 만 3~5세 합 (2025) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21211) |
+| early.care.main_caregiver.dist | 9칸 분포 | % | 2023 | 성평등가족부(KOSIS 통계표 '기관이용 외 시간 영유아 주 돌봄자') | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=154&tblId=DT_154001_24AA008000) |
+| early.care.main_caregiver.dist.employed | 9칸 분포 | % | 2023 | 성평등가족부(KOSIS 통계표 '기관이용 외 시간 영유아 주 돌봄자') | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=154&tblId=DT_154001_24AA008000) |
+| early.health_check.rate.by_age | 8칸 분포 | %(검진 대상 대비 수검) | 2024 | 국민건강보험공단 영유아건강검진 대상 및 수검인원 현황 (직역·성별 합계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=350&tblId=DT_35007_N147) |
+| early.postpartum.place.rate | 5칸 분포 | %(복수 응답) | 2023 | 보건복지부 출산력 및 가족보건·복지 실태조사 · 산후 6주간 산후조리 장소별 이용률 (전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=117&tblId=DT_117101_2023A003) |
+| early.postpartum_center.rate.by_area | 2칸 분포 | %(산후조리원 이용률) | 2023 | 보건복지부 출산력 및 가족보건·복지 실태조사 · 거주지(동부·읍면부)별 산후조리원 이용률 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=117&tblId=DT_117101_2023A003) |
+| early.parents.dual_income.by_youngest_age | 4칸 분포 | %(맞벌이 비율) | 2025 | 국가데이터처 지역별고용조사 · 막내 자녀 연령별 맞벌이 가구(18세 미만 자녀가 있는 유배우 가구) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ES4F14S) |
+| early.siblings.household.dist | 3칸 분포 | % | 2025 | 국가데이터처 미성년 자녀가 있는 가구의 자녀수별 가구 (전국, 인구주택총조사 등록센서스) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BC1601) |
+| early.private_edu.rate.elementary_grade | 6칸 분포 | %(사교육 참여율) | 2025 | 국가데이터처·교육부 초중등사교육비조사 · 학년 및 특성별 사교육 참여율(초등학교, 전체) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE102_1) |
+| early.private_edu.rate.by_level | 4칸 분포 | %(사교육 참여율) | 2025 | 국가데이터처·교육부 초중등사교육비조사 · 학교급별 사교육 참여율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE301) |
+| region.migration.net.age20_29.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
+| region.migration.net.age30_39.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
+| region.migration.net.age0_4.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
 | events.compare.median_wage | 2,882,830 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
 | events.first_job.months | 11.2 | 개월 | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 첫 취업 소요기간 (15~29세 졸업·중퇴 후 취업 유경험자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9058S) |
 | events.health.cancer_share | 24.9 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인/성/연령별 사망자수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |

@@ -1,0 +1,223 @@
+// 이야기 줄과 작은 선택을 "고르는 규칙". 별도 난수 줄기(root.fork("story"))만 쓴다 — 통계를 맞춘 줄기에 영향이 없다.
+// 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
+import type { Rng } from "../../engine/rng";
+import type { LifeEvent, States } from "../events";
+import type { Area, ChoiceDef, Cond, Family, ParentWork, SCtx, StoryDef, Tone } from "./types";
+
+export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
+export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위"];
+
+const METRO = ["서울", "경기", "인천"];
+export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
+
+export function homeNoun(area: Area, quintile: number): string {
+  if (area === "rural") return "시골집";
+  if (quintile === 1 && area === "metro") return "반지하방";
+  if (quintile <= 2) return "빌라";
+  return "아파트";
+}
+
+/** 출생 때 한 번 정하는 집안 설정. 형제 순서는 출생 순위 통계 비중(birth.order.dist)대로, 나머지는 허구 */
+export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: number[]): Family {
+  const order = rs.pickWeighted([1, 2, 3] as const, orderShare);
+  const wParent: [ParentWork, number][] = [
+    ["dual", 0.42 + 0.03 * quintile],
+    ["single", 0.28],
+    ["shop", area === "rural" ? 0.1 : 0.16],
+    ["shift", quintile <= 2 ? 0.16 : 0.08],
+    ["farm", area === "rural" ? 0.5 : 0],
+  ];
+  const parent = rs.pickWeighted(wParent.map((x) => x[0]), wParent.map((x) => x[1]));
+  const hasYounger = rs.chance(order === 3 ? 0.2 : 0.4);
+  const youngerAt = hasYounger ? rs.int(2, 6) : null;
+  return {
+    order,
+    parent,
+    youngerAt,
+    youngerSex: rs.chance(0.5) ? "male" : "female",
+    elderSex: rs.chance(0.5) ? "male" : "female",
+    grand: rs.chance(area === "rural" ? 0.6 : 0.4),
+  };
+}
+
+// ───────── 문장 채우기 ─────────
+const batchim = (ch: string) => {
+  const c = ch.charCodeAt(0) - 0xac00;
+  return c >= 0 && c <= 11171 && c % 28 !== 0;
+};
+const rieul = (ch: string) => (ch.charCodeAt(0) - 0xac00) % 28 === 8;
+const JOSA: [RegExp, (b: boolean, r: boolean) => string][] = [
+  [/(.)\(이\)가/g, (b) => (b ? "이" : "가")],
+  [/(.)\(은\)는/g, (b) => (b ? "은" : "는")],
+  [/(.)\(을\)를/g, (b) => (b ? "을" : "를")],
+  [/(.)\(과\)와/g, (b) => (b ? "과" : "와")],
+  [/(.)\(이\)라고/g, (b) => (b ? "이라고" : "라고")],
+  [/(.)\(으\)로/g, (b, r) => (b && !r ? "으로" : "로")],
+];
+
+export function slotValue(slot: string, c: SCtx): string {
+  switch (slot) {
+    case "이름": return c.name;
+    case "동네": return c.region.split(" ").slice(1).join(" ") || c.region;
+    case "시도": return c.sido;
+    case "집": return homeNoun(c.area, c.quintile);
+    case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
+    case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
+    default: return `{${slot}}`;
+  }
+}
+
+export function fill(text: string, c: SCtx): string {
+  let out = text.replace(/\{([^}]+)\}/g, (_, s: string) => slotValue(s, c));
+  if (out.includes(")")) for (const [re, f] of JOSA) out = out.replace(re, (_, ch: string) => ch + f(batchim(ch), rieul(ch)));
+  return out;
+}
+
+// ───────── 조건 ─────────
+export function matches(w: Cond | undefined, c: SCtx): boolean {
+  if (!w) return true;
+  const f = c.family;
+  if (w.status && !w.status.includes(c.status)) return false;
+  if (w.area && !w.area.includes(c.area)) return false;
+  if (w.q && (c.quintile < w.q[0] || c.quintile > w.q[1])) return false;
+  if (w.sex && w.sex !== c.sex) return false;
+  if (w.order && !w.order.includes(f.order)) return false;
+  if (w.parent && !w.parent.includes(f.parent)) return false;
+  if (w.younger === "now" && f.youngerAt !== c.age) return false;
+  if (w.younger === "has" && !(f.youngerAt !== null && f.youngerAt <= c.age)) return false;
+  if (w.younger === "none" && !(f.youngerAt === null || f.youngerAt > c.age)) return false;
+  if (w.grand !== undefined && w.grand !== f.grand) return false;
+  if (w.yin && (c.yin < w.yin[0] || c.yin > w.yin[1])) return false;
+  if (w.marital && !w.marital.includes(c.marital)) return false;
+  if (w.kids !== undefined && w.kids !== c.children > 0) return false;
+  if (w.owner !== undefined && w.owner !== c.owner) return false;
+  if (w.mem !== undefined) {
+    const at = c.mem.get(w.mem);
+    if (at === undefined) return false;
+    if (w.memAgo && (c.age - at < w.memAgo[0] || c.age - at > w.memAgo[1])) return false;
+  }
+  if (w.noMem !== undefined && c.mem.has(w.noMem)) return false;
+  return true;
+}
+
+// ───────── 고르는 상태 ─────────
+export interface StoryState {
+  last: Map<string, number>;
+  used: Set<string>;
+  log: { age: number; tags: string[] }[];
+  mem: Map<string, number>;
+  /** 마지막으로 큰 갈림길이 나온 나이 */
+  lastMajor: number;
+}
+export const newStoryState = (): StoryState => ({ last: new Map(), used: new Set(), log: [], mem: new Map(), lastMajor: -99 });
+
+const isDomain = (t: string) => DOMAINS.includes(t);
+/** 지난 3년(올해 포함)에 이 태그가 몇 번 나왔나 */
+const tagCount = (s: StoryState, tag: string, age: number) => s.log.reduce((n, l) => n + (l.age >= age - 3 && l.tags.includes(tag) ? 1 : 0), 0);
+
+/** 영역 태그를 뺀 세부 태그가 지난 3년(올해 포함)에 가장 많이 나온 횟수 */
+export const recentTag = (s: StoryState, tags: string[], age: number) => tags.filter((t) => !isDomain(t)).reduce((m, t) => Math.max(m, tagCount(s, t, age)), 0);
+
+export function record(s: StoryState, id: string, tags: string[], age: number, mem?: string[]) {
+  s.last.set(id, age);
+  s.log.push({ age, tags });
+  while (s.log.length > 0 && s.log[0].age < age - 3) s.log.shift(); // 3년 창 밖은 버린다
+  for (const m of mem ?? []) s.mem.set(m, age);
+}
+
+export interface PickedLine { v: number; id: string; tags: string[]; text: string; tone: Tone; fx?: Partial<States>; def: StoryDef }
+
+const SPECIFIC: (keyof Cond)[] = ["area", "q", "order", "parent", "younger", "grand", "mem", "sex"];
+
+/** 이 나이·처지에서 한 해에 몇 줄을 흘릴지 */
+export function targetLines(c: SCtx, u: number): number {
+  if (c.age <= 1) return 3;
+  if (c.age === 2) return u < 0.5 ? 3 : 4;
+  if (c.age <= 5) return 2 + Math.floor(u * 3);
+  if (c.age <= 12) return u < 0.5 ? 3 : 4;
+  if (c.status === "military") return u < 0.5 ? 2 : 3;
+  if (c.age <= 18) return u < 0.5 ? 2 : 3;
+  if (c.status === "college") return u < 0.6 ? 2 : 3;
+  return u < 0.3 ? 0 : u < 0.85 ? 1 : 2; // 어른 해는 풀이 얇아서 줄을 아낀다(반복보다 침묵이 낫다)
+}
+
+const buckets = new WeakMap<readonly { ages: [number, number] }[], { ages: [number, number] }[][]>();
+/** 나이별로 미리 걸러 둔 목록(해마다 전체를 훑지 않으려고) */
+function forAge<T extends { ages: [number, number] }>(defs: readonly T[], age: number): T[] {
+  let b = buckets.get(defs);
+  if (!b) {
+    b = Array.from({ length: 121 }, (_, a) => defs.filter((d) => a >= d.ages[0] && a <= d.ages[1]));
+    buckets.set(defs, b);
+  }
+  return b[Math.min(age, 120)] as T[];
+}
+
+export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly StoryDef[]): PickedLine[] {
+  const target = targetLines(c, rs.next());
+  const out: PickedLine[] = [];
+  const yearTags = new Set<string>();
+  const take = (d: StoryDef) => {
+    const vi = rs.int(0, d.variants.length - 1);
+    if (d.once || d.at !== undefined) s.used.add(d.id);
+    const text = fill(d.variants[vi], c);
+    record(s, d.id, d.tags, c.age, d.sets);
+    for (const t of d.tags) if (!isDomain(t)) yearTags.add(t);
+    out.push({ v: vi, id: d.id, tags: d.tags, text, tone: d.tone ?? "plain", fx: d.fx, def: d });
+  };
+  const ok = (d: StoryDef) => {
+    if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
+    if (s.used.has(d.id)) return false;
+    const last = s.last.get(d.id);
+    if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
+    return matches(d.when, c);
+  };
+  const pool = forAge(defs, c.age).filter(ok);
+  for (const d of pool) if (d.at === c.age) take(d);
+  const free = pool.filter((d) => d.at === undefined);
+  while (out.length < target) {
+    const cand = free.filter((d) => !out.some((o) => o.id === d.id) && !d.tags.some((t) => !isDomain(t) && yearTags.has(t)));
+    if (cand.length === 0) break;
+    const score = cand.map((d) => {
+      let w = d.w ?? 1;
+      for (const t of d.tags) w *= Math.pow(isDomain(t) ? 0.7 : 0.3, tagCount(s, t, c.age));
+      if (d.when && SPECIFIC.some((k) => d.when![k] !== undefined)) w *= 1.4;
+      if (tagCount(s, d.tags[0], c.age) === 0) w *= 1.4;
+      return w;
+    });
+    take(rs.pickWeighted(cand, score));
+  }
+  return out;
+}
+
+// ───────── 작은 선택·중대 결정 ─────────
+export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly ChoiceDef[]): ChoiceDef | null {
+  const ok = (d: StoryDef | ChoiceDef) => {
+    if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
+    const last = s.last.get(d.id);
+    if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
+    return matches(d.when, c);
+  };
+  const pool = forAge(defs, c.age).filter(ok);
+  const must = pool.find((d) => d.at === c.age);
+  if (must) return must;
+  const cand = pool.filter((d) => d.at === undefined && !(d.major && c.age - s.lastMajor < 3) && !d.tags.some((t) => !isDomain(t) && tagCount(s, t, c.age) >= 1));
+  if (cand.length === 0) return null;
+  const total = cand.reduce((a, d) => a + d.p, 0);
+  if (!rs.chance(Math.min(0.5, total))) return null;
+  return rs.pickWeighted(cand, cand.map((d) => d.p));
+}
+
+export function compileChoice(d: ChoiceDef, c: SCtx): LifeEvent {
+  return {
+    id: d.id,
+    title: fill(d.title, c),
+    body: fill(d.body, c),
+    p: 0,
+    when: () => true,
+    options: d.options.map((o) => ({ label: fill(o.label, c), line: fill(o.line, c), tone: o.tone, fx: o.fx })),
+    def: d.def,
+    note: d.note ? () => ({ text: d.note!.text(), id: d.note!.id }) : undefined,
+    major: d.major,
+    layer: d.layer,
+  };
+}

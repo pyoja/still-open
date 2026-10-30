@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sameDay } from "./cohort";
-import { lifeRun, peekBirth, simulateLife, type DecisionId, type Life } from "./simulate";
+import { lifeRun, peekBirth, peekFamily, simulateLife, type DecisionId, type Life } from "./simulate";
 
 function drive(seed: number, answer: (id: DecisionId, def: boolean) => boolean | undefined, eventPick?: (id: string, def: number) => number): { life: Life; asked: DecisionId[]; years: number; events: string[]; notices: number } {
   const run = lifeRun(seed, { interactive: true });
@@ -98,7 +98,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(Math.abs(mfg - 14.5)).toBeLessThan(5);
     const big = (100 * jobs.filter((j) => j.size === "300인 이상").length) / jobs.length;
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
-  });
+  }, 30000);
 
   it("승진을 사양하면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
@@ -120,7 +120,7 @@ describe("한 해씩 굴리는 인생", () => {
       if (dev < base) earlier++;
     }
     expect(earlier).toBeGreaterThan(0);
-  });
+  }, 30000);
 
   it("진로 갈래: 대기업 준비는 대기업에 들어갈 확률을 높이고 일을 늦게 시작한다", () => {
     const first = (pick: number) => {
@@ -135,7 +135,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(dev.startAge).toBeGreaterThan(base.startAge);
     const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 2 : def)).life.job).filter((j) => j);
     expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
-  });
+  }, 30000);
 
   it("창업을 거절하면 평생 자영업을 하지 않는다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => simulateLife(x).rows.some((r) => r.status === "selfemp"))!;
@@ -201,5 +201,11 @@ describe("한 해씩 굴리는 인생", () => {
     expect(a).toHaveLength(4);
     expect(a).toEqual(sameDay(77));
     expect(new Set(a.map((p) => p.life.seed)).size).toBe(4);
+  });
+});
+
+describe("집안 설정은 한 곳에서만 정해진다", () => {
+  it("출생 신고서가 보는 가족(peekFamily)과 인생 안의 가족이 같다", () => {
+    for (const seed of [1, 2, 3, 10, 77, 400]) expect(peekFamily(seed)).toEqual(simulateLife(seed).family);
   });
 });

@@ -58,7 +58,8 @@ function adult(p: Painter, x: number, y: number, skin: string, hair: string, shi
   p.rect(x + 5, y + 20, 2, 8, "#24406B");
 }
 
-export function drawHome(p: Painter, kind: HomeArt, tMs: number, seed = 0) {
+/** 방 배경(벽·바닥·창). 0세 집과 가족 장면이 함께 쓴다. */
+export function drawRoomBackdrop(p: Painter, kind: HomeArt, tMs: number) {
   const [w1, w2] = WALL[kind];
   p.rect(0, 0, HOME_W, HOME_H, w1);
   p.rect(0, 0, 3, 62, w2);
@@ -67,6 +68,10 @@ export function drawHome(p: Painter, kind: HomeArt, tMs: number, seed = 0) {
   p.rect(0, 62, HOME_W, 1, "#7A5A3C");
   window_(p, kind, tMs);
   softGlow(p, 58, kind === "basement" ? 8 : 6, 40, kind === "basement" ? 12 : 28, 0.1);
+}
+
+export function drawHome(p: Painter, kind: HomeArt, tMs: number, seed = 0) {
+  drawRoomBackdrop(p, kind, tMs);
 
   // 벽 장식: 아기 사진 액자·시계
   p.rect(20, 14, 14, 11, "#7A5A3C");

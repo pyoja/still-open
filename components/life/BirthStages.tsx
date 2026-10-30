@@ -1,11 +1,15 @@
 "use client";
 // 시작 연출: 소개 → 출생 룰렛 → 출생 신고서 → 0세 아기 장면 (docs/LIFE-PLAN.md 2절)
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Cite, Doc, GhostButton, Segmented, SignButton } from "@/components/ui";
-import { HOME_NAME, QUINTILE_NAME, regionLabels, topRegions, type BirthFacts } from "@/lib/life/facts";
+import { sameDay } from "@/lib/life/cohort";
+import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, regionLabels, topRegions, type BirthFacts } from "@/lib/life/facts";
 import { HomeCanvas } from "./HomeCanvas";
+import { KoreaMap } from "./KoreaMap";
 
 export type Basis = "births" | "pop";
+
+const PARENT_WORK = { dual: "부모님 맞벌이", single: "한 분이 일하고 한 분이 돌봄", shop: "부모님이 작은 가게를 함", shift: "교대·야간 근무가 잦음", farm: "농사를 지음" } as const;
 
 export function Intro({ basis, setBasis, onStart }: { basis: Basis; setBasis: (b: Basis) => void; onStart: () => void }) {
   const top = topRegions(basis, 10);
@@ -78,36 +82,106 @@ export function Roulette({ facts, basis, onNext }: { facts: BirthFacts; basis: B
   );
 }
 
-const diff = (mine: number, nat: number, unit: string, digits = 1) => {
-  const d = mine - nat;
-  return Math.abs(d) < 10 ** -digits ? "전국 평균과 같음" : `전국 평균보다 ${Math.abs(d).toFixed(digits)}${unit} ${d > 0 ? "높음" : "낮음"}`;
-};
+const fmt = (v: number, digits: number) => v.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** 출생 신고서의 한 칸: 이름 · 값 · (있으면) 설명과 출처 */
+function Row({ k, v, sub, id, delay }: { k: string; v: string; sub?: string; id?: string; delay: number }) {
+  return (
+    <div className="reveal py-2" style={{ animationDelay: `${delay}ms` }}>
+      <div className="flex justify-between gap-3"><dt className="shrink-0 text-ink-2">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
+      {(sub || id) && <p className="text-xs text-ink-2">{sub}{sub && id && " · "}{id && <Cite id={id} />}</p>}
+    </div>
+  );
+}
+
+function basisText(f: BirthFacts) {
+  const s = f.sidoShare;
+  return f.basis === "births"
+    ? `지금 태어나는 아기 중 ${s.pct.toFixed(1)}%가 ${f.sido}에서 태어납니다. 1년에 약 ${s.count.toLocaleString("ko-KR")}명, ${s.oneIn}명 중 1명꼴입니다.`
+    : `지금 한국에 사는 사람 중 ${s.pct.toFixed(1)}%가 ${f.sido}에 삽니다. 약 ${s.count.toLocaleString("ko-KR")}명, ${s.oneIn}명 중 1명꼴입니다.`;
+}
 
 export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts; name: string; serial: string; onNext: () => void }) {
   const f = facts;
-  const rows: { k: string; v: string; sub: string; id: string }[] = [
-    { k: "기대수명", v: `${f.lifeExpectancy.mine}세`, sub: `${diff(f.lifeExpectancy.mine, f.lifeExpectancy.national, "세")} (전국 ${f.lifeExpectancy.national}세)`, id: f.lifeExpectancy.id },
-    { k: "어머니의 출산 나이", v: `평균 ${f.motherAge.mine.toFixed(1)}세`, sub: `${diff(f.motherAge.mine, f.motherAge.national, "세")} (전국 ${f.motherAge.national}세)`, id: f.motherAge.id },
-    { k: "가구 소득(연)", v: `${f.householdIncome.mine.toLocaleString("ko-KR")}만 원`, sub: `전국 평균 ${f.householdIncome.national.toLocaleString("ko-KR")}만 원의 ${Math.round((100 * f.householdIncome.mine) / f.householdIncome.national)}%`, id: f.householdIncome.id },
-    { k: "첫 돌 전에 숨질 확률", v: `1000명 중 ${f.infantDeath.mine.toFixed(1)}명`, sub: "생명표 기준 0세 사망확률", id: f.infantDeath.id },
-  ];
+  const peers = useMemo(() => sameDay(f.seed, { basis: f.basis }), [f.seed, f.basis]);
+  const baby = f.sex === "male" ? "남자아이" : "여자아이";
+  const sexName = f.sex === "male" ? "남자" : "여자";
+  const siblings = f.older.map((o) => `${o.age}세 ${o.term}`).join(", ");
+  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.region}(${f.area})에서 ${baby}로 태어났습니다. 나라 안 ${QUINTILE_NAME[f.quintile - 1]} 형편의 가정이고, 집은 ${HOME_NAME[f.home]}입니다. ${f.older.length === 0 ? "첫째로 태어났습니다." : `위로 ${siblings}이(가) 있습니다.`} 어머니는 ${f.parents.motherAge}세, 아버지는 ${f.parents.fatherAge}세입니다.`;
+  const per1000 = f.under5.pct * 10;
+  const areaNote = f.area === "농어촌" ? "군 지역" : f.area === "대도시" ? "서울·광역시" : "시 지역";
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 py-8">
       <Doc title="출 생 신 고 서">
         <p className="mb-1 text-right font-mono text-xs text-ink-2">No. {serial}</p>
         <p className="reveal text-center font-sign text-5xl" style={{ animationDelay: "100ms" }}>{name}</p>
-        <p className="reveal mt-1 text-center text-sm text-ink-2" style={{ animationDelay: "250ms" }}>2026년생 · {f.region} · {f.sex === "male" ? "남" : "여"} · 가상의 이름입니다</p>
+        <p className="reveal mt-1 text-center text-sm text-ink-2" style={{ animationDelay: "250ms" }}>{BIRTH_YEAR}년생 · {f.region} · {f.sex === "male" ? "남" : "여"} · 가상의 이름입니다</p>
+        <p className="reveal mt-4 rounded-md bg-sheet-2 px-3 py-2 text-sm leading-relaxed" style={{ animationDelay: "350ms" }}>{story}</p>
+        <p className="mt-1 text-[11px] text-ink-2">형제 순서·부모 나이는 통계 분포에서 뽑은 가상의 값입니다 · <Cite id="birth.order.dist" /> · <Cite id="birth.mother_age.dist" /> · 태어난 달은 무작위</p>
+
         <dl className="mt-4 divide-y divide-rule border-y border-rule text-sm">
-          <div className="reveal flex justify-between py-2" style={{ animationDelay: "400ms" }}><dt className="text-ink-2">가정 형편</dt><dd className="text-right font-bold">{"●".repeat(f.quintile)}{"○".repeat(5 - f.quintile)} <span className="text-xs font-normal text-ink-2">{QUINTILE_NAME[f.quintile - 1]}</span></dd></div>
-          <div className="reveal flex justify-between py-2" style={{ animationDelay: "550ms" }}><dt className="text-ink-2">사는 집</dt><dd className="font-bold">{HOME_NAME[f.home]}</dd></div>
-          {rows.map((r, i) => (
-            <div key={r.k} className="reveal py-2" style={{ animationDelay: `${700 + i * 150}ms` }}>
-              <div className="flex justify-between"><dt className="text-ink-2">{r.k}</dt><dd className="font-bold">{r.v}</dd></div>
-              <p className="text-xs text-ink-2">{r.sub} · <Cite id={r.id} /></p>
-            </div>
-          ))}
+          <Row k="출생 연월" v={`${BIRTH_YEAR}년 ${f.month}월`} delay={450} />
+          <Row k="지역" v={`${f.sido} ${f.sigungu}`} sub={`${f.area} (${areaNote})`} delay={500} />
+          <Row k="성별" v={f.sex === "male" ? "남" : "여"} delay={550} />
+          <Row k="가정 형편" v={`${"●".repeat(f.quintile)}${"○".repeat(5 - f.quintile)}  나라 안 ${QUINTILE_NAME[f.quintile - 1]}`} sub="5단계 중 무작위로 정해지며 통계가 아닙니다" delay={600} />
+          <Row k="부모의 나이" v={`어머니 ${f.parents.motherAge}세 · 아버지 ${f.parents.fatherAge}세`} sub={`아버지는 어머니보다 ${f.parents.fatherAge - f.parents.motherAge}세 많게(평균 초혼 나이 차이)`} delay={650} />
+          <Row k="부모님 집" v={HOME_NAME[f.home]} delay={700} />
+          <Row k="부모님 일" v={PARENT_WORK[f.family.parent]} sub={`${f.family.grand ? "가까이 사는 조부모가 돌봐 주실 수 있습니다" : "조부모의 도움을 받기 어렵습니다"} · 게임에서 정한 집안 설정(통계 아님)`} delay={725} />
+          <Row k="형제자매" v={f.older.length === 0 ? "위로 없음" : `위로 ${f.older.length}명`} sub={f.older.length ? siblings : "출산 순위 첫째"} id="birth.order.dist" delay={750} />
+          <Row k="기대수명" v={`${f.lifeExpectancy.mine}세`} sub={`전국 ${sexName} ${f.lifeExpectancy.national}세`} id={f.lifeExpectancy.id} delay={800} />
+          <Row k="5세가 되기 전에 숨질 확률" v={`1000명 중 ${per1000.toFixed(1)}명`} sub={`계산식: 1 − Π(1 − 0~4세 사망확률) = ${f.under5.pct.toFixed(2)}% (생명표, 전국 ${sexName})`} id={f.under5.id} delay={850} />
         </dl>
-        <p className="mt-3 text-xs text-ink-2">가정 형편은 5단계 중 무작위로 정해지며 통계가 아닙니다. 동네와 성별에 따른 값만 통계입니다.</p>
+
+        <div className="mt-4">
+          <p className="mb-1 text-sm font-bold">당신이 태어난 곳</p>
+          <KoreaMap sido={f.sido} label={`한국 지도에서 ${f.sido} 위치. ${f.region}에서 태어났습니다. 시·도 단위 근사 위치`} />
+          <p className="mt-1 text-center text-sm">
+            {basisText(f)}
+            <span className="block text-xs text-ink-2">점은 시·도 단위 근사 좌표입니다(시·군·구는 소속 시·도 점으로 표시) · <Cite id={f.sidoShare.id} /></span>
+          </p>
+        </div>
+
+        <div className="mt-4">
+          <p className="mb-1 text-sm font-bold">전국 평균과 나란히</p>
+          <table className="w-full text-sm">
+            <thead><tr className="border-b border-rule text-xs text-ink-2"><th className="py-1 text-left font-normal">항목</th><th className="text-right font-normal">{f.sido}</th><th className="text-right font-normal">전국</th></tr></thead>
+            <tbody>
+              {f.compare.map((c) => (
+                <tr key={c.k} className="border-b border-rule align-top">
+                  <td className="py-1.5">{c.k}<br /><Cite id={c.id} /></td>
+                  <td className="py-1.5 text-right font-bold">{fmt(c.mine, c.digits)}{c.unit}</td>
+                  <td className="py-1.5 text-right">{fmt(c.national, c.digits)}{c.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-4 rounded-md border border-rule px-3 py-2 text-sm">
+          <p className="mb-1 font-bold">이 아기가 자라는 환경(전국 통계)</p>
+          <ul className="flex flex-col gap-1 text-xs leading-relaxed text-ink-2">
+            <li>산후조리원 이용 {f.early.postpartumCenter.toFixed(1)}% ({f.area === "농어촌" ? "읍·면 지역" : "동 지역"}) · <Cite id={f.early.postpartumId} /></li>
+            <li>만 0~2세 아이의 {f.early.daycare0to2.toFixed(1)}%가 어린이집을 다닙니다 · <Cite id="early.daycare.rate.by_group" /></li>
+            <li>어린이집 밖 시간에 영유아를 주로 돌보는 사람은 {f.early.momCaregiver}%가 어머니입니다 · <Cite id="early.care.main_caregiver.dist" /></li>
+            <li>막내가 6세 이하인 부부 가구의 {f.early.dualIncome}%가 맞벌이입니다 · <Cite id="early.parents.dual_income.by_youngest_age" /></li>
+          </ul>
+        </div>
+
+        <div className="mt-4">
+          <p className="mb-1 text-sm font-bold">같은 날 태어난 아기들</p>
+          <ul className="grid grid-cols-2 gap-2 text-xs">
+            {peers.map((q) => (
+              <li key={q.name} className="rounded-md border border-rule bg-sheet-2 px-2 py-1.5">
+                <span className="block text-sm font-bold">{q.name}</span>
+                {q.life.region} · {q.life.sex === "male" ? "남" : "여"}<br />
+                형편 {"●".repeat(q.life.quintile)}{"○".repeat(5 - q.life.quintile)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[11px] text-ink-2">이 아기들의 인생이 어떻게 흘러가는지는 살아 보면서 알게 됩니다.</p>
+        </div>
+
+        <p className="mt-3 text-xs text-ink-2">가정 형편은 5단계 중 무작위로 정해지며 통계가 아닙니다. 동네와 성별에 따른 값만 통계입니다. 게임이며 창업·투자 조언이 아닙니다.</p>
       </Doc>
       <SignButton onClick={onNext}>집으로 가기</SignButton>
     </div>

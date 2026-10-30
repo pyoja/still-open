@@ -1,0 +1,120 @@
+// 이야기 콘텐츠의 모양(선언형). 문장은 이 파일들에 쓰고, 고르는 규칙은 pick.ts, 검사는 validate.ts가 한다.
+// 이야기 줄은 허구다. 통계처럼 보이는 숫자는 문장에 직접 쓰지 않고, 필요하면 note로 data id에서 읽는다.
+import type { Marital, Status } from "../simulate";
+import type { States } from "../events";
+import type { Sex } from "../tables";
+
+export type Area = "metro" | "city" | "rural";
+export type ParentWork = "dual" | "single" | "shop" | "farm" | "shift";
+export type Tone = "good" | "bad" | "plain";
+
+/** 이 사람 집안의 허구 설정(출생 때 한 번 정함). 형제 순서만 통계(birth.order.dist)를 따른다 */
+export interface Family {
+  /** 1 첫째, 2 둘째, 3 셋째 이상 */
+  order: 1 | 2 | 3;
+  parent: ParentWork;
+  /** 아래 동생이 태어나는 나이(없으면 null) */
+  youngerAt: number | null;
+  youngerSex: Sex;
+  elderSex: Sex;
+  /** 가까이 사는 조부모가 아이를 돌봐 줄 수 있는가 */
+  grand: boolean;
+}
+
+/** 이야기를 고를 때 보는 지금의 처지 */
+export interface SCtx {
+  age: number;
+  sex: Sex;
+  status: Status;
+  marital: Marital;
+  children: number;
+  owner: boolean;
+  sido: string;
+  region: string;
+  area: Area;
+  quintile: number;
+  family: Family;
+  /** 지금 처지(status)가 된 지 몇 해째인가(0부터) */
+  yin: number;
+  /** 아이 때 쓰는 이름(성 뺀 이름) */
+  name: string;
+  /** 선택·사건이 남긴 기억 태그 → 남긴 나이 */
+  mem: ReadonlyMap<string, number>;
+}
+
+/** 조건: 적은 것은 모두 맞아야 한다 */
+export interface Cond {
+  status?: Status[];
+  area?: Area[];
+  /** 형편 분위 범위(포함) */
+  q?: [number, number];
+  sex?: Sex;
+  /** 1 첫째 · 2 둘째 · 3 셋째 이상 */
+  order?: number[];
+  parent?: ParentWork[];
+  /** now: 올해 동생이 태어남 · has: 동생이 있음 · none: 동생이 없음(아직 포함) */
+  younger?: "now" | "has" | "none";
+  grand?: boolean;
+  /** 지금 처지가 된 지 몇 해째(포함) */
+  yin?: [number, number];
+  marital?: Marital[];
+  kids?: boolean;
+  owner?: boolean;
+  /** 이 기억이 있어야 한다 / 없어야 한다 / 기억이 생긴 지 몇 해 안쪽(포함) */
+  mem?: string;
+  noMem?: string;
+  memAgo?: [number, number];
+}
+
+export interface NoteDef { id: string; text: () => string }
+
+/** L1 일상 줄: 선택 없이 해마다 자동으로 흐르는 한두 줄 */
+export interface StoryDef {
+  id: string;
+  /** 첫 태그를 영역으로 본다: 가족·건강·돈·사람·학업·일·동네·마음. 같은 태그는 가까운 해에 반복되지 않게 점수를 깎는다 */
+  tags: string[];
+  /** 나이 범위(포함) */
+  ages: [number, number];
+  /** 이 나이에 반드시 나오는 마일스톤(평생 한 번) */
+  at?: number;
+  when?: Cond;
+  /** 기본 가중치(기본 1) */
+  w?: number;
+  /** 같은 줄이 다시 나오지 않는 햇수(기본 8) */
+  cooldown?: number;
+  /** 평생 한 번만 */
+  once?: boolean;
+  /** 문장 변주 3개 이상. {이름}{동네}{시도}{집}{동생}{손위} 슬롯과 (이)가·(은)는·(을)를·(과)와 조사를 쓸 수 있다 */
+  variants: string[];
+  tone?: Tone;
+  fx?: Partial<States>;
+  note?: NoteDef;
+  /** 이 줄이 남기는 기억 태그 */
+  sets?: string[];
+  /** 무거운 주제: 장면을 쓰지 않고 모든 변주에 도움받을 곳을 적는다 */
+  heavy?: boolean;
+}
+
+export interface ChoiceOption { label: string; line: string; tone: Tone; fx: Partial<States>; mem?: string[] }
+
+/** L2 작은 선택 · L3 중대 결정 */
+export interface ChoiceDef {
+  id: string;
+  layer: "L2" | "L3";
+  /** 큰 갈림길이면 true(화면이 모달로 띄운다) */
+  major?: boolean;
+  tags: string[];
+  ages: [number, number];
+  at?: number;
+  when?: Cond;
+  /** 조건이 맞는 해에 올 확률 가중치 */
+  p: number;
+  cooldown?: number;
+  title: string;
+  body: string;
+  note?: NoteDef;
+  heavy?: boolean;
+  options: ChoiceOption[];
+  /** 자동으로 고르는 선택 */
+  def: number;
+}

@@ -6,6 +6,8 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { shopName } from "../game/play";
 import { applyFx, ARC_EVENTS, driftStates, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
+import { randomName } from "./names";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -29,7 +31,17 @@ export interface YearRow {
   story: StoryLine[];
 }
 
-export interface StoryLine { text: string; tone: "good" | "bad" | "plain"; note?: { text: string; id: string } }
+export interface StoryLine {
+  text: string;
+  tone: "good" | "bad" | "plain";
+  note?: { text: string; id: string };
+  /** 이야기·사건 id(반복 지표와 디버깅용) */
+  id?: string;
+  /** 태그(첫 태그는 영역) */
+  tags?: string[];
+  /** 쓰인 문장 변주 번호(0부터) */
+  variant?: number;
+}
 
 /** 첫 일자리 통지서: 업종·규모·고용형태를 통계 비중대로 뽑는다 */
 export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number } }
@@ -53,6 +65,8 @@ export interface Life {
   job: Job | null;
   shops: ShopRecord[];
   finalState: States;
+  /** 집안 설정(허구). 형제 순서만 출생 순위 통계를 따른다 */
+  family: Family;
 }
 
 // ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
@@ -144,6 +158,13 @@ export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
   return drawBirth(createRng(seed).fork("birth"), basis);
 }
 
+/** 이 씨앗값 인생의 집안 설정(형제 순서·부모 일·동생·조부모). 출생 신고서와 장면이 엔진과 같은 값을 보게 하는 유일한 원천 */
+export function peekFamily(seed: number, basis: "births" | "pop" = "births"): Family {
+  const b = peekBirth(seed, basis);
+  const rs = createRng(seed).fork("story"); // lifeRun 안에서 이 줄기의 첫 사용이 drawFamily다
+  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
+}
+
 export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
   const src = basis === "births" ? REGION_BIRTHS : REGION_POP;
   const region = rng.pickWeighted(src, src.map((d) => d.value)).label;
@@ -179,11 +200,18 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rj = root.fork("job");
   const rv = root.fork("event");
   const rh = root.fork("house");
+  const rs = root.fork("story"); // 이야기 줄 전용 줄기: 통계를 맞춘 줄기에 영향을 주지 않는다
 
   const { region, sido, sex, quintile } = drawBirth(rb, opts.basis);
   const tfr = TFR_REGION.get(region)!;
   const mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
   const wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
+  const area = areaOf(region);
+  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
+  const childName = randomName(seed, sex).slice(1);
+  const ss = newStoryState();
+  let prevStatus: Status | null = null;
+  let statusSince = 0;
 
   // 평생 한 번 정하는 것
   const zPerson = P.classZWeight * QUINTILE_Z[quintile - 1] + Math.sqrt(1 - P.classZWeight ** 2) * rb.normal(0, 1);
@@ -425,12 +453,23 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (focus) st = applyFx(st, FOCUS[focus].fx);
     const story: StoryLine[] = [...extra];
     extra.length = 0;
-    const eligible = EVENTS.filter((e) => e.when(ctx));
+
+    // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
+    if (status !== prevStatus) { statusSince = age; prevStatus = status; }
+    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem };
+    for (const l of pickStories(rs, sctx, ss, STORIES)) {
+      st = applyFx(st, l.fx ?? {});
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v });
+    }
+
+    // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
+    const eligible = EVENTS.filter((e) => e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2);
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
     // 이어지는 이야기가 올 때가 되면 그 해의 사건을 대신한다(난수는 위에서 이미 썼으므로 다른 해에 영향 없음)
     const due = arcs.findIndex((x) => x.due <= age);
     if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
+    const hadEvent = ev !== null;
     if (ev) {
       let pick = ev.def;
       if (interactive) {
@@ -442,7 +481,23 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (pick !== ev.def) applyOut(o.out, age);
       const next = ev.followUp?.(pick);
       if (next) arcs.push({ due: age + next.after, id: next.id });
-      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx) });
+      record(ss, ev.id, ev.tags ?? [], age);
+      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags });
+    }
+    // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
+    const cd = pickChoice(rs, sctx, ss, CHOICES);
+    if (cd && (!hadEvent || cd.at !== undefined)) {
+      const ce = compileChoice(cd, sctx);
+      let pick = ce.def;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: ce, ctx };
+        if (typeof v === "number" && ce.options[v]) pick = v;
+      }
+      const o = cd.options[pick];
+      st = applyFx(st, o.fx);
+      record(ss, cd.id, cd.tags, age, o.mem);
+      if (cd.major) ss.lastMajor = age;
+      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags });
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
@@ -452,5 +507,5 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st };
+  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family };
 }

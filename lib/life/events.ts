@@ -32,6 +32,14 @@ export interface LifeEvent {
   note?: (c: Ctx) => { text: string; id: string };
   /** 이 선택 뒤에 이어지는 이야기: 몇 해 뒤에 어떤 사건이 오는지 */
   followUp?: (pick: number) => { id: string; after: number } | null;
+  /** 큰 갈림길이면 true(진로·창업·은퇴·기질 등). 화면이 모달로 띄운다 */
+  major?: boolean;
+  /** 이야기 층: L2 작은 선택 · L3 중대 결정 · L4 줄기 */
+  layer?: "L2" | "L3" | "L4";
+  /** 반복 방지에 쓰는 태그(첫 태그는 영역) */
+  tags?: string[];
+  /** 같은 사건이 다시 나오지 않는 햇수 */
+  cooldown?: number;
 }
 
 const working = (c: Ctx) => c.status === "job" || c.status === "selfemp";
@@ -55,6 +63,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "믿을 만한 어른에게 말한다", line: "어른에게 어렵게 이야기를 꺼냈습니다.", tone: "good", fx: { mind: 3, bond: 4 } },
       { label: "혼자 견딘다", line: "혼자 견딘 힘든 해였습니다.", tone: "bad", fx: { mind: -9, bond: -3 } },
+      { label: "상담 전화에 연락해 본다", line: "청소년 상담 전화에 처음으로 연락해 이야기를 털어놓았습니다.", tone: "good", fx: { mind: 2, bond: 2 } },
     ], def: 0,
     note: () => ({ text: `초·중·고 학생 ${num("school.violence.victim_rate.all")}%가 한 해 동안 피해를 겪었다고 답했습니다`, id: "school.violence.victim_rate.all" }),
   },
@@ -186,6 +195,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "시작한다", line: "새 취미를 시작했습니다.", tone: "good", fx: { mind: 4, bond: 2 } },
       { label: "바빠서 못 한다", line: "취미 없이 바쁘게 지냈습니다.", tone: "plain", fx: {} },
+      { label: "일단 구경만 해 본다", line: "취미 모임을 구경만 하고 돌아왔습니다. 마음에 담아 두었습니다.", tone: "plain", fx: { mind: 1 } },
     ], def: 0,
   },
   {
@@ -194,6 +204,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "만난다", line: "오랜 친구를 만나 한참을 웃었습니다.", tone: "good", fx: { bond: 4, mind: 2 } },
       { label: "다음으로 미룬다", line: "약속을 미루다 연락이 뜸해졌습니다.", tone: "plain", fx: { bond: -2 } },
+      { label: "안부 문자만 남긴다", line: "만나지는 못하고 안부 문자만 남겼습니다. 다음을 기약했습니다.", tone: "plain", fx: { bond: 1 } },
     ], def: 0,
   },
   {
@@ -202,6 +213,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "나가 본다", line: "소개팅에 나갔습니다.", tone: "plain", fx: { bond: 2, mind: 1 } },
       { label: "거절한다", line: "소개팅을 정중히 거절했습니다.", tone: "plain", fx: {} },
+      { label: "생각해 보겠다고 답한다", line: "생각해 보겠다고 답하고 시간을 보냈습니다. 결국 자연스럽게 흐지부지됐습니다.", tone: "plain", fx: {} },
     ], def: 0,
     note: () => ({ text: `전체 가구의 ${num("family.single_household.rate.national")}%가 1인 가구입니다`, id: "family.single_household.rate.national" }),
   },
@@ -311,6 +323,18 @@ const OUT: Record<string, Out[][]> = {
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; });
 
+// 반복 방지용 태그(첫 태그는 영역)와 쿨다운(년)
+const EV_TAGS: Record<string, string[]> = {
+  tutoring: ["학업", "학원"], school_hard: ["마음", "학교생활"], part_time: ["돈", "알바"], exam_prep: ["일", "시험준비"], first_pay: ["돈", "월급"],
+  overtime: ["일", "야근"], job_offer: ["일", "이직"], promotion: ["일", "승진"], checkup: ["건강", "검진"], burnout: ["마음", "번아웃"],
+  rent_renewal: ["돈", "전월세"], child_care: ["가족", "육아"], care_parents: ["가족", "간병"], loneliness: ["마음", "외로움"], senior_job: ["일", "노년일"],
+  grandchild: ["가족", "손주"], hobby: ["마음", "취미"], friends: ["사람", "친구"], blind_date: ["사람", "소개팅"], drinking: ["건강", "술"],
+  exercise: ["건강", "운동"], military_year: ["일", "군복무"], long_search: ["일", "구직"], after_divorce: ["마음", "이혼후"], after_widow: ["마음", "사별후"],
+  shop_slump: ["일", "가게"], voluntary_exit: ["일", "희망퇴직"],
+};
+const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 5, burnout: 6, checkup: 4, military_year: 2 };
+for (const e of EVENTS) { e.tags = EV_TAGS[e.id]; e.cooldown = EV_COOLDOWN[e.id] ?? 3; e.layer = "L2"; }
+
 // 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
 const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | null> = {
   voluntary_exit: (p) => (p === 1 ? { id: "reemploy", after: 2 } : null),
@@ -318,7 +342,7 @@ const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | n
 };
 for (const e of EVENTS) if (FOLLOW[e.id]) e.followUp = FOLLOW[e.id];
 
-const arc = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, ...e });
+const arc = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, layer: "L4", ...e });
 export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
   [
     arc({
@@ -371,9 +395,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
 );
 
 // ───────── 큰 갈림길(통계상 기본 선택이 0번) ─────────
-const big = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, ...e });
+const big = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, layer: "L3", ...e });
 export const TRACK_EVENT = big({
-  id: "track", title: "어떤 길로 갈까요?", body: "학업과 군 복무를 마치고 일을 찾을 때가 왔습니다. 어느 길에 무게를 둘까요?",
+  id: "track", major: true, title: "어떤 길로 갈까요?", body: "학업과 군 복무를 마치고 일을 찾을 때가 왔습니다. 어느 길에 무게를 둘까요?",
   options: [
     { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: {} },
     { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 3, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
@@ -385,7 +409,7 @@ export const TRACK_EVENT = big({
   note: () => ({ text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다. 공무원·전문직 합격률 통계는 아직 못 찾아, 준비 기간만 게임 가정으로 둡니다`, id: "events.first_job.months" }),
 });
 export const STARTUP_EVENT = big({
-  id: "startup", title: "내 가게를 열어 볼까요?", body: "직접 일을 꾸려 볼 기회가 왔습니다. 성공하면 내 일이 되지만, 새로 연 사업체 가운데 5년 뒤에도 남는 곳은 3곳 중 1곳입니다.",
+  id: "startup", major: true, title: "내 가게를 열어 볼까요?", body: "직접 일을 꾸려 볼 기회가 왔습니다. 성공하면 내 일이 되지만, 새로 연 사업체 가운데 5년 뒤에도 남는 곳은 3곳 중 1곳입니다.",
   options: [
     { label: "창업한다", line: "자기 일을 시작했습니다.", tone: "plain", fx: { mind: 2 } },
     { label: "직장에 남는다", line: "창업 대신 월급을 택했습니다.", tone: "plain", fx: { mind: 1 } },
@@ -393,7 +417,7 @@ export const STARTUP_EVENT = big({
   note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
 });
 export const RETIRE_EVENT = big({
-  id: "retire", title: "은퇴할 때가 됐습니다", body: "일터를 떠날 나이가 됐습니다. 조금 더 일할 수도 있습니다.",
+  id: "retire", major: true, title: "은퇴할 때가 됐습니다", body: "일터를 떠날 나이가 됐습니다. 조금 더 일할 수도 있습니다.",
   options: [
     { label: "은퇴한다", line: "일에서 물러나기로 했습니다.", tone: "plain", fx: {} },
     { label: "3년 더 일한다", line: "3년 더 일하기로 했습니다.", tone: "plain", fx: { health: -2, mind: 1 } },

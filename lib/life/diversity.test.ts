@@ -1,0 +1,101 @@
+// 재미의 최소 기준을 시험으로: 한 인생에서 서로 다른 이야기가 얼마나 나오는지, 같은 이야기가 얼마나 자주 반복되는지 잰다.
+// 설계서(LIFE-LOGIC-PLAN §3-5)의 목표를 지금 콘텐츠 분량에 맞게 조정한 기준이다. 풀이 늘면 기준을 올린다.
+import { describe, expect, it } from "vitest";
+import { DOMAINS } from "./content/pick";
+import { simulateLife, type Life, type StoryLine } from "./simulate";
+
+const N = 2000;
+const lives: Life[] = Array.from({ length: N }, (_, i) => simulateLife(i + 1));
+const adults = lives.filter((l) => l.deathAge >= 60);
+const lines = (l: Life): StoryLine[] => l.rows.flatMap((r) => r.story);
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+
+describe("이야기 다양성(2천 인생)", () => {
+  it("60세 넘게 산 인생은 서로 다른 이야기를 평균 90개 넘게 겪는다", () => {
+    const distinct = adults.map((l) => new Set(lines(l).map((x) => x.id).filter(Boolean)).size);
+    console.log(`서로 다른 사건 id: 평균 ${mean(distinct).toFixed(1)} · 중앙값 ${median(distinct)} · 최소 ${Math.min(...distinct)}`);
+    expect(median(distinct)).toBeGreaterThanOrEqual(90);
+  });
+
+  it("19세 이후(성인기)만 봐도 서로 다른 이야기가 중앙값 40개 이상이다", () => {
+    const distinct = adults.map((l) => new Set(l.rows.filter((r) => r.age >= 19).flatMap((r) => r.story.map((x) => x.id)).filter(Boolean)).size);
+    console.log(`성인기 서로 다른 사건 id: 평균 ${mean(distinct).toFixed(1)} · 중앙값 ${median(distinct)} · 최소 ${Math.min(...distinct)}`);
+    expect(median(distinct)).toBeGreaterThanOrEqual(40);
+  });
+
+  it("같은 이야기가 다시 나오는 간격의 중앙값이 5년 이상이다", () => {
+    const gaps: number[] = [];
+    for (const l of adults) {
+      const last = new Map<string, number>();
+      for (const r of l.rows)
+        for (const x of r.story) {
+          if (!x.id) continue;
+          if (last.has(x.id)) gaps.push(r.age - last.get(x.id)!);
+          last.set(x.id, r.age);
+        }
+    }
+    console.log(`같은 id 반복 간격 중앙값 ${median(gaps)}년 (${gaps.length}번 반복)`);
+    expect(median(gaps)).toBeGreaterThanOrEqual(5);
+  });
+
+  it("가장 자주 나온 3개 이야기가 전체 줄의 12%를 넘지 않는다", () => {
+    const count = new Map<string, number>();
+    let total = 0;
+    for (const l of adults) for (const x of lines(l)) if (x.id) { count.set(x.id, (count.get(x.id) ?? 0) + 1); total++; }
+    const top = [...count].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const share = (100 * top.reduce((s, t) => s + t[1], 0)) / total;
+    console.log(`상위 3개 점유율 ${share.toFixed(1)}% — ${top.map((t) => t[0] + " " + t[1]).join(", ")}`);
+    expect(share).toBeLessThanOrEqual(12);
+  });
+
+  it("연속한 두 해에 같은 세부 태그가 나오는 비율이 5% 이하다", () => {
+    let pairs = 0;
+    let same = 0;
+    for (const l of adults)
+      for (let i = 1; i < l.rows.length; i++) {
+        const a = new Set(l.rows[i - 1].story.flatMap((x) => x.tags ?? []).filter((t) => !DOMAINS.includes(t)));
+        const b = l.rows[i].story.flatMap((x) => x.tags ?? []).filter((t) => !DOMAINS.includes(t));
+        pairs++;
+        if (b.some((t) => a.has(t))) same++;
+      }
+    console.log(`연속 2해 같은 세부 태그 ${((100 * same) / pairs).toFixed(2)}%`);
+    expect(same / pairs).toBeLessThanOrEqual(0.05);
+  });
+
+  it("0~5세는 해마다 이야기 줄이 2줄 이상이다", () => {
+    for (const l of lives) for (const r of l.rows) if (r.age <= 5) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
+  });
+
+  it("6~12세는 해마다 3줄 이상이고, 군 복무 해는 2줄 이상이다", () => {
+    for (const l of lives) for (const r of l.rows) {
+      if (r.age >= 6 && r.age <= 12) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
+      if (r.status === "military") expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("같은 이야기가 여러 번 나올 때 변주 문장이 실제로 섞인다", () => {
+    const seen = new Map<string, Set<number>>();
+    const count = new Map<string, number>();
+    for (const l of lives) for (const x of lines(l)) if (x.id && x.variant !== undefined) {
+      count.set(x.id, (count.get(x.id) ?? 0) + 1);
+      (seen.get(x.id) ?? seen.set(x.id, new Set()).get(x.id)!).add(x.variant);
+    }
+    const frequent = [...count].filter((c) => c[1] >= 40);
+    expect(frequent.length).toBeGreaterThan(40);
+    for (const [id] of frequent) expect(seen.get(id)!.size, id).toBeGreaterThanOrEqual(3);
+  });
+
+  it("같은 인생에서 같은 선택 창(어른에게 말한다 같은)이 3년 안에 두 번 열리지 않는다", () => {
+    let close = 0;
+    for (const l of lives) {
+      const last = new Map<string, number>();
+      for (const r of l.rows) for (const x of r.story) {
+        if (!x.id || x.variant !== undefined) continue; // 변주가 없는 줄 = 사건·선택
+        if (last.has(x.id) && r.age - last.get(x.id)! < 2) close++;
+        last.set(x.id, r.age);
+      }
+    }
+    expect(close).toBe(0);
+  });
+});

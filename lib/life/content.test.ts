@@ -1,0 +1,52 @@
+// 콘텐츠 검사기 시험: 이야기 파일이 규칙(변주 3개 이상, 슬롯, 숫자 금지, 효과 범위, 근거 data id, heavy 규칙)을 지키는지.
+import { describe, expect, it } from "vitest";
+import { CHOICES, STORIES } from "./content";
+import { areaOf, fill } from "./content/pick";
+import type { SCtx } from "./content/types";
+import { validateContent } from "./content/validate";
+import { choice, story } from "./content/define";
+
+const ctx: SCtx = {
+  age: 3, sex: "female", status: "baby", marital: "single", children: 0, owner: false, sido: "경기", region: "경기 화성시", area: "metro", quintile: 3,
+  family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(),
+};
+
+describe("콘텐츠 검사기", () => {
+  it("실제 콘텐츠는 검사를 통과한다", () => {
+    expect(validateContent(STORIES, CHOICES)).toEqual([]);
+  });
+
+  it("분량: 0~12세 줄 풀, 군대 풀, 선택이 약속한 만큼 있다", () => {
+    const inRange = (lo: number, hi: number) => STORIES.filter((d) => d.ages[0] >= lo && d.ages[1] <= hi && d.tags[0] !== undefined);
+    expect(inRange(0, 12).length).toBeGreaterThanOrEqual(75);
+    expect(STORIES.filter((d) => d.when?.status?.includes("military")).length).toBeGreaterThanOrEqual(15);
+    expect(CHOICES.filter((d) => d.when?.status?.includes("military")).length).toBeGreaterThanOrEqual(3);
+    expect(CHOICES.some((d) => d.major && d.at === 2)).toBe(true);
+  });
+
+  it("고장 난 콘텐츠를 잡아낸다", () => {
+    const bad = [
+      story("x1", ["가족"], [0, 1], ["하나", "둘"]), // 변주 부족
+      story("x2", ["가족"], [0, 1], ["{없는슬롯} 하나", "둘", "셋"]), // 모르는 슬롯
+      story("x3", ["가족"], [0, 1], ["올해 90%가 그렇습니다", "둘", "셋"]), // 숫자
+      story("x4", ["가족"], [0, 1], ["하나", "둘", "셋"], { fx: { mind: 50 } }), // 효과 범위
+      story("x5", ["가족"], [0, 1], ["하나", "둘", "셋"], { note: { id: "no.such.id", text: () => "문장입니다" } }), // 없는 data id
+      story("x6", ["마음"], [0, 1], ["힘든 일이 있었습니다", "둘", "셋"], { heavy: true }), // heavy인데 도움 없음
+      story("x7", ["마음"], [0, 1], ["도움을 청할 수 있습니다", "피를 흘렸습니다 도움", "도움"], { heavy: true }), // heavy 장면
+    ];
+    const probs = validateContent(bad, [choice("L2", "y1", ["가족"], [0, 1], "제목", "본문", [{ label: "하나", line: "문장", tone: "plain", fx: {} }], 3)]);
+    for (const k of ["x1: 변주", "{없는슬롯}", "숫자", "효과 범위", "no.such.id", "x6#0: heavy인데 도움받을 곳이 없음", "x7#1: heavy인데 장면", "y1: 선택지", "y1: def"]) expect(probs.some((p) => p.includes(k)), k).toBe(true);
+  });
+
+  it("슬롯과 조사가 자연스럽게 채워진다", () => {
+    expect(fill("{이름}(이)가 {동네}에서 {동생}(을)를 만났습니다.", ctx)).toBe("서연이 화성시에서 남동생을 만났습니다.");
+    expect(fill("{이름}(은)는 {손위}(과)와 {집}(으)로 갔습니다.", { ...ctx, name: "시우" })).toBe("시우는 오빠와 아파트로 갔습니다.");
+    expect(areaOf("전남 신안군")).toBe("rural");
+    expect(areaOf("서울 강남구")).toBe("metro");
+    expect(areaOf("부산 해운대구")).toBe("city");
+  });
+
+  it("모든 이야기 문장이 채워진 뒤에도 슬롯·괄호가 남지 않는다", () => {
+    for (const d of STORIES) for (const v of d.variants) expect(fill(v, ctx), d.id).not.toMatch(/[{}]|\([가-힣]+\)/);
+  });
+});

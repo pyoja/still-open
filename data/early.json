@@ -1,0 +1,642 @@
+[
+  {
+    "id": "early.daycare.children.by_age",
+    "values": [
+      {
+        "label": "만 0세",
+        "value": 129717
+      },
+      {
+        "label": "만 1세",
+        "value": 215421
+      },
+      {
+        "label": "만 2세",
+        "value": 243107
+      },
+      {
+        "label": "만 3세",
+        "value": 113854
+      },
+      {
+        "label": "만 4세",
+        "value": 90743
+      },
+      {
+        "label": "만 5세",
+        "value": 90403
+      }
+    ],
+    "unit": "명",
+    "source": "교육부 어린이집 현황 · 연령별 보육아동 현황 (매년 12월 말 기준)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005",
+    "grade": "A",
+    "note": "어린이집에 다니는 아이 수. 유치원은 포함하지 않는다."
+  },
+  {
+    "id": "early.daycare.rate.by_group",
+    "values": [
+      {
+        "label": "만 0~2세(영아)",
+        "value": 80.8
+      },
+      {
+        "label": "만 3~5세",
+        "value": 35.5
+      }
+    ],
+    "unit": "%(같은 나이 인구 대비)",
+    "source": "교육부 어린이집 현황 · 연령별 보육아동 현황 ÷ 국가데이터처 시군구/성/연령(1세)별 주민등록연앙인구 (2025)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005",
+    "grade": "A",
+    "note": "계산식: 만 0~2세(3~5세) 보육아동 합 ÷ 같은 나이 연앙인구 합. 보육 연령(해당 연도 기준)과 인구의 만 나이가 한 살 가까이 어긋날 수 있어 한 살씩이 아니라 묶음으로만 계산했다. 분자는 12월 말, 분모는 연앙 인구. 만 3~5세는 유치원에 다니는 아이가 따로 있어 100%가 아니다(early.preschool.share.age3_5 참고). 인구 표: https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040M1_1"
+  },
+  {
+    "id": "early.preschool.share.age3_5",
+    "values": [
+      {
+        "label": "어린이집",
+        "value": 35.5
+      },
+      {
+        "label": "유치원",
+        "value": 58
+      }
+    ],
+    "unit": "%(만 3~5세 인구 대비)",
+    "source": "교육부 어린이집 현황(만 3~5세 보육아동) · 유치원 원아수(전국, 국가데이터처 KOSIS) ÷ 주민등록연앙인구 만 3~5세 합 (2025)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21211",
+    "grade": "A",
+    "note": "계산식: (만 3~5세 어린이집 아동 ÷ 같은 나이 인구), (유치원 원아 전체 ÷ 만 3~5세 인구). 유치원 원아수는 나이별이 아니라 전체라 만 3~5세 밖의 아이가 조금 섞일 수 있고, 두 값의 합이 100%에 가까운 것은 대부분이 둘 중 한 곳에 다닌다는 뜻이다."
+  },
+  {
+    "id": "early.care.main_caregiver.dist",
+    "values": [
+      {
+        "label": "아버지",
+        "value": 2.3
+      },
+      {
+        "label": "어머니",
+        "value": 80.5
+      },
+      {
+        "label": "친조부모",
+        "value": 3.4
+      },
+      {
+        "label": "외조부모",
+        "value": 7.2
+      },
+      {
+        "label": "친인척",
+        "value": 0.5
+      },
+      {
+        "label": "아이돌보미(정부지원서비스)",
+        "value": 2.7
+      },
+      {
+        "label": "베이비시터",
+        "value": 0.3
+      },
+      {
+        "label": "가사도우미",
+        "value": 0
+      },
+      {
+        "label": "특별히 돌보는 사람 없음",
+        "value": 3.1
+      }
+    ],
+    "unit": "%",
+    "source": "성평등가족부(KOSIS 통계표 '기관이용 외 시간 영유아 주 돌봄자')",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=154&tblId=DT_154001_24AA008000",
+    "grade": "A",
+    "note": "어린이집·유치원 등 기관에 가 있는 시간 말고, 영유아를 주로 돌보는 사람. 전체 응답자 기준. 조사 연도는 표에 적힌 2023."
+  },
+  {
+    "id": "early.care.main_caregiver.dist.employed",
+    "values": [
+      {
+        "label": "아버지",
+        "value": 2.7
+      },
+      {
+        "label": "어머니",
+        "value": 70.6
+      },
+      {
+        "label": "친조부모",
+        "value": 6
+      },
+      {
+        "label": "외조부모",
+        "value": 11.8
+      },
+      {
+        "label": "친인척",
+        "value": 0.3
+      },
+      {
+        "label": "아이돌보미(정부지원서비스)",
+        "value": 4.3
+      },
+      {
+        "label": "베이비시터",
+        "value": 0.5
+      },
+      {
+        "label": "가사도우미",
+        "value": 0.1
+      },
+      {
+        "label": "특별히 돌보는 사람 없음",
+        "value": 3.6
+      }
+    ],
+    "unit": "%",
+    "source": "성평등가족부(KOSIS 통계표 '기관이용 외 시간 영유아 주 돌봄자')",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=154&tblId=DT_154001_24AA008000",
+    "grade": "A",
+    "note": "같은 질문에서 응답자(보호자)가 취업 중인 경우만. 맞벌이 가정은 조부모 비중이 두 배쯤 높다."
+  },
+  {
+    "id": "early.health_check.rate.by_age",
+    "values": [
+      {
+        "label": "14~35일",
+        "value": 55.5
+      },
+      {
+        "label": "4~6개월",
+        "value": 86.6
+      },
+      {
+        "label": "9~12개월",
+        "value": 86.6
+      },
+      {
+        "label": "18~24개월",
+        "value": 89.6
+      },
+      {
+        "label": "30~36개월",
+        "value": 86.2
+      },
+      {
+        "label": "42~48개월",
+        "value": 81.6
+      },
+      {
+        "label": "54~60개월",
+        "value": 77.2
+      },
+      {
+        "label": "66~71개월",
+        "value": 70.7
+      }
+    ],
+    "unit": "%(검진 대상 대비 수검)",
+    "source": "국민건강보험공단 영유아건강검진 대상 및 수검인원 현황 (직역·성별 합계)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=350&tblId=DT_35007_N147",
+    "grade": "A",
+    "note": "계산식: 지역·세대주·세대원·직장·가입자·피부양자·공교 등 직역별 수검인원 합 ÷ 대상인원 합. 전체 79%. 월령이 클수록(검진 시기마다) 수검률이 낮아진다."
+  },
+  {
+    "id": "early.postpartum.place.rate",
+    "values": [
+      {
+        "label": "분만 병원",
+        "value": 74.5
+      },
+      {
+        "label": "산후조리원",
+        "value": 85.6
+      },
+      {
+        "label": "본인 집",
+        "value": 84.2
+      },
+      {
+        "label": "친정",
+        "value": 11.2
+      },
+      {
+        "label": "시가",
+        "value": 1
+      }
+    ],
+    "unit": "%(복수 응답)",
+    "source": "보건복지부 출산력 및 가족보건·복지 실태조사 · 산후 6주간 산후조리 장소별 이용률 (전체)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=117&tblId=DT_117101_2023A003",
+    "grade": "A",
+    "note": "산후 6주 동안 머문 곳(중복 응답이라 합이 100%를 넘는다). 조사 대상은 최근 출산한 여성 3221명. 조사 연도는 표에 적힌 2023."
+  },
+  {
+    "id": "early.postpartum_center.rate.by_area",
+    "values": [
+      {
+        "label": "동 지역",
+        "value": 86.2
+      },
+      {
+        "label": "읍·면 지역",
+        "value": 81.6
+      }
+    ],
+    "unit": "%(산후조리원 이용률)",
+    "source": "보건복지부 출산력 및 가족보건·복지 실태조사 · 거주지(동부·읍면부)별 산후조리원 이용률",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=117&tblId=DT_117101_2023A003",
+    "grade": "A",
+    "note": "읍·면 지역은 조리원 이용이 조금 낮다. 표본이 적어(읍면부 461명) 오차가 클 수 있다."
+  },
+  {
+    "id": "early.parents.dual_income.by_youngest_age",
+    "values": [
+      {
+        "label": "막내 6세 이하",
+        "value": 56.5
+      },
+      {
+        "label": "막내 7~12세",
+        "value": 61.2
+      },
+      {
+        "label": "막내 13~17세",
+        "value": 64.5
+      },
+      {
+        "label": "전체",
+        "value": 60.4
+      }
+    ],
+    "unit": "%(맞벌이 비율)",
+    "source": "국가데이터처 지역별고용조사 · 막내 자녀 연령별 맞벌이 가구(18세 미만 자녀가 있는 유배우 가구)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ES4F14S",
+    "grade": "A",
+    "note": "18세 미만 자녀가 있는 부부 가구 중 부부가 모두 일하는 가구의 비율. 아기가 태어난 집에서 부모가 모두 일하는 비중의 대용치(막내 6세 이하)이며, 태어난 해의 부모 직업은 아니다."
+  },
+  {
+    "id": "early.siblings.household.dist",
+    "values": [
+      {
+        "label": "1자녀",
+        "value": 45.6
+      },
+      {
+        "label": "2자녀",
+        "value": 45.7
+      },
+      {
+        "label": "3자녀 이상",
+        "value": 8.7
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 미성년 자녀가 있는 가구의 자녀수별 가구 (전국, 인구주택총조사 등록센서스)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BC1601",
+    "grade": "A",
+    "note": "계산식: 자녀 수별 가구 ÷ 미성년 자녀가 있는 가구 전체(4,421,919가구). 3자녀 이상은 3·4·5자녀 이상의 합(385,705가구)."
+  },
+  {
+    "id": "early.private_edu.rate.elementary_grade",
+    "values": [
+      {
+        "label": "초등 1학년",
+        "value": 83.9
+      },
+      {
+        "label": "초등 2학년",
+        "value": 86.5
+      },
+      {
+        "label": "초등 3학년",
+        "value": 86.5
+      },
+      {
+        "label": "초등 4학년",
+        "value": 84.8
+      },
+      {
+        "label": "초등 5학년",
+        "value": 84.4
+      },
+      {
+        "label": "초등 6학년",
+        "value": 80.8
+      }
+    ],
+    "unit": "%(사교육 참여율)",
+    "source": "국가데이터처·교육부 초중등사교육비조사 · 학년 및 특성별 사교육 참여율(초등학교, 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE102_1",
+    "grade": "A",
+    "note": "초등 학생 중 사교육을 받은 학생의 비율. 사교육을 '언제 시작하는가'를 직접 묻는 통계는 KOSIS에서 찾지 못해, 학년별 참여율로 대신한다(유아 사교육 참여율은 조사 대상이 아님)."
+  },
+  {
+    "id": "early.private_edu.rate.by_level",
+    "values": [
+      {
+        "label": "초등학교",
+        "value": 84.4
+      },
+      {
+        "label": "중학교",
+        "value": 73
+      },
+      {
+        "label": "고등학교",
+        "value": 63
+      },
+      {
+        "label": "전체 평균",
+        "value": 75.7
+      }
+    ],
+    "unit": "%(사교육 참여율)",
+    "source": "국가데이터처·교육부 초중등사교육비조사 · 학교급별 사교육 참여율",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE301",
+    "grade": "A",
+    "note": "학교급별 사교육을 받은 학생의 비율(전국, 일반교과+예체능 포함 전체 참여)."
+  },
+  {
+    "id": "region.migration.net.age20_29.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 35937
+      },
+      {
+        "label": "부산",
+        "value": -4510
+      },
+      {
+        "label": "대구",
+        "value": -4884
+      },
+      {
+        "label": "인천",
+        "value": 5004
+      },
+      {
+        "label": "광주",
+        "value": -5227
+      },
+      {
+        "label": "대전",
+        "value": 2248
+      },
+      {
+        "label": "울산",
+        "value": -1154
+      },
+      {
+        "label": "세종",
+        "value": 294
+      },
+      {
+        "label": "경기",
+        "value": 7439
+      },
+      {
+        "label": "강원",
+        "value": -3765
+      },
+      {
+        "label": "충북",
+        "value": 450
+      },
+      {
+        "label": "충남",
+        "value": -1133
+      },
+      {
+        "label": "전북",
+        "value": -5439
+      },
+      {
+        "label": "전남",
+        "value": -5094
+      },
+      {
+        "label": "경북",
+        "value": -8839
+      },
+      {
+        "label": "경남",
+        "value": -9129
+      },
+      {
+        "label": "제주",
+        "value": -2198
+      }
+    ],
+    "unit": "명(순이동 = 전입 − 전출)",
+    "source": "국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04",
+    "grade": "A",
+    "note": "20~29세의 시도별 순이동. 양수면 그 시도로 들어온 청년이 더 많다(상경·일자리 이동). 시도 이동만이 아니라 시도 내 이동은 제외된 '총전입−총전출'. 2025년 연간."
+  },
+  {
+    "id": "region.migration.net.age30_39.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": -18730
+      },
+      {
+        "label": "부산",
+        "value": -2718
+      },
+      {
+        "label": "대구",
+        "value": 211
+      },
+      {
+        "label": "인천",
+        "value": 7468
+      },
+      {
+        "label": "광주",
+        "value": -2807
+      },
+      {
+        "label": "대전",
+        "value": 185
+      },
+      {
+        "label": "울산",
+        "value": 42
+      },
+      {
+        "label": "세종",
+        "value": 951
+      },
+      {
+        "label": "경기",
+        "value": 13614
+      },
+      {
+        "label": "강원",
+        "value": -412
+      },
+      {
+        "label": "충북",
+        "value": 2093
+      },
+      {
+        "label": "충남",
+        "value": 1425
+      },
+      {
+        "label": "전북",
+        "value": -635
+      },
+      {
+        "label": "전남",
+        "value": 897
+      },
+      {
+        "label": "경북",
+        "value": -1920
+      },
+      {
+        "label": "경남",
+        "value": 584
+      },
+      {
+        "label": "제주",
+        "value": -248
+      }
+    ],
+    "unit": "명(순이동 = 전입 − 전출)",
+    "source": "국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04",
+    "grade": "A",
+    "note": "30~39세의 시도별 순이동. 집 마련·육아로 수도권 안쪽으로 이동하는 흐름을 본다. 2025년 연간."
+  },
+  {
+    "id": "region.migration.net.age0_4.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": -4984
+      },
+      {
+        "label": "부산",
+        "value": 265
+      },
+      {
+        "label": "대구",
+        "value": 999
+      },
+      {
+        "label": "인천",
+        "value": 2431
+      },
+      {
+        "label": "광주",
+        "value": 139
+      },
+      {
+        "label": "대전",
+        "value": -44
+      },
+      {
+        "label": "울산",
+        "value": -166
+      },
+      {
+        "label": "세종",
+        "value": 143
+      },
+      {
+        "label": "경기",
+        "value": 2173
+      },
+      {
+        "label": "강원",
+        "value": -274
+      },
+      {
+        "label": "충북",
+        "value": 330
+      },
+      {
+        "label": "충남",
+        "value": -7
+      },
+      {
+        "label": "전북",
+        "value": 65
+      },
+      {
+        "label": "전남",
+        "value": -260
+      },
+      {
+        "label": "경북",
+        "value": -896
+      },
+      {
+        "label": "경남",
+        "value": 55
+      },
+      {
+        "label": "제주",
+        "value": 31
+      }
+    ],
+    "unit": "명(순이동 = 전입 − 전출)",
+    "source": "국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04",
+    "grade": "A",
+    "note": "0~4세 아이의 시도별 순이동(부모를 따라 이사). 2025년 연간."
+  },
+  {
+    "id": "birth.religion.dist",
+    "values": [
+      {
+        "label": "종교 없음",
+        "value": 56.1
+      },
+      {
+        "label": "개신교",
+        "value": 19.7
+      },
+      {
+        "label": "불교",
+        "value": 15.5
+      },
+      {
+        "label": "천주교",
+        "value": 7.9
+      },
+      {
+        "label": "기타 종교",
+        "value": 0.8
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처(구 통계청) 2015 인구주택총조사 종교 조사 — 코리아타임스 2017-01-10 보도(확인일 2026-10-30)",
+    "year": 2015,
+    "url": "https://www.koreatimes.co.kr/amp/lifestyle/others/20170110/more-koreans-now-non-believers-census-shows",
+    "grade": "C",
+    "note": "C등급 이유: KOSIS OpenAPI에서 종교 표를 찾지 못해 보도로 확인. 더 최근 값은 확인하지 못했다. 기타 종교 0.8%는 100에서 네 값을 뺀 계산값. 2015년 조사 방식 변화로 개신교·천주교·불교 비율에 대한 논란이 있다."
+  }
+]

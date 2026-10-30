@@ -1,6 +1,7 @@
 // data/*.json을 id로 꺼낸다. 숫자는 여기서만 읽고, 엔진 코드에 통계 숫자를 직접 적지 않는다.
 import ai from "../../data/ai.json";
 import birth from "../../data/birth.json";
+import early from "../../data/early.json";
 import events from "../../data/events.json";
 import family from "../../data/family.json";
 import future from "../../data/future.json";
@@ -20,7 +21,7 @@ import work from "../../data/work.json";
 import type { Datum } from "../../data/types";
 
 const byId = new Map<string, Datum>(
-  ([...ai, ...birth, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...work] as Datum[]).map((d) => [d.id, d]),
+  ([...ai, ...birth, ...early, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...work] as Datum[]).map((d) => [d.id, d]),
 );
 
 function get(id: string): Datum {

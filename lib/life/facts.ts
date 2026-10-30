@@ -1,7 +1,10 @@
 // 출생 신고서와 결과 화면이 보여 줄 값. 숫자는 data/*.json에서만 읽고, 어느 통계인지 id를 같이 돌려준다.
 import { dist, num } from "../engine/data";
-import { peekBirth } from "./simulate";
-import { LE, QX, type Sex } from "./tables";
+import { createRng, type Rng } from "../engine/rng";
+import { P } from "./params";
+import type { Family } from "./content";
+import { peekBirth, peekFamily } from "./simulate";
+import { LE, parseBand, QX, type Sex } from "./tables";
 
 export type HomeKind = "basement" | "villa" | "apartment" | "house";
 
@@ -27,7 +30,77 @@ export const QUINTILE_NAME = ["하위 20%", "하위 20~40%", "중간 40~60%", "�
 
 const byLabel = (id: string, label: string) => dist(id).find((d) => d.label === label)!.value;
 
+/** 출생 신고서가 2026년생으로 적는 해 */
+export const BIRTH_YEAR = 2026;
+
+export type AreaKind = "대도시" | "중소도시" | "농어촌";
+const BIG_CITY = ["서울", "부산", "대구", "인천", "광주", "대전", "울산"];
+
+/** 시·군·구 이름으로 동네 유형. "군"으로 끝나면 농어촌(homeKind와 같은 규칙), 광역시·서울의 구는 대도시, 그 밖의 시는 중소도시 */
+export function areaKind(region: string): AreaKind {
+  if (region.endsWith("군")) return "농어촌";
+  return BIG_CITY.includes(region.split(" ")[0]) ? "대도시" : "중소도시";
+}
+
+export interface Sibling { age: number; sex: Sex; term: string }
+
+/** 5세가 되기 전에 숨질 확률(%) = 1 − Π(1 − qx[0..4]). 생명표(life.qx.<성별>)의 0~4세 사망확률로 계산 */
+export function under5Death(sex: Sex): number {
+  return 100 * (1 - QX[sex].slice(0, 5).reduce((p, q) => p * (1 - q), 1));
+}
+
+/** 위로 형제자매와 부모 나이 — 씨앗값 하나에서 항상 같은 값. 출산 순위는 birth.order.dist, 어머니 나이는 birth.mother_age.dist, 아버지는 어머니보다 P.spouseAgeGap세 많게 */
+export function familyOf(seed: number, sex: Sex, fam?: Family): { order: number; older: Sibling[]; motherAge: number; fatherAge: number; month: number } {
+  const rng: Rng = createRng(seed).fork("certificate");
+  const orders = dist("birth.order.dist");
+  const o = rng.pickWeighted(orders, orders.map((d) => d.value));
+  const order = fam ? fam.order : orders.indexOf(o) + 1; // 첫째=1 … 넷째 이상=4 (엔진 가족이 있으면 그 순서)
+  const olderN = order - 1;
+  const gaps = Array.from({ length: olderN }, () => rng.int(2, 4));
+  const gapSum = gaps.reduce((a, b) => a + b, 0);
+  const bands = dist("birth.mother_age.dist");
+  let motherAge = 0;
+  for (let i = 0; i < 30; i++) {
+    const b = rng.pickWeighted(bands, bands.map((d) => d.value));
+    const [lo, hi] = parseBand(b.label);
+    motherAge = rng.int(lo, Math.min(hi, 49));
+    if (motherAge >= 20 + gapSum) break;
+  }
+  motherAge = Math.max(motherAge, 20 + gapSum);
+  let age = 0;
+  const older: Sibling[] = gaps.map((g) => {
+    age += g;
+    const drawn: Sex = rng.chance(0.5) ? "male" : "female";
+    const sibSex: Sex = fam && age === g ? fam.elderSex : drawn; // 바로 위 형제자매의 성별은 엔진 가족과 같게
+    const term = sex === "male" ? (sibSex === "male" ? "형" : "누나") : sibSex === "male" ? "오빠" : "언니";
+    return { age, sex: sibSex, term };
+  });
+  return { order, older, motherAge, fatherAge: Math.round(motherAge + P.spouseAgeGap), month: rng.int(1, 12) };
+}
+
+export interface CompareRow { k: string; mine: number; national: number; unit: string; digits: number; id: string }
+
 export interface BirthFacts {
+  seed: number;
+  basis: "births" | "pop";
+  /** 시·군·구 이름만(예: 화성시) */
+  sigungu: string;
+  area: AreaKind;
+  order: number;
+  older: Sibling[];
+  parents: { motherAge: number; fatherAge: number };
+  /** 엔진(이야기)이 쓰는 집안 설정 — 부모님 일과 조부모 돌봄 여부는 게임 상상 */
+  family: Family;
+  /** 태어난 달(1~12, 연출용 무작위) */
+  month: number;
+  /** 5세 전 사망 확률(%) — 생명표 계산 */
+  under5: { pct: number; id: string };
+  /** 이 시·도의 비중과 출생 규모 */
+  sidoShare: { pct: number; count: number; oneIn: number; id: string };
+  /** 시·도 값과 전국 값이 나란히 있는 항목 */
+  compare: CompareRow[];
+  /** R18 어린 시절 통계(전국 값) */
+  early: { daycare0to2: number; postpartumCenter: number; postpartumId: string; dualIncome: number; momCaregiver: number };
   region: string;
   sido: string;
   sex: Sex;
@@ -46,8 +119,40 @@ export function birthFacts(seed: number, basis: "births" | "pop" = "births"): Bi
   const src = dist(basis === "births" ? "region.births.sigungu" : "region.pop.sigungu");
   const total = src.reduce((s, d) => s + d.value, 0);
   const leId = `region.life_expectancy.${b.sex}.sido`;
+  const family = peekFamily(seed, basis);
+  const fam = familyOf(seed, b.sex, family);
+  const sidoSum = src.filter((d) => d.label.startsWith(b.sido + " ")).reduce((s, d) => s + d.value, 0);
+  const area = areaKind(b.region);
+  const lifeMine = byLabel(leId, b.sido);
+  const motherMine = byLabel("birth.mother_age.avg.sido", b.sido);
+  const incomeMine = byLabel("region.household_income.sido", b.sido);
+  const aptMine = byLabel("region.apt_price.sido", b.sido);
   return {
     ...b,
+    seed,
+    basis,
+    sigungu: b.region.split(" ").slice(1).join(" "),
+    area,
+    order: fam.order,
+    older: fam.older,
+    parents: { motherAge: fam.motherAge, fatherAge: fam.fatherAge },
+    family,
+    month: fam.month,
+    under5: { pct: under5Death(b.sex), id: "life.qx." + b.sex },
+    sidoShare: { pct: (100 * sidoSum) / total, count: sidoSum, oneIn: Math.round(total / sidoSum), id: basis === "births" ? "region.births.sigungu" : "region.pop.sigungu" },
+    compare: [
+      { k: "기대수명", mine: lifeMine, national: LE[b.sex], unit: "세", digits: 1, id: leId },
+      { k: "어머니의 출산 나이", mine: motherMine, national: num("birth.mother_age.avg"), unit: "세", digits: 1, id: "birth.mother_age.avg.sido" },
+      { k: "가구 소득(연)", mine: incomeMine, national: num("region.household_income.national"), unit: "만 원", digits: 0, id: "region.household_income.sido" },
+      { k: "아파트 1㎡ 가격", mine: aptMine, national: num("region.apt_price.national"), unit: "만 원", digits: 0, id: "region.apt_price.sido" },
+    ],
+    early: {
+      daycare0to2: byLabel("early.daycare.rate.by_group", "만 0~2세(영아)"),
+      postpartumCenter: byLabel("early.postpartum_center.rate.by_area", area === "농어촌" ? "읍·면 지역" : "동 지역"),
+      postpartumId: "early.postpartum_center.rate.by_area",
+      dualIncome: byLabel("early.parents.dual_income.by_youngest_age", "막내 6세 이하"),
+      momCaregiver: byLabel("early.care.main_caregiver.dist", "어머니"),
+    },
     probability: (100 * src.find((d) => d.label === b.region)!.value) / total,
     lifeExpectancy: { mine: byLabel(leId, b.sido), national: LE[b.sex], id: leId },
     motherAge: { mine: byLabel("birth.mother_age.avg.sido", b.sido), national: num("birth.mother_age.avg"), id: "birth.mother_age.avg.sido" },
