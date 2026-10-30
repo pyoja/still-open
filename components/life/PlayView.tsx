@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Doc, Meter, Panel } from "@/components/ui";
 import { dist, num } from "@/lib/engine/data";
-import { type Ctx, type LifeEvent } from "@/lib/life/events";
+import { sameDay } from "@/lib/life/cohort";
+import { FOCUS, type Ctx, type Focus, type LifeEvent } from "@/lib/life/events";
 import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
@@ -115,12 +116,15 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(false);
   const rowsRef = useRef<YearRow[]>([]);
+  const focusRef = useRef<Focus | undefined>(undefined);
+  const [focus, setFocus] = useState<Focus | undefined>(undefined);
+  const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const logRef = useRef<LogLine[]>([]);
   const logEnd = useRef<HTMLOListElement>(null);
 
   const advance = useCallback(
     (answer?: boolean | number) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, focus: () => focusRef.current });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
       if (r.value.kind === "event") { setPending({ kind: "event", age: r.value.age, event: r.value.event, ctx: r.value.ctx }); return; }
@@ -179,6 +183,16 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             </dl>
             <p className="mt-2 text-[11px] text-ink-2">소득·자산은 같은 나이 한국인의 분포에서 이 사람의 위치로 뽑은 값입니다.</p>
           </Panel>
+          {cur && age >= 6 && (
+            <Panel title="올해의 초점">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="올해의 초점">
+                {(Object.keys(FOCUS) as Focus[]).map((k) => (
+                  <button key={k} type="button" aria-pressed={focus === k} onClick={() => { const v = focus === k ? undefined : k; focusRef.current = v; setFocus(v); }} className={`rounded-full border px-3 py-1 text-xs font-bold ${focus === k ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule"}`}>{FOCUS[k].label}</button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] text-ink-2">한 해 동안 어디에 마음을 쓸지 고릅니다. 상태 막대에만 영향을 줍니다.</p>
+            </Panel>
+          )}
           {cur && (
             <Panel title="상태">
               <div className="grid grid-cols-2 gap-2">
@@ -219,6 +233,20 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         <div className="flex flex-col gap-3 lg:order-3">
           <Panel title="인생 지도"><LifeMap rows={rows} expect={le} /></Panel>
           <Panel title="생존 곡선"><SurvivalChart sex={facts.sex} age={age} /></Panel>
+          <Panel title="같은 날 태어난 4명">
+            <ul className="flex flex-col gap-2 text-sm">
+              {peers.map((p) => {
+                const r = p.life.rows[age];
+                return (
+                  <li key={p.life.seed} className="rounded bg-sheet-2 px-2 py-1.5">
+                    <p className="font-bold">{p.name} <span className="text-[11px] font-normal text-ink-2">{p.life.region} · {p.life.sex === "male" ? "남" : "여"}</span></p>
+                    <p className="text-xs text-ink-2">{r ? `${STATUS_NAME[r.status]} · ${{ single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[r.marital]}${r.children ? ` · 자녀 ${r.children}` : ""}` : `† ${p.life.deathAge}세 · ${p.life.cause}`}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-2 text-[11px] text-ink-2">같은 해, 다른 동네와 형편에서 태어나 같은 통계로 살아가는 사람들입니다.</p>
+          </Panel>
         </div>
       </div>
 

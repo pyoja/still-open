@@ -1,8 +1,11 @@
 // 한 사람의 일생(0세~사망)을 1년씩 굴린다. 순수 함수 + 씨앗값 난수 하나(Math.random 금지).
 // 지금은 자동 진행(선택은 규칙 기반)이다. 결정 창은 G3에서 이 위에 얹는다.
-import { dist, num } from "../engine/data";
+import { dist, num, share } from "../engine/data";
+import { PATH_NAME, PATHS, simulateLife as simulateShop, type Path } from "../engine";
 import { createRng, type Rng } from "../engine/rng";
-import { applyFx, ARC_EVENTS, driftStates, EVENTS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type LifeEvent, type Out, type States } from "./events";
+import { formatWon } from "../game/format";
+import { shopName } from "../game/play";
+import { applyFx, ARC_EVENTS, driftStates, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -31,6 +34,9 @@ export interface StoryLine { text: string; tone: "good" | "bad" | "plain"; note?
 /** 첫 일자리 통지서: 업종·규모·고용형태를 통계 비중대로 뽑는다 */
 export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number } }
 
+/** 인생 안의 창업 줄기: 가게 엔진이 굴린 결과를 자영업 구간으로 쓴다 */
+export interface ShopRecord { age: number; name: string; path: Path; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number }
+
 export interface Life {
   seed: number;
   region: string; // 시·군·구 (예: 경기 화성시)
@@ -45,6 +51,7 @@ export interface Life {
   divorces: { age: number; years: number }[];
   births: { motherAge: number; order: number }[];
   job: Job | null;
+  shops: ShopRecord[];
   finalState: States;
 }
 
@@ -117,6 +124,8 @@ export interface BirthOptions {
   basis?: "births" | "pop";
   /** true면 중대 결정에서 멈추고 선택을 기다린다(게임 화면용). false면 기본 선택으로 끝까지 굴린다 */
   interactive?: boolean;
+  /** 올해의 초점을 돌려주는 함수(게임 화면용). 상태 막대에만 영향을 준다 */
+  focus?: () => Focus | undefined;
 }
 
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
@@ -194,7 +203,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let children = 0;
   let studyLeft = college ? 4 : 0;
   let milLeft = serve ? 2 : 0;
-  let selfEmp = false;
   let leave = 0;
   let owner = false;
   let zNow = zPerson;
@@ -207,13 +215,40 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let trackAsked = false;
   let startupAsked = false;
   let noStartup = false;
+  let seekLeft = 0;
+  let forceShop = false;
+  let shopLeft = 0;
+  let shop: ShopRecord | null = null;
+  const shops: ShopRecord[] = [];
+  const extra: StoryLine[] = [];
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
+      else if (o.kind === "seek") seekLeft += o.years;
+      else if (o.kind === "shop") forceShop = true;
       else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
     }
+  };
+  const openShop = (age: number) => {
+    const rs = root.fork("shop" + age);
+    const shopSeed = Math.floor(rs.next() * 2_000_000_000) + 1;
+    const path = rs.pickWeighted(PATHS, PATHS.map(() => 1));
+    const res = simulateShop(shopSeed, path);
+    const years = Math.max(1, Math.min(res.closedYear ?? retireAge - age, retireAge - age)); // 20년을 넘긴 가게는 은퇴 때까지 이어진다
+    const name = shopName(shopSeed, path);
+    shop = { age, name, path, years, closed: res.closedYear !== null && years === res.closedYear, ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
+    shopLeft = years;
+    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}.`, tone: "plain", note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+  };
+  const endShop = () => {
+    if (!shop) return;
+    extra.push({ text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? " " + shop.aftermath : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
+    if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
+    shops.push(shop);
+    shop = null;
   };
 
   const rows: YearRow[] = [];
@@ -269,20 +304,26 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (age >= retireAge) status = "retired";
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
     else if (leave > 0) { status = "leave"; leave--; }
-    else if (age >= 30 && rw.chance(UNEMPLOY(age) / 100)) { status = "seeking"; selfEmp = false; }
+    else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; }
+    else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(); }
+    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) status = "seeking";
     else {
-      selfEmp = selfEmp
-        ? rw.chance(P.selfEmployedStay)
-        : rw.chance((P.selfEmployedShare * (1 - P.selfEmployedStay)) / (1 - P.selfEmployedShare));
-      if (selfEmp && noStartup) selfEmp = false;
-      if (selfEmp && !startupAsked) {
+      let enter = forceShop || rw.chance(P.shopEntry);
+      if (enter && noStartup && !forceShop) enter = false;
+      if (enter && !startupAsked && !forceShop) {
         startupAsked = true;
         if (interactive) {
           const v = yield { kind: "event", age, event: STARTUP_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-          if (v === 1) { selfEmp = false; noStartup = true; }
+          if (v === 1) { enter = false; noStartup = true; }
         }
       }
-      status = selfEmp ? "selfemp" : "job";
+      forceShop = false;
+      if (enter) {
+        openShop(age);
+        status = "selfemp";
+        shopLeft--;
+        if (shopLeft === 0) endShop();
+      } else status = "job";
     }
 
     // ── 소득 ──
@@ -380,7 +421,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // ── 상태 4개와 해마다 오는 사건 ──
     const ctx: Ctx = { age, sex, status, marital, children, owner, sido };
     st = driftStates(st, ctx);
-    const story: StoryLine[] = [];
+    const focus = interactive ? opts.focus?.() : undefined;
+    if (focus) st = applyFx(st, FOCUS[focus].fx);
+    const story: StoryLine[] = [...extra];
+    extra.length = 0;
     const eligible = EVENTS.filter((e) => e.when(ctx));
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
@@ -408,5 +452,5 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, finalState: st };
+  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st };
 }

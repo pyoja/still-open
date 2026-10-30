@@ -17,7 +17,7 @@ export interface Ctx {
   sido: string;
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
-export interface Out { kind: "income" | "mort" | "wait"; mult?: number; years: number }
+export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
 export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; out?: Out[] }
 export interface LifeEvent {
   id: string;
@@ -265,6 +265,15 @@ export const EVENTS: LifeEvent[] = [
     ], def: 0,
     note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
   },
+  {
+    id: "voluntary_exit", title: "희망퇴직 권유", body: "회사가 조직을 줄이며 희망퇴직을 권합니다. 퇴직금은 나오지만 다음 일자리는 정해지지 않았습니다.", p: 0.04,
+    when: (c) => c.status === "job" && between(c, 45, 58),
+    options: [
+      { label: "거절하고 남는다", line: "희망퇴직 권유를 거절하고 회사에 남았습니다.", tone: "plain", fx: { mind: -3, bond: -1 } },
+      { label: "퇴직금을 받고 나온다", line: "희망퇴직을 받아들이고 회사를 떠났습니다.", tone: "bad", fx: { mind: -5, skill: -1 } },
+    ], def: 0,
+    note: () => ({ text: `평생 가장 오래 일한 일자리를 그만둔 이유 가운데 권고사직·명예퇴직·정리해고가 ${share("work.longest_job.leave_reason.dist", "권고사직·명예퇴직·정리해고")}%입니다`, id: "work.longest_job.leave_reason.dist" }),
+  },
 ];
 
 export const START_STATES: States = { health: 85, mind: 70, skill: 10, bond: 60 };
@@ -298,11 +307,13 @@ const OUT: Record<string, Out[][]> = {
   exam_prep: [[{ kind: "wait", years: 1 }], []],
   care_parents: [[{ kind: "mort", mult: 0.98, years: 5 }], [], [{ kind: "mort", mult: 1.06, years: 5 }, { kind: "income", mult: 0.95, years: 3 }]],
   loneliness: [[], [{ kind: "mort", mult: 1.05, years: 5 }]],
+  voluntary_exit: [[], [{ kind: "seek", years: 2 }, { kind: "income", mult: 0.9, years: 8 }]],
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; });
 
 // 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
 const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | null> = {
+  voluntary_exit: (p) => (p === 1 ? { id: "reemploy", after: 2 } : null),
   care_parents: (p) => (p === 2 ? { id: "care_burnout", after: 2 } : p === 1 ? { id: "care_cost", after: 2 } : { id: "care_end", after: 3 }),
 };
 for (const e of EVENTS) if (FOLLOW[e.id]) e.followUp = FOLLOW[e.id];
@@ -310,6 +321,14 @@ for (const e of EVENTS) if (FOLLOW[e.id]) e.followUp = FOLLOW[e.id];
 const arc = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, ...e });
 export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
   [
+    arc({
+      id: "reemploy", title: "퇴직 뒤, 다시 일을 찾을 때", body: "희망퇴직 뒤 두 해가 지났습니다. 퇴직금도 줄어 가고 있습니다.",
+      options: [
+        { label: "작은 일자리를 구한다", line: "규모를 낮춰 새 일자리를 구했습니다.", tone: "plain", fx: { mind: 1 } },
+        { label: "작은 가게를 연다", line: "퇴직금으로 작은 가게를 열기로 했습니다.", tone: "plain", fx: { mind: 2, health: -1 }, out: [{ kind: "shop", years: 0 }] },
+      ], def: 0,
+      note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
+    }),
     arc({
       id: "care_burnout", title: "혼자 돌본 시간의 끝", body: "부모님을 혼자 돌본 지 두 해가 지났습니다. 몸도 마음도 한계에 가깝습니다.",
       options: [
@@ -381,3 +400,12 @@ export const RETIRE_EVENT = big({
   ], def: 0,
   note: () => ({ text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이는 53세입니다(55~79세 조사)", id: "work.longest_job.leave_age.avg" }),
 });
+
+// ───────── 올해의 초점: 한 해 동안 어디에 마음을 쓸지(상태 막대에만 영향) ─────────
+export type Focus = "study" | "health" | "people" | "rest";
+export const FOCUS: Record<Focus, { label: string; fx: Partial<States> }> = {
+  study: { label: "공부·일", fx: { skill: 2, mind: -1 } },
+  health: { label: "건강", fx: { health: 2 } },
+  people: { label: "사람", fx: { bond: 2 } },
+  rest: { label: "쉼", fx: { mind: 2, skill: -1 } },
+};

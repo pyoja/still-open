@@ -124,6 +124,22 @@ describe("인생 엔진 — 일과 돈과 집", () => {
   });
 });
 
+describe("인생 엔진 — 인생 안의 창업 줄기", () => {
+  it("일하는 해 가운데 4개 업종 가게 주인이 약 10%(±4%p, 추정 목표)이다", () => {
+    const rows = lives.flatMap((l) => l.rows).filter((r) => r.status === "job" || r.status === "selfemp");
+    const share = pct(rows.filter((r) => r.status === "selfemp").length, rows.length);
+    expect(Math.abs(share - 10), share.toFixed(1)).toBeLessThan(4);
+  });
+  it("가게를 연 사람이 있고, 가게는 절반 넘게 문을 닫는다", () => {
+    const shops = lives.flatMap((l) => l.shops);
+    expect(shops.length).toBeGreaterThan(1000);
+    const ever = pct(lives.filter((l) => l.shops.length > 0).length, N);
+    expect(ever, `평생 한 번이라도 연 사람 ${ever.toFixed(0)}%`).toBeGreaterThan(30);
+    expect(ever).toBeLessThan(60);
+    expect(pct(shops.filter((x) => x.closed).length, shops.length)).toBeGreaterThan(50);
+  });
+});
+
 describe("인생 엔진 — 자산", () => {
   it("나이대별 가구 자산 중위값이 통계와 ±15%, 평균은 ±30%다", () => {
     for (const d of dist("money.asset.median.by_age")) {

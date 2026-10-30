@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sameDay } from "./cohort";
 import { lifeRun, peekBirth, simulateLife, type DecisionId, type Life } from "./simulate";
 
 function drive(seed: number, answer: (id: DecisionId, def: boolean) => boolean | undefined, eventPick?: (id: string, def: number) => number): { life: Life; asked: DecisionId[]; years: number; events: string[]; notices: number } {
@@ -171,5 +172,34 @@ describe("한 해씩 굴리는 인생", () => {
       return;
     }
     throw new Error("시험할 인생을 못 찾음");
+  });
+
+  it("창업하면 가게 엔진의 결과대로 자영업 구간이 이어지고 열고 닫는 이야기가 기록된다", () => {
+    const l = Array.from({ length: 400 }, (_, i) => simulateLife(i + 1)).find((x) => x.shops.length > 0 && x.deathAge > x.shops[0].age + x.shops[0].years + 2)!;
+    const sh = l.shops[0];
+    for (let a = sh.age; a < sh.age + sh.years; a++) expect(l.rows[a].status).toBe("selfemp");
+    expect(l.rows[sh.age].story.some((x) => x.text.includes("열었습니다"))).toBe(true);
+    expect(l.rows[sh.age + sh.years - 1].story.some((x) => x.text.includes(sh.ending))).toBe(true);
+  });
+
+  it("희망퇴직을 받아들이면 두 해 구직 중이고, 그 뒤 작은 가게를 열 수 있다", () => {
+    const seed = Array.from({ length: 600 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("voluntary_exit"))!;
+    const pick = (id: string, def: number) => (id === "voluntary_exit" ? 1 : id === "reemploy" ? 1 : def);
+    const run = drive(seed, (_, d) => d, pick);
+    const at = run.life.rows.findIndex((r) => r.story.some((x) => x.text.startsWith("희망퇴직을 받아들이고")));
+    expect(at).toBeGreaterThan(0);
+    expect(run.life.rows[at + 1].status).toBe("seeking");
+    expect(run.life.rows[at + 1].income).toBe(0);
+    if (run.life.deathAge > at + 4) {
+      expect(run.events).toContain("reemploy");
+      expect(run.life.shops.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("같은 날 태어난 4명은 항상 같은 사람들이고 서로 다르다", () => {
+    const a = sameDay(77);
+    expect(a).toHaveLength(4);
+    expect(a).toEqual(sameDay(77));
+    expect(new Set(a.map((p) => p.life.seed)).size).toBe(4);
   });
 });
