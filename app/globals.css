@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* 색 토큰: docs/DESIGN.md 3절 (M0에서는 바탕·글자만) */
+:root {
+  --paper: #eef1f4;
+  --ink: #1a1f26;
+  --ink-2: #5b6470;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111418;
+    --ink: #e6e9ee;
+    --ink-2: #a2aab5;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --font-sign: var(--font-sign), sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
+}
