@@ -149,6 +149,11 @@ export const REQUIRED: Required[] = [
     "money.deposit_rate.annual",
     "money.inflation.annual",
   ]),
+  ...r("R17", [
+    "work.first_job.industry.dist",
+    "work.firm_size.workers.dist",
+    "work.employment_type.dist",
+  ]),
   ...r("R15", [
     "health.cancer.prevalence_5y.male.by_age",
     "health.cancer.prevalence_5y.female.by_age",

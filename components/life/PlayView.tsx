@@ -1,14 +1,16 @@
 "use client";
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cite, Doc, Panel } from "@/components/ui";
+import { Cite, Doc, Meter, Panel } from "@/components/ui";
 import { dist, num } from "@/lib/engine/data";
+import { type Ctx, type LifeEvent } from "@/lib/life/events";
 import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
-import { lifeRun, type DecisionId, type Life, type Status, type YearRow } from "@/lib/life/simulate";
+import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { bandTable } from "@/lib/life/tables";
 import { HomeCanvas } from "./HomeCanvas";
 import type { Basis } from "./BirthStages";
+import { EventModal, NoticeModal } from "./Modals";
 
 const SPEEDS = [1, 2, 4, 8, 16];
 const YEAR_MS = 20000; // 1배속에서 1년 ≈ 20초 (기대수명 83세 ≈ 28분)
@@ -108,6 +110,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [rows, setRows] = useState<YearRow[]>([]);
   const [log, setLog] = useState<LogLine[]>([]);
   const [decision, setDecision] = useState<{ id: DecisionId; age: number; default: boolean } | null>(null);
+  const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | null>(null);
   const [speed, setSpeed] = useState(8);
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(false);
@@ -116,10 +119,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const logEnd = useRef<HTMLOListElement>(null);
 
   const advance = useCallback(
-    (answer?: boolean) => {
+    (answer?: boolean | number) => {
       if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
+      if (r.value.kind === "event") { setPending({ kind: "event", age: r.value.age, event: r.value.event, ctx: r.value.ctx }); return; }
+      if (r.value.kind === "notice") { setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
       const prev = rowsRef.current[rowsRef.current.length - 1] ?? null;
@@ -134,14 +139,15 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   // 시간이 흐른다: 결정 창이 떠 있거나 멈춤이면 서 있는다
   useEffect(() => {
-    if (decision || paused) return;
+    if (decision || pending || paused) return;
     const id = setTimeout(() => advance(), rows.length === 0 ? 50 : YEAR_MS / speed);
     return () => clearTimeout(id);
-  }, [rows.length, decision, paused, speed, advance]);
+  }, [rows.length, decision, pending, paused, speed, advance]);
 
   useEffect(() => { logEnd.current?.lastElementChild?.scrollIntoView({ block: "nearest" }); }, [log.length]);
 
   const pick = (v: boolean) => { setDecision(null); advance(v); };
+  const resume = (v?: number) => { setPending(null); advance(v); };
   const cur = rows[rows.length - 1];
   const age = cur?.age ?? 0;
   const le = facts.lifeExpectancy.mine;
@@ -173,6 +179,17 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             </dl>
             <p className="mt-2 text-[11px] text-ink-2">소득·자산은 같은 나이 한국인의 분포에서 이 사람의 위치로 뽑은 값입니다.</p>
           </Panel>
+          {cur && (
+            <Panel title="상태">
+              <div className="grid grid-cols-2 gap-2">
+                <Meter label="건강" value={cur.state.health} />
+                <Meter label="마음" value={cur.state.mind} />
+                <Meter label="역량" value={cur.state.skill} />
+                <Meter label="관계" value={cur.state.bond} />
+              </div>
+              <p className="mt-2 text-[11px] text-ink-2">지금은 사건 선택의 결과를 보여 주는 칸이며, 소득·수명을 바꾸지는 않습니다.</p>
+            </Panel>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 lg:order-2">
@@ -205,6 +222,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         </div>
       </div>
 
+      {pending?.kind === "event" && <EventModal key={`ev-${pending.age}`} age={pending.age} event={pending.event} ctx={pending.ctx} auto={auto} onPick={resume} />}
+      {pending?.kind === "notice" && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} auto={auto} onOk={() => resume()} />}
       {decision && <DecisionModal key={`${decision.id}-${decision.age}`} d={decision} facts={facts} auto={auto} onPick={pick} />}
     </div>
   );

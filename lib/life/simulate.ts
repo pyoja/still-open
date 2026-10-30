@@ -2,6 +2,7 @@
 // 지금은 자동 진행(선택은 규칙 기반)이다. 결정 창은 G3에서 이 위에 얹는다.
 import { dist, num } from "../engine/data";
 import { createRng, type Rng } from "../engine/rng";
+import { applyFx, driftStates, EVENTS, START_STATES, type Ctx, type LifeEvent, type States } from "./events";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -19,7 +20,16 @@ export interface YearRow {
   /** 가구 자산(만원). 가계금융복지조사의 연령별 자산 분포에서 뽑는다. 19세 미만은 0 */
   assets: number;
   events: string[];
+  /** 상태 4개(건강·마음·역량·관계 0~100). 지금은 보여 주기용이며 소득·수명에는 영향이 없다 */
+  state: States;
+  /** 이 해의 사건과 선택의 결과 문장 */
+  story: StoryLine[];
 }
+
+export interface StoryLine { text: string; tone: "good" | "bad" | "plain"; note?: { text: string; id: string } }
+
+/** 첫 일자리 통지서: 업종·규모·고용형태를 통계 비중대로 뽑는다 */
+export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number } }
 
 export interface Life {
   seed: number;
@@ -34,6 +44,8 @@ export interface Life {
   marriages: { age: number; remarriage: boolean }[];
   divorces: { age: number; years: number }[];
   births: { motherAge: number; order: number }[];
+  job: Job | null;
+  finalState: States;
 }
 
 // ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
@@ -80,6 +92,9 @@ const OWN = smoothTable("money.homeownership.by_age", 18);
 const PARENTAL_MOTHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "어머니")!.value / 100;
 const PARENTAL_FATHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "아버지")!.value / 100;
 
+const INDUSTRY = dist("work.first_job.industry.dist");
+const SIZE = dist("work.firm_size.workers.dist");
+const TEMP = new Map(dist("work.temp_share.by_size").map((d) => [d.label, d.value]));
 const WAIT = dist("work.first_job.wait.dist").map((d) => {
   const m: Record<string, [number, number]> = { "3개월 미만": [0, 3], "3~6개월 미만": [3, 6], "6개월~1년 미만": [6, 12], "1~2년 미만": [12, 24], "2~3년 미만": [24, 36], "3년 이상": [36, 60] };
   return { range: m[d.label], w: d.value };
@@ -108,7 +123,12 @@ export interface BirthOptions {
 export type DecisionId = "college" | "marry" | "child" | "home";
 export type Step =
   | { kind: "year"; row: YearRow; life: { region: string; sex: Sex } }
-  | { kind: "decision"; id: DecisionId; age: number; default: boolean };
+  | { kind: "decision"; id: DecisionId; age: number; default: boolean }
+  | { kind: "event"; age: number; event: LifeEvent; ctx: Ctx }
+  | { kind: "notice"; age: number; job: Job; income: number };
+
+/** 화면이 돌려주는 값: 결정은 true/false, 사건은 선택 번호 */
+export type Answer = boolean | number | undefined;
 
 /** 씨앗값 → 어디서 누구로 태어나는지(룰렛이 보여 줄 값). simulateLife 안의 첫 난수와 같다 */
 export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
@@ -135,18 +155,20 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
 }
 
 /** 한 해씩 굴리는 인생. 끝나면 Life를 돌려준다. interactive면 결정에서 멈춘다. */
-export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step, Life, boolean | undefined> {
+export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step, Life, Answer> {
   const interactive = opts.interactive ?? false;
-  function* ask(id: DecisionId, age: number, def: boolean): Generator<Step, boolean, boolean | undefined> {
+  function* ask(id: DecisionId, age: number, def: boolean): Generator<Step, boolean, Answer> {
     if (!interactive) return def;
     const v = yield { kind: "decision", id, age, default: def };
-    return v ?? def;
+    return typeof v === "boolean" ? v : def;
   }
   const root = createRng(seed);
   const rb = root.fork("birth");
   const rd = root.fork("death");
   const rm = root.fork("marriage");
   const rw = root.fork("work");
+  const rj = root.fork("job");
+  const rv = root.fork("event");
   const rh = root.fork("house");
 
   const { region, sido, sex, quintile } = drawBirth(rb, opts.basis);
@@ -176,6 +198,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let leave = 0;
   let owner = false;
   let zNow = zPerson;
+  let st: States = START_STATES;
+  let job: Job | null = null;
 
   const rows: YearRow[] = [];
   const marriages: Life["marriages"] = [];
@@ -297,10 +321,36 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
 
     const assets = age < 19 ? 0 : Math.round(MEDIAN_ASSET(age) * Math.exp(Math.sqrt(2 * Math.log(AVG_ASSET(age) / MEDIAN_ASSET(age))) * zAsset));
-    const row: YearRow = { age, status, marital, children, owner, income, assets, events };
+    // ── 첫 일자리 통지서 ──
+    if (status === "job" && !job) {
+      const ind = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
+      const size = rj.pickWeighted(SIZE, SIZE.map((d) => d.value));
+      const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
+      job = { industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
+      if (interactive) yield { kind: "notice", age, job, income };
+    }
+
+    // ── 상태 4개와 해마다 오는 사건 ──
+    const ctx: Ctx = { age, sex, status, marital, children, owner, sido };
+    st = driftStates(st, ctx);
+    const story: StoryLine[] = [];
+    const eligible = EVENTS.filter((e) => e.when(ctx));
+    if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) {
+      const ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
+      let pick = ev.def;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: ev, ctx };
+        if (typeof v === "number" && ev.options[v]) pick = v;
+      }
+      const o = ev.options[pick];
+      st = applyFx(st, o.fx);
+      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx) });
+    }
+
+    const row: YearRow = { age, status, marital, children, owner, income, assets, events, state: st, story };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births };
+  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, finalState: st };
 }

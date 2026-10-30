@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Cite, Doc, GhostButton, SignButton } from "@/components/ui";
+import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import type { Life } from "@/lib/life/simulate";
@@ -23,6 +24,7 @@ export function EndView({ life, log, name, facts, onAgain }: { life: Life; log: 
   const longer = livedLongerShare(life.sex, life.deathAge);
   const homeYears = life.rows.filter((r) => r.owner).length;
   const best = log.filter((l) => l.tone !== "plain").slice(0, 3);
+  const lt = lifeTitle(life);
 
   return (
     <div>
@@ -36,6 +38,11 @@ export function EndView({ life, log, name, facts, onAgain }: { life: Life; log: 
 
       {stage >= 3 && (
         <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 py-8">
+          <Doc title="이 인생의 제목">
+            <p className="reveal text-center font-sign text-4xl">{lt.title}</p>
+            <p className="mt-1 text-center text-sm text-ink-2">{lt.why}</p>
+            {life.job && <p className="mt-3 text-center text-xs text-ink-2">첫 일터: {life.job.industry} · {life.job.size} · {life.job.type}</p>}
+          </Doc>
           <Doc title="사 망 기 록">
             <p className="reveal text-sm">같은 해 태어난 한국인 중 <b>{longer.toFixed(0)}%</b>가 {life.deathAge}세보다 더 오래 살았습니다. <Cite id={`life.lx.${life.sex}`} /></p>
             <p className="reveal mt-1 text-sm text-ink-2" style={{ animationDelay: "150ms" }}>{facts.region}에서 태어난 {life.sex === "male" ? "남성" : "여성"}의 기대수명은 {facts.lifeExpectancy.mine}세였습니다. <Cite id={facts.lifeExpectancy.id} /></p>
@@ -48,6 +55,8 @@ export function EndView({ life, log, name, facts, onAgain }: { life: Life; log: 
               <Fact k="마지막 가구 자산" v={last ? formatMan(last.assets) : "—"} />
               <Fact k="마지막 상태" v={last ? STATUS_NAME[last.status] : "—"} />
               <Fact k="이혼" v={`${life.divorces.length}번`} />
+              <Fact k="마지막 건강·마음" v={`${Math.round(life.finalState.health)} · ${Math.round(life.finalState.mind)}`} />
+              <Fact k="마지막 역량·관계" v={`${Math.round(life.finalState.skill)} · ${Math.round(life.finalState.bond)}`} />
             </dl>
           </Doc>
           {best.length > 0 && (

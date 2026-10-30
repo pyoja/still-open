@@ -1,7 +1,7 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 390개: A 원표·원문 320개 · B 보도자료·공식 안내 11개 · C 기사·정리 글 53개 · D 대체값(추정) 6개.
+> 총 394개: A 원표·원문 324개 · B 보도자료·공식 안내 11개 · C 기사·정리 글 53개 · D 대체값(추정) 6개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
 ## D 대체값(추정) (6개)
@@ -89,7 +89,7 @@
 | support.yellow_umbrella | 6,000,000 | 원/년 | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 소득공제 한도 | [열기](https://www.8899.or.kr) |
 | support.yellow_umbrella.rate_example | 3.4 | % | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 계산기 예시 이율 | [열기](https://www.8899.or.kr) |
 
-## A 원표·원문 (320개)
+## A 원표·원문 (324개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -165,6 +165,10 @@
 | health.smoking.current_rate.female.by_age | 15칸 분포 | %(흡연율) | 2024 | 국민건강보험공단 건강검진통계 · 연령별 성별 흡연 관련 문항 (일반건강검진 수검자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=350&tblId=DT_35007_N045) |
 | health.high_risk_drinking.sido | 17칸 분포 | %(비율) | 2025 | 질병관리청 지역사회건강조사 · 고위험음주율(시도/시/군/구) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL20291E) |
 | health.stress_perceived.sido | 17칸 분포 | %(비율) | 2025 | 질병관리청 지역사회건강조사 · 스트레스인지율(시도/시/군/구) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21041E) |
+| work.first_job.industry.dist | 16칸 분포 | % | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 졸업/중퇴 취업자의 산업별 취업분포 (15~29세, 2026년 5월 조사) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9072_11) |
+| work.firm_size.workers.dist | 4칸 분포 | % | 2024 | 고용노동부 사업체노동력조사 · 전국 산업별 성별 규모별 사업체수 및 종사자수 (전체 산업, 종사자 총수) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM50) |
+| work.employment_type.dist | 2칸 분포 | % | 2024 | 고용노동부 사업체노동력조사 · 상용근로자와 임시 및 일용근로자 수 (전체 산업, 전규모) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM50) |
+| work.temp_share.by_size | 4칸 분포 | %(임시·일용 비중) | 2024 | 고용노동부 사업체노동력조사 · 규모별 상용·임시일용 근로자수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM50) |
 | life.qx.male | 101칸 분포 | 확률(0~1) | 2024 | 국가데이터처 완전생명표(1세별) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B42) |
 | life.lx.male | 101칸 분포 | 명(10만 명 중) | 2024 | 국가데이터처 완전생명표(1세별) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B42) |
 | life.ex.male | 101칸 분포 | 년 | 2024 | 국가데이터처 완전생명표(1세별) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B42) |
