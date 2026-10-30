@@ -1,0 +1,267 @@
+// 한 사람의 일생(0세~사망)을 1년씩 굴린다. 순수 함수 + 씨앗값 난수 하나(Math.random 금지).
+// 지금은 자동 진행(선택은 규칙 기반)이다. 결정 창은 G3에서 이 위에 얹는다.
+import { dist, num } from "../engine/data";
+import { createRng, type Rng } from "../engine/rng";
+import { P, QUINTILE_Z } from "./params";
+import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
+
+export type Status = "baby" | "school" | "college" | "military" | "job" | "selfemp" | "seeking" | "prep" | "leave" | "retired";
+export type Marital = "single" | "married" | "divorced" | "widowed";
+
+export interface YearRow {
+  age: number;
+  status: Status;
+  marital: Marital;
+  children: number;
+  owner: boolean;
+  /** 월 소득(만원, 세전). 일하지 않으면 0 */
+  income: number;
+  /** 가구 자산(만원). 가계금융복지조사의 연령별 자산 분포에서 뽑는다. 19세 미만은 0 */
+  assets: number;
+  events: string[];
+}
+
+export interface Life {
+  seed: number;
+  region: string; // 시·군·구 (예: 경기 화성시)
+  sido: string;
+  sex: Sex;
+  quintile: number; // 가정 형편 1~5
+  deathAge: number;
+  cause: string;
+  rows: YearRow[];
+  /** 결혼·이혼·출산 기록(통계 시험용) */
+  marriages: { age: number; remarriage: boolean }[];
+  divorces: { age: number; years: number }[];
+  births: { motherAge: number; order: number }[];
+}
+
+// ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
+const REGION_BIRTHS = dist("region.births.sigungu");
+const REGION_POP = dist("region.pop.sigungu");
+const TFR_REGION = new Map(dist("region.tfr.sigungu").map((d) => [d.label, d.value]));
+const SEX_RATIO = new Map(dist("region.sex_ratio.sido").map((d) => [d.label, d.value]));
+const LE_SIDO: Record<Sex, Map<string, number>> = {
+  male: new Map(dist("region.life_expectancy.male.sido").map((d) => [d.label, d.value])),
+  female: new Map(dist("region.life_expectancy.female.sido").map((d) => [d.label, d.value])),
+};
+const INCOME_SIDO = new Map(dist("region.household_income.sido").map((d) => [d.label, d.value]));
+const INCOME_NAT = num("region.household_income.national");
+
+const CAUSE_GROUPS: [string, number, number][] = [
+  ["age_0", 0, 0], ["age_1_9", 1, 9], ["age_10_19", 10, 19], ["age_20_29", 20, 29], ["age_30_39", 30, 39],
+  ["age_40_49", 40, 49], ["age_50_59", 50, 59], ["age_60_69", 60, 69], ["age_70_79", 70, 79], ["age_80_plus", 80, 200],
+];
+const causeDist = (sex: Sex, age: number) => dist(`death.cause.${sex}.${CAUSE_GROUPS.find((g) => age >= g[1] && age <= g[2])![0]}`);
+
+const MARRY_AGE: Record<Sex, { lo: number; hi: number; w: number }[]> = {
+  male: dist("family.first_marriage_age.husband.dist").map((d) => ({ ...rangeOf(d.label), w: d.value })),
+  female: dist("family.first_marriage_age.wife.dist").map((d) => ({ ...rangeOf(d.label), w: d.value })),
+};
+function rangeOf(label: string) {
+  const [lo, hi] = parseBand(label);
+  return { lo: Math.max(lo, 18), hi: hi >= 200 ? lo + 8 : hi };
+}
+
+/** 여성이 그 나이까지 첫 혼인을 했을 확률(평생 혼인 비율 × 혼인 나이 분포 누적) — 출산 확률을 "혼인 중인 여성" 기준으로 바꾸는 데 쓴다 */
+const WIFE_MARRIED = (age: number) => {
+  const tot = MARRY_AGE.female.reduce((s, r) => s + r.w, 0);
+  let c = 0;
+  for (const r of MARRY_AGE.female) c += (r.w / tot) * Math.min(1, Math.max(0, (age - r.lo + 1) / (r.hi - r.lo + 1)));
+  return P.everMarry * c;
+};
+const BIRTH_BAND = bandTable("birth.mother_age.dist");
+const MEDIAN_WAGE = bandTable("work.wage.median.by_age");
+const AVG_WAGE = bandTable("work.wage.avg.by_age");
+const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
+const AVG_ASSET = bandTable("money.asset.avg.by_age");
+const UNEMPLOY = bandTable("work.unemployment.by_age");
+const OWN = smoothTable("money.homeownership.by_age", 18);
+const PARENTAL_MOTHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "어머니")!.value / 100;
+const PARENTAL_FATHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "아버지")!.value / 100;
+
+const WAIT = dist("work.first_job.wait.dist").map((d) => {
+  const m: Record<string, [number, number]> = { "3개월 미만": [0, 3], "3~6개월 미만": [3, 6], "6개월~1년 미만": [6, 12], "1~2년 미만": [12, 24], "2~3년 미만": [24, 36], "3년 이상": [36, 60] };
+  return { range: m[d.label], w: d.value };
+});
+// 평생 가장 오래 한 일자리를 그만둔 나이. 50세 이상 구간만 "정년·은퇴"로 본다(그 앞은 이직·전직).
+const RETIRE = dist("work.longest_job.leave_age.dist")
+  .map((d) => ({ ...rangeOf(d.label), w: d.value, raw: parseBand(d.label) }))
+  .filter((d) => d.raw[0] >= 50)
+  .map((d) => ({ lo: d.raw[0], hi: Math.min(d.raw[1], d.raw[0] + 9), w: d.w }));
+
+// ───────── 도우미 ─────────
+const pickRange = (rng: Rng, rs: { lo: number; hi: number; w: number }[]) => {
+  const r = rng.pickWeighted(rs, rs.map((x) => x.w));
+  return rng.int(r.lo, r.hi);
+};
+const sidoOf = (region: string) => region.split(" ")[0];
+
+export interface BirthOptions {
+  /** births: 지금 태어나는 아기(기본) / pop: 지금 사는 사람 */
+  basis?: "births" | "pop";
+}
+
+export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
+  const src = basis === "births" ? REGION_BIRTHS : REGION_POP;
+  const region = rng.pickWeighted(src, src.map((d) => d.value)).label;
+  const sido = sidoOf(region);
+  const ratio = SEX_RATIO.get(sido)!;
+  const sex: Sex = rng.chance(ratio / (100 + ratio)) ? "male" : "female";
+  const quintile = rng.int(1, 5);
+  return { region, sido, sex, quintile };
+}
+
+export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
+  const root = createRng(seed);
+  const rb = root.fork("birth");
+  const rd = root.fork("death");
+  const rm = root.fork("marriage");
+  const rw = root.fork("work");
+  const rh = root.fork("house");
+
+  const { region, sido, sex, quintile } = drawBirth(rb, opts.basis);
+  const tfr = TFR_REGION.get(region)!;
+  const mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
+  const wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
+
+  // 평생 한 번 정하는 것
+  const zPerson = P.classZWeight * QUINTILE_Z[quintile - 1] + Math.sqrt(1 - P.classZWeight ** 2) * rb.normal(0, 1);
+  const zAsset = P.assetRho * zPerson + Math.sqrt(1 - P.assetRho ** 2) * rh.normal(0, 1);
+  const willMarry = rm.chance(P.everMarry);
+  const marryAge = willMarry ? pickRange(rm, MARRY_AGE[sex]) : Infinity;
+  const college = rw.chance(P.collegeRate);
+  const serve = sex === "male" && rw.chance(P.serveRate);
+  const wait = rw.pickWeighted(WAIT, WAIT.map((x) => x.w)).range;
+  let waitLeft = Math.round(rw.int(wait[0], wait[1]) / 12);
+  const retireAge = pickRange(rw, RETIRE);
+
+  // 해마다 바뀌는 것
+  let marital: Marital = "single";
+  let spouseAge = 0;
+  let marriedAt = 0;
+  let children = 0;
+  let studyLeft = college ? 4 : 0;
+  let milLeft = serve ? 2 : 0;
+  let selfEmp = false;
+  let leave = 0;
+  let owner = false;
+  let zNow = zPerson;
+
+  const rows: YearRow[] = [];
+  const marriages: Life["marriages"] = [];
+  const divorces: Life["divorces"] = [];
+  const births: Life["births"] = [];
+  let deathAge: number = P.maxAge;
+  let cause = "";
+
+  for (let age = 0; age <= P.maxAge; age++) {
+    const q = age >= P.maxAge ? 1 : Math.min(1, QX[sex][Math.min(age, 100)] * mortMult);
+    if (rd.chance(q)) {
+      deathAge = age;
+      const cd = causeDist(sex, age);
+      cause = rd.pickWeighted(cd, cd.map((d) => d.value)).label;
+      break;
+    }
+    const events: string[] = [];
+
+    // ── 일·학업 ──
+    let status: Status;
+    if (age < 6) status = "baby";
+    else if (age < 19) status = "school";
+    else if (milLeft > 0 && age >= (college ? 20 : 19)) { status = "military"; milLeft--; }
+    else if (studyLeft > 0) { status = "college"; studyLeft--; }
+    else if (age >= retireAge) status = "retired";
+    else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
+    else if (leave > 0) { status = "leave"; leave--; }
+    else if (age >= 30 && rw.chance(UNEMPLOY(age) / 100)) { status = "seeking"; selfEmp = false; }
+    else {
+      selfEmp = selfEmp
+        ? rw.chance(P.selfEmployedStay)
+        : rw.chance((P.selfEmployedShare * (1 - P.selfEmployedStay)) / (1 - P.selfEmployedShare));
+      status = selfEmp ? "selfemp" : "job";
+    }
+
+    // ── 소득 ──
+    zNow = P.incomeRho * zNow + Math.sqrt(1 - P.incomeRho ** 2) * rw.normal(0, 1) + (1 - P.incomeRho) * zPerson;
+    let income = 0;
+    if (status === "job" || status === "selfemp") {
+      const med = MEDIAN_WAGE(age);
+      const sigma = Math.sqrt(2 * Math.log(AVG_WAGE(age) / med));
+      income = Math.round(med * wageRegion * Math.exp(sigma * zNow));
+    }
+
+    // ── 결혼·이혼·사별·재혼 ──
+    if (marital === "married") {
+      spouseAge++;
+      const spouseSex: Sex = sex === "male" ? "female" : "male";
+      if (rm.chance(Math.min(1, QX[spouseSex][Math.min(spouseAge, 100)]))) {
+        marital = "widowed";
+        events.push("사별");
+      } else {
+        const yrs = age - marriedAt;
+        if (rm.chance(P.divorceHaz[Math.min(4, Math.floor(yrs / 5))])) {
+          marital = "divorced";
+          divorces.push({ age, years: yrs });
+          events.push("이혼");
+        }
+      }
+    } else if (marital === "single") {
+      if (age === marryAge) {
+        marital = "married";
+        marriedAt = age;
+        const gap = P.spouseAgeGap + rm.normal(0, P.spouseAgeSd);
+        spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
+        marriages.push({ age, remarriage: false });
+        events.push("결혼");
+      }
+    } else {
+      // 이혼·사별 뒤 재혼
+      const h = P.remarryBase * Math.exp(-P.remarryDecay * (age - 35)) * (sex === "male" ? P.remarryMaleBoost : 1);
+      if (age >= 25 && rm.chance(Math.min(0.5, h))) {
+        marital = "married";
+        marriedAt = age;
+        const gap = P.remarryGap + rm.normal(0, P.spouseAgeSd + 1);
+        spouseAge = Math.max(25, Math.round(sex === "male" ? age - gap : age + gap));
+        marriages.push({ age, remarriage: true });
+        events.push("재혼");
+      }
+    }
+
+    // ── 출산: 부부 중 아내 나이로 ──
+    if (marital === "married") {
+      const wifeAge = sex === "female" ? age : spouseAge;
+      if (wifeAge >= 15 && wifeAge <= 49) {
+        const f = (tfr * BIRTH_BAND(wifeAge)) / 100 / 5;
+        const h = (P.birthK * (1 + P.birthLateBoost * Math.max(0, wifeAge - 32)) * f * P.parityMult[Math.min(children, P.parityMult.length - 1)]) / Math.max(0.25, WIFE_MARRIED(wifeAge));
+        if (rm.chance(Math.min(0.9, h))) {
+          children++;
+          births.push({ motherAge: wifeAge, order: children });
+          events.push(`${children}째 출생`);
+          if (status === "job" || status === "selfemp") {
+            if (rw.chance(sex === "female" ? PARENTAL_MOTHER : PARENTAL_FATHER)) leave = 1;
+          }
+        }
+      }
+    }
+
+    // ── 집 ──
+    if (age >= 19) {
+      const tPrev = OWN(age - 1) / 100;
+      const tCur = OWN(age) / 100;
+      const out = Math.max(P.ownSellBase, tCur < tPrev ? 1 - tCur / tPrev : 0);
+      if (owner) {
+        if (rh.chance(out)) owner = false;
+      } else {
+        const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
+        const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0));
+        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM))) { owner = true; events.push("집 장만"); }
+      }
+    }
+
+    const assets = age < 19 ? 0 : Math.round(MEDIAN_ASSET(age) * Math.exp(Math.sqrt(2 * Math.log(AVG_ASSET(age) / MEDIAN_ASSET(age))) * zAsset));
+    rows.push({ age, status, marital, children, owner, income, assets, events });
+  }
+
+  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births };
+}
