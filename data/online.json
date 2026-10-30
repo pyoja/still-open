@@ -7,6 +7,348 @@
     "year": 2023,
     "url": "https://www.etoday.co.kr/news/view/2215395",
     "grade": "C",
-    "note": "약 54만 명, 사상 최대(2023 보도). 최신값 확인 필요(경제활동인구조사 부가조사)."
+    "note": "약 54만 명, 사상 최대(2023 보도). 최신값 확인 필요(경제활동인구조사 부가조사). 최신(2025~2026) 부업자 수는 KOSIS·웹 검색으로 찾지 못했다(2021년 6월 56.3만 명 보도, 2023년 약 54만 명 보도). 경제활동인구조사 근로형태별 부가조사에서 R8 재시도."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.firms.count",
+    "value": 324637,
+    "unit": "개",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "조사 모집단 기준 전자상거래업 1인창조기업 수. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.sales.avg_annual",
+    "value": 211258000,
+    "unit": "원/년",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 매출액. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.sales.net_income_avg",
+    "value": 21604000,
+    "unit": "원/년",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 당기순이익. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.sales.net_margin",
+    "value": 10.2,
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "당기순이익 ÷ 매출액(둘 다 연평균, 계산값). 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.debt.avg",
+    "value": 37972000,
+    "unit": "원",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 부채총계. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.first_sale.dist",
+    "values": [
+      {
+        "label": "3개월 미만",
+        "value": 71.6
+      },
+      {
+        "label": "3~6개월 미만",
+        "value": 15.9
+      },
+      {
+        "label": "6~9개월 미만",
+        "value": 11.1
+      },
+      {
+        "label": "9개월~1년 미만",
+        "value": 0
+      },
+      {
+        "label": "1년 이상",
+        "value": 1.4
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034",
+    "note": "창업 후 첫 매출이 발생하기까지 걸린 기간. 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.first_sale.avg_months",
+    "value": 2.4,
+    "unit": "개월",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034",
+    "note": "창업 후 첫 매출이 발생하기까지 걸린 기간의 평균. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.breakeven.dist",
+    "values": [
+      {
+        "label": "6개월 미만",
+        "value": 3.1
+      },
+      {
+        "label": "6개월~1년 미만",
+        "value": 6.4
+      },
+      {
+        "label": "1년~1년 6개월 미만",
+        "value": 27.3
+      },
+      {
+        "label": "1년 6개월~2년 미만",
+        "value": 7.8
+      },
+      {
+        "label": "2년 이상",
+        "value": 41.6
+      },
+      {
+        "label": "도달하지 않음",
+        "value": 13.6
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050",
+    "note": "손익분기점 도달 소요기간. 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.breakeven.avg_months",
+    "value": 21.8,
+    "unit": "개월",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050",
+    "note": "손익분기점 도달 소요기간의 평균. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.main_trade.dist",
+    "values": [
+      {
+        "label": "제품 판매(국내)",
+        "value": 82
+      },
+      {
+        "label": "제품 판매(수출)",
+        "value": 1.3
+      },
+      {
+        "label": "용역/서비스 제공",
+        "value": 15.2
+      },
+      {
+        "label": "특허수입(로열티)",
+        "value": 0
+      },
+      {
+        "label": "기타",
+        "value": 1.5
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A056",
+    "note": "주요 매출원의 거래 방식(1순위). 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "online.closure.reasons",
+    "values": [
+      {
+        "label": "사업부진",
+        "value": 49.5
+      },
+      {
+        "label": "신규 사업분야로 전환",
+        "value": 8.1
+      },
+      {
+        "label": "양도·양수",
+        "value": 6.2
+      },
+      {
+        "label": "행정처분",
+        "value": 0
+      },
+      {
+        "label": "명의 변경",
+        "value": 0
+      },
+      {
+        "label": "법인전환",
+        "value": 0
+      },
+      {
+        "label": "해산·합병",
+        "value": 0
+      },
+      {
+        "label": "계절사업",
+        "value": 0
+      },
+      {
+        "label": "면세 포기·적용",
+        "value": 0
+      },
+      {
+        "label": "폐업안함",
+        "value": 34.4
+      },
+      {
+        "label": "기타",
+        "value": 1.9
+      }
+    ],
+    "unit": "%(중복응답)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A018",
+    "note": "'폐업'이라고 응답한 전자상거래업 1인창조기업(39,027개)의 폐업 이유. 중복응답이라 합이 100이 아니다. '폐업안함'이 포함된 것은 표 그대로(설문 문항 구조 때문으로 보이며 R8에서 확인). 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "id": "online.sales.dist",
+    "value": 211258000,
+    "unit": "원/년",
+    "source": "중소벤처기업부 1인창조기업실태조사 (전자상거래업) — 분포 대신 평균(대체값)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "grade": "D",
+    "note": "스마트스토어 판매자의 매출 '분포'(구간별 비중)를 통계에서 찾지 못해 평균으로 대신했다. 이 평균은 1인창조기업 전자상거래업 기준이고 스마트스토어만의 값이 아니다. 매출 분포는 보통 소수의 큰 판매자가 평균을 끌어올려 중앙값은 이보다 낮을 가능성이 크다. M2에서 평균·이익률·손익분기 기간을 맞추고 분포 모양은 가정으로 둔다(결정 필요). R8에서 구간별 자료 재시도."
+  },
+  {
+    "id": "online.sellers.closures",
+    "value": 152688,
+    "unit": "명",
+    "source": "국세청 100대 생활밀접업종 폐업 사업자 현황 (통신판매업)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832",
+    "grade": "A",
+    "note": "2025년 폐업한 통신판매업 사업자. 같은 해 신규 202,480명(순증 49,792명). 통신판매업은 스마트스토어 등 온라인 판매 사업자가 대부분이나 정확한 구성은 표에 없다."
+  },
+  {
+    "id": "online.market.size",
+    "value": 274944156000000,
+    "unit": "원/년",
+    "source": "국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071",
+    "grade": "A",
+    "note": "2025년 온라인쇼핑 거래액 합계(백만원을 원으로)."
+  },
+  {
+    "id": "online.market.mobile_share",
+    "value": 77.5,
+    "unit": "%",
+    "source": "국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071",
+    "grade": "A",
+    "note": "모바일쇼핑 거래액 ÷ 합계(계산값)."
+  },
+  {
+    "id": "online.fee.rate",
+    "value": 1.77,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "네이버페이 주문관리 결제수수료(신용카드) 영세 구간, 2025.10.1 결제건부터. 이 외에 판매수수료(2025.6 신설)가 따로 붙는다. 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.payment_small1",
+    "value": 2.33,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "결제수수료 중소1 구간. 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.payment_small2",
+    "value": 2.48,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "결제수수료 중소2 구간. 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.payment_small3",
+    "value": 2.73,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "결제수수료 중소3 구간. 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.payment_general",
+    "value": 3.3,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "결제수수료 일반 구간(연 30억 초과). 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.sales_search",
+    "value": 2.73,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "판매수수료: 검색·스토어앱 유입 건(스마트스토어). 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.sales_marketing_link",
+    "value": 0.91,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "판매수수료: 판매자가 발급한 마케팅 링크 유입 건(스마트스토어). 네이버 공식 요율표 원문은 확인하지 못했고 정리 글로만 확인했다. 연 카드매출 구간(영세 3억 이하, 중소1 3~5억, 중소2 5~10억, 중소3 10~30억, 일반 30억 초과). R8에서 공식 공지 확인."
+  },
+  {
+    "id": "online.fee.total_small_search",
+    "value": 4.5,
+    "unit": "%",
+    "source": "네이버 스마트스토어 수수료 안내 (계산: 결제 1.77% + 판매 2.73%)",
+    "year": 2025,
+    "url": "https://glasswallet.com/calculate/smartstore-fee/payment-fees",
+    "grade": "C",
+    "note": "영세 구간 판매자가 검색 유입으로 팔 때의 합산 수수료(결제수수료 1.77% + 판매수수료 2.73%, 부가세 별도). 두 값 모두 정리 글 인용(C)이라 합산도 C. 배송비 결제수수료·광고비는 포함하지 않음."
   }
 ]
