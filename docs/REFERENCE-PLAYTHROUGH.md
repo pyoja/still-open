@@ -83,5 +83,5 @@
 
 ---
 
-## B. 랜덤입사게임 (https://excelkospi.ai/random-hire)
-> (아래에 이어서 기록)
+## B. 랜덤입사게임
+> 2부 [REFERENCE-PLAYTHROUGH-B.md](REFERENCE-PLAYTHROUGH-B.md)에 이어서 기록했다.
