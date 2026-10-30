@@ -100,4 +100,14 @@ export const REQUIRED: Required[] = [
     "birth.mother_age.dist",
     "birth.mother_age.avg",
   ]),
+  ...r("R11", [
+    "school.tutoring.participation",
+    "school.tutoring.monthly_cost",
+    "school.tutoring.monthly_cost.by_income",
+    "school.tutoring.monthly_cost.by_area",
+    "school.household_income.dist",
+    "military.service_months",
+    "military.active_enlistees",
+    "school.violence.victim_rate",
+  ]),
 ];
