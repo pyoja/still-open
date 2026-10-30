@@ -1,0 +1,637 @@
+[
+  {
+    "id": "money.homeownership.by_age",
+    "values": [
+      {
+        "label": "15~29세",
+        "value": 2.6
+      },
+      {
+        "label": "30~34세",
+        "value": 15.8
+      },
+      {
+        "label": "35~39세",
+        "value": 30
+      },
+      {
+        "label": "40~44세",
+        "value": 40.1
+      },
+      {
+        "label": "45~49세",
+        "value": 44.9
+      },
+      {
+        "label": "50~54세",
+        "value": 46.7
+      },
+      {
+        "label": "55~59세",
+        "value": 47.5
+      },
+      {
+        "label": "60~64세",
+        "value": 47.7
+      },
+      {
+        "label": "65~69세",
+        "value": 47.9
+      },
+      {
+        "label": "70~74세",
+        "value": 48.8
+      },
+      {
+        "label": "75~79세",
+        "value": 48.8
+      },
+      {
+        "label": "80세 이상",
+        "value": 39.7
+      }
+    ],
+    "unit": "%(소유율)",
+    "source": "국가데이터처 주택소유통계 · 주택소유 여부별 인구",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017",
+    "grade": "A",
+    "note": "연령대별로 집을 한 채라도 가진 사람의 비율(가구가 아니라 개인 기준, 공동 소유 포함 여부는 표 정의 확인 필요). 첫 집 마련 나이를 정하는 데 쓴다."
+  },
+  {
+    "id": "money.homeownership.count.dist",
+    "values": [
+      {
+        "label": "1채",
+        "value": 84.8
+      },
+      {
+        "label": "2채",
+        "value": 12.2
+      },
+      {
+        "label": "3채 이상",
+        "value": 3
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 주택소유통계 · 주택소유 여부별 인구",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017",
+    "grade": "A",
+    "note": "집을 가진 사람 가운데 1채·2채·3채 이상 소유 비중(청년층·중장년층·노년층 합계). 다주택자 장면의 확률에 쓴다."
+  },
+  {
+    "id": "money.homeownership.all",
+    "value": 34.6,
+    "unit": "%(소유율)",
+    "source": "국가데이터처 주택소유통계 · 주택소유 여부별 인구",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017",
+    "grade": "A",
+    "note": "전체 인구 가운데 집을 가진 사람의 비율(청년층·중장년층·노년층 합계 — 0~14세는 표에 없어 전 연령 평균이 아니다)."
+  },
+  {
+    "id": "money.tenure.dist",
+    "values": [
+      {
+        "label": "자가",
+        "value": 58.4
+      },
+      {
+        "label": "임차(전·월세)",
+        "value": 38
+      },
+      {
+        "label": "무상(가족 집 등)",
+        "value": 3.6
+      }
+    ],
+    "unit": "%",
+    "source": "국토교통부 주거실태조사 · (일반가구)지역별 소득계층별 점유형태",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=116&tblId=DT_MLTM_6908",
+    "grade": "A",
+    "note": "가구가 사는 집의 점유 형태 비중. 자가 58.4%, 임차 38.0%."
+  },
+  {
+    "id": "money.tenure.dist.low",
+    "values": [
+      {
+        "label": "자가",
+        "value": 46.68
+      },
+      {
+        "label": "임차(전·월세)",
+        "value": 48.01
+      },
+      {
+        "label": "무상(가족 집 등)",
+        "value": 5.31
+      }
+    ],
+    "unit": "%",
+    "source": "국토교통부 주거실태조사 · (일반가구)지역별 소득계층별 점유형태",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=116&tblId=DT_MLTM_6908",
+    "grade": "A",
+    "note": "저소득층 가구의 점유 형태 비중. 소득이 높을수록 자가 비중이 크다."
+  },
+  {
+    "id": "money.tenure.dist.mid",
+    "values": [
+      {
+        "label": "자가",
+        "value": 63.63
+      },
+      {
+        "label": "임차(전·월세)",
+        "value": 33.68
+      },
+      {
+        "label": "무상(가족 집 등)",
+        "value": 2.69
+      }
+    ],
+    "unit": "%",
+    "source": "국토교통부 주거실태조사 · (일반가구)지역별 소득계층별 점유형태",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=116&tblId=DT_MLTM_6908",
+    "grade": "A",
+    "note": "중소득층 가구의 점유 형태 비중. 소득이 높을수록 자가 비중이 크다."
+  },
+  {
+    "id": "money.tenure.dist.high",
+    "values": [
+      {
+        "label": "자가",
+        "value": 74.83
+      },
+      {
+        "label": "임차(전·월세)",
+        "value": 23.46
+      },
+      {
+        "label": "무상(가족 집 등)",
+        "value": 1.71
+      }
+    ],
+    "unit": "%",
+    "source": "국토교통부 주거실태조사 · (일반가구)지역별 소득계층별 점유형태",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=116&tblId=DT_MLTM_6908",
+    "grade": "A",
+    "note": "고소득층 가구의 점유 형태 비중. 소득이 높을수록 자가 비중이 크다."
+  },
+  {
+    "id": "money.housing_supply.national",
+    "value": 102.9,
+    "unit": "%(보급률)",
+    "source": "국토교통부 주택보급률(시도)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL13401E",
+    "grade": "A",
+    "note": "가구 수 대비 주택 수 비율. 100%를 넘어도 내 집이 있다는 뜻은 아니다(자가 58%)."
+  },
+  {
+    "id": "money.housing_supply.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 93.9
+      },
+      {
+        "label": "부산",
+        "value": 102.5
+      },
+      {
+        "label": "대구",
+        "value": 105.4
+      },
+      {
+        "label": "인천",
+        "value": 99
+      },
+      {
+        "label": "광주",
+        "value": 106.4
+      },
+      {
+        "label": "대전",
+        "value": 98.5
+      },
+      {
+        "label": "울산",
+        "value": 107.6
+      },
+      {
+        "label": "세종",
+        "value": 108.2
+      },
+      {
+        "label": "경기",
+        "value": 99.4
+      },
+      {
+        "label": "강원",
+        "value": 109.7
+      },
+      {
+        "label": "충북",
+        "value": 112.1
+      },
+      {
+        "label": "충남",
+        "value": 112.4
+      },
+      {
+        "label": "전북",
+        "value": 110
+      },
+      {
+        "label": "전남",
+        "value": 113
+      },
+      {
+        "label": "경북",
+        "value": 114.4
+      },
+      {
+        "label": "경남",
+        "value": 109.2
+      },
+      {
+        "label": "제주",
+        "value": 105.7
+      }
+    ],
+    "unit": "%(보급률)",
+    "source": "국토교통부 주택보급률(시도)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL13401E",
+    "grade": "A",
+    "note": "시·도별 주택보급률."
+  },
+  {
+    "id": "money.asset.avg.by_age",
+    "values": [
+      {
+        "label": "29세 이하",
+        "value": 15500
+      },
+      {
+        "label": "30~39세",
+        "value": 35958
+      },
+      {
+        "label": "40~49세",
+        "value": 62714
+      },
+      {
+        "label": "50~59세",
+        "value": 66205
+      },
+      {
+        "label": "60세 이상",
+        "value": 60095
+      }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "가구주 연령별 가구당 평균 자산(부동산 포함). 50대가 가장 많고 평균이 중앙값보다 훨씬 크다."
+  },
+  {
+    "id": "money.asset.median.by_age",
+    "values": [
+      {
+        "label": "29세 이하",
+        "value": 7260
+      },
+      {
+        "label": "30~39세",
+        "value": 24910
+      },
+      {
+        "label": "40~49세",
+        "value": 39990
+      },
+      {
+        "label": "50~59세",
+        "value": 38005
+      },
+      {
+        "label": "60세 이상",
+        "value": 28060
+      }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "가구주 연령별 가구당 자산 중앙값(자산 보유 가구 기준 — 사실상 전 가구)."
+  },
+  {
+    "id": "money.debt.avg.by_age",
+    "values": [
+      {
+        "label": "29세 이하",
+        "value": 4703
+      },
+      {
+        "label": "30~39세",
+        "value": 10899
+      },
+      {
+        "label": "40~49세",
+        "value": 14325
+      },
+      {
+        "label": "50~59세",
+        "value": 11044
+      },
+      {
+        "label": "60세 이상",
+        "value": 6504
+      }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "가구주 연령별 가구당 평균 부채(부채 없는 가구 포함). 40대가 가장 많다."
+  },
+  {
+    "id": "money.debt.holding_rate.by_age",
+    "values": [
+      {
+        "label": "29세 이하",
+        "value": 50.2
+      },
+      {
+        "label": "30~39세",
+        "value": 69
+      },
+      {
+        "label": "40~49세",
+        "value": 73.5
+      },
+      {
+        "label": "50~59세",
+        "value": 67
+      },
+      {
+        "label": "60세 이상",
+        "value": 45.1
+      }
+    ],
+    "unit": "%(보유율)",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "가구주 연령별로 빚이 있는 가구의 비율."
+  },
+  {
+    "id": "money.asset.avg.all",
+    "value": 56678,
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "전 가구 평균 자산."
+  },
+  {
+    "id": "money.asset.median.all",
+    "value": 30270,
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "전 가구 자산 중앙값."
+  },
+  {
+    "id": "money.debt.avg.all",
+    "value": 9534,
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 자산·부채",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAD01",
+    "grade": "A",
+    "note": "전 가구 평균 부채(부채 없는 가구 포함)."
+  },
+  {
+    "id": "money.household_income.dist",
+    "values": [
+      {
+        "label": "1,000만 원 미만",
+        "value": 3.7
+      },
+      {
+        "label": "1,000~3,000만 원",
+        "value": 20.4
+      },
+      {
+        "label": "3,000~5,000만 원",
+        "value": 19.2
+      },
+      {
+        "label": "5,000~7,000만 원",
+        "value": 15.9
+      },
+      {
+        "label": "7,000만~1억 원",
+        "value": 16.8
+      },
+      {
+        "label": "1억 원 이상",
+        "value": 24
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 가계금융복지조사 · 가구특성별 소득구간별 가구분포",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAB03",
+    "grade": "A",
+    "note": "전체 가구의 연 소득 구간별 비중(세전, 전년도 소득 기준 여부는 표 확인 필요)."
+  },
+  {
+    "id": "money.deposit_rate.annual",
+    "values": [
+      {
+        "label": "2015년",
+        "value": 1.72
+      },
+      {
+        "label": "2016년",
+        "value": 1.47
+      },
+      {
+        "label": "2017년",
+        "value": 1.51
+      },
+      {
+        "label": "2018년",
+        "value": 1.84
+      },
+      {
+        "label": "2019년",
+        "value": 1.74
+      },
+      {
+        "label": "2020년",
+        "value": 1.04
+      },
+      {
+        "label": "2021년",
+        "value": 1.05
+      },
+      {
+        "label": "2022년",
+        "value": 2.73
+      },
+      {
+        "label": "2023년",
+        "value": 3.68
+      },
+      {
+        "label": "2024년",
+        "value": 3.45
+      },
+      {
+        "label": "2025년",
+        "value": 2.71
+      }
+    ],
+    "unit": "연리%",
+    "source": "한국은행 예금은행 수신금리(신규취급액 기준) · 정기예금 연 평균 (KOSIS 제공)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y002",
+    "grade": "A",
+    "note": "시중은행 정기예금의 연도별 평균 신규 금리. 저축 이자 계산과 '예금 6%대' 같은 옛 이야기의 보정에 쓴다."
+  },
+  {
+    "id": "money.inflation.annual",
+    "values": [
+      {
+        "label": "2016년",
+        "value": 1
+      },
+      {
+        "label": "2017년",
+        "value": 1.9
+      },
+      {
+        "label": "2018년",
+        "value": 1.5
+      },
+      {
+        "label": "2019년",
+        "value": 0.4
+      },
+      {
+        "label": "2020년",
+        "value": 0.5
+      },
+      {
+        "label": "2021년",
+        "value": 2.5
+      },
+      {
+        "label": "2022년",
+        "value": 5.1
+      },
+      {
+        "label": "2023년",
+        "value": 3.6
+      },
+      {
+        "label": "2024년",
+        "value": 2.3
+      },
+      {
+        "label": "2025년",
+        "value": 2.1
+      }
+    ],
+    "unit": "%(상승률)",
+    "source": "국가데이터처 소비자물가지수(2020=100) 전국 연 평균 — 전년 대비 상승률은 지수에서 계산",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22003",
+    "grade": "A",
+    "note": "소비자물가 연 상승률(최근 10년). 지수값에서 직접 계산(전년 지수 대비)."
+  },
+  {
+    "id": "money.cpi.2020base",
+    "values": [
+      {
+        "label": "2012년",
+        "value": 91.815
+      },
+      {
+        "label": "2013년",
+        "value": 93.01
+      },
+      {
+        "label": "2014년",
+        "value": 94.196
+      },
+      {
+        "label": "2015년",
+        "value": 94.861
+      },
+      {
+        "label": "2016년",
+        "value": 95.783
+      },
+      {
+        "label": "2017년",
+        "value": 97.645
+      },
+      {
+        "label": "2018년",
+        "value": 99.086
+      },
+      {
+        "label": "2019년",
+        "value": 99.466
+      },
+      {
+        "label": "2020년",
+        "value": 100
+      },
+      {
+        "label": "2021년",
+        "value": 102.5
+      },
+      {
+        "label": "2022년",
+        "value": 107.72
+      },
+      {
+        "label": "2023년",
+        "value": 111.59
+      },
+      {
+        "label": "2024년",
+        "value": 114.18
+      },
+      {
+        "label": "2025년",
+        "value": 116.61
+      }
+    ],
+    "unit": "지수(2020=100)",
+    "source": "국가데이터처 소비자물가지수(2020=100) 전국 연 평균",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22003",
+    "grade": "A",
+    "note": "연도별 물가 수준. 옛 월급·집값을 오늘 돈으로 환산할 때 쓴다."
+  }
+]

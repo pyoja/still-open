@@ -136,4 +136,17 @@ export const REQUIRED: Required[] = [
     "family.elderly_alone.rate.sido",
     "family.parental_leave.rate.by_parent",
   ]),
+  ...r("R14", [
+    "money.homeownership.by_age",
+    "money.homeownership.count.dist",
+    "money.tenure.dist",
+    "money.tenure.dist.low",
+    "money.housing_supply.sido",
+    "money.asset.avg.by_age",
+    "money.asset.median.by_age",
+    "money.debt.avg.by_age",
+    "money.household_income.dist",
+    "money.deposit_rate.annual",
+    "money.inflation.annual",
+  ]),
 ];
