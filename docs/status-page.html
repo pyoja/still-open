@@ -193,6 +193,7 @@ p{margin:0}
 
   <section class="sheet" id="v2" role="tabpanel" aria-labelledby="tab-v2">
     <div class="sheet-head"><h2>🎮 게임 다시 기획 — 한 사장님의 일생</h2><span class="stamp">01 / 03</span></div>
+    <div class="opt pick"><span class="tag t-high">수정됨</span><p class="muted">아래는 처음 안이에요. <b>결정 7개는 추천대로 확정</b>됐고, 방향이 <b>"80억분의 1의 한국 버전, 창업만 목표가 아닌 평범한 한국인의 평생"</b>으로 바뀌었어요(직업은 직장·창업·랜덤 중에서 통계 비율대로, 0세 출생 장면은 픽셀 그림으로, 결정 창은 80억분의 1처럼 잠깐 내려 두기·다시 펼치기). 자세한 내용은 저장소 <span class="mono">docs/LIFE-PLAN.md</span> 12절. 직접 플레이 조사 뒤 아래를 다시 고쳐 쓸게요.</p></div>
     <div class="kid"><span class="e">🎞️</span><p><b>지금 게임은 "가게 하나의 몇 해"를 보여 주는 사진 한 장이고, 두 참고 게임은 "한 사람의 평생"을 보여 주는 영화예요.</b> 그래서 사진을 영화로 바꿉니다. 태어나서 죽는 날까지 시간이 저절로 흐르고, 기록이 쌓이고, 결혼·아이·집·투자·직장을 고르고, 그 사이에 가게를 열고 닫고 다시 엽니다. <b>아직 만들지 않았어요. 맨 아래 결정 7개에 답해 주시면 시작해요.</b> (상세 기획서: 저장소 <span class="mono">docs/LIFE-PLAN.md</span>)</p></div>
 
     <h3>① 왜 허접한가 — 세 가지</h3>
@@ -284,7 +285,8 @@ p{margin:0}
 
     <h3>Claude가 순서대로 할 일</h3>
     <ol class="road">
-      <li class="step now"><span class="dot">1</span><div><h3>게임을 "한 사장님의 일생"으로 다시 짓기 <span class="here">다음 차례</span></h3><p>🎮 첫 탭의 결정 7개에 답해 주시면 G1(숫자 더 모으기) → G2(인생 엔진) → G3(게임 화면) → G4(내용) → G5(결과·도감) 순서로 가요. 공유·익명 한 줄(Supabase)은 그 뒤예요.</p></div></li>
+      <li class="step now"><span class="dot">1</span><div><h3>두 게임을 직접 플레이하며 기록하기 <span class="here">다음 차례</span></h3>
+        <p>결정 7개는 확정됐고, 방향은 <b>"80억분의 1의 한국 버전 · 창업만 목표가 아닌 평범한 한국인의 평생"</b>이에요. 기획서를 다시 쓰기 전에 Claude가 <b>두 게임을 직접 플레이하며 화면·기능·진행 방식을 빠짐없이 기록</b>해요(진행 중인 판은 덮어써도 괜찮다고 하셨어요). <b>초반만이 아니라 처음부터 끝까지, 모든 걸 배워 간다는 생각으로</b> 해요.<br>• <b>80억분의 1</b>: 출생 장면(아기·부모·집 픽셀 그림)과 출생 신고서 칸, 0~10세 결정 창(잠깐 내려 두기·자동 결정 막대·결정 창 숨기기·다시 펼치기), 올해의 초점 칩과 효과, 돈 쓰기·투자, 인생 기록의 "자료" 줄, 인생 지도·생존 곡선, 위 바(배속·다음 결정까지·자동 결정), 가족과 삶·같은 1초 4명<br>• <b>랜덤입사게임</b>: 시작(취업 준비 갈래)·합격 통지서, 연도 머리·장면 기록·연간 결산, 선택 카드와 태도 바, 자산 배분, 이 일터 통계·입사 동기 4명·근속 지도, 키보드 조작, 결과 화면까지<br>• 각 게임을 <b>출생(입사)부터 죽음(은퇴)과 결과 화면, 추모관·도감·공유까지 끝까지</b> 플레이하며 화면마다 캡처·메모 → 비교 표로 정리(한 번으로 부족하면 여러 판)<br>그다음: 기획서(LIFE-PLAN) 다시 쓰기 → 링크 갱신 → G1(통계 더 모으기: 생명표·결혼·출산·주거·임금·투자 수익률 등) → G2 인생 엔진 → G3 게임 화면 → G4 내용 → G5 결과·도감.</p></div></li>
       <li class="step"><span class="dot">2</span><div><h3>M4 · 친구에게 보내기</h3>
         <p>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 <b>익명 한 줄 후기</b>(금칙어·신고·하루 횟수 제한)</p></div></li>
       <li class="step"><span class="dot">3</span><div><h3>M5 · 마무리와 공개</h3>
@@ -308,11 +310,15 @@ p{margin:0}
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map">
     <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
-    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 256개(M1) · 한 판 계산기와 보정 시험(M2) · 그림 4장면 · 사건 카드 40장 · 게임 화면 첫 판(M3). 자세한 기록은 저장소 <span class="mono">docs/</span>에 있어요.</p></div>
+    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 256개 · 가게 엔진과 보정 · 도트 그림과 가게 장면 · 사건 카드 43장 · 랜딩(움직이는 골목·숫자) · 가게 게임 첫 판 · 도감·추모관·출처 페이지. 이건 새 게임 안에서 다시 써요.</p></div>
     <ol class="road">
-      <li class="step now"><span class="dot">🎨</span><div><h3>M3 · 화면 다듬기 <span class="here">지금 여기</span></h3><p>끝의 기준: 폰 폭(400px)에서 한 판이 <b>10분 안</b>에 끝나고, 결과 화면을 실수로 넘기지 않아요.</p></div></li>
-      <li class="step"><span class="dot">💌</span><div><h3>M4 · 친구에게 보내기</h3><p>공유 그림, "너도 해 봐" 링크, 이름 없는 한 줄 후기.</p></div></li>
-      <li class="step"><span class="dot">🎀</span><div><h3>M5 · 리본 묶기 → 공개</h3><p>출처 페이지·접근성 점검 후, 사용자가 "좋아" 하면 공개.</p></div></li>
+      <li class="step now"><span class="dot">G0</span><div><h3>두 게임 직접 플레이 조사 → 기획서 다시 쓰기 <span class="here">지금 여기</span></h3><p>화면·기능·플레이 흐름을 기록해 "80억분의 1의 한국 버전" 기획을 확정해요.</p></div></li>
+      <li class="step"><span class="dot">G1</span><div><h3>숫자 더 모으기</h3><p>생명표·결혼·출산·주거·임금·이직·알바·투자 수익률·연령별 순자산·연금 등 약 250개 추가</p></div></li>
+      <li class="step"><span class="dot">G2</span><div><h3>인생 엔진</h3><p>사람·가족·돈·일·건강의 해마다 순서. 1만 번 굴려 사망 나이·혼인·출산·자가·순자산이 통계 ±5%p</p></div></li>
+      <li class="step"><span class="dot">G3</span><div><h3>게임 화면</h3><p>출생 장면, 3단 넓은 화면, 결정 창(내려 두기·다시 펼치기), 배속·자동 결정, 올해의 초점, 인생 기록·지도·생존 곡선</p></div></li>
+      <li class="step"><span class="dot">G4</span><div><h3>내용</h3><p>중대 결정·작은 선택·줄기·삶 결말·잠시 멈춤</p></div></li>
+      <li class="step"><span class="dot">G5</span><div><h3>결과·추모관·도감</h3><p>인생 단위로 다시</p></div></li>
+      <li class="step"><span class="dot">G6~7</span><div><h3>공유·익명 한 줄(Supabase) → 다듬기·공개</h3><p>사용자가 "좋아" 하면 공개</p></div></li>
     </ol>
   </section>
 
