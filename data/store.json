@@ -1,1 +1,635 @@
-[]
+[
+  {
+    "id": "store.cafe.monthly_revenue",
+    "value": 14695231,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "커피 전문점 사업체당 월 매출 = 연 매출액 18,878,375백만원 ÷ 사업체 107,055개 ÷ 12. KOSIS 표 값(전국, 단위 백만원)을 사업체수로 나누고 12로 나눈 계산값. 사업체 규모 구분 없이 전체 평균이고 소상공인만의 값이 아니다. 기업 형태·프랜차이즈 여부를 구분하지 않는다."
+  },
+  {
+    "id": "store.cafe.operating_profit_rate",
+    "value": 8.3,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "영업이익 1,572,615백만원 ÷ 매출액 18,878,375백만원. 사업체 전체 평균."
+  },
+  {
+    "id": "store.cafe.labor_ratio",
+    "value": 15.9,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "인건비 3,002,225백만원 ÷ 매출액. 대표자 본인 보수는 포함되지 않았을 수 있다(표에 정의 없음, R8 확인)."
+  },
+  {
+    "id": "store.cafe.rent_monthly",
+    "value": 846957,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "임차료 1,088,052백만원 ÷ 사업체수 ÷ 12. 자기 건물 점포는 임차료가 0이라 평균이 낮아진다."
+  },
+  {
+    "id": "store.cafe.employees_per_shop",
+    "value": 2.74,
+    "unit": "명",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "종사자수 293,106명 ÷ 사업체수. 대표자·가족 종사자 포함."
+  },
+  {
+    "id": "store.cafe.shop_count",
+    "value": 107055,
+    "unit": "개",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "사업체수(전국)."
+  },
+  {
+    "id": "store.chicken.monthly_revenue",
+    "value": 20850532,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "치킨 전문점 사업체당 월 매출 = 연 매출액 9,971,475백만원 ÷ 사업체 39,853개 ÷ 12. KOSIS 표 값(전국, 단위 백만원)을 사업체수로 나누고 12로 나눈 계산값. 사업체 규모 구분 없이 전체 평균이고 소상공인만의 값이 아니다. 기업 형태·프랜차이즈 여부를 구분하지 않는다."
+  },
+  {
+    "id": "store.chicken.operating_profit_rate",
+    "value": 8.4,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "영업이익 835,088백만원 ÷ 매출액 9,971,475백만원. 사업체 전체 평균."
+  },
+  {
+    "id": "store.chicken.labor_ratio",
+    "value": 7.5,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "인건비 743,999백만원 ÷ 매출액. 대표자 본인 보수는 포함되지 않았을 수 있다(표에 정의 없음, R8 확인)."
+  },
+  {
+    "id": "store.chicken.rent_monthly",
+    "value": 714739,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "임차료 341,814백만원 ÷ 사업체수 ÷ 12. 자기 건물 점포는 임차료가 0이라 평균이 낮아진다."
+  },
+  {
+    "id": "store.chicken.employees_per_shop",
+    "value": 2.01,
+    "unit": "명",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "종사자수 79,938명 ÷ 사업체수. 대표자·가족 종사자 포함."
+  },
+  {
+    "id": "store.chicken.shop_count",
+    "value": 39853,
+    "unit": "개",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "사업체수(전국)."
+  },
+  {
+    "id": "store.restaurant.monthly_revenue",
+    "value": 21010461,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "음식점 및 주점업 사업체당 월 매출. KOSIS 표 값(전국, 단위 백만원)을 사업체수로 나누고 12로 나눈 계산값. 사업체 규모 구분 없이 전체 평균이고 소상공인만의 값이 아니다. 기업 형태·프랜차이즈 여부를 구분하지 않는다."
+  },
+  {
+    "id": "store.restaurant.operating_profit_rate",
+    "value": 8.2,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "영업이익 ÷ 매출액, 사업체 전체 평균."
+  },
+  {
+    "id": "store.cost.labor_ratio",
+    "value": 14.4,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "음식점 및 주점업 인건비 ÷ 매출액. 업종별은 store.cafe.labor_ratio, store.chicken.labor_ratio."
+  },
+  {
+    "id": "store.rent.monthly_avg",
+    "value": 1041653,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "음식점 및 주점업 사업체당 월 임차료 = 임차료 ÷ 사업체수 ÷ 12. 자기 건물 점포(임차료 0)가 평균을 낮춘다. 임대 점포만의 평균은 아니다."
+  },
+  {
+    "id": "store.cafe.delivery_adoption",
+    "value": 28.9,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (커피 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031",
+    "grade": "A",
+    "note": "배달(택배) 판매가 있는 사업체 30,887개 ÷ 전체 107,055개. 매출에서 배달이 차지하는 비중이 아니라 '배달 판매를 하는 사업체의 비율'이다."
+  },
+  {
+    "id": "store.chicken.delivery_adoption",
+    "value": 83,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (치킨 전문점)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031",
+    "grade": "A",
+    "note": "배달(택배) 판매가 있는 사업체 33,082개 ÷ 전체 39,853개. 매출에서 배달이 차지하는 비중이 아니라 '배달 판매를 하는 사업체의 비율'이다."
+  },
+  {
+    "id": "store.restaurant.delivery_adoption",
+    "value": 32.3,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031",
+    "grade": "A",
+    "note": "배달(택배) 판매가 있는 사업체 254,998개 ÷ 전체 788,862개. 매출에서 배달이 차지하는 비중이 아니라 '배달 판매를 하는 사업체의 비율'이다."
+  },
+  {
+    "id": "store.sbiz.restaurant.revenue_annual",
+    "value": 156000000,
+    "unit": "원/년",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100",
+    "grade": "A",
+    "note": "소상공인 기업체당 연간 매출액(전국, 표 값 156백만원, 조사기준일 2023.12.31 사업 실적). 표에는 2023 값만 있다. 소상공인 11개 업종 약 4만 개 표본조사."
+  },
+  {
+    "id": "store.sbiz.restaurant.cost_annual",
+    "value": 124000000,
+    "unit": "원/년",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100",
+    "grade": "A",
+    "note": "소상공인 기업체당 연간 영업비용(전국, 표 값 124백만원, 조사기준일 2023.12.31 사업 실적). 표에는 2023 값만 있다. 소상공인 11개 업종 약 4만 개 표본조사."
+  },
+  {
+    "id": "store.sbiz.restaurant.profit_annual",
+    "value": 33000000,
+    "unit": "원/년",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (음식점 및 주점업)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100",
+    "grade": "A",
+    "note": "소상공인 기업체당 연간 영업이익(전국, 표 값 33백만원, 조사기준일 2023.12.31 사업 실적). 표에는 2023 값만 있다. 소상공인 11개 업종 약 4만 개 표본조사."
+  },
+  {
+    "id": "store.sbiz.restaurant.startup_cost",
+    "value": 101000000,
+    "unit": "원",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126",
+    "grade": "A",
+    "note": "기업체당 평균 창업비용 101백만원. 같은 표의 2023년 값은 80백만원으로 1년 새 크게 올라 표본 변화일 수 있다."
+  },
+  {
+    "id": "store.sbiz.restaurant.startup_cost_dist",
+    "values": [
+      {
+        "label": "5천만원미만",
+        "value": 20
+      },
+      {
+        "label": "5천만원~1억원미만",
+        "value": 42.2
+      },
+      {
+        "label": "1억원이상",
+        "value": 37.8
+      }
+    ],
+    "unit": "%",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126",
+    "grade": "A",
+    "note": "창업비용 구간별 기업체 비중."
+  },
+  {
+    "id": "store.sbiz.restaurant.own_funds",
+    "value": 74000000,
+    "unit": "원",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (음식점 및 주점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126",
+    "grade": "A",
+    "note": "기업체당 평균 본인부담금액 74백만원(창업비용 중 자기 돈)."
+  },
+  {
+    "id": "store.chicken.operating_profit_rate_survey",
+    "value": 9.2,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출액 대비 영업이익률(표본조사). KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.chicken.food_labor_ratio",
+    "value": 70.8,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출 대비 식재료비와 인건비를 합친 비율. 식재료비만 따로 나온 값이 아니다. KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.chicken.food_ratio",
+    "value": 63.3,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점) − 서비스업조사 인건비 비율 (계산)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "D",
+    "note": "식재료비만 나온 통계를 찾지 못해 대체했다. (식재료+인건비 70.8%) − (서비스업조사 인건비 7.5%, 2024) = 63.3%. 서로 다른 조사·연도를 뺀 추정이라 오차가 크다. 서비스업조사의 '매출원가'는 비어 있다."
+  },
+  {
+    "id": "store.startup_cost.chicken",
+    "value": 58299000,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 개업 시 투자 비용 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_072",
+    "grade": "A",
+    "note": "개업 시 투자 비용 평균 5829.9만원. 응답 중 '모름'이 큰 비중이라 응답자(알고 있는 사람)만의 평균이다. 보증금·권리금 포함 여부는 표에 명시 없음."
+  },
+  {
+    "id": "store.delivery.app_use.chicken",
+    "value": 74.5,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.agency_use.chicken",
+    "value": 69.8,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.app_cost.chicken",
+    "value": 555376,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱 이용 업체의 평균 이용 금액. 월 단위인지는 표에 단위 설명이 없어 확인 필요(규모상 월 평균으로 추정). 이용 업체 기준 평균이며 전체 업체 평균이 아니다."
+  },
+  {
+    "id": "store.delivery.agency_cost.chicken",
+    "value": 860806,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (치킨 전문점)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행 이용 업체의 평균 이용 금액. 기간 단위 확인 필요(월 평균으로 추정)."
+  },
+  {
+    "id": "store.delivery.order_share",
+    "value": 37,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (치킨 전문점) 계산",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023",
+    "grade": "D",
+    "note": "매출 비중 통계를 찾지 못해 대체했다. 하루 평균 방문 26.8명, 배달 21.7인분, 포장 10.2인분에서 배달 ÷ (방문+배달+포장). 명과 인분을 섞고 매출이 아닌 고객 수 기준이라 추정값이다. 치킨 전문점 기준."
+  },
+  {
+    "id": "store.cafe.operating_profit_rate_survey",
+    "value": 9.1,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출액 대비 영업이익률(표본조사). KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.cafe.food_labor_ratio",
+    "value": 70.7,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출 대비 식재료비와 인건비를 합친 비율. 식재료비만 따로 나온 값이 아니다. KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.cafe.food_ratio",
+    "value": 54.8,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (비알코올 음료점업(카페 포함)) − 서비스업조사 인건비 비율 (계산)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "D",
+    "note": "식재료비만 나온 통계를 찾지 못해 대체했다. (식재료+인건비 70.7%) − (서비스업조사 인건비 15.9%, 2024) = 54.8%. 서로 다른 조사·연도를 뺀 추정이라 오차가 크다. 서비스업조사의 '매출원가'는 비어 있다."
+  },
+  {
+    "id": "store.startup_cost.cafe",
+    "value": 79157000,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 개업 시 투자 비용 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_072",
+    "grade": "A",
+    "note": "개업 시 투자 비용 평균 7915.7만원. 응답 중 '모름'이 큰 비중이라 응답자(알고 있는 사람)만의 평균이다. 보증금·권리금 포함 여부는 표에 명시 없음."
+  },
+  {
+    "id": "store.delivery.app_use.cafe",
+    "value": 31.2,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.agency_use.cafe",
+    "value": 31.2,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.app_cost.cafe",
+    "value": 214963,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱 이용 업체의 평균 이용 금액. 월 단위인지는 표에 단위 설명이 없어 확인 필요(규모상 월 평균으로 추정). 이용 업체 기준 평균이며 전체 업체 평균이 아니다."
+  },
+  {
+    "id": "store.delivery.agency_cost.cafe",
+    "value": 957302,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (비알코올 음료점업(카페 포함))",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행 이용 업체의 평균 이용 금액. 기간 단위 확인 필요(월 평균으로 추정)."
+  },
+  {
+    "id": "store.delivery.order_share_cafe",
+    "value": 9.5,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (비알코올 음료점업(카페 포함)) 계산",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023",
+    "grade": "D",
+    "note": "매출 비중 통계를 찾지 못해 대체했다. 하루 평균 방문 62.6명, 배달 9.3인분, 포장 26.5인분에서 배달 ÷ (방문+배달+포장). 명과 인분을 섞고 매출이 아닌 고객 수 기준이라 추정값이다. 카페는 비알코올 음료점업 전체 기준."
+  },
+  {
+    "id": "store.restaurant.operating_profit_rate_survey",
+    "value": 8.7,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출액 대비 영업이익률(표본조사). KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.restaurant.food_labor_ratio",
+    "value": 71.6,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "A",
+    "note": "매출 대비 식재료비와 인건비를 합친 비율. 식재료비만 따로 나온 값이 아니다. KOSIS 표시 연도는 2025(조사 연도). 영업 실적의 정확한 기준 연도(2023 또는 2024)는 통계설명상 모호해 R8에서 보고서로 확인."
+  },
+  {
+    "id": "store.cost.food_ratio",
+    "value": 57.2,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) − 서비스업조사 인건비 비율 (계산)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029",
+    "grade": "D",
+    "note": "식재료비만 나온 통계를 찾지 못해 대체했다. (식재료+인건비 71.6%) − (서비스업조사 인건비 14.4%, 2024) = 57.2%. 서로 다른 조사·연도를 뺀 추정이라 오차가 크다. 서비스업조사의 '매출원가'는 비어 있다."
+  },
+  {
+    "id": "store.delivery.app_use.restaurant",
+    "value": 30,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.agency_use.restaurant",
+    "value": 29.4,
+    "unit": "%",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행을 이용하는 업체 비율."
+  },
+  {
+    "id": "store.delivery.app_cost.restaurant",
+    "value": 358404,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달앱 이용 업체의 평균 이용 금액. 월 단위인지는 표에 단위 설명이 없어 확인 필요(규모상 월 평균으로 추정). 이용 업체 기준 평균이며 전체 업체 평균이 아니다."
+  },
+  {
+    "id": "store.delivery.agency_cost.restaurant",
+    "value": 882387,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 배달앱 및 배달대행 이용현황 (외식업 전체)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_016",
+    "grade": "A",
+    "note": "배달대행 이용 업체의 평균 이용 금액. 기간 단위 확인 필요(월 평균으로 추정)."
+  },
+  {
+    "id": "store.rent.per_sqm",
+    "value": 20646,
+    "unit": "원/㎡",
+    "source": "한국부동산원 상업용부동산 임대동향조사 · 상권별 소규모 상가 임대료 (전국)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_40801_N4203_06",
+    "grade": "A",
+    "note": "최신 분기 2026년 2분기. 표 단위는 천원/㎡이고 값 20.646. 월 임대료인지, 보증금을 월세로 환산해 포함했는지는 표에 설명이 없어 R8에서 조사 방법서로 확인한다. 소규모 상가는 3층 미만이거나 연면적 330㎡ 이하(기사 설명). 2025년 4분기 전국 ㎡당 2만600원이라는 보도와 일치."
+  },
+  {
+    "id": "store.loan.interest_rate",
+    "value": 4.63,
+    "unit": "%",
+    "source": "한국은행 예금은행 대출금리(신규취급액 기준)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y006",
+    "grade": "A",
+    "note": "2026년 9월 신규취급액 기준 중소기업 대출 연 금리(은행). 소상공인·개인사업자만의 금리는 아니다."
+  },
+  {
+    "id": "store.loan.interest_rate_credit",
+    "value": 6.49,
+    "unit": "%",
+    "source": "한국은행 예금은행 대출금리(신규취급액 기준)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y006",
+    "grade": "A",
+    "note": "2026년 9월 일반신용대출 연 금리(은행, 가계대출 항목). 담보 없는 개인 대출의 참고값."
+  },
+  {
+    "id": "store.loan.interest_rate_bank_credit_sme",
+    "value": 5.24,
+    "unit": "%",
+    "source": "중소기업은행 중소기업금융실태조사 · 은행 신규대출 평균 금리(신용대출)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=303&tblId=DT_303003_722",
+    "grade": "A",
+    "note": "중소기업 전체 평균. 신규 대출을 받지 않은 기업(51%)은 제외한 값으로 보이며 정확한 정의는 R8에서 확인."
+  },
+  {
+    "id": "store.loan.interest_rate_policy_fund",
+    "value": 3.11,
+    "unit": "%",
+    "source": "중소기업은행 중소기업금융실태조사 · 정책자금 평균 대출금리",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=303&tblId=DT_303003_739",
+    "grade": "A",
+    "note": "중소기업 전체 평균. 소상공인 정책자금과 같은 종류인지는 확인 필요."
+  },
+  {
+    "id": "store.loan.avg_balance",
+    "value": 124794027,
+    "unit": "원",
+    "source": "국가데이터처 가계금융복지조사 · 가구주 종사상지위별 자산, 부채, 소득 현황 (자영업자)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA09",
+    "grade": "A",
+    "note": "가구주가 자영업자인 가구의 평균 부채 12479만원(전가구 평균). 사업 대출만이 아니라 주택담보대출 등 가구 전체 부채다. 조사 기준 시점은 보통 3월 말(확인 필요)."
+  },
+  {
+    "id": "store.loan.median_balance",
+    "value": 80000000,
+    "unit": "원",
+    "source": "국가데이터처 가계금융복지조사 · 가구주 종사상지위별 자산, 부채, 소득 현황 (자영업자)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1HDAAA09",
+    "grade": "A",
+    "note": "부채가 있는 자영업자 가구의 중앙값."
+  },
+  {
+    "id": "store.delivery.fee_rate_before",
+    "value": 9.8,
+    "unit": "%",
+    "source": "배달의민족·쿠팡이츠 중개수수료 (한국경제 기사 인용)",
+    "year": 2024,
+    "url": "https://www.hankyung.com/article/2025061791837",
+    "grade": "C",
+    "note": "상생요금제 이전 중개수수료율. 기사에 연도 표기가 없어 도입 이전(2024)으로 적었다. 플랫폼 공지로 확인 필요."
+  },
+  {
+    "id": "store.delivery.fee_rate",
+    "value": 7.8,
+    "unit": "%",
+    "source": "배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용)",
+    "year": 2025,
+    "url": "https://www.hankyung.com/article/2025061791837",
+    "grade": "C",
+    "note": "상생요금제 최고 구간(매출 상위 35% 이내) 7.8%. 구간: 상위 35% 이내 7.8%, 35~80% 6.8%, 80~100% 2.0%. 배민 2월 26일, 쿠팡이츠 4월 1일 시행(2025). 기사마다 구간 기준이 달라 플랫폼 공지로 확인 필요. 배달비는 별도로 최대 500원 더 부담."
+  },
+  {
+    "id": "store.delivery.fee_rate_mid",
+    "value": 6.8,
+    "unit": "%",
+    "source": "배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용)",
+    "year": 2025,
+    "url": "https://www.hankyung.com/article/2025061791837",
+    "grade": "C",
+    "note": "상생요금제 중간 구간(상위 35% 초과~80%)."
+  },
+  {
+    "id": "store.delivery.fee_rate_low",
+    "value": 2,
+    "unit": "%",
+    "source": "배달의민족·쿠팡이츠 상생요금제 중개수수료 (한국경제 기사 인용)",
+    "year": 2025,
+    "url": "https://www.hankyung.com/article/2025061791837",
+    "grade": "C",
+    "note": "상생요금제 하위 구간(매출 80% 초과~100%)."
+  },
+  {
+    "id": "store.loan.total_balance",
+    "value": 1067600000000000,
+    "unit": "원",
+    "source": "한국은행 2025년 상반기 금융안정보고서 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/06/25/2025062500337.amp.html",
+    "grade": "C",
+    "note": "2025년 1분기 말 자영업자 대출 잔액 1,067.6조원(은행 641.9조, 비은행 425.7조), 연체율 1.88%. 한국은행 원문 확인 필요."
+  }
+]
