@@ -1,15 +1,5 @@
 [
   {
-    "id": "market.startups.count",
-    "value": 1135561,
-    "unit": "곳",
-    "source": "중소벤처기업부 2025 연간 창업기업동향 (아시아경제 기사 인용)",
-    "year": 2025,
-    "url": "https://view.asiae.co.kr/article/2026022516495939459",
-    "grade": "C",
-    "note": "전년 대비 -4.0%, 5년 연속 감소. 가게만이 아니라 부동산·기술창업 등 전체 창업기업 수. 원 자료(중기부 창업기업동향) 확인 필요."
-  },
-  {
     "id": "market.startups.tech_share",
     "value": 19.5,
     "unit": "%",
