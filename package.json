@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "data:status": "vitest run data/data.test.ts -t 현황 --silent=false"
   },
   "dependencies": {
     "next": "16.4.3",

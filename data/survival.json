@@ -1,0 +1,252 @@
+[
+  {
+    "id": "market.startups.count",
+    "value": 1135561,
+    "unit": "곳",
+    "source": "중소벤처기업부 2025 연간 창업기업동향 (아시아경제 기사 인용)",
+    "year": 2025,
+    "url": "https://view.asiae.co.kr/article/2026022516495939459",
+    "grade": "C",
+    "note": "전년 대비 -4.0%, 5년 연속 감소. 가게만이 아니라 부동산·기술창업 등 전체 창업기업 수. 원 자료(중기부 창업기업동향) 확인 필요."
+  },
+  {
+    "id": "market.startups.tech_share",
+    "value": 19.5,
+    "unit": "%",
+    "source": "중소벤처기업부 2025 연간 창업기업동향 (아시아경제 기사 인용)",
+    "year": 2025,
+    "url": "https://view.asiae.co.kr/article/2026022516495939459",
+    "grade": "C",
+    "note": "기술 창업 비중, 역대 최고. 원 자료 확인 필요."
+  },
+  {
+    "id": "market.nonwage.total",
+    "value": 6554000,
+    "unit": "명",
+    "source": "경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html",
+    "grade": "C",
+    "note": "비임금근로자 655.4만 명, 2025년 8월 기준. 원 자료(KOSIS) 확인 필요."
+  },
+  {
+    "id": "market.selfemployed.no_employee",
+    "value": 4241000,
+    "unit": "명",
+    "source": "경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html",
+    "grade": "C",
+    "note": "고용원 없는 자영업자 424.1만 명, 2025년 8월 기준. 원 자료 확인 필요."
+  },
+  {
+    "id": "market.selfemployed.with_employee",
+    "value": 1435000,
+    "unit": "명",
+    "source": "경제활동인구조사 비임금근로 부가조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/11/05/2025110500267.html",
+    "grade": "C",
+    "note": "고용원 있는 자영업자 143.5만 명, 2025년 8월 기준. 원 자료 확인 필요."
+  },
+  {
+    "id": "market.livingbiz.businesses",
+    "value": 3000000,
+    "unit": "곳",
+    "source": "국세청 100대 생활업종 (SBS Biz 기사 인용)",
+    "year": null,
+    "url": "https://biz.sbs.co.kr/amp/article/20000178813",
+    "grade": "C",
+    "note": "연도 미확인. 기사에 '300만 넘음'으로만 나와 정확한 값이 아니다. 1위 업종은 통신판매업. 원 자료 확인 필요."
+  },
+  {
+    "id": "survival.livingbiz.3y.avg",
+    "value": 53.8,
+    "unit": "%",
+    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
+    "year": null,
+    "url": "https://www.segye.com/newsView/20250429516710",
+    "grade": "C",
+    "note": "연도 미확인(보도 2025-04-29). 100대 생활업종 3년 생존율 평균. 기준 연도와 원표 확인 필요. M2 보정 정답지 후보."
+  },
+  {
+    "id": "survival.salon.3y",
+    "value": 73.4,
+    "unit": "%",
+    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
+    "year": null,
+    "url": "https://www.segye.com/newsView/20250429516710",
+    "grade": "C",
+    "note": "연도 미확인(보도 2025-04-29). 미용실 3년 생존율. 원표 확인 필요."
+  },
+  {
+    "id": "survival.pension.3y",
+    "value": 73.1,
+    "unit": "%",
+    "source": "국세청 국세통계포털 테마통계 '통계로 보는 생활업종' (세계일보 기사 인용)",
+    "year": null,
+    "url": "https://www.segye.com/newsView/20250429516710",
+    "grade": "C",
+    "note": "연도 미확인(보도 2025-04-29). 펜션 3년 생존율. 원표 확인 필요."
+  },
+  {
+    "id": "survival.all.lifespan",
+    "value": 105,
+    "unit": "개월",
+    "source": "국세청 국세통계포털 (택스타임즈 기사 인용)",
+    "year": 2022,
+    "url": "https://taxtimes.co.kr/mobile/article.html?no=259484",
+    "grade": "C",
+    "note": "평균 존속연수 8년 9개월(105개월). 2018~2022 기간 기준이라 마지막 연도를 적었다. 원표 확인 필요."
+  },
+  {
+    "id": "survival.cafe.lifespan",
+    "value": 37,
+    "unit": "개월",
+    "source": "국세청 국세통계포털 (택스타임즈 기사 인용)",
+    "year": 2022,
+    "url": "https://taxtimes.co.kr/mobile/article.html?no=259484",
+    "grade": "C",
+    "note": "커피음료점 평균 존속 3년 1개월(37개월). 2018~2022 기간 기준. 원표 확인 필요."
+  },
+  {
+    "id": "survival.online_seller.lifespan",
+    "value": 31,
+    "unit": "개월",
+    "source": "국세청 국세통계포털 (택스타임즈 기사 인용)",
+    "year": 2022,
+    "url": "https://taxtimes.co.kr/mobile/article.html?no=259484",
+    "grade": "C",
+    "note": "통신판매업 평균 존속 2년 7개월(31개월). 2018~2022 기간 기준. 원표 확인 필요."
+  },
+  {
+    "id": "survival.chicken.3y",
+    "value": 45.4,
+    "unit": "%",
+    "source": "치킨집 3년 생존율 (세계일보 기사 인용)",
+    "year": null,
+    "url": "https://www.segye.com/newsView/20250708505520",
+    "grade": "C",
+    "note": "연도 미확인(보도 2025-07-08). 기사가 인용한 원 기관 확인 필요."
+  },
+  {
+    "id": "store.startup_cost.chicken",
+    "value": 93940000,
+    "unit": "원",
+    "source": "치킨집 창업 비용 (세계일보 기사 인용)",
+    "year": null,
+    "url": "https://www.segye.com/newsView/20250708505520",
+    "grade": "C",
+    "note": "연도 미확인(보도 2025-07-08). 약 9,394만 원. 보증금·시설·권리금 포함 여부 확인 필요."
+  },
+  {
+    "id": "survival.seoul.closures.total",
+    "value": 6696,
+    "unit": "곳",
+    "source": "서울시 상권분석서비스 (머니투데이 기사 인용)",
+    "year": 2025,
+    "url": "https://www.mt.co.kr/living/2026/03/25/2026032515485442938",
+    "grade": "C",
+    "note": "서울 2025년 편의점·카페·치킨 폐업 합계. 원 자료(서울 열린데이터광장) 확인 필요."
+  },
+  {
+    "id": "survival.seoul.closures.chicken",
+    "value": 1031,
+    "unit": "곳",
+    "source": "서울시 상권분석서비스 (머니투데이 기사 인용)",
+    "year": 2025,
+    "url": "https://www.mt.co.kr/living/2026/03/25/2026032515485442938",
+    "grade": "C",
+    "note": "서울 2025년 치킨집 폐업. 원 자료 확인 필요."
+  },
+  {
+    "id": "survival.firm.1y",
+    "value": 63.9,
+    "unit": "%",
+    "source": "기업생멸행정통계 (한국센터 기사 인용)",
+    "year": null,
+    "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1428239",
+    "grade": "C",
+    "note": "연도 미확인. 신생기업 1년 생존율. KOSIS에서 원표 확인 예정(R2)."
+  },
+  {
+    "id": "survival.firm.5y",
+    "value": 36.5,
+    "unit": "%",
+    "source": "기업생멸행정통계 (한국센터 기사 인용)",
+    "year": null,
+    "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1428239",
+    "grade": "C",
+    "note": "연도 미확인. 신생기업 5년 생존율. KOSIS에서 원표 확인 예정(R2)."
+  },
+  {
+    "id": "survival.closure.avg_years",
+    "value": 6.5,
+    "unit": "년",
+    "source": "중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html",
+    "grade": "C",
+    "note": "노란우산 수령자 820명 대상. 폐업까지 평균 기간. 표본이 작고 노란우산 가입자라 전체 소상공인과 다를 수 있다."
+  },
+  {
+    "id": "survival.closure.within3y_share",
+    "value": 39.9,
+    "unit": "%",
+    "source": "중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html",
+    "grade": "C",
+    "note": "3년 안에 폐업한 비중. 노란우산 수령자 820명 대상."
+  },
+  {
+    "id": "survival.closure.debt_avg",
+    "value": 102360000,
+    "unit": "원",
+    "source": "중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html",
+    "grade": "C",
+    "note": "폐업자 평균 부채 1억 236만 원. 노란우산 수령자 820명 대상."
+  },
+  {
+    "id": "survival.closure.cost_avg",
+    "value": 21880000,
+    "unit": "원",
+    "source": "중소기업중앙회 2025 노란우산 폐업 소상공인 조사 (뉴데일리 기사 인용)",
+    "year": 2025,
+    "url": "https://biz.newdaily.co.kr/site/data/html/2025/03/19/2025031900050.html",
+    "grade": "C",
+    "note": "폐업 비용 2,188만 원. 노란우산 수령자 820명 대상."
+  },
+  {
+    "id": "survival.closure.rate_all",
+    "value": 8.64,
+    "unit": "%",
+    "source": "중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용)",
+    "year": 2025,
+    "url": "https://www.segye.com/newsView/20260630507808",
+    "grade": "C",
+    "note": "2025 폐업률. 원 자료 확인 필요."
+  },
+  {
+    "id": "survival.closure.rate_6sectors",
+    "value": 11.08,
+    "unit": "%",
+    "source": "중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용)",
+    "year": 2025,
+    "url": "https://www.segye.com/newsView/20260630507808",
+    "grade": "C",
+    "note": "2025 폐업률, 6대 업종. 6대 업종이 어느 업종인지 원 자료 확인 필요."
+  },
+  {
+    "id": "survival.closure.debt_avg_closed_survey",
+    "value": 85310000,
+    "unit": "원",
+    "source": "중소벤처기업부 2026.6 소상공인 폐업 실태 (세계일보 기사 인용)",
+    "year": 2025,
+    "url": "https://www.segye.com/newsView/20260630507808",
+    "grade": "C",
+    "note": "폐업자 평균 부채 8,531만 원(1,500명). 노란우산 조사(survival.closure.debt_avg)와 대상·표본이 달라 값이 다르다."
+  }
+]
