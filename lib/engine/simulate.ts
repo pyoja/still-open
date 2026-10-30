@@ -2,6 +2,8 @@
 import { dist } from "./data";
 import { ASSUMED, COMMON, PATHS, GLOBAL_TUNED, pathParams, type Path, type PathParams } from "./params";
 import { createRng, type Rng } from "./rng";
+import type { Card } from "../cards/cards";
+import { drawCard } from "../cards/draw";
 
 export const HORIZON_YEARS = 20; // 1턴 = 1년, 최대 20년
 
@@ -23,6 +25,7 @@ export interface YearLog {
   debt: number;
   stamina: number;
   events: string[];
+  card?: { id: string; choice: number }; // 이 해에 나온 카드와 고른 선택지(카드를 켠 판만)
 }
 
 export type Cause = "financial" | "personal" | "horizon";
@@ -46,6 +49,7 @@ export interface Options {
   waitYears?: number; // "1년 더 모을까?"로 기다린 해 수
   params?: Partial<PathParams>; // 보정 시험용
   global?: Partial<typeof GLOBAL_TUNED>; // 보정 시험용(회수율·접을 확률)
+  choose?: (card: Card, year: number) => number; // 주면 사건 카드를 켠다. 고른 선택지 번호(0부터)를 돌려준다
 }
 
 function drawStart(rng: Rng, path: Path, waitYears: number): Start {
@@ -78,6 +82,8 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
   let cash = start.savings - own;
   let revenueYear = p.rev0 * 12 * Math.exp(sim.normal(-(p.sigmaRev ** 2) / 2, p.sigmaRev));
   let stamina = 100;
+  const cardRng = rng.fork("cards"); // 카드 뽑기는 본 난수와 분리 — 카드를 꺼도 본 결과는 그대로
+  const usedCards = new Set<string>();
 
   const years: YearLog[] = [];
   let closedYear: number | null = null;
@@ -93,6 +99,24 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
     }
     const sideNow = side && stamina > 0;
     if (sideNow) rev *= ASSUMED.sideJobRevFactor;
+    let cardLog: YearLog["card"];
+    let cardClose = false;
+    if (opts.choose) {
+      const card = drawCard(cardRng.fork(`y${y}`), path, usedCards);
+      if (card) {
+        usedCards.add(card.id);
+        const choice = Math.min(Math.max(opts.choose(card, y), 0), card.choices.length - 1);
+        const e = card.choices[choice].effect;
+        if (e.rev) {
+          rev *= 1 + e.rev;
+          revenueYear *= 1 + e.rev / 2; // 바뀐 매출의 절반은 다음 해에도 남는다
+        }
+        cash += e.cash ?? 0;
+        stamina = Math.min(100, stamina + (e.stamina ?? 0));
+        cardClose = !!e.close;
+        cardLog = { id: card.id, choice };
+      }
+    }
     const margin = p.margin - p.drag * Math.exp(-(y - 1) / p.tauYears) + sim.normal(0, p.sigmaMargin);
     const profit = rev * margin - debt * COMMON.loanRate;
     cash += profit - COMMON.livingCost + (sideNow ? COMMON.salaryYear2529 : 0);
@@ -101,9 +125,9 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
 
     const personal = sim.chance(COMMON.pPersonalClosure);
     const quit = profit < 0 && sim.chance(g.pQuit); // 영업 적자인 해에 자금이 바닥나기 전에 스스로 접음
-    const broke = cash < -p.liquidity * cost || quit;
+    const broke = cash < -p.liquidity * cost || quit || cardClose;
     if (personal) events.push("health");
-    years.push({ year: y, age: start.age + y, revenue: rev, profit, cash, debt, stamina: Math.max(stamina, 0), events });
+    years.push({ year: y, age: start.age + y, revenue: rev, profit, cash, debt, stamina: Math.max(stamina, 0), events, ...(cardLog ? { card: cardLog } : {}) });
     if (personal || broke) {
       closedYear = y;
       cause = personal ? "personal" : "financial";
