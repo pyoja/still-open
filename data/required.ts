@@ -149,4 +149,17 @@ export const REQUIRED: Required[] = [
     "money.deposit_rate.annual",
     "money.inflation.annual",
   ]),
+  ...r("R15", [
+    "health.cancer.prevalence_5y.male.by_age",
+    "health.cancer.prevalence_5y.female.by_age",
+    "health.smoking.current_rate.male.by_age",
+    "health.smoking.current_rate.female.by_age",
+    "health.high_risk_drinking.sido",
+    "health.stress_perceived.sido",
+    "future.elderly_share.path",
+    "future.working_age.path",
+    "future.school_age.path",
+    "future.age_structure.2040",
+    "future.tfr.path",
+  ]),
 ];

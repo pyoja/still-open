@@ -1,0 +1,609 @@
+[
+  {
+    "id": "future.elderly_share.path",
+    "values": [
+      {
+        "label": "2026년",
+        "value": 21.6
+      },
+      {
+        "label": "2027년",
+        "value": 22.5
+      },
+      {
+        "label": "2028년",
+        "value": 23.6
+      },
+      {
+        "label": "2029년",
+        "value": 24.4
+      },
+      {
+        "label": "2030년",
+        "value": 25.3
+      },
+      {
+        "label": "2031년",
+        "value": 26.2
+      },
+      {
+        "label": "2032년",
+        "value": 27.1
+      },
+      {
+        "label": "2033년",
+        "value": 27.9
+      },
+      {
+        "label": "2034년",
+        "value": 29
+      },
+      {
+        "label": "2035년",
+        "value": 29.9
+      },
+      {
+        "label": "2036년",
+        "value": 30.9
+      },
+      {
+        "label": "2037년",
+        "value": 31.8
+      },
+      {
+        "label": "2038년",
+        "value": 32.7
+      },
+      {
+        "label": "2039년",
+        "value": 33.6
+      },
+      {
+        "label": "2040년",
+        "value": 34.3
+      },
+      {
+        "label": "2041년",
+        "value": 34.9
+      },
+      {
+        "label": "2042년",
+        "value": 35.5
+      },
+      {
+        "label": "2043년",
+        "value": 36
+      },
+      {
+        "label": "2044년",
+        "value": 36.6
+      },
+      {
+        "label": "2045년",
+        "value": 37.3
+      },
+      {
+        "label": "2046년",
+        "value": 38.1
+      },
+      {
+        "label": "2047년",
+        "value": 38.8
+      },
+      {
+        "label": "2048년",
+        "value": 39.4
+      },
+      {
+        "label": "2049년",
+        "value": 39.8
+      },
+      {
+        "label": "2050년",
+        "value": 40.1
+      },
+      {
+        "label": "2051년",
+        "value": 40.5
+      },
+      {
+        "label": "2052년",
+        "value": 40.8
+      }
+    ],
+    "unit": "%(비중)",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음, 추계 기간 2026~2052). 전체 인구 중 65세 이상 비중의 추계(2026~추계 마지막 해). 오늘 태어난 아이가 일하고 늙는 동안의 인구 구조."
+  },
+  {
+    "id": "future.working_age.path",
+    "values": [
+      {
+        "label": "2026년",
+        "value": 35488
+      },
+      {
+        "label": "2027년",
+        "value": 35184
+      },
+      {
+        "label": "2028년",
+        "value": 34804
+      },
+      {
+        "label": "2029년",
+        "value": 34518
+      },
+      {
+        "label": "2030년",
+        "value": 34166
+      },
+      {
+        "label": "2031년",
+        "value": 33812
+      },
+      {
+        "label": "2032년",
+        "value": 33426
+      },
+      {
+        "label": "2033년",
+        "value": 32979
+      },
+      {
+        "label": "2034년",
+        "value": 32418
+      },
+      {
+        "label": "2035년",
+        "value": 31878
+      },
+      {
+        "label": "2036년",
+        "value": 31284
+      },
+      {
+        "label": "2037년",
+        "value": 30712
+      },
+      {
+        "label": "2038년",
+        "value": 30130
+      },
+      {
+        "label": "2039년",
+        "value": 29552
+      },
+      {
+        "label": "2040년",
+        "value": 29029
+      },
+      {
+        "label": "2041년",
+        "value": 28545
+      },
+      {
+        "label": "2042년",
+        "value": 28089
+      },
+      {
+        "label": "2043년",
+        "value": 27632
+      },
+      {
+        "label": "2044년",
+        "value": 27174
+      },
+      {
+        "label": "2045년",
+        "value": 26654
+      },
+      {
+        "label": "2046년",
+        "value": 26138
+      },
+      {
+        "label": "2047년",
+        "value": 25624
+      },
+      {
+        "label": "2048년",
+        "value": 25168
+      },
+      {
+        "label": "2049년",
+        "value": 24781
+      },
+      {
+        "label": "2050년",
+        "value": 24448
+      },
+      {
+        "label": "2051년",
+        "value": 24113
+      },
+      {
+        "label": "2052년",
+        "value": 23796
+      }
+    ],
+    "unit": "천명",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음, 추계 기간 2026~2052). 생산연령인구(15~64세)의 추계."
+  },
+  {
+    "id": "future.school_age.path",
+    "values": [
+      {
+        "label": "2026년",
+        "value": 6785
+      },
+      {
+        "label": "2027년",
+        "value": 6610
+      },
+      {
+        "label": "2028년",
+        "value": 6432
+      },
+      {
+        "label": "2029년",
+        "value": 6221
+      },
+      {
+        "label": "2030년",
+        "value": 5967
+      },
+      {
+        "label": "2031년",
+        "value": 5735
+      },
+      {
+        "label": "2032년",
+        "value": 5510
+      },
+      {
+        "label": "2033년",
+        "value": 5261
+      },
+      {
+        "label": "2034년",
+        "value": 5031
+      },
+      {
+        "label": "2035년",
+        "value": 4819
+      },
+      {
+        "label": "2036년",
+        "value": 4642
+      },
+      {
+        "label": "2037년",
+        "value": 4465
+      },
+      {
+        "label": "2038년",
+        "value": 4306
+      },
+      {
+        "label": "2039년",
+        "value": 4194
+      },
+      {
+        "label": "2040년",
+        "value": 4122
+      },
+      {
+        "label": "2041년",
+        "value": 4079
+      },
+      {
+        "label": "2042년",
+        "value": 4064
+      },
+      {
+        "label": "2043년",
+        "value": 4070
+      },
+      {
+        "label": "2044년",
+        "value": 4087
+      },
+      {
+        "label": "2045년",
+        "value": 4112
+      },
+      {
+        "label": "2046년",
+        "value": 4145
+      },
+      {
+        "label": "2047년",
+        "value": 4185
+      },
+      {
+        "label": "2048년",
+        "value": 4221
+      },
+      {
+        "label": "2049년",
+        "value": 4243
+      },
+      {
+        "label": "2050년",
+        "value": 4252
+      },
+      {
+        "label": "2051년",
+        "value": 4250
+      },
+      {
+        "label": "2052년",
+        "value": 4236
+      }
+    ],
+    "unit": "천명",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음, 추계 기간 2026~2052). 학령인구(6~21세)의 추계. 학교 장면의 또래 규모와 학급 수에 쓴다."
+  },
+  {
+    "id": "future.young_child_share.path",
+    "values": [
+      {
+        "label": "2026년",
+        "value": 9.7
+      },
+      {
+        "label": "2027년",
+        "value": 9.2
+      },
+      {
+        "label": "2028년",
+        "value": 8.8
+      },
+      {
+        "label": "2029년",
+        "value": 8.5
+      },
+      {
+        "label": "2030년",
+        "value": 8.1
+      },
+      {
+        "label": "2031년",
+        "value": 7.8
+      },
+      {
+        "label": "2032년",
+        "value": 7.6
+      },
+      {
+        "label": "2033년",
+        "value": 7.4
+      },
+      {
+        "label": "2034년",
+        "value": 7.4
+      },
+      {
+        "label": "2035년",
+        "value": 7.4
+      },
+      {
+        "label": "2036년",
+        "value": 7.4
+      },
+      {
+        "label": "2037년",
+        "value": 7.4
+      },
+      {
+        "label": "2038년",
+        "value": 7.5
+      },
+      {
+        "label": "2039년",
+        "value": 7.6
+      },
+      {
+        "label": "2040년",
+        "value": 7.7
+      },
+      {
+        "label": "2041년",
+        "value": 7.9
+      },
+      {
+        "label": "2042년",
+        "value": 7.9
+      },
+      {
+        "label": "2043년",
+        "value": 8
+      },
+      {
+        "label": "2044년",
+        "value": 8.1
+      },
+      {
+        "label": "2045년",
+        "value": 8.1
+      },
+      {
+        "label": "2046년",
+        "value": 8.1
+      },
+      {
+        "label": "2047년",
+        "value": 8.1
+      },
+      {
+        "label": "2048년",
+        "value": 8.1
+      },
+      {
+        "label": "2049년",
+        "value": 8
+      },
+      {
+        "label": "2050년",
+        "value": 8
+      },
+      {
+        "label": "2051년",
+        "value": 7.9
+      },
+      {
+        "label": "2052년",
+        "value": 7.8
+      }
+    ],
+    "unit": "%(비중)",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음, 추계 기간 2026~2052). 0~14세 인구 비중의 추계."
+  },
+  {
+    "id": "future.age_structure.2026",
+    "values": [
+      {
+        "label": "0~14세",
+        "value": 9.7
+      },
+      {
+        "label": "15~64세",
+        "value": 68.7
+      },
+      {
+        "label": "65세 이상",
+        "value": 21.6
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음). 2026년 인구의 연령 구조 추계(중위): 15~64세는 100에서 나머지를 뺀 값."
+  },
+  {
+    "id": "future.age_structure.2030",
+    "values": [
+      {
+        "label": "0~14세",
+        "value": 8.1
+      },
+      {
+        "label": "15~64세",
+        "value": 66.6
+      },
+      {
+        "label": "65세 이상",
+        "value": 25.3
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음). 2030년 인구의 연령 구조 추계(중위): 15~64세는 100에서 나머지를 뺀 값."
+  },
+  {
+    "id": "future.age_structure.2040",
+    "values": [
+      {
+        "label": "0~14세",
+        "value": 7.7
+      },
+      {
+        "label": "15~64세",
+        "value": 58
+      },
+      {
+        "label": "65세 이상",
+        "value": 34.3
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음). 2040년 인구의 연령 구조 추계(중위): 15~64세는 100에서 나머지를 뺀 값."
+  },
+  {
+    "id": "future.age_structure.2050",
+    "values": [
+      {
+        "label": "0~14세",
+        "value": 8
+      },
+      {
+        "label": "15~64세",
+        "value": 51.9
+      },
+      {
+        "label": "65세 이상",
+        "value": 40.1
+      }
+    ],
+    "unit": "%",
+    "source": "국가데이터처 장래인구추계 · 주요 연령계층별 추계인구 (중위 추계, 전국)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB003",
+    "grade": "A",
+    "year": 2026,
+    "note": "기준 연도 불명(조회한 해 2026을 적음). 2050년 인구의 연령 구조 추계(중위): 15~64세는 100에서 나머지를 뺀 값."
+  },
+  {
+    "id": "future.tfr.path",
+    "values": [
+      {
+        "label": "2025년",
+        "value": 0.65
+      },
+      {
+        "label": "2030년",
+        "value": 0.82
+      },
+      {
+        "label": "2035년",
+        "value": 0.99
+      },
+      {
+        "label": "2040년",
+        "value": 1.05
+      },
+      {
+        "label": "2045년",
+        "value": 1.06
+      },
+      {
+        "label": "2050년",
+        "value": 1.08
+      },
+      {
+        "label": "2052년",
+        "value": 1.08
+      }
+    ],
+    "unit": "명(합계출산율)",
+    "source": "국가데이터처 장래인구추계 · 장래 연령별 출산율 (중위 추계, 전국, TFR)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1BPB101",
+    "grade": "A",
+    "note": "기준 연도 불명(조회한 해 2026을 적음). 장래인구추계가 가정한 합계출산율 경로(5년 간격). 2025년 가정값은 실제 2025년 합계출산율(0.80)보다 낮다 — 추계 작성 시점의 가정이라 실적과 다를 수 있다."
+  }
+]
