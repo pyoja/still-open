@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ENDING_STATE } from "@/lib/art/scenes";
 import { PATH_NAME, type Path } from "@/lib/engine/params";
 import { dailyPreview, dateKST } from "@/lib/game/daily";
 import { MEDALS, book, type RunRecord } from "@/lib/records/store";
@@ -15,10 +14,13 @@ const EXAMPLES: (RunRecord & { example: true })[] = [
   { example: true, id: "ex3", seed: 3, path: "online", shop: "작은 상자 상점", openedAge: 26, years: 2, closed: true, ending: "빚이 남은 셔터", netWorth: 0, endedAt: "", region: "부산", picks: {}, statIds: [] },
 ];
 
+/** 추모관 그림: 낮에 셔터가 내려온 가게. 어두운 결말 장면보다 또렷하게 보인다 */
+const CLOSED_DAY = { night: false, crowd: 0, shutter: 2, lit: false } as const;
+
 export function MemorialCard({ run, example }: { run: RunRecord; example?: boolean }) {
   return (
-    <li className={`overflow-hidden rounded-md border border-rule bg-sheet ${example ? "opacity-60" : ""}`}>
-      <PixelScene path={run.path} state={run.closed ? ENDING_STATE : { night: true, crowd: 1, shutter: 0, lit: true }} />
+    <li className="overflow-hidden rounded-md border border-rule bg-sheet">
+      <PixelScene path={run.path} state={run.closed ? CLOSED_DAY : { night: false, crowd: 1, shutter: 0, lit: true }} />
       <div className="p-3">
         <p className="flex items-center justify-between gap-2">
           <span className="font-sign text-lg leading-tight">{run.shop}</span>

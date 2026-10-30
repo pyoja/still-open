@@ -3,7 +3,7 @@ import { AlleyCanvas } from "@/components/landing/AlleyCanvas";
 import { CodexSummary, DailyCard, Memorial } from "@/components/landing/Collection";
 import { Info } from "@/components/landing/Info";
 import { LiveCounters } from "@/components/landing/LiveCounters";
-import { StartBar } from "@/components/landing/StartBar";
+import { StartCta } from "@/components/landing/StartBar";
 import { CARDS } from "@/lib/cards/cards";
 import { dist } from "@/lib/engine/data";
 import { PATHS, PATH_NAME } from "@/lib/engine/params";
@@ -16,21 +16,29 @@ const PATH_NOTE: Record<(typeof PATHS)[number], string> = {
   ai: "혼자 만들어 세상에 내놓는 일",
 };
 
+const STEPS: [string, string][] = [
+  ["뽑기", "어떤 가게를 열지, 어떤 사람인지가 통계의 비율대로 뽑혀요."],
+  ["개업", "사업자등록증에 도장을 찍고 문을 열어요."],
+  ["해마다 한 장", "그해의 사건 카드와 실제 통계를 보고 선택해요. 한 판은 약 10분."],
+  ["결말", "문을 닫거나 20년을 채워요. 결과는 추모관과 도감에 남아요."],
+];
+
 export default function Home() {
   const total = gradeCounts().total;
   return (
     <>
-      <header className="border-b border-rule">
+      <header className="sticky top-0 z-20 border-b border-rule bg-paper/95 backdrop-blur">
         <nav className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3 text-sm" aria-label="사이트 메뉴">
           <Link href="/" className="font-sign text-lg">아직 영업 중</Link>
           <span className="flex gap-5 font-bold">
             <Link href="/codex" className="hover:underline">도감·추모관</Link>
             <Link href="/sources" className="hover:underline">출처</Link>
+            <Link href="/play" className="rounded border-2 border-[#1a1f26] bg-sign px-3 py-0.5 text-[#1a1f26] shadow-[2px_2px_0_#1a1f26]">창업하기</Link>
           </span>
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-32 pt-8">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-16 pt-8">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col gap-6">
             <p className="font-mono text-xs text-ink-2">v0.1 베타 · 무료 · 통계 {total}개 · 출처 공개 · 만 15세 이상</p>
@@ -43,6 +51,18 @@ export default function Home() {
               지금 이 순간에도 가게는 1분에 한 곳꼴로 문을 열고, 또 한 곳이 문을 닫습니다. 그중 한 곳의 사장님이 되어 문을 닫거나 버티는 날까지를 10분 안에 살아 봅니다. 어떤 가게를 열게 될지, 누가 될지는 고를 수 없습니다.
             </p>
             <LiveCounters />
+            <StartCta />
+            <section aria-label="이렇게 진행돼요" className="rounded-md border border-rule bg-sheet p-4">
+              <h2 className="text-sm font-bold">이렇게 진행돼요</h2>
+              <ol className="mt-3 flex flex-col gap-3">
+                {STEPS.map(([t, d], i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-office font-mono text-sm font-bold text-white dark:text-[#0d0f13]">{i + 1}</span>
+                    <span className="text-sm"><b>{t}</b><br /><span className="text-ink-2">{d}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           </div>
 
           <div className="flex flex-col gap-5">
@@ -66,19 +86,16 @@ export default function Home() {
                 ))}
               </ul>
             </section>
+            <DailyCard />
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-12">
           <Memorial totalStats={total} />
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <CodexSummary totalStats={total} totalCards={CARDS.length} totalRegions={dist("start.region.dist").length} />
-            <DailyCard />
-          </div>
+          <CodexSummary totalStats={total} totalCards={CARDS.length} totalRegions={dist("start.region.dist").length} />
           <Info />
         </div>
       </main>
-      <StartBar />
     </>
   );
 }
