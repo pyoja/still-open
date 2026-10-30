@@ -1,65 +1,40 @@
-# CLAUDE.md
+# 아직 영업 중
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+실제 통계로 굴리는 "가게 하나의 일생" 웹 게임. 평범한 사람이 동네 가게·스마트스토어·AI 앱 중 하나로 사장님이 되어, 문을 닫거나 버티는 날까지를 10분 안에 살아 본다. 참고: 「80억분의 1」, 「랜덤입사게임」.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## 먼저 읽을 것 (순서대로)
+1. [docs/PLAN.md](docs/PLAN.md) — 단계와 끝의 기준. **지금 어느 단계인지 여기서 확인**
+2. [docs/GAME.md](docs/GAME.md) — 게임 기획 전체 (흐름, 갈림길, 사건 카드, 결말, 결과 화면, 공유, 익명 한 줄)
+3. [docs/DESIGN.md](docs/DESIGN.md) — 디자인 방향 (사업자등록증, 간판, 검은 엔딩, 색·글꼴 초안)
+4. [docs/STATS.md](docs/STATS.md) — 쓸 통계와 출처, 아직 못 찾은 것
+5. [docs/REFERENCE.md](docs/REFERENCE.md) — 참고 게임 두 개를 직접 해 본 분석
 
-## 1. Think Before Coding
+- 원본 기록은 옵시디언 vault: `C:/Users/wjdgn/Desktop/mycode/obsidian/03 Projects/아직 영업 중/`. 결정은 `아직 영업 중 결정 기록.md`, 남은 일은 `아직 영업 중 할 일.md`에도 남긴다.
+- 기획의 뿌리: vault `03 Projects/창업/아이디어/아이디어 - 통계 인생 게임.md`
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+## 꼭 지킬 것
+- **결제·광고·후원·제휴 링크를 넣지 않는다.** 실업급여 기간(2027-05-17까지)이라 수입이 생기면 안 된다. 사업자도 휴업 중.
+- **통계 숫자는 출처·기준 연도 없이 넣지 않는다.** 데이터에 `{ value, unit, source, year, url, note }`.
+- "게임이며 창업·투자 조언이 아님"을 첫 화면과 결과에 보인다.
+- 폐업·빚을 다루는 장면은 존중하는 말투. "빚·폐업 장면 줄이기" 스위치를 지킨다.
+- 회사·가게 이름과 사건은 지어낸다. 실제 브랜드를 쓰지 않는다.
+- 익명 한 줄 후기에는 이름·연락처·링크를 받지 않는다. 금칙어·신고·하루 횟수 제한.
+- 로그인은 만들지 않는다(지금은).
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+## 기술
+- Next.js + TypeScript + Tailwind + vitest. 배포 Vercel(연결은 사용자). M4부터 Supabase(익명 한 줄만).
+- 게임 로직은 `lib/engine/`의 순수 함수, 씨앗값 기반 난수 하나만. 화면과 분리해 테스트한다.
+- 스캐폴딩 주의: 이 폴더에 이미 `CLAUDE.md`·`docs/`가 있어 `create-next-app .`이 거절할 수 있다. 그러면 임시 폴더에 만든 뒤 옮긴다.
+- 유료 호출(이미지 생성 AI 등)은 쓰기 전에 사용자에게 묻는다.
 
-## 2. Simplicity First
+## 커밋·푸시 (클린카피와 같은 규칙)
+작업이 끝나고 `npm test`와 `npm run build`가 통과하면 한글 커밋 메시지로 커밋하고 `master`에 푸시한다. 강제 푸시 금지. 실패하면 커밋하지 않고 보고. `.env*`와 비밀 키는 커밋하지 않는다. 일을 시작하기 전과 커밋 직전에 `git pull --rebase origin master`. 푸시 뒤 `git log origin/master -1`로 확인하고 보고한다.
 
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+<종류>: <무엇을 했는지 한 줄>
+
+- 바뀐 것:
+- 이유:
+- 결과: <테스트·측정 숫자>
 ```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+종류: `기능` / `수정` / `데이터` / `엔진` / `테스트` / `문서` / `설정`
