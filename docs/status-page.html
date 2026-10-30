@@ -184,164 +184,90 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-v2" aria-controls="v2" class="new"><span class="emo">🎮</span><span class="lab">게임 기획</span><span class="num">01</span></button>
-    <button role="tab" id="tab-next" aria-controls="next"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">02</span></button>
+    <button role="tab" id="tab-now" aria-controls="now" class="new"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">01</span></button>
+    <button role="tab" id="tab-game" aria-controls="game"><span class="emo">🎮</span><span class="lab">게임 이렇게 해요</span><span class="num">02</span></button>
     <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
   </nav>
 
+  <section class="sheet" id="now" role="tabpanel" aria-labelledby="tab-now">
+    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">01 / 03</span></div>
+    <div class="kid"><span class="e">🎉</span><p><b>한 사람의 일생이 출생부터 추모관까지 한 판으로 돌아가요.</b> 출생 룰렛 → 출생 신고서 → 해마다 이야기와 선택 → 검은 엔딩 → 인생 결산 → 공유 카드 → 추모관·도감. 주소는 <span class="mono">/life</span>(랜딩의 "일생 시작하기"). 가게 편은 이제 이 일생 안의 <b>창업 줄기</b>로 들어와 있어요.</p></div>
 
-
-  <section class="sheet" id="v2" role="tabpanel" aria-labelledby="tab-v2">
-    <div class="sheet-head"><h2>🎮 게임 기획 v2.1 — 한국 버전 80억분의 1</h2><span class="stamp">01 / 03</span></div>
-    <div class="kid"><span class="e">🎞️</span><p><b>두 게임을 처음부터 끝까지 직접 플레이하고 왔어요.</b> 80억분의 1은 에티오피아 남자로 0~74세(간경변으로 사망, 검은 엔딩·사망 기록·공유까지), 랜덤입사게임은 대기업 건설 현장 공무로 30~73세(희망퇴직·구직·재취업·경비 일, 경력증명서·결과 화면까지) 한 평생을 끝냈어요. 그 기록(저장소 <span class="mono">docs/REFERENCE-PLAYTHROUGH.md · -B.md</span>)으로 기획을 다시 짰어요. <b>방향: 80억분의 1의 한국 버전. 창업만 목표가 아닌 평범한 한국인의 평생(직장·창업·알바·구직 모두), 0세 출생 장면은 픽셀 그림.</b> 상세: <span class="mono">docs/LIFE-PLAN.md</span></p></div>
-
-    <div class="opt pick"><span class="tag t-high">한눈에</span><h3>① 이 게임은 이렇게 바뀌어요</h3>
-      <p>2026년에 <b>한국의 어느 동네</b>에서 태어난 한 사람이 <b>죽는 날까지</b> 사는 게임이에요. 어디서 누구의 아이로 태어날지는 고를 수 없고, 직장·가게·알바·구직이 모두 인생의 한 토막이에요. 시간이 저절로 흐르고(1~16배속·자동 결정), 기록이 쌓이고, 결혼·아이·집·투자·간병 같은 결정이 계속 오고, 마지막엔 검은 엔딩과 결과 기록이 나와요. 모든 숫자에 출처·연도가 붙어요.</p></div>
-
-    <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② 앞으로 이 순서로 해요</h3>
-      <ol class="road">
-        <li class="step done"><span class="dot">0</span><div><h3>기획 확정 ✔</h3><p>제목 <b>「태어나 보니 한국」</b>(저장소 <span class="mono">born-in-korea</span>, 폴더·GitHub·Vercel 이름은 사용자가 직접), 한국만 비교, 직업 40종, 군 복무 포함, 랜덤 이름, 카카오톡은 링크 먼저.</p></div></li>
-        <li class="step done"><span class="dot">1</span><div><h3>통계 더 모으기(G1) ✔ R9~R15</h3><p>숫자 약 390개, 근거 숫자 126/126 완료. <b>R9</b> 시·군·구 252곳 인구·출생 · <b>R10</b> 생명표(성·나이별 사망확률)·사인별 사망 구성·출산 순위/어머니 나이 · <b>R11</b> 사교육·가구 소득·군 복무·학교폭력 · <b>R12</b> 첫 일자리 임금·취업 소요·퇴사 사유, 퇴직 나이·사유, 이직률, 실업률, 연령별 임금 · <b>R13</b> 초혼·재혼 나이, 혼인·이혼, 1인 가구, 육아휴직 · <b>R14</b> 연령별 집 소유율, 자가·전월세, 자산·부채, 예금 금리, 물가 · <b>R15</b> 암 유병률, 흡연·음주, 장래인구추계.</p></div></li>
-        <li class="step done"><span class="dot">2</span><div><h3>인생 엔진(G2) ✔ 자동 진행판</h3><p>출생지를 인구 비례로 뽑고(성별·형편 포함), 나이별 사망확률로 죽는 해와 사인을 정하고, 학업·군대·첫 일자리·실업·은퇴, 결혼·출산·이혼·재혼, 집 장만, 자산을 해마다 굴려요. <b>1만 번 굴려 통계와 맞는지 13가지를 시험해 모두 통과</b>(사망 나이 ±1세, 조혼인율·조이혼율·합계출산율, 출산 순위·어머니 나이, 나이대별 집 소유율·실업률·소득·자산). 선택지(결정 창)는 다음 단계에서 얹어요.</p></div></li>
-        <li class="step done"><span class="dot">3</span><div><h3>시작 연출과 게임 화면(G3) ✔ 시험판</h3><p><b>주소 <span class="mono">/life</span>에서 한 판 돌아가요</b>(랜딩의 "일생 시작하기" 버튼). 지금 태어나는 아기 상위 10곳 → 출생 룰렛(시·군·구·성별·형편) → 출생 신고서(전국 평균과 나란히, 출처 표시) → 0세 도트 집 장면(반지하·빌라·아파트·시골집 4종) → 3단 게임 화면(1~16배속, 자동 결정, 인생 기록과 자료 줄, 인생 지도, 생존 곡선, 결정 창 4종: 대학·결혼·아이·내 집) → 검은 엔딩과 사망 기록. 브라우저로 한 평생 끝까지 확인했어요.</p></div></li>
-        <li class="step now"><span class="dot">4</span><div><h3>내용 채우기(G4) <span class="here">진행 중 · 3차 완료</span></h3><p><b>1차 ✔</b> 사건 28·상태 4·첫 직장 통지서·인생 제목. <b>2차 ✔</b> 선택이 결과를 바꿈, 큰 갈림길 3개, 이어지는 이야기 3개. <b>3차 ✔</b> ① <b>가게 편이 인생 안으로 들어왔어요</b>: 창업하면 카페·치킨집·스마트스토어·AI 앱 중 하나가 열리고, 폐업 해·결말 이름·창업 비용이 가게 엔진의 결과대로 인생 기록에 남아요(살아남은 가게는 은퇴까지). 이 때문에 자영업 구간 방식이 바뀌어 통계 시험을 다시 맞췄어요(4개 업종 가게 주인 약 10%, 평생 한 번이라도 여는 사람 약 45%). ② <b>같은 날 태어난 4명</b>이 곁에서 같이 늙어 가요(학생→직장→†). ③ <b>올해의 초점</b> 칩(공부·일/건강/사람/쉼). ④ <b>희망퇴직 줄기</b>(받아들이면 2년 구직 → 작은 일자리 또는 작은 가게). <b>남은 것:</b> 줄기 더(전세 사기·청약은 통계를 못 찾아 보류), 직무, 폰 화면 점검. 그다음 결과·도감(G5).</p></div></li>
-                <li class="step"><span class="dot">5</span><div><h3>결과·추모관·도감</h3><p>인생 단위 결과, 공유 카드, 추모관·도감.</p></div></li>
-        <li class="step"><span class="dot">6~7</span><div><h3>공유·공개</h3><p>카드·카카오톡·익명 한 줄(Supabase는 사용자가 계정 생성), 다듬기, 공개.</p></div></li>
-      </ol></div>
-
-    <div class="opt pick"><span class="tag t-high">새 컨셉</span><h3>③ 무대는 한국의 시·군·구 — 많이 사는 곳에서 더 자주 태어나요</h3>
-      <p>80억분의 1이 나라를 확률대로 뽑듯(인도 17.6%…), 우리는 <b>시·군·구를 인구 비례로</b> 뽑아요. 경기 화성·서울 송파·인천 부평 같은 곳은 자주, 군 단위는 드물게 나와서 실감이 나요.</p>
+    <div class="opt pick"><span class="tag t-high">지금 들어 있는 것</span><h3>① 이번 라운드까지 만든 것</h3>
       <ul class="list">
-        <li class="item"><span class="e">🎰</span><div><h3>출생 룰렛</h3><p>"출생지를 정하는 중 — 서울 강남구 · 확률 1.0%"처럼 시·군·구 이름이 빠르게 바뀌다 멈춰요. 첫 화면에는 "지금 태어나는 아기라면" 상위 10곳 막대 + "나머지 N곳".</p></div></li>
-        <li class="item"><span class="e">⚙️</span><div><h3>뽑는 기준 2가지(80억처럼)</h3><p><b>지금 태어나는 아기</b>(시·군·구별 출생아 수, 기본) / <b>지금 사는 사람</b>(주민등록 인구). 약 250개 시·군·구.</p></div></li>
-        <li class="item"><span class="e">🏘️</span><div><h3>태어난 곳이 인생에 영향</h3><p>가정 형편(소득·집값) · 기대수명 · 학원·학군 · 일자리 구조 · 가게 상권 · "고향을 떠날까?" 이주 결정 · 지방 소멸·고령화. 지역 특성 통계가 필요한 이유예요.</p></div></li>
-        <li class="item"><span class="e">⚠️</span><div><h3>솔직한 한계</h3><p>시·군·구 단위 통계가 없는 항목(예: 기대수명)은 <b>시·도 값 + 시·군·구 특성(소득·집값)으로 보정</b>하고 화면에 밝혀요. 지역을 깎아내리는 문장은 쓰지 않아요.</p></div></li>
+        <li class="item"><span class="e">📚</span><div><h3>해마다 흐르는 이야기 814줄(변주 문장 약 2,500)</h3><p>0~5세도 해마다 2줄 이상, 한 해에 2~5줄이 흘러요. 직장 업종 16개·가게 4종·연애·결혼·육아·청소년·대학·군대·중장년·돌봄·노년·한국의 명절·의례·지역 이야기. 같은 패턴이 반복되지 않게 쿨다운·태그 규칙을 두고 자동 시험으로 지켜요.</p></div></li>
+        <li class="item"><span class="e">🔀</span><div><h3>선택 117개 + 사건 27개 + 이어지는 이야기 6개</h3><p>선택은 2~4택. <b>기본이 아닌 선택만</b> 소득·사망 위험·취업 시기를 바꿔요(선택지에 "결과"로 표시, 게임 가정). 기본으로 굴린 인생은 통계 그대로라 통계 시험 13가지가 유지돼요.</p></div></li>
+        <li class="item"><span class="e">🧳</span><div><h3>상경·귀향 갈림길과 "내 동네" 고향 카드</h3><p>19세 상경·이사, 58세 귀향·귀촌. 목적지는 시·도 순이동 통계(20대 서울 순유입 등)로 가중해요. 내 시·군·구의 인구·출산율·집값·소득을 전국 평균과 나란히 보여 줘요.</p></div></li>
+        <li class="item"><span class="e">📄</span><div><h3>출생 신고서 v2</h3><p>한국 점 지도(시·도 위치 근사), 이야기 문장, 부모 나이·부모님 일, 형제, 5세 전 사망 확률, 전국 비교표, 자라는 환경(조리원·어린이집·돌봄·맞벌이), 같은 날 태어난 4명.</p></div></li>
+        <li class="item"><span class="e">🧑</span><div><h3>나이별 도트 캐릭터와 가족·집 장면</h3><p>7단계 얼굴, 집·학교 가는 길·캠퍼스·군부대·일터·가족·노년의 집 장면. 가족 수에 따라 인물이 바뀌어요.</p></div></li>
+        <li class="item"><span class="e">🖥️</span><div><h3>화면 뼈대</h3><p>인생 진행 막대·이번 해 게이지, 올해의 초점(가운데, 자동 선택), 결정 [잠깐 내려 두기]·자동 결정·[다음 결정까지 »], 일반 사건은 하단 카드, 모바일 1열.</p></div></li>
+        <li class="item"><span class="e">📖</span><div><h3>인생 결산(결과 화면)</h3><p>검은 엔딩 4장면 → 인생 제목(16가지)·특징 칩 → 인생을 가른 일 3개 → 남은 재산 곡선 → 평생 가계부 → 같은 날 태어난 5명 순위 → 이 인생이 진 것 → 이 게임 vs 실제 통계 → 떠오른 장면 → 아직 살아 보지 않은 삶.</p></div></li>
+        <li class="item"><span class="e">📤</span><div><h3>공유 카드 5종과 공유 링크</h3><p>네 컷·같은 날 태어난 사람들·한마디·행복 그래프·인생 기록 카드를 이미지로 저장하거나 링크를 복사해요(<span class="mono">/life?seed=…</span>, 개인정보 없음). 카카오톡 버튼은 카카오 개발자 계정을 만든 뒤 추가해요.</p></div></li>
+        <li class="item"><span class="e">🕯️</span><div><h3>추모관·도감·내 기록</h3><p>끝낸 인생이 이 브라우저에 쌓여요(<span class="mono">/life/records</span>): 진열장, 훈장 38개, 인생 제목·가게 결말·이야기·통계 수집 현황.</p></div></li>
+        <li class="item"><span class="e">🔢</span><div><h3>통계 410개(A 339 · B 11 · C 54 · D 6)</h3><p>모든 숫자에 출처·연도가 붙어요. 이번에 어린 시절·돌봄·인구 이동 통계 16개를 더했어요.</p></div></li>
       </ul></div>
 
-    <div class="opt"><span class="tag t-mid">통계 기획</span><h3>④ 80억분의 1이 쓰는 통계 → 한국판에서 필요한 통계</h3>
-      <table class="cmp"><thead><tr><th>80억분의 1</th><th>한국판</th><th>쓰는 곳</th></tr></thead><tbody>
-        <tr><td>나라별 출생아 수</td><td><b>시·군·구별 출생아 수·인구</b></td><td>출생 룰렛</td></tr>
-        <tr><td>성별 기대수명·생명표</td><td><b>완전생명표</b>(성·연령 사망확률), 시·도·소득분위별 기대수명</td><td>사망 시점, 인생 지도 테두리</td></tr>
-        <tr><td>사망 원인(WHO)</td><td><b>사망원인통계</b>(연령·성별 사인)</td><td>사인, 건강 사건</td></tr>
-        <tr><td>1인당 GDP·소득 불평등</td><td>가구 소득 5분위, 연령별 순자산, 시·군·구 소득·집값</td><td>가정 형편, 순자산 위치</td></tr>
-        <tr><td>교육연수·대학 취학률</td><td>고교·대학 진학률, 사교육 참여·비용, 재수·휴학, 군 복무</td><td>진학·군대 결정</td></tr>
-        <tr><td>농업 고용</td><td>산업·직업·규모·고용형태별 일자리·임금(지역별)</td><td>첫 일자리 통지서</td></tr>
-        <tr><td>출산율·조혼율</td><td>합계출산율, 초혼 연령, 혼인·비혼·이혼율, 양육비</td><td>결혼·아이</td></tr>
-        <tr><td>모성사망·HIV·살인율·흡연율</td><td>암·치매·심뇌혈관, 자살률, 흡연·음주, 산재</td><td>건강 사건(장면 없이 도움받을 곳)</td></tr>
-        <tr><td>의료비 본인부담</td><td>본인부담 의료비, 보장률, 간병비·요양등급</td><td>병원·간병</td></tr>
-        <tr><td>삶의 만족도</td><td>연령별 삶의 만족·외로움, 여가·취미·종교</td><td>행복 곡선</td></tr>
-        <tr><td><b>한국에만 있는 것</b></td><td>전세·월세·청약·집값 지수, 희망퇴직·정년, 자영업(이미 256개), 국민연금</td><td>한국 현실 = 차별점</td></tr>
-      </tbody></table>
-      <p class="muted"><b>필요한 양:</b> 약 35묶음, 통계 값으로 약 250개 추가(총 약 500개). 이미 있는 자영업·일부 임금·퇴직 연령·요양 인정자 숫자는 그대로 써요. 미래(2030~2110)는 통계청 장래인구추계와 "가정"(D등급)으로. 표 이름·ID는 아직 검증 전이라 데이터 라운드에서 하나씩 확인해요(상세: <span class="mono">docs/LIFE-DATA-PLAN.md</span>).</p></div>
+    <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② Claude가 순서대로 할 일</h3>
+      <ol class="road">
+        <li class="step now"><span class="dot">1</span><div><h3>직접 해 보신 느낌 반영 <span class="here">다음 차례</span></h3><p>이번에 이야기가 3배로 늘고 화면이 바뀌었어요. 한 판 해 보시고 어색한 곳(이야기 균형·카드 위치·모바일)을 알려 주시면 바로 다듬어요. 에이전트로 병렬 작업이 가능해요.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>이야기·줄기 더 넓히기</h3><p>직무별 이야기, 줄기 20개(전세 사기·청약·내 집 마련 등은 통계를 먼저 찾은 뒤), 가게 업종 확장(편의점·미용·학원 등), 이사(30대) 갈림길, 직업 40종 세분화.</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>차별점 더하기</h3><p>집과 전세 줄기 → 가족 NPC와 대물림("자녀로 이어 살기") → 시대 선택("1975년생이었다면"). 계획서: <span class="mono">docs/LIFE-LOGIC-PLAN.md</span> §7.</p></div></li>
+        <li class="step"><span class="dot">4</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>코스피·금·가상자산 수익률과 아파트 장기 가격, 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨, 대학 진학률, 부모 직업·예방접종·사교육 시작 시기.</p></div></li>
+        <li class="step"><span class="dot">5</span><div><h3>M4 · 익명 한 줄 후기(Supabase) → M5 · 공개</h3><p>이름·연락처 없는 한 줄 후기, 출처 페이지와 접근성 점검, 공유 미리보기. 사용자가 "좋아" 하면 공개.</p></div></li>
+      </ol></div>
 
-    <h3>⑥ 직접 해 보고 확인한 것 → 우리는 이렇게</h3>
-    <table class="cmp"><thead><tr><th>장치</th><th>80억분의 1</th><th>랜덤입사게임</th><th>우리</th></tr></thead><tbody>
-      <tr><td>출발 연출</td><td>출생지 룰렛("확률 17.6%") → 출생 신고서 → 나라와 나란히 비교 → 같은 1초 4명</td><td>취업 갈래 6개 → 합격 통지서가 <b>한 칸씩 열림</b>, 칸마다 실제 비중 %</td><td>출생 룰렛(지역·성별·형편) → 출생 신고서(전국 평균과 나란히) → 같은 날 태어난 4명. 청년기에 진로 갈래 → 첫 일자리 통지서</td></tr>
-      <tr><td>위 바</td><td>나이 아주 크게, 인생 진행 막대, 멈춤·1~16배·다음 결정까지·자동 결정</td><td>월급·통장, 통계 N</td><td>80억식 + 월급·통장·만난 통계</td></tr>
-      <tr><td>결정</td><td>가운데 모달(<b>잠깐 내려 두기</b>·자동 결정 막대·숨기기, "다시 펼치기" 띠)</td><td>선택지에 <b>숫자 효과·확률</b>("체력 −8, 통장 +250만 원", "40% 확률")</td><td>모달 + 숫자 효과·확률</td></tr>
-      <tr><td>지속 선택</td><td>올해의 초점 칩(단계별), 돈 쓰기·투자</td><td>태도 3버튼(버틴다/이직 준비/월급루팡), 자산 배분(5년마다)</td><td>초점 + 태도 + 자산 배분(6종)</td></tr>
-      <tr><td>기록</td><td>나이별 줄 + <b>"자료" 줄</b>(통계·출처·도움받을 곳)</td><td>번호 줄 + 평가 + <b>연 결산 표</b> + 색 칩</td><td>둘 다</td></tr>
-      <tr><td>사람·가족</td><td>가족과 삶(부모·형제·배우자·자녀·손주·친구·반려동물·취미 Lv)</td><td>결혼/아이/집/돈/태도 5줄(가족은 약함)</td><td>가족과 삶 + 생활 5줄</td></tr>
-      <tr><td>비교</td><td>같은 1초 4명, 인생 지도, 생존 곡선</td><td>이 일터 통계, 입사 동기 4명, 근속 지도</td><td>같은 날 태어난 4명 + 내 자리 통계 + 인생 지도 + 생존 곡선</td></tr>
-      <tr><td>엔딩</td><td>검은 4장면(마지막 해 → 장례 → 이름·생몰 → "80억 명 가운데…")</td><td>"마지막 퇴근길에 떠오른 장면들"</td><td>검은 4장면 + 떠오른 장면들</td></tr>
-      <tr><td>결과</td><td>사망 기록·삶의 결 이름·가장 행복했던 해·남긴 말</td><td>인생 제목·<b>인생을 가른 일 3개</b>·남은 재산 곡선 vs 통계·평생 가계부·동기 순위</td><td>둘의 합</td></tr>
-      <tr><td>공유·수집</td><td>카드 5종·한 줄 소감·추모관</td><td>카카오톡 공유·같은 회사로 다시·도감</td><td>카드 + 카카오톡·링크 + "같은 날 태어난 사람으로 다시" + 추모관·도감</td></tr>
-    </tbody></table>
-    <p class="muted"><b>두 게임의 아쉬움은 고쳐요:</b> 80억분의 1은 선택의 영향이 안 보임 → 숫자 효과 칩. 랜덤입사게임은 2배속이라 느리고, 직장에만 집중되고(가족은 "혼자"), 결과를 놓치기 쉬움 → 16배속·가족과 집·결과 자동 진행 금지.</p>
-
-    <h3>⑦ 0세 — 한국에서 태어나기 (픽셀 그림)</h3>
+    <h3>사용자(당신)가 할 일 · 결정할 것</h3>
     <ul class="list">
-      <li class="item"><span class="e">🎰</span><div><h3>출생 룰렛</h3><p>"출생지를 정하는 중 — 경기 25.9%"처럼 시·도가 빠르게 바뀌다 멈추고, 성별·가정 형편이 한 칸씩 열려요.</p></div></li>
-      <li class="item"><span class="e">📄</span><div><h3>출생 신고서</h3><p>이름(가상)·지역·<b>가정 형편 5분위</b>·부모 나이와 일·부모님 집(자가/전세/월세, 반지하/아파트)·형제·종교·기대수명, 점으로 된 한국 지도, <b>"전국 평균과 나란히" 비교표</b>, 같은 날 태어난 4명.</p></div></li>
-      <li class="item"><span class="e">👶</span><div><h3>태어나는 아기 장면</h3><p>병실의 갓난아기와 부모 → 집으로. 집은 형편·지역에 따라 <b>반지하 / 빌라 / 아파트 / 시골 단독주택 / 원룸</b> 5종. 아기는 포대기 → 걷는 아이 → 학생으로 자라요.</p></div></li>
-    </ul>
-
-    <h3>⑧ 한 사람의 평생 (약 30분 · 1년 ≈ 20초, 16배속이면 1.3초)</h3>
-    <ol class="road">
-      <li class="step"><span class="dot">0~12</span><div><h3>아기·어린 시절</h3><p>어린이집·학원, 기질(2세), 좋아하는 것(7세), 반려동물 · 3분</p></div></li>
-      <li class="step"><span class="dot">13~18</span><div><h3>청소년</h3><p>고교 유형, 사교육, 학교 폭력(도움받을 곳), 수능 후 갈림길 · 3분</p></div></li>
-      <li class="step"><span class="dot">19~29</span><div><h3>청년</h3><p>대학·군대(남성)·알바, <b>진로 갈래 → 통지서</b>, 월세, 첫 월급 자산 배분, 연애 · 6분</p></div></li>
-      <li class="step"><span class="dot">30~59</span><div><h3>일과 가정</h3><p>직장·창업·알바·구직을 오가며 승진·이직·희망퇴직·폐업·재창업, 결혼·출산·양육, 내 집, 투자, 간병, 번아웃 · 12분</p></div></li>
-      <li class="step"><span class="dot">60~</span><div><h3>은퇴·노년</h3><p>정년·재취업(경비·청소), 연금, 손주, 건강 · 4분</p></div></li>
-      <li class="step"><span class="dot">끝</span><div><h3>검은 엔딩 → 결과</h3><p>"5,100만 명 가운데, 단 한 번뿐인 인생이었습니다." · 2분</p></div></li>
-    </ol>
-
-    <h3>⑨ 게임 화면</h3>
-<pre class="wire">┌ 위 바: 37세 2063년·김하늘 ▓▓▓▓▓░░(인생, 테두리=기대수명) 월급 412만·통장 3,800만 ┐
-│ [❚❚][1×][2×][4×][8×][12×][16×] [다음 결정까지»] [자동 결정] [생각 남기기] [나가기]   │
-├ 왼쪽 ──────────────┬ 가운데 ──────────────────────────┬ 오른쪽 ────────────────┤
-│ 신원 기록(주민증)   │ 도트 장면(단계별)                  │ 가족과 삶(부모·배우자·자녀…)│
-│ 상태 건강·마음·역량·│ 올해의 초점 [일][가족][건강][배움] │ 같은 날 태어난 4명         │
-│      관계           │ 인생 기록(자료 줄·연 결산·색 칩)   │ 지금 내 자리 통계          │
-│ 생활 결혼·아이·집·  │ ┌ 결정 모달(숫자 효과·확률) ┐     │ 인생 지도(1칸=1년, ♥★⌂×)   │
-│      돈·태도        │ └ [잠깐 내려 두기] ┘             │ 생존 곡선                  │
-│ 순자산·연 소득      │ 태도 [버틴다][이직 준비][월급루팡] │                            │
-└─────────────────────┴──────────────────────────────────┴────────────────────────┘</pre>
-    <p class="muted">폰: 위 바 고정, 가운데만 펼치고 왼쪽·오른쪽은 접어요. 키보드 1~4 선택·스페이스 멈춤·Enter 다음 줄.</p>
-
-    <h3>⑩ 선택은 4층 · 직업은 갈래</h3>
-    <ul class="list">
-      <li class="item"><span class="e">🎚️</span><div><h3>상시(초점·태도·자산 배분) · 작은 선택 · 중대 결정 · 줄기 20개</h3><p>줄기: 첫 가게 · 전세 사기 · 청약 · 내 집 마련 · 늦은 결혼 · 첫아이 · 사교육 · 부모님 간병 · 코인 열풍 · 퇴사와 재취업 · 평생의 라이벌 · 노후 준비…</p></div></li>
-      <li class="item"><span class="e">💼</span><div><h3>직업 상태 5가지</h3><p>직장 · 자영업 · 알바 · 구직 중 · 쉼/은퇴를 오가요. <b>창업은 인생의 한 갈래</b>예요(기존 가게 엔진·카드 43장·결말 17개를 "자영업 줄기"로 다시 써요). 직업은 첫 버전 약 40종.</p></div></li>
-      <li class="item"><span class="e">💰</span><div><h3>돈과 집</h3><p>월급·통장·순자산을 중위와 나란히, 해마다 연 결산 표. 자산 6종(예금·지수 ETF·주식·금·가상자산·집)은 실제 연도별 수익률, "100명 중 33명이 잃었습니다"부터 보여 줘요.</p></div></li>
-    </ul>
-
-    <h3>⑪ 끝과 결과</h3>
-    <p class="muted">검은 4장면 + "떠오른 장면들" → <b>사망 기록</b>(사인·"같은 해 태어난 한국인 중 N%가 더 오래 삶"·인생 제목·삶의 결) → <b>이 인생을 가른 일 3개</b> · 남은 재산 곡선 vs 나이대별 순자산 · 평생 가계부 · 같은 날 태어난 4명의 끝 · 이 게임 vs 실제 통계 · 남기는 말 → 공유(카드 5종·카카오톡·링크, "같은 날 태어난 사람으로 다시") · 추모관·도감. <b>다시 하기는 맨 아래, 결과는 자동으로 안 넘어가요.</b></p>
-
-    <h3>⑫ 만드는 순서</h3>
-    <ol class="road">
-      <li class="step done"><span class="dot">G0</span><div><h3>이 기획 확정 ✔</h3><p>결정 전부 확정</p></div></li>
-      <li class="step done"><span class="dot">G1</span><div><h3>통계 더 모으기 ✔</h3><p>약 390개(A 320 · B 11 · C 53 · D 6), 근거 숫자 126/126</p></div></li>
-      <li class="step done"><span class="dot">G2</span><div><h3>인생 엔진 ✔</h3><p>사망 나이·혼인·출산·이혼·집·실업·소득·자산이 통계와 일치</p></div></li>
-      <li class="step done"><span class="dot">G3</span><div><h3>시작 연출 + 게임 화면 ✔ 시험판</h3><p>룰렛·출생 신고서·0세 장면, 3단 화면, 배속·자동 결정·내려 두기</p></div></li>
-      <li class="step now"><span class="dot">G4</span><div><h3>내용 <span class="here">다음 차례</span></h3><p>중대 결정 ~40 · 작은 선택 ~80 · 줄기 20 · 직업 40 · 결말 ~25</p></div></li>
-      <li class="step"><span class="dot">G5</span><div><h3>엔딩·결과·추모관·도감</h3><p>인생 단위로</p></div></li>
-      <li class="step"><span class="dot">G6~7</span><div><h3>공유·익명 한 줄(Supabase) → 다듬기·공개</h3><p>가게 게임(/play)은 G3까지 그대로 둬요</p></div></li>
-    </ol>
-
-  </section>
-
-  <section class="sheet" id="next" role="tabpanel" aria-labelledby="tab-next">
-    <div class="sheet-head"><h2>🧭 앞으로 할 일</h2><span class="stamp">02 / 03</span></div>
-    <div class="kid"><span class="e">🎮</span><p><b>게임은 이제 처음부터 끝까지 한 판이 돌아가요.</b> 길 고르기 → 시작 뽑기 → 사업자등록증 → 해마다 사건 카드 → 결말 → 결과까지요. 앞으로는 <b>① 다듬기 → ② 친구에게 보내는 기능 → ③ 공개</b> 순서로 가요. 지금 <b>답해 주실 결정은 없어요.</b></p></div>
-
-    <h3>Claude가 순서대로 할 일</h3>
-    <ol class="road">
-      <li class="step now"><span class="dot">1</span><div><h3>게임 로직 재설계(G4-4~8) <span class="here">1차 완료 · 다음: 성인기 이야기 확대</span></h3><p><b>4개 작업을 에이전트로 동시에 끝냈어요</b>(<span class="mono">/life</span>에서 확인). ① <b>화면</b>: 인생 진행 막대·이번 해 게이지, 올해의 초점이 가운데로(기본 자동), 결정 [잠깐 내려 두기]·자동 결정 ON/OFF·[다음 결정까지 »]·키보드, 일반 사건은 하단 카드, 자료 줄(초록 라벨). ② <b>사건 엔진 v2</b>: 이야기 약 150줄(변주 문장 약 470), 0~5세 해마다 2줄 이상, 군 복무 해마다 평균 3줄, 선택은 2~4택, 반복 방지(쿨다운·태그)와 다양성 자동 시험(상위 3사건 7.6%·같은 사건 간격 8년). ③ <b>도트 그림</b>: 나이 7단계 캐릭터와 가족·집 장면(학교 가는 길·캠퍼스·군부대·일터·가족·노년). ④ <b>출생 신고서 v2</b>: 한국 점 지도·이야기 문장·부모 나이와 일·형제·5세 전 사망 확률·전국 비교표·자라는 환경·같은 날 태어난 4명, 통계 16개 추가(어린이집·산후조리·영유아 검진·맞벌이·인구 이동). <b>남은 것:</b> 성인기 이야기 풀이 아직 얇음(직장 업종별·자영업·신혼·육아·간병·노년), 군대 도움 전화번호 승인 대기, 차별점(지역·이동 → 집·전세 → 대물림). 계획서: <span class="mono">docs/LIFE-LOGIC-PLAN.md</span>.</p></div></li>
-      <li class="step"><span class="dot">2</span><div><h3>M4 · 친구에게 보내기</h3>
-        <p>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 <b>익명 한 줄 후기</b>(금칙어·신고·하루 횟수 제한)</p></div></li>
-      <li class="step"><span class="dot">3</span><div><h3>M5 · 마무리와 공개</h3>
-        <p>• 모든 숫자의 <b>출처 페이지</b>와 접근성 점검, 공유 미리보기 그림<br>• 사용자가 "좋아" 하면 공개 · 홍보 글 초안</p></div></li>
-    </ol>
-
-    <h3>사용자(당신)가 할 일</h3>
-    <ul class="list">
-      <li class="item"><span class="e">🎮</span><div><h3>지금 한 번 해 보기</h3><p>배포 주소에서 <b>랜딩부터 한 판 끝까지</b> 해 보시고 어색한 곳을 알려 주세요. 이번 변경이 올라가면 자동으로 반영돼요. 캡처와 함께 주시면 가장 빨라요.</p></div></li>
-      <li class="item"><span class="e">🗄️</span><div><h3>Supabase 계정 만들기 — 지금 준비해 주세요</h3><p>M4의 익명 한 줄 후기·공개 추모관을 저장할 곳이에요. 무료 요금제로 충분해요. 만드는 방법은 다음 보고에서 단계별로 알려 드릴게요(말씀해 주시면 바로요).</p></div></li>
-      <li class="item"><span class="e">🌐</span><div><h3>도메인 — 공개 직전</h3><p>미리 사실 필요는 없어요.</p></div></li>
-      <li class="item"><span class="e">🚪</span><div><h3>공개 승인 — M5</h3><p>"좋아"라고 하시면 공개해요. 광고·결제는 실업급여 기간이 끝나는 <b>2027-05-17 이후</b>에만 생각해요.</p></div></li>
+      <li class="item"><span class="e">🎮</span><div><h3>한 판 해 보고 알려 주기</h3><p>배포 주소에서 <b>일생을 끝까지</b>(결과·공유·추모관까지) 해 보시고 캡처와 함께 주시면 가장 빨라요.</p></div></li>
+      <li class="item"><span class="e">☎️</span><div><h3>도움받을 곳 전화번호 — 넣어도 될까요?</h3><p>지금은 힘든 소재 줄에 "상담 기관 이름"만 적었어요. 최신 번호(보건복지상담·청소년상담·자살예방·학교폭력 신고 등)를 제가 공식 사이트로 확인해 넣는 것에 <b>"좋아"</b>를 주세요.</p></div></li>
+      <li class="item"><span class="e">🗄️</span><div><h3>Supabase 계정 만들기</h3><p>M4의 익명 한 줄 후기를 저장할 곳이에요. 무료 요금제로 충분해요. 말씀해 주시면 단계별로 알려 드려요.</p></div></li>
+      <li class="item"><span class="e">™️</span><div><h3>상표 확인(광고 전)</h3><p>「80억분의 1」과 혼동되지 않는지 KIPRIS 조회·변리사 상담은 사용자 몫이에요(저는 변호사가 아니에요).</p></div></li>
+      <li class="item"><span class="e">🌐</span><div><h3>도메인·공개 승인</h3><p>공개 직전에 정해요. 광고·결제는 실업급여 기간이 끝나는 <b>2027-05-17 이후</b>에만 생각해요. 폴더·GitHub·Vercel 이름을 <span class="mono">born-in-korea</span>로 바꾸는 것도 사용자 몫이에요.</p></div></li>
     </ul>
 
     <h3>알려진 빈틈(숨기지 않고 적어 둬요)</h3>
     <ul class="list">
-      <li class="item"><span class="e">⚠️</span><div><p><b>못 찾은 통계:</b> 코스피·금·가상자산의 연도별 수익률과 아파트 장기 가격(통계청 표에 없어 다른 공식 출처가 필요), 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨(표는 있으나 조회가 안 돼요), 전국 대학 진학률, 시·도별 생명표. 엔진을 만들며 하나씩 다른 출처를 찾고, 끝내 못 찾으면 <b>D등급(추정)으로 이유를 적어</b> 써요.</p></div></li>
-      <li class="item"><span class="e">⚠️</span><div><p>카드의 효과 숫자(예: 월세 협의 −60만 원)는 통계가 아니라 <b>게임용 가정</b>이에요. 직접 해 보고 조정해요.</p></div></li>
-      <li class="item"><span class="e">⚠️</span><div><p>선택을 바꿔도 <b>결말까지 달라지는 판은 1~7%</b>뿐이에요(통계대로 운과 구조가 더 크기 때문). 그래서 결과 화면의 "이 선택이 없었다면"은 결말 대신 <b>마지막 통장 차이</b>로 보여 줘요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>게임 가정인 값:</b> 선택의 결과(소득 ×0.97, 사망 위험 ×1.12 등), 이동 효과의 계수, 대학 진학률 70%·군 복무 90%, 부모님 일·조부모 돌봄 여부, 가정 형편 5분위는 통계가 아니에요. 화면에 "게임 가정"이라고 적어 둬요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>대용치:</b> 출생 시 부모 직업은 못 찾아 "막내 6세 이하 맞벌이 비율"로 대신했고, 종교 통계는 2015년 기사 인용(C등급)이에요. 점 지도는 시·도 단위 근사 좌표예요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>아직 눈으로 못 본 곳:</b> 공유 카드 이미지 저장·링크 복사 버튼, 모바일 폭, 추모관 화면은 코드·시험으로만 확인했어요. 한 판 해 보시고 알려 주세요.</p></div></li>
     </ul>
   </section>
 
-  <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map">
+  <section class="sheet" id="game" role="tabpanel" aria-labelledby="tab-game" hidden>
+    <div class="sheet-head"><h2>🎮 게임은 이렇게 해요</h2><span class="stamp">02 / 03</span></div>
+    <div class="kid"><span class="e">🇰🇷</span><p><b>2026년에 한국의 어느 동네에서 태어난 한 사람이 죽는 날까지 사는 게임이에요.</b> 어디서 누구로 태어날지는 고를 수 없고(지금 태어나는 아기의 시·군·구별 비중대로 뽑혀요), 가끔 오는 갈림길에서만 고릅니다. 게임이며 창업·투자 조언이 아닙니다.</p></div>
+
+    <div class="opt"><span class="tag t-ok">조작</span><h3>화면은 이렇게 써요</h3>
+      <ul class="list">
+        <li class="item"><span class="e">⏱️</span><div><h3>시간</h3><p>저절로 흘러요. 1·2·4·8·16배속, [멈춤], [다음 결정까지 »]. 위 막대는 인생 진행, 가운데 아래 막대는 이번 해.</p></div></li>
+        <li class="item"><span class="e">🤖</span><div><h3>자동 결정(기본 켜짐)</h3><p>결정 창에 막대가 줄어들면 기본 선택으로 정해져요. 카드를 누르면 멈춰서 직접 고를 수 있고, 큰 결정은 [잠깐 내려 두기]로 접어 둘 수 있어요.</p></div></li>
+        <li class="item"><span class="e">🎯</span><div><h3>올해의 초점</h3><p>한 해 어디에 마음을 쓸지(공부·일·건강·사람·쉼). 기본은 자동이고 칩을 누르면 직접 정해요. 상태 막대(건강·마음·역량·관계)에만 영향을 줘요.</p></div></li>
+        <li class="item"><span class="e">⌨️</span><div><h3>키보드</h3><p>1~4 선택, Space 멈춤/계속, Enter 다음 줄. 툴바의 ? 버튼에도 있어요.</p></div></li>
+      </ul></div>
+
+    <div class="opt"><span class="tag t-mid">흐름</span><h3>인생의 여섯 구간</h3>
+      <ol class="road">
+        <li class="step done"><span class="dot">0~5</span><div><h3>아기·유아</h3><p>돌잔치·어린이집·조부모 돌봄·병치레, 2세에 기질 결정.</p></div></li>
+        <li class="step done"><span class="dot">6~18</span><div><h3>학교</h3><p>입학·학원·방학·사춘기·입시·수능. 학교 힘든 일은 장면 없이 자료와 도움받을 곳만.</p></div></li>
+        <li class="step done"><span class="dot">19~29</span><div><h3>청년</h3><p>대학/재수/군대/취업 준비, <b>상경 갈림길</b>, 독립(월세), 진로 갈래 → 첫 직장 합격 통지서.</p></div></li>
+        <li class="step done"><span class="dot">30~59</span><div><h3>일과 가정</h3><p>직장(업종 16개)·창업(가게 4종)·구직, 결혼·육아·집·전세·간병·희망퇴직.</p></div></li>
+        <li class="step done"><span class="dot">60~</span><div><h3>은퇴·노년</h3><p>정년·재취업, 연금, 귀향·귀촌, 손주, 건강, 요양, 마지막 해의 조용한 일상.</p></div></li>
+        <li class="step done"><span class="dot">끝</span><div><h3>검은 엔딩 → 결산</h3><p>"51,117,378명 가운데, 단 한 번뿐인 인생이었습니다." → 인생 제목·결산·공유·추모관.</p></div></li>
+      </ol></div>
+
+    <div class="opt"><span class="tag t-high">정직 규칙</span><h3>어떤 숫자를 믿어도 되나요?</h3>
+      <p><b>통계 숫자는 모두 출처·연도가 붙어요</b>(초록 "자료" 줄, 누르면 전체 출처). 반대로 <b>이야기 줄은 허구</b>이고(이름·회사·가게는 지어낸 것), 선택의 결과 숫자는 "게임 가정"이라고 표시해요. 1만 번 굴려 사망 나이·혼인·출산·이혼·집 소유율·실업률·소득·자산이 실제 통계와 맞는지 시험하지만, 한 사람의 인생은 통계와 어긋날 수 있어요.</p></div>
+  </section>
+
+  <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
     <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
-    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 약 390개 ·가게 엔진과 보정 · 도트 그림과 가게 장면 · 사건 카드 43장 · 랜딩(움직이는 골목·숫자) · 가게 게임 첫 판 · 도감·추모관·출처 페이지. 이건 새 게임 안에서 다시 써요.</p></div>
+    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 통계 410개(G1) · 인생 엔진과 통계 시험(G2) · 시작 연출과 게임 화면(G3) · 내용 채우기 이야기 814줄·선택 117개·갈림길·이동·가게 합치기(G4) · 결과 화면·공유·추모관·도감(G5). 가게 편(<span class="mono">/play</span>)도 그대로 남아 있어요.</p></div>
     <ol class="road">
-      <li class="step done"><span class="dot">G0</span><div><h3>두 게임 직접 플레이 조사 → 기획서 다시 쓰기 ✔</h3><p>"80억분의 1의 한국 버전" 기획 확정.</p></div></li>
-      <li class="step done"><span class="dot">G1</span><div><h3>숫자 더 모으기 ✔ (R9~R15)</h3><p>약 390개. 못 찾은 것은 "알려진 빈틈"에 적어 두고 G2 중에 채워요.</p></div></li>
-      <li class="step done"><span class="dot">G2</span><div><h3>인생 엔진 ✔ (자동 진행판)</h3><p>1만 번 굴려 13가지가 통계와 일치. 결정 창은 G3에서 연결</p></div></li>
-      <li class="step done"><span class="dot">G3</span><div><h3>게임 화면 ✔ 시험판</h3><p>출생 장면, 3단 넓은 화면, 결정 창(내려 두기·다시 펼치기), 배속·자동 결정, 올해의 초점, 인생 기록·지도·생존 곡선</p></div></li>
-      <li class="step"><span class="dot">G4</span><div><h3>내용</h3><p>중대 결정·작은 선택·줄기·삶 결말·잠시 멈춤</p></div></li>
-      <li class="step"><span class="dot">G5</span><div><h3>결과·추모관·도감</h3><p>인생 단위로 다시</p></div></li>
-      <li class="step"><span class="dot">G6~7</span><div><h3>공유·익명 한 줄(Supabase) → 다듬기·공개</h3><p>사용자가 "좋아" 하면 공개</p></div></li>
+      <li class="step now"><span class="dot">다듬기</span><div><h3>사용자 확인과 다듬기 <span class="here">지금 여기</span></h3><p>한 판 직접 해 보시고 이야기 균형·화면·모바일 의견 반영.</p></div></li>
+      <li class="step"><span class="dot">G6</span><div><h3>이야기 확대와 차별점</h3><p>직무·줄기 20개·가게 업종 확장 → 집과 전세 → 대물림 → 시대 선택.</p></div></li>
+      <li class="step"><span class="dot">R16</span><div><h3>못 찾은 통계 채우기</h3><p>투자 수익률·청약·연금·치매·이름·대학 진학률 등.</p></div></li>
+      <li class="step"><span class="dot">M4</span><div><h3>익명 한 줄 후기 + 카카오톡 공유</h3><p>Supabase(사용자 계정)·카카오 개발자 계정이 필요해요.</p></div></li>
+      <li class="step"><span class="dot">M5</span><div><h3>마무리와 공개</h3><p>출처 페이지·접근성·공유 미리보기 점검, 사용자가 "좋아" 하면 공개.</p></div></li>
     </ol>
   </section>
 

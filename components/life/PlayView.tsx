@@ -1,8 +1,8 @@
 "use client";
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cite, Doc, Meter, NoteLine, Panel } from "@/components/ui";
-import { dist, num } from "@/lib/engine/data";
+import { Cite, Doc, Meter, Panel } from "@/components/ui";
+import { cite, dist, num } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import type { Ctx, LifeEvent } from "@/lib/life/events";
 import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
@@ -10,14 +10,20 @@ import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrat
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { bandTable } from "@/lib/life/tables";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
+import { HometownCard } from "./HometownCard";
 import { PixelAvatar } from "./PixelAvatar";
 import { StageScene } from "./StageScene";
 import type { Basis } from "./BirthStages";
 import { FocusPanel, focusFor } from "./FocusPanel";
 import { ChoiceCard, ChoiceModal, FoldStrip, NoticeModal, fxText, outText, type ChoiceOption } from "./Modals";
+import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 
 const SPEEDS = [1, 2, 4, 8, 16];
+const TB = "min-h-11 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
+const HINT_KEY = "kr-life-auto-hint";
+const readHintFlag = () => { try { return localStorage.getItem(HINT_KEY) === null; } catch { return true; } };
+const markHintSeen = () => { try { localStorage.setItem(HINT_KEY, "1"); } catch { /* 저장 못 해도 괜찮다 */ } };
 const YEAR_MS = 20000; // 1배속에서 1년 ≈ 20초 (기대수명 83세 ≈ 28분)
 
 export const STATUS_COLOR: Record<Status, string> = {
@@ -42,9 +48,6 @@ function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionT
 /** 중앙 모달로 띄우는 큰 갈림길(사건 id). 나머지 일반 사건은 화면 아래 카드 */
 const MAJOR_EVENTS = new Set(["track", "startup", "retire"]);
 
-type UiLine = LogLine & { pick?: boolean };
-
-/** 작은 장면 자리: 작업 C의 도트 장면 컴포넌트가 나오면 이 컴포넌트 안만 바꾼다 */
 const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "military", job: "work", selfemp: "apron" };
 
 /** 가운데 장면: 나이·처지·가족에 따라 집, 학교, 캠퍼스·군부대, 일터, 가족, 노년의 집으로 바뀐다 */
@@ -117,8 +120,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [focusKey, setFocusKey] = useState<string | undefined>(undefined);
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const logRef = useRef<UiLine[]>([]);
-  const logEnd = useRef<HTMLOListElement>(null);
 
+  const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
   const advance = useCallback(
     (answer?: boolean | number) => {
@@ -130,6 +133,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       if (r.value.kind === "notice") { setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
+      setCurRegion(r.value.life.region);
       const prev = rowsRef.current[rowsRef.current.length - 1] ?? null;
       const hadJob = rowsRef.current.some((x) => x.status === "job" || x.status === "selfemp");
       rowsRef.current = [...rowsRef.current, row];
@@ -144,7 +148,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const blocked = !!(decision || pending);
   const onYear = useCallback(() => { if (!blockedRef.current) advance(); }, [advance]);
 
-  useEffect(() => { logEnd.current?.lastElementChild?.scrollIntoView({ block: "nearest" }); }, [log.length]);
+  // 처음 한 번만 보이는 "자동" 안내
+  const [hint, setHint] = useState(readHintFlag);
+  useEffect(() => { if (hint) markHintSeen(); }, [hint]);
 
   const addPick = (age: number, label: string) => {
     logRef.current = [...logRef.current, { age, text: `▸ 선택: ${label}`, tone: "plain", pick: true }];
@@ -198,26 +204,44 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-4">
-      <div className="sticky top-0 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-md border border-rule bg-paper/95 px-3 py-2 backdrop-blur" role="toolbar" aria-label="진행 조절">
-        <button type="button" className="rounded border-2 border-[#1a1f26] bg-sign px-3 py-1 text-sm font-bold text-[#1a1f26]" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>{paused ? "▶ 이어서" : "❚❚ 멈춤"}</button>
+      <div className="z-10 mb-4 flex flex-wrap items-center gap-2 rounded-md border border-rule bg-paper/95 px-3 py-2 backdrop-blur lg:sticky lg:top-0" role="toolbar" aria-label="진행 조절">
+        <button type="button" className={`${TB} border-2 border-[#1a1f26] bg-sign px-3 font-bold text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "시간 이어서 흐르기" : "시간 멈춤"}>{paused ? "▶ 이어서" : "❚❚ 멈춤"}</button>
         <div className="flex gap-1" role="group" aria-label="배속">
           {SPEEDS.map((s) => (
-            <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s} className={`rounded px-2 py-1 text-sm font-bold ${speed === s ? "bg-office text-white dark:text-[#0d0f13]" : "border border-rule"}`}>{s}×</button>
+            <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s} aria-label={`${s}배속`} className={`${TB} min-w-11 px-2 font-bold ${speed === s ? "bg-office text-white dark:text-[#0d0f13]" : "border border-rule"}`}>{s}×</button>
           ))}
         </div>
-        <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className="rounded border-2 border-[#1a1f26] bg-sheet px-3 py-1 text-sm font-bold disabled:opacity-60" title="다음 결정이나 사건이 나올 때까지 최대 속도로 흘려요">{ff ? "달리는 중…" : "다음 결정까지 »"}</button>
-        <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} title="켜 두면 결정 창이 잠시 뒤 기본 선택으로 정해져요" className={`rounded border-2 px-3 py-1 text-sm font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-sheet text-ink-2"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
-        <div className="flex min-w-[180px] basis-full items-center gap-2 sm:ml-auto sm:basis-[260px]">
+        <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} aria-label="다음 결정이나 사건이 나올 때까지 최대 속도로 흘리기" className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`} title="다음 결정이나 사건이 나올 때까지 최대 속도로 흘려요">{ff ? "달리는 중…" : "다음 결정까지 »"}</button>
+        <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} aria-label={`자동 결정 ${auto ? "켜짐" : "꺼짐"}. 켜 두면 결정 창이 잠시 뒤 기본 선택으로 정해져요`} title="켜 두면 결정 창이 잠시 뒤 기본 선택으로 정해져요" className={`${TB} border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-sheet text-ink-2"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
+        <details className="relative">
+          <summary aria-label="키보드 안내 열기" className={`${TB} grid min-w-11 cursor-pointer list-none place-items-center border border-rule font-bold text-ink-2 [&::-webkit-details-marker]:hidden`}>?</summary>
+          <div className="absolute left-0 top-full z-20 mt-1 w-56 rounded-md border-2 border-[#1a1f26] bg-sheet p-3 text-xs leading-relaxed shadow-[3px_3px_0_#1a1f26]">
+            <p className="mb-1 font-bold">키보드</p>
+            <ul className="flex flex-col gap-0.5 text-ink-2">
+              <li><kbd className="font-mono font-bold text-ink">1~4</kbd> 선택지 고르기</li>
+              <li><kbd className="font-mono font-bold text-ink">Space</kbd> 멈춤 / 이어서</li>
+              <li><kbd className="font-mono font-bold text-ink">Enter</kbd> 한 해 넘기기 · 접힌 결정 펼치기</li>
+            </ul>
+          </div>
+        </details>
+        <div className="flex min-w-[180px] basis-full items-center gap-2 lg:ml-auto lg:basis-[260px]">
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-rule" role="progressbar" aria-label="인생 진행" aria-valuemin={0} aria-valuemax={Math.round(le)} aria-valuenow={Math.min(age, Math.round(le))}>
             <div className="h-full bg-seal" style={{ width: `${Math.min(100, (age / le) * 100)}%` }} />
           </div>
           <span className="whitespace-nowrap font-mono text-xs font-bold">{age}세 <span className="font-normal text-ink-2">/ 기대 {le.toFixed(0)}세</span></span>
         </div>
+        {hint && (
+          <div className="flex basis-full items-center gap-2 rounded bg-sheet-2 px-2 py-1.5 text-xs text-ink-2" role="note">
+            <span className="min-w-0 flex-1"><b className="text-open">자동 결정이 켜져 있어요.</b> 결정 창이 뜨면 막대가 줄어들고, 0이 되면 기본 선택으로 정해져요. 카드를 누르면 멈추고 직접 고를 수 있어요.</span>
+            <button type="button" onClick={() => setHint(false)} aria-label="자동 결정 안내 닫기" className="min-h-11 shrink-0 rounded border border-rule px-3 font-bold lg:min-h-0 lg:px-2">알겠어요</button>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
-        <div className="flex flex-col gap-3 lg:order-1">
-          <Panel title={name}>
+        {/* 모바일: 열을 풀어(contents) order로 장면 → 초점 → 기록 → 상태 → 지도·곡선·같은 날 4명 → 사람 카드 */}
+        <div className="contents lg:order-1 lg:flex lg:flex-col lg:gap-3">
+          <Panel title={name} className="order-[90] lg:order-none">
             <div className="mb-2 flex items-center gap-3"><PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={72} /><p className="text-xs text-ink-2">{STATUS_NAME[cur?.status ?? "baby"]} · {age}세</p></div>
             <p className="text-sm text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -231,7 +255,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             <p className="mt-2 text-[11px] text-ink-2">소득·자산은 같은 나이 한국인의 분포에서 이 사람의 위치로 뽑은 값입니다.</p>
           </Panel>
           {cur && (
-            <Panel title="상태">
+            <Panel title="상태" className="order-[40] lg:order-none">
               <div className="grid grid-cols-2 gap-2">
                 <Meter label="건강" value={cur.state.health} />
                 <Meter label="마음" value={cur.state.mind} />
@@ -243,35 +267,23 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3 lg:order-2">
-          {/* SCENE_SLOT: 작업 C의 도트 캐릭터·가족과 집 장면을 SceneSlot 안에 끼운다 */}
-          <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
-          <FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
-          <Doc title="인생 기록">
-            <ol ref={logEnd} className="flex max-h-[420px] min-h-[160px] flex-col gap-2 overflow-y-auto pr-1" aria-live="polite">
-              {log.length === 0 && <li className="text-sm text-ink-2">아직 기록이 없습니다. 아기는 자라는 중입니다.</li>}
-              {log.map((l, i) => (
-                <li key={i} className="reveal text-sm" style={{ animationDuration: "0.25s" }}>
-                  {l.pick ? (
-                    <span className="ml-9 text-xs text-ink-2">{l.text}</span>
-                  ) : (
-                    <>
-                      <span className="mr-2 font-mono text-xs font-bold text-ink-2">{l.age}세</span>
-                      <span className={l.tone === "good" ? "text-open" : l.tone === "bad" ? "text-seal" : ""}>{l.text}</span>
-                    </>
-                  )}
-                  {l.note && <NoteLine className="ml-9 mt-0.5" text={l.note.text} id={l.note.id} />}
-                </li>
-              ))}
-            </ol>
-          </Doc>
-          <YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} />
+        <div className="contents lg:order-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
+          <div className="order-[10] lg:order-none"><SceneSlot age={age} cur={cur} facts={facts} seed={seed} /></div>
+          <div className="order-[20] lg:order-none"><FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} /></div>
+          <Doc title="인생 기록" className="order-[30] min-w-0 lg:order-none"><LifeLog log={log} /></Doc>
+          <div className="order-[11] lg:order-none"><YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} /></div>
         </div>
 
-        <div className="flex flex-col gap-3 lg:order-3">
-          <Panel title="인생 지도"><LifeMap rows={rows} expect={le} /></Panel>
-          <Panel title="생존 곡선"><SurvivalChart sex={facts.sex} age={age} /></Panel>
-          <Panel title="같은 날 태어난 4명">
+        <div className="contents lg:order-3 lg:flex lg:flex-col lg:gap-3">
+          <Panel title="내 동네" className="order-[52] lg:order-none">
+            <details>
+              <summary className="cursor-pointer text-sm font-bold">{curRegion}{curRegion !== facts.region ? ` (태어난 곳: ${facts.region})` : ""} · 고향 카드 보기</summary>
+              <div className="mt-2"><HometownCard region={curRegion} birthRegion={facts.region} /></div>
+            </details>
+          </Panel>
+          <Panel title="인생 지도" className="order-[50] lg:order-none"><LifeMap rows={rows} expect={le} /></Panel>
+          <Panel title="생존 곡선" className="order-[51] lg:order-none"><SurvivalChart sex={facts.sex} age={age} /></Panel>
+          <Panel title="같은 날 태어난 4명" className="order-[52] lg:order-none">
             <ul className="flex flex-col gap-2 text-sm">
               {peers.map((p) => {
                 const r = p.life.rows[age];
@@ -288,7 +300,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         </div>
       </div>
 
-      {((pending?.kind === "event" && !eventMajor) || (isModal && folded)) && <div className="h-44" aria-hidden="true" />}
       {isModal && folded && <FoldStrip title={modalTitle} onOpen={() => setFolded(false)} />}
       {isModal && !folded && pending?.kind === "event" && (
         <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={`${pending.age}세의 갈림길`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={auto} onPick={resume} onFold={() => setFolded(true)} />
@@ -305,7 +316,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, sub: fxText(o.fx) || undefined, out: outText(o) || undefined }));
+  return e.options.map((o) => ({ label: o.label, sub: fxText(o.fx) || undefined, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
 function Info({ k, v }: { k: string; v: string }) {

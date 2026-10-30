@@ -59,8 +59,8 @@ export function FocusPanel({ age, value, onChange }: { age: number; value: strin
       </div>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="올해의 초점 고르기">
         {chips.map((c) => (
-          <button key={c.key} type="button" aria-pressed={chosen?.key === c.key} onClick={() => onChange(chosen?.key === c.key ? undefined : c.key)} className={`rounded-full border px-3 py-1 text-xs font-bold ${chosen?.key === c.key ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule"}`}>
-            {c.label}
+          <button key={c.key} type="button" aria-pressed={chosen?.key === c.key} aria-label={`올해의 초점 ${c.label}: ${fxText(FOCUS[c.focus].fx)}`} onClick={() => onChange(chosen?.key === c.key ? undefined : c.key)} className={`min-h-11 rounded-full border px-4 py-1 text-xs font-bold lg:min-h-0 lg:px-3 ${chosen?.key === c.key ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule"}`}>
+            {chosen?.key === c.key && <span aria-hidden="true">✓ </span>}{c.label}
           </button>
         ))}
       </div>

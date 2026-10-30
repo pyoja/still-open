@@ -88,8 +88,8 @@ const fmt = (v: number, digits: number) => v.toLocaleString("ko-KR", { minimumFr
 function Row({ k, v, sub, id, delay }: { k: string; v: string; sub?: string; id?: string; delay: number }) {
   return (
     <div className="reveal py-2" style={{ animationDelay: `${delay}ms` }}>
-      <div className="flex justify-between gap-3"><dt className="shrink-0 text-ink-2">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
-      {(sub || id) && <p className="text-xs text-ink-2">{sub}{sub && id && " · "}{id && <Cite id={id} />}</p>}
+      <div className="flex flex-wrap justify-between gap-x-3"><dt className="text-ink-2">{k}</dt><dd className="min-w-0 break-words text-right font-bold">{v}</dd></div>
+      {(sub || id) && <p className="min-w-0 break-words text-xs text-ink-2">{sub}{sub && id && " · "}{id && <Cite id={id} />}</p>}
     </div>
   );
 }
@@ -143,35 +143,35 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
 
         <div className="mt-4">
           <p className="mb-1 text-sm font-bold">전국 평균과 나란히</p>
-          <table className="w-full text-sm">
-            <thead><tr className="border-b border-rule text-xs text-ink-2"><th className="py-1 text-left font-normal">항목</th><th className="text-right font-normal">{f.sido}</th><th className="text-right font-normal">전국</th></tr></thead>
+          <table className="w-full table-fixed text-sm">
+            <thead><tr className="border-b border-rule text-xs text-ink-2"><th className="w-1/2 py-1 text-left font-normal">항목</th><th className="text-right font-normal">{f.sido}</th><th className="text-right font-normal">전국</th></tr></thead>
             <tbody>
               {f.compare.map((c) => (
                 <tr key={c.k} className="border-b border-rule align-top">
-                  <td className="py-1.5">{c.k}<br /><Cite id={c.id} /></td>
-                  <td className="py-1.5 text-right font-bold">{fmt(c.mine, c.digits)}{c.unit}</td>
-                  <td className="py-1.5 text-right">{fmt(c.national, c.digits)}{c.unit}</td>
+                  <td className="break-words py-1.5 pr-2">{c.k}<br /><Cite id={c.id} /></td>
+                  <td className="break-words py-1.5 text-right font-bold">{fmt(c.mine, c.digits)}{c.unit}</td>
+                  <td className="break-words py-1.5 text-right">{fmt(c.national, c.digits)}{c.unit}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-4 rounded-md border border-rule px-3 py-2 text-sm">
-          <p className="mb-1 font-bold">이 아기가 자라는 환경(전국 통계)</p>
-          <ul className="flex flex-col gap-1 text-xs leading-relaxed text-ink-2">
+        <details className="group mt-4 rounded-md border border-rule px-3 py-2 text-sm">
+          <summary className="min-h-6 cursor-pointer font-bold">이 아기가 자라는 환경(전국 통계) <span className="text-xs font-normal text-ink-2">누르면 펼쳐져요</span></summary>
+          <ul className="mt-1 flex flex-col gap-1 text-xs leading-relaxed text-ink-2">
             <li>산후조리원 이용 {f.early.postpartumCenter.toFixed(1)}% ({f.area === "농어촌" ? "읍·면 지역" : "동 지역"}) · <Cite id={f.early.postpartumId} /></li>
             <li>만 0~2세 아이의 {f.early.daycare0to2.toFixed(1)}%가 어린이집을 다닙니다 · <Cite id="early.daycare.rate.by_group" /></li>
             <li>어린이집 밖 시간에 영유아를 주로 돌보는 사람은 {f.early.momCaregiver}%가 어머니입니다 · <Cite id="early.care.main_caregiver.dist" /></li>
             <li>막내가 6세 이하인 부부 가구의 {f.early.dualIncome}%가 맞벌이입니다 · <Cite id="early.parents.dual_income.by_youngest_age" /></li>
           </ul>
-        </div>
+        </details>
 
         <div className="mt-4">
           <p className="mb-1 text-sm font-bold">같은 날 태어난 아기들</p>
           <ul className="grid grid-cols-2 gap-2 text-xs">
             {peers.map((q) => (
-              <li key={q.name} className="rounded-md border border-rule bg-sheet-2 px-2 py-1.5">
+              <li key={q.name} className="min-w-0 break-words rounded-md border border-rule bg-sheet-2 px-2 py-1.5">
                 <span className="block text-sm font-bold">{q.name}</span>
                 {q.life.region} · {q.life.sex === "male" ? "남" : "여"}<br />
                 형편 {"●".repeat(q.life.quintile)}{"○".repeat(5 - q.life.quintile)}

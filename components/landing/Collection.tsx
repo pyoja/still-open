@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { PATH_NAME, type Path } from "@/lib/engine/params";
 import { dailyPreview, dateKST } from "@/lib/game/daily";
+import { BADGES, lifeBook } from "@/lib/life/badges";
 import { MEDALS, book, type RunRecord } from "@/lib/records/store";
 import { PixelScene } from "../PixelScene";
-import { useNow, useRuns } from "./hooks";
+import { useLifeRecords, useNow, useRuns } from "./hooks";
 
 const EXAMPLES: (RunRecord & { example: true })[] = [
   { example: true, id: "ex1", seed: 1, path: "cafe", shop: "골목 모퉁이 커피", openedAge: 27, years: 4, closed: true, ending: "조용히 내린 셔터", netWorth: 0, endedAt: "", region: "서울", picks: {}, statIds: [] },
@@ -35,6 +36,30 @@ export function MemorialCard({ run, example }: { run: RunRecord; example?: boole
   );
 }
 
+/** 일생 편 요약: 끝낸 인생 수·최근 3명·훈장 */
+export function LifeSummary() {
+  const lives = useLifeRecords();
+  const earned = useMemo(() => lifeBook(lives, 0).earned.length, [lives]);
+  return (
+    <section aria-label="일생 추모관과 도감" className="rounded-md border border-rule bg-sheet p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-sign text-2xl">일생 추모관</h2>
+        <Link href="/life/records" className="text-sm font-bold text-office underline underline-offset-4">내 기록 보기</Link>
+      </div>
+      <p className="mt-1 text-sm text-ink-2">끝낸 인생 {lives.length}번 · 훈장 {earned}/{BADGES.length}</p>
+      {lives.length > 0 ? (
+        <ul className="mt-2 flex flex-col gap-1 text-sm">
+          {lives.slice(0, 3).map((l) => (
+            <li key={l.id}><b>{l.name}</b> <span className="text-ink-2">{l.deathAge}세 · {l.title}</span></li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-ink-2">아직 끝낸 인생이 없어요. 한 사람의 일생을 끝까지 살아 보면 이곳에 기록됩니다.</p>
+      )}
+    </section>
+  );
+}
+
 /** 내 기록 한 줄 + 추모관 미리보기 */
 export function Memorial({ totalStats }: { totalStats: number }) {
   const runs = useRuns();
@@ -42,6 +67,7 @@ export function Memorial({ totalStats }: { totalStats: number }) {
   const shown = runs.slice(0, 3);
   return (
     <section aria-label="내 기록과 추모관" className="flex flex-col gap-4">
+      <LifeSummary />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rule bg-sheet-2 px-4 py-3 text-sm">
         <p>
           <b>내 기록</b> 문 닫은 가게 {runs.length}곳 · 만난 통계 {b.stats.size}/{totalStats}

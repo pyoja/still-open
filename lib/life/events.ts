@@ -18,7 +18,7 @@ export interface Ctx {
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; out?: Out[] }
+export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string } }
 export interface LifeEvent {
   id: string;
   title: string;

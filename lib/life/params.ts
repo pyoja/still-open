@@ -43,6 +43,14 @@ export const P = {
   ownMeanM: 1.4,
   ownIncomeW: 0.5,
   ownMarriedW: 0.4,
+
+  // 이동 결정(게임 가정, 기본 선택에는 쓰이지 않음)
+  youngMoveAge: 19, // 상경·이사 갈림길 나이
+  lateMoveAge: 58, // 귀향·귀촌 갈림길 나이
+  moveNetScale: 10000, // 20대 순이동 1만 명당 목적지 가중 ±1
+  moveNetMin: 0.3,
+  moveNetMax: 3,
+  aptOwnW: 0.25, // 태어난 시·도보다 아파트 ㎡당 가격이 2배인 곳으로 이사하면 집 장만 확률이 2^-0.25배
 } as const;
 
 /** 형편 5분위 → 정규 점수(1분위 −1.4 … 5분위 +1.4) */

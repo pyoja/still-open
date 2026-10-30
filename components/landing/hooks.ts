@@ -2,6 +2,7 @@
 // 브라우저에만 있는 값(시각·저장된 기록·움직임 줄이기)을 읽는 훅. 서버 렌더에서는 늘 같은 빈 값이라 화면이 어긋나지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
 import { GAME_KEY, RUNS_KEY, parseGame, parseRuns } from "@/lib/records/store";
+import { LIVES_KEY, parseLives } from "@/lib/records/life-store";
 
 const EVT = "born-in-korea:change";
 
@@ -27,6 +28,12 @@ function read(key: string, fallback: string | null): string | null {
 export function useRuns() {
   const raw = useSyncExternalStore(subscribeStorage, () => read(RUNS_KEY, "[]"), () => "[]");
   return useMemo(() => parseRuns(raw), [raw]);
+}
+
+/** 끝낸 인생 기록(일생 편). saveLife 가 저장하면 notifyChange 로 화면에 알린다 */
+export function useLifeRecords() {
+  const raw = useSyncExternalStore(subscribeStorage, () => read(LIVES_KEY, "[]"), () => "[]");
+  return useMemo(() => parseLives(raw), [raw]);
 }
 
 export function useSavedGame() {

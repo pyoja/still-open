@@ -1,0 +1,233 @@
+// 결과 화면 v2에 쓰는 계산. 화면과 분리한 순수 함수 — 통계 숫자는 data에서만 읽는다(id 와 함께 돌려줘 화면이 출처를 붙인다).
+import { dist, num } from "../engine/data";
+import { sameDay } from "./cohort";
+import { formatMan, STATUS_NAME, type LogLine } from "./narrate";
+import type { BirthOptions, Life, YearRow } from "./simulate";
+import { bandTable, LE } from "./tables";
+
+const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
+const MEDIAN_WAGE = bandTable("work.wage.median.by_age");
+const DEBT_RATE = bandTable("money.debt.holding_rate.by_age");
+const UNEMPLOY = bandTable("work.unemployment.by_age");
+
+const isWork = (r: YearRow) => r.status === "job" || r.status === "selfemp";
+const signed = (man: number) => `${man >= 0 ? "+" : "−"}${formatMan(Math.round(Math.abs(man)))}`;
+const lastRow = (l: Life) => l.rows[l.rows.length - 1];
+export const lifetimeIncome = (l: Life) => Math.round(l.rows.reduce((s, r) => s + r.income * 12, 0));
+
+// ───────── 1. 장례 한 줄 ─────────
+export function funeralLine(l: Life): string {
+  const r = lastRow(l);
+  const kids = l.births.length;
+  const tail = "마지막 길을 배웅했습니다. 3일 동안 빈소가 열렸습니다.";
+  const spouse = r?.marital === "married";
+  if (spouse && kids > 0) return `배우자와 자녀 ${kids}명이 ${tail}`;
+  if (kids > 0) return `${r?.marital === "widowed" ? "먼저 떠난 배우자를 기억하는 " : ""}자녀 ${kids}명이 ${tail}`;
+  if (spouse) return `배우자가 ${tail}`;
+  return `${l.deathAge < 20 ? "가족과 친구들" : "친구와 이웃들"}이 ${tail}`;
+}
+
+export function lastYearLine(l: Life): string {
+  const r = lastRow(l);
+  const st = r?.status;
+  const how = st === "retired" ? "일에서 물러난 채" : st === "job" ? "일터에 나가던 중에" : st === "selfemp" ? "가게를 지키던 중에" : st === "seeking" ? "일자리를 찾던 중에" : st === "school" || st === "baby" ? "어린 나이에" : "";
+  return `${l.deathAge}세. ${how ? how + " " : ""}마지막 해를 맞았습니다.`;
+}
+
+// ───────── 2. 특징 칩 3개 ─────────
+export function traitChips(l: Life): string[] {
+  const seeking = l.rows.filter((r) => r.status === "seeking").length;
+  const owned = l.rows.filter((r) => r.owner).length;
+  const shop = l.rows.filter((r) => r.status === "selfemp").length;
+  const first = l.marriages.find((m) => !m.remarriage)?.age;
+  const avgHealth = l.rows.reduce((s, r) => s + r.state.health, 0) / l.rows.length;
+  const c: string[] = [];
+  if (first !== undefined && first <= 27) c.push("일찍 결혼한 사람");
+  if (first !== undefined && first >= 35) c.push("늦게 결혼한 사람");
+  if (l.shops.some((s) => s.closed)) c.push("문을 닫은 사람");
+  if (shop >= 10) c.push("가게를 지킨 사람");
+  if (l.shops.length > 0 && !l.shops.some((s) => s.closed)) c.push("가게를 연 사람");
+  if (seeking >= 5) c.push("오래 일자리를 찾은 사람");
+  if (l.divorces.length > 0) c.push("이별을 겪은 사람");
+  if (l.births.length >= 3) c.push("아이가 많았던 사람");
+  if (l.marriages.length === 0) c.push("혼자 걸은 사람");
+  if (owned >= 30) c.push("내 집에서 오래 산 사람");
+  if (owned === 0 && l.deathAge >= 40) c.push("끝내 집이 없던 사람");
+  if (l.rows.some((r) => r.status === "college")) c.push("대학을 다닌 사람");
+  if (l.rows.some((r) => r.status === "military")) c.push("군에 다녀온 사람");
+  if (avgHealth < 45) c.push("몸이 약했던 사람");
+  if (l.deathAge >= 90) c.push("오래 산 사람");
+  if (l.deathAge < 50) c.push("일찍 떠난 사람");
+  c.push(`${l.region.split(" ").slice(1).join(" ")}에서 태어난 사람`, "평범한 하루를 쌓은 사람", `${l.deathAge}세를 산 사람`);
+  return [...new Set(c)].slice(0, 3);
+}
+
+// ───────── 3. 인생을 가른 일 3개 ─────────
+export interface Turning { age: number; text: string; chips: string[]; score: number }
+
+export function turningPoints(l: Life, n = 3): Turning[] {
+  const scored: Turning[] = [];
+  for (let i = 1; i < l.rows.length; i++) {
+    const p = l.rows[i - 1];
+    const r = l.rows[i];
+    const dAsset = p.assets > 0 ? r.assets - p.assets : 0;
+    const dMonth = r.income - p.income;
+    const statusChange = r.status !== p.status;
+    const dHealth = r.state.health - p.state.health;
+    const score =
+      Math.abs(dAsset) / Math.max(1000, MEDIAN_ASSET(r.age)) +
+      Math.abs(dMonth * 12) / Math.max(1000, MEDIAN_WAGE(r.age) * 12) +
+      (statusChange ? 0.6 : 0) +
+      Math.abs(dHealth) / 40 +
+      r.events.length * 0.15 +
+      r.story.filter((s) => s.tone !== "plain").length * 0.1;
+    if (score <= 0.15) continue;
+    const pick = r.story.find((s) => s.tone === "bad") ?? r.story.find((s) => s.tone === "good") ?? r.story[0];
+    const text = pick?.text ?? (r.events.length ? r.events.join(" · ") : statusChange ? `${STATUS_NAME[p.status]}에서 ${STATUS_NAME[r.status]}으로 넘어갔습니다.` : "큰 변화가 있었습니다.");
+    const chips: string[] = [];
+    if (Math.abs(dAsset) >= 500) chips.push(`자산 ${signed(dAsset)}`);
+    if (Math.abs(dMonth) >= 10) chips.push(`월소득 ${signed(dMonth)}`);
+    if (statusChange) chips.push(`${STATUS_NAME[p.status]} → ${STATUS_NAME[r.status]}`);
+    if (Math.abs(dHealth) >= 10) chips.push(`건강 ${dHealth > 0 ? "▲" : "▼"}${Math.round(Math.abs(dHealth))}`);
+    scored.push({ age: r.age, text, chips, score });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, n).sort((a, b) => a.age - b.age);
+}
+
+// ───────── 4. 재산 곡선 ─────────
+export interface CurvePoint { age: number; mine: number; median: number }
+
+export function assetCurve(l: Life): CurvePoint[] {
+  return l.rows.filter((r) => r.age >= 19).map((r) => ({ age: r.age, mine: r.assets, median: MEDIAN_ASSET(r.age) }));
+}
+
+// ───────── 5. 평생 가계부 ─────────
+export interface Ledger {
+  totalIncome: number;
+  workYears: number;
+  seekYears: number;
+  shopCount: number;
+  shopClosed: number;
+  homeYears: number;
+  lastAssets: number;
+  lastStatus: string;
+  avgState: { health: number; mind: number; skill: number; bond: number };
+  /** 같은 나이대 통계 문장(출처 id 와 함께) */
+  notes: { key: string; text: string; id: string }[];
+}
+
+export function ledger(l: Life): Ledger {
+  const n = Math.max(1, l.rows.length);
+  const avg = (f: (r: YearRow) => number) => Math.round(l.rows.reduce((s, r) => s + f(r), 0) / n);
+  const last = lastRow(l);
+  const workAge = l.rows.find(isWork)?.age ?? 30;
+  const shopClosed = l.shops.filter((s) => s.closed).length;
+  return {
+    totalIncome: lifetimeIncome(l),
+    workYears: l.rows.filter(isWork).length,
+    seekYears: l.rows.filter((r) => r.status === "seeking" || r.status === "prep").length,
+    shopCount: l.shops.length,
+    shopClosed,
+    homeYears: l.rows.filter((r) => r.owner).length,
+    lastAssets: last?.assets ?? 0,
+    lastStatus: last ? STATUS_NAME[last.status] : "—",
+    avgState: { health: avg((r) => r.state.health), mind: avg((r) => r.state.mind), skill: avg((r) => r.state.skill), bond: avg((r) => r.state.bond) },
+    notes: [
+      { key: "income", text: `${workAge + 10}세 무렵 임금근로자의 월 중위소득은 ${formatMan(MEDIAN_WAGE(workAge + 10))}입니다`, id: "work.wage.median.by_age" },
+      { key: "shop", text: `새로 연 사업체의 5년 뒤 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" },
+      { key: "home", text: `전국 가구의 ${dist("money.tenure.dist").find((d) => d.label === "자가")!.value}%가 자기 집에 삽니다`, id: "money.tenure.dist" },
+      { key: "asset", text: `${last?.age ?? l.deathAge}세 가구의 자산 중앙값은 ${formatMan(MEDIAN_ASSET(l.deathAge))}입니다`, id: "money.asset.median.by_age" },
+    ],
+  };
+}
+
+// ───────── 6. 같은 날 태어난 사람들과 비교 ─────────
+export interface PeerResult { name: string; title: string; deathAge: number; income: number }
+export interface PeerRank { incomeRank: number; ageRank: number; total: number }
+
+/** 번 돈·수명 등수(1등이 가장 많이·오래). 동점은 먼저 나온 쪽(나)이 앞선다 */
+export function rankAmong(l: Life, peers: { deathAge: number; income: number }[]): PeerRank {
+  const mineIncome = lifetimeIncome(l);
+  return {
+    incomeRank: 1 + peers.filter((p) => p.income > mineIncome).length,
+    ageRank: 1 + peers.filter((p) => p.deathAge > l.deathAge).length,
+    total: peers.length + 1,
+  };
+}
+
+export function peerResults(seed: number, basis: BirthOptions["basis"], titleOf: (l: Life) => string): PeerResult[] {
+  return sameDay(seed, { basis }).map((p) => ({ name: p.name, title: titleOf(p.life), deathAge: p.life.deathAge, income: lifetimeIncome(p.life) }));
+}
+
+// ───────── 7. 이 인생이 진 것 ─────────
+export interface Lost { title: string; years: number; text: string; note?: { text: string; id: string } }
+
+export function lostThings(l: Life): Lost[] {
+  const out: Lost[] = [];
+  const seek = l.rows.filter((r) => r.status === "seeking" || r.status === "prep");
+  if (seek.length > 0) {
+    const a = seek[0].age;
+    out.push({ title: "일자리를 찾던 해", years: seek.length, text: `${seek.length}년을 일자리를 찾으며 보냈습니다.`, note: { text: `${a}세 무렵 실업률은 ${UNEMPLOY(a)}%입니다`, id: "work.unemployment.by_age" } });
+  }
+  const sick = l.rows.filter((r) => r.age >= 20 && r.state.health < 40);
+  if (sick.length > 0) out.push({ title: "몸이 아팠던 해", years: sick.length, text: `건강이 많이 나빴던 해가 ${sick.length}년 있었습니다. 그만큼 일과 관계도 힘들었을 것입니다.` });
+  const broke = l.rows.filter((r) => r.age >= 30 && r.assets > 0 && r.assets < MEDIAN_ASSET(r.age) * 0.15);
+  if (broke.length > 0) {
+    const a = broke[0].age;
+    out.push({ title: "돈이 막힌 해", years: broke.length, text: `같은 나이대 중간 가구의 15%에도 못 미치는 자산으로 ${broke.length}년을 났습니다.`, note: { text: `${a}세 무렵 가구의 ${DEBT_RATE(a)}%는 빚이 있습니다`, id: "money.debt.holding_rate.by_age" } });
+  }
+  const closed = l.shops.filter((s) => s.closed);
+  if (closed.length > 0) out.push({ title: "닫은 가게", years: closed.length, text: `가게 ${closed.length}곳이 문을 닫았습니다. 애쓴 시간이 있었습니다.`, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+  if (l.divorces.length > 0) out.push({ title: "헤어진 사이", years: l.divorces.length, text: `${l.divorces.length}번의 이별을 겪었습니다.`, note: { text: `조이혼율은 인구 1천 명당 ${num("family.divorce.rate")}건입니다`, id: "family.divorce.rate" } });
+  if (l.deathAge < LE[l.sex] - 10) out.push({ title: "못 채운 시간", years: Math.round(LE[l.sex] - l.deathAge), text: `기대수명보다 ${Math.round(LE[l.sex] - l.deathAge)}년 일찍 떠났습니다.`, note: { text: `${l.sex === "male" ? "남성" : "여성"}의 기대수명은 ${LE[l.sex]}세입니다`, id: `life.expectancy.${l.sex}` } });
+  return out;
+}
+
+// ───────── 8. 이 게임 vs 실제 통계 ─────────
+export interface CompareLine { k: string; mine: string; national: string; id: string }
+
+export function compareTable(l: Life): CompareLine[] {
+  const first = l.marriages.find((m) => !m.remarriage)?.age;
+  const fm = dist("family.first_marriage_age.national");
+  const nat = (l.sex === "male" ? fm[0] : fm[1]).value;
+  const last = lastRow(l);
+  const own = dist("money.tenure.dist").find((d) => d.label === "자가")!.value;
+  return [
+    { k: "수명", mine: `${l.deathAge}세`, national: `기대수명 ${LE[l.sex]}세`, id: `life.expectancy.${l.sex}` },
+    { k: "초혼 나이", mine: first !== undefined ? `${first}세` : "결혼하지 않음", national: `평균 ${nat}세`, id: "family.first_marriage_age.national" },
+    { k: "자녀 수", mine: `${l.births.length}명`, national: `합계출산율 ${num("region.tfr.national")}명`, id: "region.tfr.national" },
+    { k: "마지막 해 집", mine: last?.owner ? "자기 집" : "자기 집 없음", national: `가구의 ${own}%가 자가`, id: "money.tenure.dist" },
+    { k: "마지막 가구 자산", mine: formatMan(last?.assets ?? 0), national: `같은 나이대 중앙값 ${formatMan(MEDIAN_ASSET(l.deathAge))}`, id: "money.asset.median.by_age" },
+  ];
+}
+
+// ───────── 9. 떠오른 장면 ─────────
+export function pickScenes(log: LogLine[], max = 10, min = 8): LogLine[] {
+  const strong = log.filter((x) => x.tone !== "plain");
+  const sample = (a: LogLine[], k: number) => (a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.floor((i * a.length) / k)]));
+  let out = sample(strong, max);
+  if (out.length < min) {
+    const rest = sample(log.filter((x) => x.tone === "plain" && x.age >= 6), min - out.length);
+    out = [...out, ...rest];
+  }
+  return out.sort((a, b) => a.age - b.age);
+}
+
+// ───────── 10. 아직 살아 보지 않은 삶 ─────────
+export function unlivedLives(l: Life, n = 3): string[] {
+  const first = l.marriages.find((m) => !m.remarriage)?.age;
+  const c: string[] = [];
+  if (l.shops.length === 0) c.push("내 가게를 열어 보는 삶 — 손님을 기다리는 하루를 살아 봅니다.");
+  if (l.sex === "male" && !l.rows.some((r) => r.status === "military")) c.push("군에 다녀오는 삶 — 입대와 전역 사이의 시간을 살아 봅니다.");
+  if (!l.rows.some((r) => r.status === "college")) c.push("대학에 가 보는 삶 — 다른 출발선에서 시작해 봅니다.");
+  if (l.marriages.length === 0) c.push("가정을 꾸려 보는 삶 — 결혼과 육아의 시간을 지나 봅니다.");
+  if (first !== undefined && first <= 30) c.push("늦게 결혼하는 삶 — 혼자 보내는 시간이 더 긴 서른을 살아 봅니다.");
+  if (first !== undefined && first > 30) c.push("일찍 결혼하는 삶 — 이른 나이에 가족을 이루는 시간을 살아 봅니다.");
+  if (l.sido !== "서울") c.push("서울에서 태어나는 삶 — 다른 동네의 출발선에 서 봅니다.");
+  if (l.sido === "서울") c.push("지방에서 태어나는 삶 — 서울 밖의 출발선에 서 봅니다.");
+  if (!l.rows.some((r) => r.owner)) c.push("내 집을 마련하는 삶 — 집이 있는 노년을 살아 봅니다.");
+  if (l.deathAge < 80) c.push("백세 가까이 사는 삶 — 아주 긴 노년을 살아 봅니다.");
+  c.push("다른 성별로 태어나는 삶 — 같은 동네, 다른 길을 걸어 봅니다.", "전혀 다른 동네에서 태어나는 삶 — 새 출발선에서 시작합니다.", "평범한 하루를 한 번 더 — 같은 씨앗, 다른 선택을 해 봅니다.");
+  const k = l.seed % c.length;
+  return [...c.slice(k), ...c.slice(0, k)].slice(0, n);
+}

@@ -32,6 +32,7 @@ export default function Home() {
           <Link href="/" className="font-sign text-lg">태어나 보니 한국</Link>
           <span className="flex gap-5 font-bold">
             <Link href="/codex" className="hover:underline">도감·추모관</Link>
+            <Link href="/life/records" className="hover:underline">내 기록</Link>
             <Link href="/sources" className="hover:underline">출처</Link>
             <Link href="/play" className="rounded border-2 border-[#1a1f26] bg-sign px-3 py-0.5 text-[#1a1f26] shadow-[2px_2px_0_#1a1f26]">창업하기</Link>
           </span>

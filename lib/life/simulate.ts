@@ -7,6 +7,7 @@ import { formatWon } from "../game/format";
 import { shopName } from "../game/play";
 import { applyFx, ARC_EVENTS, driftStates, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
+import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
@@ -67,6 +68,10 @@ export interface Life {
   finalState: States;
   /** 집안 설정(허구). 형제 순서만 출생 순위 통계를 따른다 */
   family: Family;
+  /** 이동 기록(상경·이사·귀향·귀촌). 기본 선택이면 빈 배열. region·sido는 태어난 곳 그대로다 */
+  moves: { age: number; from: string; to: string }[];
+  /** 죽을 때 사는 곳(이동이 없으면 태어난 곳과 같다) */
+  finalRegion: string;
 }
 
 // ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
@@ -80,6 +85,7 @@ const LE_SIDO: Record<Sex, Map<string, number>> = {
 };
 const INCOME_SIDO = new Map(dist("region.household_income.sido").map((d) => [d.label, d.value]));
 const INCOME_NAT = num("region.household_income.national");
+const APT_SIDO = new Map(dist("region.apt_price.sido").map((d) => [d.label, d.value]));
 
 const CAUSE_GROUPS: [string, number, number][] = [
   ["age_0", 0, 0], ["age_1_9", 1, 9], ["age_10_19", 10, 19], ["age_20_29", 20, 29], ["age_30_39", 30, 39],
@@ -202,11 +208,18 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rh = root.fork("house");
   const rs = root.fork("story"); // 이야기 줄 전용 줄기: 통계를 맞춘 줄기에 영향을 주지 않는다
 
-  const { region, sido, sex, quintile } = drawBirth(rb, opts.basis);
-  const tfr = TFR_REGION.get(region)!;
-  const mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
-  const wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
-  const area = areaOf(region);
+  const birth = drawBirth(rb, opts.basis);
+  const { sex, quintile } = birth;
+  const birthRegion = birth.region;
+  // 사는 곳: 이동 결정에서 기본이 아닌 선택을 해야만 바뀐다(아래 값들도 그때 함께 바뀐다)
+  let region = birth.region;
+  let sido = birth.sido;
+  let tfr = TFR_REGION.get(region)!;
+  let mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
+  let wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
+  let aptAdj = 1;
+  let area = areaOf(region);
+  const moves: Life["moves"] = [];
   const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
   const childName = randomName(seed, sex).slice(1);
   const ss = newStoryState();
@@ -252,6 +265,28 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const extra: StoryLine[] = [];
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
+  /** 이동 갈림길: 0번(남는다)이면 아무것도 바뀌지 않는다. 목적지는 별도 난수 줄기(fork)로 뽑는다 */
+  function* askMove(phase: "young" | "late", age: number): Generator<Step, void, Answer> {
+    const offers = moveOffers(phase, region, birthRegion, (k) => root.fork(`move.${phase}.${k}`));
+    if (offers.length === 0) return;
+    const ev = moveEvent(phase, offers, region);
+    const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+    const pick = typeof v === "number" && ev.options[v] ? v : 0;
+    if (pick === 0) return;
+    const o = offers[pick - 1];
+    const from = region;
+    region = o.region;
+    sido = region.split(" ")[0];
+    area = areaOf(region);
+    tfr = TFR_REGION.get(region)!;
+    mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
+    wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
+    aptAdj = Math.pow((APT_SIDO.get(sido) ?? 1) / (APT_SIDO.get(birth.sido) ?? 1), -P.aptOwnW);
+    st = applyFx(st, ev.options[pick].fx);
+    record(ss, ev.id, ["move"], age, [MEM[o.kind], "이동함"]);
+    moves.push({ age, from, to: region });
+    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"] });
+  }
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
@@ -271,11 +306,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     shopLeft = years;
     extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}.`, tone: "plain", note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
-  const endShop = () => {
+  const endShop = (atAge: number) => {
     if (!shop) return;
-    extra.push({ text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? " " + shop.aftermath : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    extra.push({ text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
+    // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
+    if (shop.closed) ss.mem.set("shop_closed", atAge);
     shops.push(shop);
     shop = null;
   };
@@ -300,6 +337,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       break;
     }
     const events: string[] = [];
+
+    // ── 이동 갈림길(상경·이사 / 귀향·귀촌): 기본 선택이면 아무 일도 없다 ──
+    if (interactive && age === P.youngMoveAge) yield* askMove("young", age);
+    if (interactive && age === P.lateMoveAge) yield* askMove("late", age);
 
     // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
     if (!trackAsked && age >= 19 && studyLeft === 0 && milLeft === 0 && age < retireAge) {
@@ -334,7 +375,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
     else if (leave > 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; }
-    else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(); }
+    else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
     else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) status = "seeking";
     else {
       let enter = forceShop || rw.chance(P.shopEntry);
@@ -351,7 +392,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         openShop(age);
         status = "selfemp";
         shopLeft--;
-        if (shopLeft === 0) endShop();
+        if (shopLeft === 0) endShop(age);
       } else status = "job";
     }
 
@@ -432,7 +473,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (rh.chance(out)) owner = false;
       } else {
         const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
-        const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0));
+        const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0)) * aptAdj;
         if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* ask("home", age, true))) { owner = true; events.push("집 장만"); }
       }
     }
@@ -509,5 +550,5 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region, sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region };
 }

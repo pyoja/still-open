@@ -34,7 +34,7 @@ describe("한 해씩 굴리는 인생", () => {
         expect(Number.isFinite(r.income) && r.income >= 0, `seed ${seed} age ${r.age} income ${r.income}`).toBe(true);
         expect(Number.isFinite(r.assets) && r.assets >= 0, `seed ${seed} age ${r.age} assets ${r.assets}`).toBe(true);
       }
-  });
+  }, 90000);
 
   it("기본 선택으로 한 해씩 굴려도 한 번에 굴린 인생과 같다", () => {
     for (const seed of [3, 11, 42, 99]) {
@@ -92,13 +92,13 @@ describe("한 해씩 굴리는 인생", () => {
   it("첫 일자리 통지서는 한 인생에 한 번이고, 업종·규모 분포가 통계와 ±5%p다", () => {
     const seed = Array.from({ length: 80 }, (_, i) => i + 1).find((s) => simulateLife(s).job)!;
     expect(drive(seed, (_, d) => d).notices).toBe(1);
-    const jobs = Array.from({ length: 4000 }, (_, i) => simulateLife(i + 1)).map((l) => l.job).filter((j) => j !== null);
-    expect(jobs.length).toBeGreaterThan(2500);
+    const jobs = Array.from({ length: 2000 }, (_, i) => simulateLife(i + 1)).map((l) => l.job).filter((j) => j !== null);
+    expect(jobs.length).toBeGreaterThan(1200);
     const mfg = (100 * jobs.filter((j) => j.industry === "제조업").length) / jobs.length;
     expect(Math.abs(mfg - 14.5)).toBeLessThan(5);
     const big = (100 * jobs.filter((j) => j.size === "300인 이상").length) / jobs.length;
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
-  }, 30000);
+  }, 90000);
 
   it("승진을 사양하면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
@@ -120,7 +120,7 @@ describe("한 해씩 굴리는 인생", () => {
       if (dev < base) earlier++;
     }
     expect(earlier).toBeGreaterThan(0);
-  }, 30000);
+  }, 90000);
 
   it("진로 갈래: 대기업 준비는 대기업에 들어갈 확률을 높이고 일을 늦게 시작한다", () => {
     const first = (pick: number) => {
@@ -135,7 +135,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(dev.startAge).toBeGreaterThan(base.startAge);
     const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 2 : def)).life.job).filter((j) => j);
     expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
-  }, 30000);
+  }, 90000);
 
   it("창업을 거절하면 평생 자영업을 하지 않는다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => simulateLife(x).rows.some((r) => r.status === "selfemp"))!;

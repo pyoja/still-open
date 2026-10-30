@@ -116,3 +116,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .roll, .pulse, .candle { animation: none; }
 }
+
+/* 게임 화면: 움직임 줄이기면 눌림·전환·깜빡임을 모두 끈다. 키보드 초점은 어느 바탕에서도 보이게 */
+@media (prefers-reduced-motion: reduce) {
+  .sign-btn { transition: none; }
+  * { scroll-behavior: auto !important; }
+}
+button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--office);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--paper);
+}
