@@ -16,6 +16,7 @@ export interface PathParams {
   sigmaRev: number; // 보정: 가게마다 매출이 다른 정도(로그 표준편차)
   sigmaMargin: number; // 보정: 해마다 이익률이 흔들리는 정도
   liquidity: number; // 보정: 창업 비용의 몇 배까지 적자를 버티나(빚 여력)
+  pEarly?: number; // 보정: 첫해에 추가로 접을 확률. 첫해 폐업이 통계보다 적게 나오는 길만 쓴다(없으면 0)
 }
 
 /** 통계가 없어 가정한 값. 보정 시험은 이 값들을 고정해 두고 4개 보정 값만 맞춘다. */
@@ -29,6 +30,9 @@ export const ASSUMED = {
   saveRate: 0.2, // 기다리는 해마다 20대 월급 중 저축하는 비율(통계 없음)
   sideJobRevFactor: 0.5, // 회사 다니며 부업할 때 매출이 줄어드는 정도(통계 없음)
   sideJobStaminaLoss: 25, // 부업 한 해마다 깎이는 체력(100에서 시작)
+  staminaRecovery: 4, // 카드를 켠 판에서 해마다 저절로 돌아오는 체력(통계 없음)
+  lowStaminaLine: 50, // 체력이 이 밑이면 건강 때문에 접을 위험이 커진다(통계 없음). 0이면 위험이 3배
+  saleRecovery: 1.0, // 가게·스토어·앱을 넘길 때 창업 비용 중 돌려받는 비율(권리금·양도가·인수가, 통계 없음)
 } as const;
 
 /**
@@ -63,14 +67,14 @@ export const TARGET_3Y: Record<Path, { value: number; id: string }> = {
 
 // 보정으로 정한 값 (docs/M2-CALIBRATION.md)
 // 탐색: `TUNE=1 GR=0.9 GQ=0.4 npx vitest run lib/engine/tune.test.ts --silent=false` (씨앗값 1~3000, 무작위 400회). 시험은 다른 씨앗값 10만~으로 한다.
-const TUNED: Record<Path, Pick<PathParams, "drag" | "sigmaRev" | "sigmaMargin" | "liquidity">> = {
+const TUNED: Record<Path, Pick<PathParams, "drag" | "sigmaRev" | "sigmaMargin" | "liquidity" | "pEarly">> = {
   cafe: { drag: 0.0481, sigmaRev: 0.4626, sigmaMargin: 0.0387, liquidity: 0.9308 },
   chicken: { drag: 0.0527, sigmaRev: 0.9079, sigmaMargin: 0.0769, liquidity: 1.2437 },
-  online: { drag: 0.0204, sigmaRev: 0.8006, sigmaMargin: 0.0463, liquidity: 1.024 },
+  online: { drag: 0.0079, sigmaRev: 0.4144, sigmaMargin: 0.036, liquidity: 1.1921, pEarly: 0.3244 },
   ai: { drag: 0.0391, sigmaRev: 0.6675, sigmaMargin: 0.0313, liquidity: 0.2547 },
 };
 
-const fromData: Record<Path, Omit<PathParams, "drag" | "sigmaRev" | "sigmaMargin" | "liquidity">> = {
+const fromData: Record<Path, Omit<PathParams, "drag" | "sigmaRev" | "sigmaMargin" | "liquidity" | "pEarly">> = {
   cafe: {
     rev0: num("store.cafe.monthly_revenue"),
     margin: num("store.cafe.operating_profit_rate") / 100,

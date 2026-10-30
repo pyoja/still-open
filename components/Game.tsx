@@ -72,7 +72,7 @@ export function Game({ mode }: { mode: GameMode }) {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col gap-4 px-4 py-6">
+    <main className={`mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-6 ${screen === "play" ? "max-w-[460px] lg:max-w-[1100px]" : "max-w-[460px]"}`}>
       {screen === "draw" && <Draw life={life} path={path} waitYears={waitYears} setWaitYears={setWaitYears} sideJob={sideJob} setSideJob={setSideJob} onNext={() => setScreen("license")} daily={daily} />}
       {screen === "license" && (
         <License

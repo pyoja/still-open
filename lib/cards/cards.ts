@@ -10,6 +10,7 @@ export interface CardEffect {
   cash?: number;
   stamina?: number;
   close?: boolean;
+  sell?: boolean; // 가게를 넘기고 떠난다(폐업이 아니라 양도)
 }
 
 export interface CardChoice {
@@ -26,6 +27,7 @@ export interface Card {
   ids: string[];
   situation: string;
   note?: string; // 기사 인용·2차 자료 같은 단서
+  minYear?: number; // 이 해 이후에만 나온다(넘기자는 제안은 자리 잡은 뒤에)
   choices: CardChoice[];
 }
 
@@ -572,6 +574,52 @@ export const CARDS: Card[] = [
       { label: "틈새 분야에 더 깊게 들어간다", chips: ["이용자 ▼", "단골 ▲"], effect: { rev: -0.04, stamina: -6 } },
       { label: "새 모델을 붙여 내 서비스를 업그레이드한다", chips: ["비용 ▲", "경쟁력 ▲"], effect: { rev: 0.03, cash: -120 * 만 } },
       { label: "시간을 두고 지켜본다", chips: ["변화 없음"], effect: { rev: -0.06 } },
+    ],
+  },
+
+  // ───── 가게를 넘기자는 제안 (3) ─────
+  {
+    id: "shop-offer",
+    paths: SHOP,
+    minYear: 4,
+    title: "가게를 넘기자는 제안이 들어왔습니다",
+    stat: "폐업한 소상공인의 평균 영업 기간은 6.5년입니다",
+    ids: ["survival.closure.avg_years"],
+    situation: "새로 시작하려는 분이 권리금을 줄 테니 이 가게를 넘겨 달라고 합니다. 힘들었던 해들이 스치고, 아직 하고 싶은 일도 남아 있습니다.",
+    note: "(기사 인용) 평균 영업 기간은 폐업한 가게 기준이라, 문을 닫지 않은 가게는 포함되지 않아요.",
+    choices: [
+      { label: "넘기고 다른 일을 찾는다", chips: ["빚 정리", "가게와 이별"], effect: { sell: true } },
+      { label: "더 높은 값을 요구하며 버틴다", chips: ["통장 ▲(불확실)", "수고 ▲"], effect: { cash: 30 * 만, stamina: -4 } },
+      { label: "거절하고 계속한다", chips: ["변화 없음"], effect: {} },
+    ],
+  },
+  {
+    id: "store-offer",
+    paths: ["online"],
+    minYear: 3,
+    title: "스토어를 사겠다는 사람이 나타났습니다",
+    stat: "온라인 판매업의 평균 생존 기간은 31개월입니다",
+    ids: ["survival.online_seller.lifespan"],
+    situation: "쌓아 둔 후기와 판매 기록을 보고 계정째 인수하고 싶다는 연락이 왔습니다. 값은 나쁘지 않습니다.",
+    note: "(기사 인용) 생존 기간은 통계청 기업생멸행정통계 기준의 정리 기사 수치예요.",
+    choices: [
+      { label: "넘기고 정리한다", chips: ["빚 정리", "스토어와 이별"], effect: { sell: true } },
+      { label: "더 올려 달라고 협상한다", chips: ["통장 ▲(불확실)", "수고 ▲"], effect: { cash: 30 * 만, stamina: -4 } },
+      { label: "거절하고 계속한다", chips: ["변화 없음"], effect: {} },
+    ],
+  },
+  {
+    id: "app-offer",
+    paths: ["ai"],
+    minYear: 3,
+    title: "앱을 인수하고 싶다는 연락이 왔습니다",
+    stat: "AI 앱을 만드는 사업체는 약 8만 3천 곳입니다",
+    ids: ["ai.app.firms.count"],
+    situation: "사용자는 많지 않지만 쓰는 사람은 꾸준히 쓰는 앱입니다. 한 회사가 코드와 사용자를 함께 사겠다고 합니다.",
+    choices: [
+      { label: "팔고 새 일을 시작한다", chips: ["빚 정리", "앱과 이별"], effect: { sell: true } },
+      { label: "조건을 더 요구한다", chips: ["통장 ▲(불확실)", "수고 ▲"], effect: { cash: 30 * 만, stamina: -4 } },
+      { label: "거절하고 계속 만든다", chips: ["변화 없음"], effect: {} },
     ],
   },
 ];

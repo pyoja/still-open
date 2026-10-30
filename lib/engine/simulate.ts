@@ -28,7 +28,7 @@ export interface YearLog {
   card?: { id: string; choice: number }; // 이 해에 나온 카드와 고른 선택지(카드를 켠 판만)
 }
 
-export type Cause = "financial" | "personal" | "horizon";
+export type Cause = "financial" | "personal" | "sold" | "horizon";
 
 export interface LifeResult {
   seed: number;
@@ -101,8 +101,10 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
     if (sideNow) rev *= ASSUMED.sideJobRevFactor;
     let cardLog: YearLog["card"];
     let cardClose = false;
+    let cardSell = false;
     if (opts.choose) {
-      const card = drawCard(cardRng.fork(`y${y}`), path, usedCards);
+      if (y > 1 && !sideNow) stamina = Math.min(100, stamina + ASSUMED.staminaRecovery); // 쉬어 가며 조금씩 돌아온다
+      const card = drawCard(cardRng.fork(`y${y}`), path, usedCards, y);
       if (card) {
         usedCards.add(card.id);
         const choice = Math.min(Math.max(opts.choose(card, y), 0), card.choices.length - 1);
@@ -114,6 +116,7 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
         cash += e.cash ?? 0;
         stamina = Math.min(100, stamina + (e.stamina ?? 0));
         cardClose = !!e.close;
+        cardSell = !!e.sell;
         cardLog = { id: card.id, choice };
       }
     }
@@ -123,33 +126,63 @@ export function simulateLife(seed: number, path: Path, opts: Options = {}): Life
     if (sideNow) stamina -= ASSUMED.sideJobStaminaLoss;
     if (sideNow && stamina <= 0) events.push("quit_side_job");
 
-    const personal = sim.chance(COMMON.pPersonalClosure);
+    // 체력이 바닥나 가면 건강 때문에 접을 위험이 커진다(카드를 켠 판만, 난수는 한 번 그대로 쓴다)
+    const tired = opts.choose && stamina < ASSUMED.lowStaminaLine ? 1 + (ASSUMED.lowStaminaLine - Math.max(stamina, 0)) / (ASSUMED.lowStaminaLine / 2) : 1;
+    const personal = sim.chance(COMMON.pPersonalClosure * tired);
     const quit = profit < 0 && sim.chance(g.pQuit); // 영업 적자인 해에 자금이 바닥나기 전에 스스로 접음
-    const broke = cash < -p.liquidity * cost || quit || cardClose;
+    const early = y === 1 && !!p.pEarly && sim.chance(p.pEarly); // 첫해에 많이 접는 길의 모양을 맞춘다(난수는 이 길에서만 더 쓴다)
+    const broke = cash < -p.liquidity * cost || quit || early || cardClose || cardSell;
     if (personal) events.push("health");
     years.push({ year: y, age: start.age + y, revenue: rev, profit, cash, debt, stamina: Math.max(stamina, 0), events, ...(cardLog ? { card: cardLog } : {}) });
     if (personal || broke) {
       closedYear = y;
-      cause = personal ? "personal" : "financial";
+      cause = cardSell ? "sold" : personal ? "personal" : "financial"; // 사장님이 직접 넘긴 선택이 우연한 사건보다 먼저
       break;
     }
   }
 
-  const netWorthAtEnd = cash - debt + (closedYear === null ? 0 : g.recovery * cost);
+  const netWorthAtEnd = cash - debt + (closedYear === null ? 0 : (cause === "sold" ? ASSUMED.saleRecovery : g.recovery) * cost);
   const aft = dist("survival.closure.aftermath");
   const aftermath = closedYear === null ? null : sim.fork("aftermath").pickWeighted(aft.map((v) => v.label), aft.map((v) => v.value));
-  return { seed, path, start, openedAge: start.age, startupCost: cost, years, closedYear, cause, netWorthAtEnd, ending: endingName(closedYear, cause, netWorthAtEnd), aftermath };
+  return { seed, path, start, openedAge: start.age, startupCost: cost, years, closedYear, cause, netWorthAtEnd, ending: endingName(closedYear, cause, netWorthAtEnd, path), aftermath };
 }
 
 /** 지금 나올 수 있는 결말 전부(도감용). endingName의 반환값과 같아야 한다 */
-export const ENDING_NAMES = ["20년을 채운 가게", "10년 넘게 버틴 가게", "건강 때문에 멈춘 가게", "조용히 내린 셔터", "빚이 남은 셔터"] as const;
+export const ENDING_NAMES = [
+  "첫해를 못 넘긴 가게",
+  "3년 고비에 꺾인 가게",
+  "3년 안에 정리한 가게",
+  "조용히 내린 셔터",
+  "빚이 남은 셔터",
+  "오래 버티다 정리한 가게",
+  "오래 버텼지만 빚이 남은 가게",
+  "넉넉히 마무리한 가게",
+  "10년 넘게 버틴 가게",
+  "10년 넘게 버텼지만 빚이 남은 가게",
+  "건강 때문에 멈춘 가게",
+  "권리금을 받고 넘긴 가게",
+  "계정째 넘긴 스토어",
+  "앱을 팔고 떠난 사람",
+  "자리 잡은 가게",
+  "20년을 채운 가게",
+  "빚을 안고 20년을 채운 가게",
+] as const;
 
-/** 첫 버전에서 가능한 결말(나머지 — 2호점·권리금 매각·월천·앱 매각 — 은 M3 선택지와 함께). */
-export function endingName(closedYear: number | null, cause: Cause, netWorth: number): string {
-  if (closedYear === null) return "20년을 채운 가게";
-  if (closedYear >= 10) return "10년 넘게 버틴 가게";
+const RICH_CLOSE = 150_000_000; // 닫을 때 손에 남은 돈이 이 이상이면 "넉넉히"
+const RICH_HORIZON = 300_000_000; // 20년 뒤 이 이상이면 "자리 잡은"
+const SOLD_NAME: Record<Path, string> = { cafe: "권리금을 받고 넘긴 가게", chicken: "권리금을 받고 넘긴 가게", online: "계정째 넘긴 스토어", ai: "앱을 팔고 떠난 사람" };
+
+/** 결말 이름: 얼마나 버텼나 × 어떻게 끝났나 × 돈이 남았나 */
+export function endingName(closedYear: number | null, cause: Cause, netWorth: number, path: Path): string {
+  if (cause === "sold") return SOLD_NAME[path];
+  if (closedYear === null) return netWorth >= RICH_HORIZON ? "자리 잡은 가게" : netWorth >= 0 ? "20년을 채운 가게" : "빚을 안고 20년을 채운 가게";
   if (cause === "personal") return "건강 때문에 멈춘 가게";
-  return netWorth >= 0 ? "조용히 내린 셔터" : "빚이 남은 셔터";
+  const clean = netWorth >= 0;
+  if (closedYear <= 1) return "첫해를 못 넘긴 가게";
+  if (closedYear <= 3) return clean ? "3년 안에 정리한 가게" : "3년 고비에 꺾인 가게";
+  if (closedYear <= 6) return clean ? "조용히 내린 셔터" : "빚이 남은 셔터";
+  if (closedYear <= 9) return clean ? "오래 버티다 정리한 가게" : "오래 버텼지만 빚이 남은 가게";
+  return netWorth >= RICH_CLOSE ? "넉넉히 마무리한 가게" : clean ? "10년 넘게 버틴 가게" : "10년 넘게 버텼지만 빚이 남은 가게";
 }
 
 export interface Cohort {

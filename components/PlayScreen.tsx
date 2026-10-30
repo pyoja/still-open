@@ -99,9 +99,10 @@ export function Play(p: {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // 폰은 한 줄, 넓은 화면은 3단: 왼쪽(상태) · 가운데(그림과 카드) · 오른쪽(영업 지도와 같은 날 4명)
   return (
-    <div className="flex flex-col gap-3">
-      <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between border-b border-rule bg-paper/95 px-4 py-2 backdrop-blur">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[260px_minmax(0,1fr)_260px] lg:items-start lg:gap-x-6">
+      <header className="sticky top-0 z-10 -mx-4 flex lg:col-span-3 items-center justify-between border-b border-rule bg-paper/95 px-4 py-2 backdrop-blur">
         <div>
           <p className="font-sign text-lg leading-none">{shopName(p.seed, path)}</p>
           <p className="text-[11px] text-ink-2">{PATH_NAME[path]} · {log.age}세</p>
@@ -109,11 +110,13 @@ export function Play(p: {
         <p className="rounded-full bg-open/15 px-3 py-1 text-sm font-bold text-open">영업 {year}년차</p>
       </header>
 
-      <PixelScene path={path} state={phase === "result" ? scene : { ...scene, shutter: 0 }} className="rounded-md border border-rule" />
+      <PixelScene path={path} state={phase === "result" ? scene : { ...scene, shutter: 0 }} className="rounded-md border border-rule lg:col-start-2 lg:row-start-2" />
 
-      <StatGrid life={life} year={year} phase={phase} />
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        <StatGrid life={life} year={year} phase={phase} />
+      </div>
 
-      <div aria-live="polite" className="flex flex-col gap-3">
+      <div aria-live="polite" className="flex flex-col gap-3 lg:col-start-2 lg:row-start-3">
         {phase === "card" && card && (
           <section className="overflow-hidden rounded-md border border-rule bg-sheet shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             <div className="bg-sheet-2 px-4 py-2.5 text-sm leading-snug">
@@ -165,12 +168,12 @@ export function Play(p: {
         )}
       </div>
 
-      <Panel title="영업 지도">
+      <Panel title="영업 지도" className="lg:col-start-3 lg:row-start-2">
         <YearMap life={life} path={path} upTo={phase === "result" ? year : year - 1} />
         <p className="mt-2 text-[11px] text-ink-2">한 칸이 한 해 · 초록이 진할수록 매출이 컸던 해</p>
       </Panel>
 
-      <details className="rounded-md border border-rule bg-sheet px-4 py-3" open>
+      <details className="rounded-md border border-rule bg-sheet px-4 py-3 lg:col-start-3 lg:row-start-3" open>
         <summary className="cursor-pointer text-sm font-bold">같은 날 창업한 4명</summary>
         <div className="mt-2">
           <Peers seed={p.seed} path={path} opts={p.opts} year={year} />

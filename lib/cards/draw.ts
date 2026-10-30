@@ -4,11 +4,11 @@ import type { Rng } from "../engine/rng";
 import type { Path } from "../engine/params";
 import { CARDS, type Card } from "./cards";
 
-export const P_CARD = 0.7; // 한 해에 카드가 나올 확률
+export const P_CARD = 1; // 해마다 한 장(한 판이 너무 짧지 않게: 70%일 때 중앙값 약 3분, 1.0이면 약 4분)
 
-export function drawCard(rng: Rng, path: Path, used: ReadonlySet<string>): Card | null {
+export function drawCard(rng: Rng, path: Path, used: ReadonlySet<string>, year = 1): Card | null {
   if (!rng.chance(P_CARD)) return null;
-  const pool = CARDS.filter((c) => c.paths.includes(path) && !used.has(c.id));
+  const pool = CARDS.filter((c) => c.paths.includes(path) && !used.has(c.id) && (c.minYear ?? 1) <= year);
   if (pool.length === 0) return null;
   return pool[rng.int(0, pool.length - 1)];
 }

@@ -51,14 +51,14 @@ describe("폐업 뒤 모양 확인", () => {
     console.log(`빚이 남은 폐업 ${share.toFixed(1)}% (통계 ${num("survival.closure.had_debt_share")}%, 희망리턴패키지 참여자 대상이라 치우쳤을 수 있음)`);
     expect(Math.abs(share - num("survival.closure.had_debt_share"))).toBeLessThanOrEqual(15);
   });
-  it("결말이 한쪽으로만 쏠리지 않는다: '조용히 내린 셔터'(빚 없이 폐업)가 폐업의 5% 이상", () => {
+  it("결말이 한쪽으로만 쏠리지 않는다: 빚 없이 정리한 폐업이 폐업의 5% 이상", () => {
     let closed = 0, quiet = 0;
     for (const path of PATHS) {
       for (let i = 0; i < 3000; i++) {
         const r = simulateLife(FIRST_SEED + i, path);
         if (r.closedYear === null) continue;
         closed++;
-        if (r.ending === "조용히 내린 셔터") quiet++;
+        if (r.netWorthAtEnd >= 0) quiet++; // 결말 이름은 햇수로 나뉘므로 돈이 남았는지로 센다
       }
     }
     expect(quiet / closed).toBeGreaterThanOrEqual(0.05);

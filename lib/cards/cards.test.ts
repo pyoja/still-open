@@ -9,14 +9,14 @@ const text = (c: (typeof CARDS)[number]) =>
   [c.title, c.stat, c.situation, c.note ?? "", ...c.choices.flatMap((x) => [x.label, ...x.chips])].join(" ");
 
 describe("사건 카드", () => {
-  it("40장이고 id가 겹치지 않는다", () => {
-    expect(CARDS).toHaveLength(40);
-    expect(new Set(CARDS.map((c) => c.id)).size).toBe(40);
+  it("43장이고 id가 겹치지 않는다", () => {
+    expect(CARDS).toHaveLength(43);
+    expect(new Set(CARDS.map((c) => c.id)).size).toBe(43);
   });
 
   it("길마다 전용 카드 7장, 만날 수 있는 카드는 16장 이상이다", () => {
     for (const p of PATHS) {
-      expect(CARDS.filter((c) => c.paths.length === 1 && c.paths[0] === p)).toHaveLength(7);
+      expect(CARDS.filter((c) => c.paths.length === 1 && c.paths[0] === p).length).toBeGreaterThanOrEqual(7);
       expect(CARDS.filter((c) => c.paths.includes(p)).length).toBeGreaterThanOrEqual(16);
     }
   });
@@ -51,6 +51,13 @@ describe("사건 카드", () => {
       const grades = c.ids.map((id) => allData.find((e) => e.id === id)!);
       if (grades.some((g) => g.grade === "C" || g.grade === "D")) expect(c.note, c.id).toBeTruthy();
     }
+  });
+
+  it("넘기자는 제안은 길마다 하나씩 있고 자리 잡은 뒤에만 나온다", () => {
+    const sells = CARDS.filter((c) => c.choices.some((x) => x.effect.sell));
+    expect(sells).toHaveLength(3);
+    for (const c of sells) expect(c.minYear ?? 1).toBeGreaterThanOrEqual(3);
+    for (const p of PATHS) expect(sells.filter((c) => c.paths.includes(p))).toHaveLength(1);
   });
 
   it("효과 숫자가 터무니없지 않다", () => {
