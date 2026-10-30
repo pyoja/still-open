@@ -5,7 +5,6 @@ import { fetchRows, num, kosisUrl, round } from "./lib.mjs";
 const file = process.argv[2];
 const out = [];
 const t = (s) => String(s).replace(/\s+/g, " ").trim();
-const clean = (s) => t(s).replace(/^[-·\s]+/, "").replace(/\s*~\s*/g, "~").replace(/\s+/g, "").replace("미만", " 미만").replace("이상", " 이상");
 const SCH = ["초등학교", "중학교", "고등학교"];
 
 async function load(tbl, n = 1) {
