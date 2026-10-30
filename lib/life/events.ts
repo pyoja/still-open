@@ -16,7 +16,9 @@ export interface Ctx {
   owner: boolean;
   sido: string;
 }
-export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States> }
+/** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
+export interface Out { kind: "income" | "mort" | "wait"; mult?: number; years: number }
+export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; out?: Out[] }
 export interface LifeEvent {
   id: string;
   title: string;
@@ -28,6 +30,8 @@ export interface LifeEvent {
   /** 자동 결정이 고르는 선택 */
   def: number;
   note?: (c: Ctx) => { text: string; id: string };
+  /** 이 선택 뒤에 이어지는 이야기: 몇 해 뒤에 어떤 사건이 오는지 */
+  followUp?: (pick: number) => { id: string; after: number } | null;
 }
 
 const working = (c: Ctx) => c.status === "job" || c.status === "selfemp";
@@ -281,3 +285,99 @@ export function driftStates(s: States, c: Ctx): States {
 export function applyFx(s: States, fx: Partial<States>): States {
   return { health: clamp(s.health + (fx.health ?? 0)), mind: clamp(s.mind + (fx.mind ?? 0)), skill: clamp(s.skill + (fx.skill ?? 0)), bond: clamp(s.bond + (fx.bond ?? 0)) };
 }
+
+// ───────── 선택이 결과에 미치는 영향(게임 가정) ─────────
+const OUT: Record<string, Out[][]> = {
+  overtime: [[{ kind: "income", mult: 1.04, years: 5 }, { kind: "mort", mult: 1.03, years: 5 }], []],
+  job_offer: [[{ kind: "income", mult: 1.05, years: 8 }], []],
+  promotion: [[], [{ kind: "income", mult: 0.97, years: 10 }]],
+  checkup: [[], [{ kind: "mort", mult: 1.12, years: 8 }]],
+  burnout: [[], [{ kind: "mort", mult: 1.05, years: 3 }]],
+  exercise: [[], [{ kind: "mort", mult: 1.04, years: 10 }]],
+  drinking: [[{ kind: "mort", mult: 0.97, years: 10 }], []],
+  exam_prep: [[{ kind: "wait", years: 1 }], []],
+  care_parents: [[{ kind: "mort", mult: 0.98, years: 5 }], [], [{ kind: "mort", mult: 1.06, years: 5 }, { kind: "income", mult: 0.95, years: 3 }]],
+  loneliness: [[], [{ kind: "mort", mult: 1.05, years: 5 }]],
+};
+for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; });
+
+// 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
+const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | null> = {
+  care_parents: (p) => (p === 2 ? { id: "care_burnout", after: 2 } : p === 1 ? { id: "care_cost", after: 2 } : { id: "care_end", after: 3 }),
+};
+for (const e of EVENTS) if (FOLLOW[e.id]) e.followUp = FOLLOW[e.id];
+
+const arc = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, ...e });
+export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
+  [
+    arc({
+      id: "care_burnout", title: "혼자 돌본 시간의 끝", body: "부모님을 혼자 돌본 지 두 해가 지났습니다. 몸도 마음도 한계에 가깝습니다.",
+      options: [
+        { label: "가족에게 도움을 청한다", line: "처음으로 가족에게 도움을 청했고, 짐을 나눴습니다.", tone: "good", fx: { bond: 4, mind: 4, health: 2 } },
+        { label: "끝까지 혼자 맡는다", line: "혼자 끝까지 맡았지만 몸이 많이 상했습니다.", tone: "bad", fx: { health: -6, mind: -5 }, out: [{ kind: "mort", mult: 1.05, years: 5 }] },
+      ], def: 0, followUp: () => ({ id: "care_end", after: 2 }),
+      note: () => ({ text: `노인장기요양 인정자는 ${num("events.care.longterm").toLocaleString("ko-KR")}명입니다`, id: "events.care.longterm" }),
+    }),
+    arc({
+      id: "care_cost", title: "요양 비용", body: "요양 서비스를 쓰면서 비용 걱정이 생겼습니다.",
+      options: [
+        { label: "가족과 비용을 나눈다", line: "가족과 요양 비용을 나눠 냈습니다.", tone: "good", fx: { bond: 2, mind: 1 } },
+        { label: "내가 감당한다", line: "요양 비용을 혼자 감당하며 허리띠를 졸랐습니다.", tone: "plain", fx: { mind: -3 }, out: [{ kind: "income", mult: 0.97, years: 3 }] },
+      ], def: 0, followUp: () => ({ id: "care_end", after: 2 }),
+    }),
+    arc({
+      id: "care_end", title: "부모님을 보낸 해", body: "부모님이 세상을 떠났습니다.",
+      options: [
+        { label: "가족과 함께 슬픔을 나눈다", line: "가족과 함께 부모님을 떠나보냈습니다.", tone: "good", fx: { bond: 4, mind: 2 } },
+        { label: "일에 몰두하며 버틴다", line: "일에 몰두하며 슬픔을 눌렀습니다.", tone: "plain", fx: { skill: 2, mind: -5 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "home_loan", title: "집 대출의 무게", body: "내 집을 마련한 지 두 해, 매달 나가는 이자가 마음을 누릅니다.",
+      options: [
+        { label: "허리띠를 졸라매며 갚는다", line: "지출을 줄이며 대출을 갚아 나갔습니다.", tone: "plain", fx: { mind: -4, health: -1 } },
+        { label: "일을 더 해서 갚는다", line: "일을 늘려 대출을 앞당겨 갚았습니다.", tone: "plain", fx: { skill: 2, health: -3 }, out: [{ kind: "income", mult: 1.03, years: 3 }] },
+      ], def: 0,
+      note: (c) => ({ text: `${c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세"} 가구의 ${share("money.debt.holding_rate.by_age", c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세")}%가 빚이 있습니다`, id: "money.debt.holding_rate.by_age" }),
+    }),
+    arc({
+      id: "child_school", title: "아이가 학교에 갑니다", body: "첫째가 초등학교에 입학합니다. 학원과 돌봄을 정해야 합니다.",
+      options: [
+        { label: "방과후 돌봄 위주로 한다", line: "방과후 돌봄으로 아이를 학교에 보냈습니다.", tone: "plain", fx: { mind: 1 } },
+        { label: "학원을 알아본다", line: "아이의 학원을 알아보기 시작했습니다.", tone: "plain", fx: { mind: -2, skill: 1 } },
+      ], def: 0,
+      note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
+    }),
+  ].map((e) => [e.id, e]),
+);
+
+// ───────── 큰 갈림길(통계상 기본 선택이 0번) ─────────
+const big = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, ...e });
+export const TRACK_EVENT = big({
+  id: "track", title: "어떤 길로 갈까요?", body: "학업과 군 복무를 마치고 일을 찾을 때가 왔습니다. 어느 길에 무게를 둘까요?",
+  options: [
+    { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: {} },
+    { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 3, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
+    { label: "공무원·공공 분야를 준비한다", line: "공공 분야 시험을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -4, bond: -2 }, out: [{ kind: "wait", years: 2 }] },
+    { label: "아무 데나 빨리 들어간다", line: "서둘러 첫 일자리를 구하기로 했습니다.", tone: "plain", fx: { mind: 1 } },
+    { label: "전문직·자격증을 준비한다", line: "전문 자격을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 4, mind: -4 }, out: [{ kind: "wait", years: 2 }] },
+    { label: "예체능·창작의 길을 간다", line: "하고 싶은 일을 향해 길을 잡았습니다.", tone: "plain", fx: { mind: 3, skill: 2 }, out: [{ kind: "income", mult: 0.9, years: 10 }, { kind: "wait", years: 1 }] },
+  ], def: 0,
+  note: () => ({ text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다. 공무원·전문직 합격률 통계는 아직 못 찾아, 준비 기간만 게임 가정으로 둡니다`, id: "events.first_job.months" }),
+});
+export const STARTUP_EVENT = big({
+  id: "startup", title: "내 가게를 열어 볼까요?", body: "직접 일을 꾸려 볼 기회가 왔습니다. 성공하면 내 일이 되지만, 새로 연 사업체 가운데 5년 뒤에도 남는 곳은 3곳 중 1곳입니다.",
+  options: [
+    { label: "창업한다", line: "자기 일을 시작했습니다.", tone: "plain", fx: { mind: 2 } },
+    { label: "직장에 남는다", line: "창업 대신 월급을 택했습니다.", tone: "plain", fx: { mind: 1 } },
+  ], def: 0,
+  note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
+});
+export const RETIRE_EVENT = big({
+  id: "retire", title: "은퇴할 때가 됐습니다", body: "일터를 떠날 나이가 됐습니다. 조금 더 일할 수도 있습니다.",
+  options: [
+    { label: "은퇴한다", line: "일에서 물러나기로 했습니다.", tone: "plain", fx: {} },
+    { label: "3년 더 일한다", line: "3년 더 일하기로 했습니다.", tone: "plain", fx: { health: -2, mind: 1 } },
+  ], def: 0,
+  note: () => ({ text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이는 53세입니다(55~79세 조사)", id: "work.longest_job.leave_age.avg" }),
+});

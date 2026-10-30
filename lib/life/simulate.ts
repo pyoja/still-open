@@ -2,7 +2,7 @@
 // 지금은 자동 진행(선택은 규칙 기반)이다. 결정 창은 G3에서 이 위에 얹는다.
 import { dist, num } from "../engine/data";
 import { createRng, type Rng } from "../engine/rng";
-import { applyFx, driftStates, EVENTS, START_STATES, type Ctx, type LifeEvent, type States } from "./events";
+import { applyFx, ARC_EVENTS, driftStates, EVENTS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type LifeEvent, type Out, type States } from "./events";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -185,7 +185,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const serve = sex === "male" && rw.chance(P.serveRate);
   const wait = rw.pickWeighted(WAIT, WAIT.map((x) => x.w)).range;
   let waitLeft = Math.round(rw.int(wait[0], wait[1]) / 12);
-  const retireAge = pickRange(rw, RETIRE);
+  let retireAge = pickRange(rw, RETIRE);
 
   // 해마다 바뀌는 것
   let marital: Marital = "single";
@@ -200,6 +200,21 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let zNow = zPerson;
   let st: States = START_STATES;
   let job: Job | null = null;
+  // 기본이 아닌 선택이 남기는 결과(기본 선택은 아무것도 남기지 않아 통계 그대로다)
+  const mods: { kind: "income" | "mort"; mult: number; until: number }[] = [];
+  const arcs: { due: number; id: string }[] = [];
+  const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
+  let trackAsked = false;
+  let startupAsked = false;
+  let noStartup = false;
+  let retireAsks = 0;
+  let bias: { size?: string; industry?: string } = {};
+  const applyOut = (outs: Out[] | undefined, age: number) => {
+    for (const o of outs ?? []) {
+      if (o.kind === "wait") { if (!job) waitLeft += o.years; }
+      else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
+    }
+  };
 
   const rows: YearRow[] = [];
   const marriages: Life["marriages"] = [];
@@ -213,7 +228,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const go = yield* ask("college", age, college);
       if (go !== college) { college = go; studyLeft = go ? 4 : 0; }
     }
-    const q = age >= P.maxAge ? 1 : Math.min(1, QX[sex][Math.min(age, 100)] * mortMult);
+    const q = age >= P.maxAge ? 1 : Math.min(1, QX[sex][Math.min(age, 100)] * mortMult * modMult("mort", age));
     if (rd.chance(q)) {
       deathAge = age;
       const cd = causeDist(sex, age);
@@ -221,6 +236,29 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       break;
     }
     const events: string[] = [];
+
+    // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
+    if (!trackAsked && age >= 19 && studyLeft === 0 && milLeft === 0 && age < retireAge) {
+      trackAsked = true;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: TRACK_EVENT, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+        const t = typeof v === "number" && TRACK_EVENT.options[v] ? v : TRACK_EVENT.def;
+        if (t !== TRACK_EVENT.def) {
+          st = applyFx(st, TRACK_EVENT.options[t].fx);
+          applyOut(TRACK_EVENT.options[t].out, age);
+          if (t === 1) bias = { size: "300인 이상" };
+          if (t === 2) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
+          if (t === 3) { waitLeft = 0; bias = { size: "5인 미만" }; }
+          if (t === 4) bias = { industry: "전문 과학 및 기술 서비스업" };
+          if (t === 5) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
+        }
+      }
+    }
+    if (interactive && age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
+      retireAsks++;
+      const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+      if (v === 1) { retireAge += 3; st = applyFx(st, RETIRE_EVENT.options[1].fx); }
+    }
 
     // ── 일·학업 ──
     let status: Status;
@@ -236,6 +274,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       selfEmp = selfEmp
         ? rw.chance(P.selfEmployedStay)
         : rw.chance((P.selfEmployedShare * (1 - P.selfEmployedStay)) / (1 - P.selfEmployedShare));
+      if (selfEmp && noStartup) selfEmp = false;
+      if (selfEmp && !startupAsked) {
+        startupAsked = true;
+        if (interactive) {
+          const v = yield { kind: "event", age, event: STARTUP_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+          if (v === 1) { selfEmp = false; noStartup = true; }
+        }
+      }
       status = selfEmp ? "selfemp" : "job";
     }
 
@@ -246,7 +292,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const med = MEDIAN_WAGE(age);
       // 20~24세처럼 평균이 중위값보다 낮은 구간은 퍼짐을 최소값(평균/중위 1.05)으로 둔다 — 안 그러면 제곱근이 NaN이 된다
       const sigma = Math.sqrt(2 * Math.log(Math.max(1.05, AVG_WAGE(age) / med)));
-      income = Math.round(med * wageRegion * Math.exp(sigma * zNow));
+      income = Math.round(med * wageRegion * Math.exp(sigma * zNow) * modMult("income", age));
     }
 
     // ── 결혼·이혼·사별·재혼 ──
@@ -323,8 +369,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const assets = age < 19 ? 0 : Math.round(MEDIAN_ASSET(age) * Math.exp(Math.sqrt(2 * Math.log(AVG_ASSET(age) / MEDIAN_ASSET(age))) * zAsset));
     // ── 첫 일자리 통지서 ──
     if (status === "job" && !job) {
-      const ind = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
-      const size = rj.pickWeighted(SIZE, SIZE.map((d) => d.value));
+      const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
+      const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
+      const size = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1)));
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
       job = { industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
       if (interactive) yield { kind: "notice", age, job, income };
@@ -335,8 +382,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     st = driftStates(st, ctx);
     const story: StoryLine[] = [];
     const eligible = EVENTS.filter((e) => e.when(ctx));
-    if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) {
-      const ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
+    let ev: LifeEvent | null = null;
+    if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
+    // 이어지는 이야기가 올 때가 되면 그 해의 사건을 대신한다(난수는 위에서 이미 썼으므로 다른 해에 영향 없음)
+    const due = arcs.findIndex((x) => x.due <= age);
+    if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
+    if (ev) {
       let pick = ev.def;
       if (interactive) {
         const v = yield { kind: "event", age, event: ev, ctx };
@@ -344,8 +395,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
       const o = ev.options[pick];
       st = applyFx(st, o.fx);
+      if (pick !== ev.def) applyOut(o.out, age);
+      const next = ev.followUp?.(pick);
+      if (next) arcs.push({ due: age + next.after, id: next.id });
       story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx) });
     }
+    if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
+    if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
 
     const row: YearRow = { age, status, marital, children, owner, income, assets, events, state: st, story };
     rows.push(row);

@@ -46,7 +46,7 @@ function DecisionModal({ d, facts, auto, onPick }: { d: { id: DecisionId; age: n
   }, [auto]);
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label={t.title}>
-      <div className="w-full max-w-md rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
         <p className="text-xs font-bold text-ink-2">{d.age}세의 갈림길</p>
         <h2 className="mt-1 font-sign text-3xl">{t.title}</h2>
         <p className="mt-2 text-sm leading-relaxed">{t.body}</p>
@@ -187,7 +187,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
                 <Meter label="역량" value={cur.state.skill} />
                 <Meter label="관계" value={cur.state.bond} />
               </div>
-              <p className="mt-2 text-[11px] text-ink-2">지금은 사건 선택의 결과를 보여 주는 칸이며, 소득·수명을 바꾸지는 않습니다.</p>
+              <p className="mt-2 text-[11px] text-ink-2">막대는 사건 선택의 결과를 보여 줍니다. 소득·사망 위험은 선택지에 ‘결과’로 적힌 것만 바꿉니다.</p>
             </Panel>
           )}
         </div>

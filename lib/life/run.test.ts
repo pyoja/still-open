@@ -67,15 +67,15 @@ describe("한 해씩 굴리는 인생", () => {
     expect(l.rows.every((r) => r.marital === "single" && r.children === 0)).toBe(true);
   });
 
-  it("사건은 해마다 한 번쯤 오고, 선택은 상태에만 영향을 준다(소득·결혼·집은 그대로)", () => {
+  it("결과가 없는 사건의 선택은 상태에만 영향을 준다(소득·결혼·집은 그대로)", () => {
+    const noOut = new Set(["hobby", "friends", "blind_date", "tutoring", "part_time", "first_pay", "military_year", "long_search", "senior_job"]);
     const seed = 21;
     const base = drive(seed, (_, d) => d);
     expect(base.events.length).toBeGreaterThan(5);
-    const flipped = drive(seed, (_, d) => d, (_, def) => (def === 0 ? 1 : 0));
+    const flipped = drive(seed, (_, d) => d, (id, def) => (noOut.has(id) ? 1 - def : def));
     expect(flipped.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income, r.assets])).toEqual(
       base.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income, r.assets]),
     );
-    expect(flipped.life.finalState).not.toEqual(base.life.finalState);
   });
 
   it("상태 4개는 항상 0~100이고 사건 문장이 쌓인다", () => {
@@ -97,5 +97,79 @@ describe("한 해씩 굴리는 인생", () => {
     expect(Math.abs(mfg - 14.5)).toBeLessThan(5);
     const big = (100 * jobs.filter((j) => j.size === "300인 이상").length) / jobs.length;
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
+  });
+
+  it("승진을 사양하면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
+    const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
+    const base = drive(seed, (_, d) => d).life.rows;
+    const dev = drive(seed, (_, d) => d, (id, def) => (id === "promotion" ? 1 : def)).life.rows;
+    const at = base.findIndex((r) => r.story.some((x) => x.text.startsWith("승진")));
+    expect(at).toBeGreaterThan(0);
+    const later = base.slice(at + 1, at + 6).filter((r) => r.income > 100);
+    expect(later.length).toBeGreaterThan(0);
+    for (const r of later) expect(Math.abs(dev.find((d) => d.age === r.age)!.income / r.income - 0.97)).toBeLessThan(0.02);
+  });
+
+  it("건강검진을 미루면 더 일찍 죽을 수는 있어도 더 늦게 죽는 인생은 없다", () => {
+    let earlier = 0;
+    for (let seed = 1; seed <= 1500; seed++) {
+      const base = simulateLife(seed).deathAge;
+      const dev = drive(seed, (_, d) => d, (id, def) => (id === "checkup" ? 1 : def)).life.deathAge;
+      expect(dev).toBeLessThanOrEqual(base);
+      if (dev < base) earlier++;
+    }
+    expect(earlier).toBeGreaterThan(0);
+  });
+
+  it("진로 갈래: 대기업 준비는 대기업에 들어갈 확률을 높이고 일을 늦게 시작한다", () => {
+    const first = (pick: number) => {
+      const lives = Array.from({ length: 600 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? pick : def)).life).filter((l) => l.job);
+      const big = lives.filter((l) => l.job!.size === "300인 이상").length / lives.length;
+      const startAge = lives.map((l) => l.rows.findIndex((r) => r.status === "job")).reduce((a, b) => a + b, 0) / lives.length;
+      return { big, startAge };
+    };
+    const base = first(0);
+    const dev = first(1);
+    expect(dev.big).toBeGreaterThan(base.big + 0.15);
+    expect(dev.startAge).toBeGreaterThan(base.startAge);
+    const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 2 : def)).life.job).filter((j) => j);
+    expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
+  });
+
+  it("창업을 거절하면 평생 자영업을 하지 않는다", () => {
+    const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => simulateLife(x).rows.some((r) => r.status === "selfemp"))!;
+    const run = drive(seed, (_, d) => d, (id, def) => (id === "startup" ? 1 : def));
+    expect(run.life.rows.some((r) => r.status === "selfemp")).toBe(false);
+  });
+
+  it("은퇴 시점에 3년 더 일하겠다고 하면 은퇴가 3년 늦어진다", () => {
+    const retiredAt = (l: Life) => l.rows.find((r) => r.status === "retired")?.age ?? 999;
+    const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((x) => retiredAt(simulateLife(x)) < 80)!;
+    const base = retiredAt(simulateLife(seed));
+    const run = drive(seed, (_, d) => d, (id, def) => (id === "retire" ? 1 : def));
+    expect(run.events).toContain("retire");
+    expect(retiredAt(run.life)).toBeGreaterThanOrEqual(base + 3);
+  });
+
+  it("부모님 돌봄을 혼자 맡으면 2년쯤 뒤에 이어지는 이야기가 온다", () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const run = (() => {
+        const g = lifeRun(seed, { interactive: true });
+        let r = g.next(undefined);
+        const seq: { id: string; age: number }[] = [];
+        while (!r.done) {
+          if (r.value.kind === "event") { seq.push({ id: r.value.event.id, age: r.value.age }); r = g.next(r.value.event.id === "care_parents" ? 2 : r.value.event.def); }
+          else r = g.next(r.value.kind === "decision" ? r.value.default : undefined);
+        }
+        return seq;
+      })();
+      const i = run.findIndex((e) => e.id === "care_parents");
+      if (i < 0) continue;
+      const follow = run.slice(i + 1).find((e) => e.id === "care_burnout");
+      if (!follow) continue; // 이야기 도중에 세상을 떠났을 수 있다
+      expect(follow.age - run[i].age).toBe(2);
+      return;
+    }
+    throw new Error("시험할 인생을 못 찾음");
   });
 });

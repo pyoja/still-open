@@ -2,7 +2,7 @@
 // 한 해의 사건 선택 창과 첫 일자리 합격 통지서
 import { useEffect, useState } from "react";
 import { Cite } from "@/components/ui";
-import { STATE_NAME, type Ctx, type LifeEvent, type States } from "@/lib/life/events";
+import { STATE_NAME, type Ctx, type EventOption, type LifeEvent, type States } from "@/lib/life/events";
 import { formatMan } from "@/lib/life/narrate";
 import type { Job } from "@/lib/life/simulate";
 
@@ -22,12 +22,16 @@ function useCountdown(auto: boolean, ms: number, onDone: () => void) {
 const fxText = (fx: Partial<States>) =>
   (Object.keys(fx) as (keyof States)[]).filter((k) => fx[k]).map((k) => `${STATE_NAME[k]} ${fx[k]! > 0 ? "▲" : "▼"}`).join(" · ");
 
+/** 선택이 소득·사망 위험·취업 시기를 바꾸는 경우의 한 줄(게임 가정) */
+const outText = (o: EventOption) =>
+  (o.out ?? []).map((x) => (x.kind === "wait" ? `일을 시작하기까지 +${x.years}년` : `${x.kind === "income" ? "소득" : "사망 위험"} ${(x.mult ?? 1) > 1 ? "▲" : "▼"} ${x.years}년`)).join(" · ");
+
 export function EventModal({ age, event, ctx, auto, onPick }: { age: number; event: LifeEvent; ctx: Ctx; auto: boolean; onPick: (i: number) => void }) {
   const left = useCountdown(auto, 2500, () => onPick(event.def));
   const note = event.note?.(ctx);
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label={event.title}>
-      <div className="w-full max-w-md rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
         <p className="text-xs font-bold text-ink-2">{age}세의 한 해</p>
         <h2 className="mt-1 font-sign text-3xl">{event.title}</h2>
         <p className="mt-2 text-sm leading-relaxed">{event.body}</p>
@@ -37,6 +41,7 @@ export function EventModal({ age, event, ctx, auto, onPick }: { age: number; eve
             <button key={o.label} type="button" onClick={() => onPick(i)} className={`rounded-md border-2 border-[#1a1f26] px-3 py-2.5 text-left shadow-[3px_3px_0_#1a1f26] ${i === event.def ? "bg-sign text-[#1a1f26]" : "bg-sheet"}`}>
               <span className="block text-sm font-bold">{o.label}</span>
               {fxText(o.fx) && <span className="block text-[11px] opacity-70">{fxText(o.fx)}</span>}
+              {outText(o) && <span className="block text-[11px] font-bold opacity-80">결과: {outText(o)} (게임 가정)</span>}
             </button>
           ))}
         </div>
