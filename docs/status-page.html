@@ -151,6 +151,12 @@ p{margin:0}
 .prompt{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);font-size:.78rem;line-height:1.55;background:var(--soft);border-radius:6px;padding:8px 10px;user-select:all}
 .copy{font:inherit;font-size:.8rem;cursor:pointer;border:2px solid var(--ink);background:var(--sign);color:var(--sign-ink);border-radius:5px;padding:2px 10px}
 .copy:focus-visible{outline:3px solid var(--open);outline-offset:2px}
+.cmp{width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0 4px}
+.cmp th,.cmp td{border-top:1px dashed var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cmp th{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-weight:500;border-top:0}
+.cmp td:first-child{white-space:nowrap;font-weight:700}
+.wire{font-family:var(--f-mono);font-size:.7rem;line-height:1.35;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;white-space:pre}
+@media(max-width:560px){.cmp{font-size:.8rem}.cmp td:first-child{white-space:normal}}
 </style>
 
 <div class="wrap">
@@ -158,7 +164,7 @@ p{margin:0}
     <div style="display:flex;flex-direction:column;gap:10px">
       <span class="stamp">앞으로의 계획 · 2026-10-30</span>
       <h1>아직 영업 중<br>한눈에 보기</h1>
-      <p class="lede">지금까지 만든 것은 접어 두고, <b>앞으로 무엇을 어떤 순서로 하는지</b>만 적었어요. 🪧</p>
+      <p class="lede">지금은 <b>랜딩 화면 기획</b>을 받아 보시는 단계예요. 앞으로 무엇을 어떤 순서로 하는지만 적었어요. 🪧</p>
     </div>
     <svg viewBox="0 0 340 240" role="img" aria-label="간판에 아직 영업 중이라고 쓰인 작은 가게 그림">
       <rect x="0" y="210" width="340" height="30" fill="var(--line)"/>
@@ -178,12 +184,109 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-next" aria-controls="next" class="new"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">01</span></button>
-    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">02</span></button>
+    <button role="tab" id="tab-land" aria-controls="land" class="new"><span class="emo">🏠</span><span class="lab">랜딩 화면 기획</span><span class="num">01</span></button>
+    <button role="tab" id="tab-next" aria-controls="next"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">02</span></button>
+    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
   </nav>
 
+  <section class="sheet" id="land" role="tabpanel" aria-labelledby="tab-land">
+    <div class="sheet-head"><h2>🏠 랜딩 화면 기획 — 추천안</h2><span class="stamp">01 / 03</span></div>
+    <div class="kid"><span class="e">🏪</span><p><b>가게 앞 쇼윈도를 먼저 꾸미는 일이에요.</b> 손님(플레이어)이 문을 열기 전에 보는 화면이라, <b>"진짜 통계로 만든 게임"이라는 믿음</b>과 <b>"뭔가 계속 돌아가는 동네"</b>라는 느낌을 한꺼번에 줘야 해요. 두 참고 사이트를 직접 열어 17가지 특징을 찾아 우리 게임에 맞게 섞었어요. <b>아직 만들지 않았어요. 아래 결정 5개에 답해 주시면 만들기 시작해요.</b></p></div>
+
+    <h3>① 두 사이트에서 찾은 것 → 우리는 이렇게</h3>
+    <table class="cmp"><thead><tr><th>특징</th><th>두 사이트</th><th>우리</th></tr></thead><tbody>
+      <tr><td>넓은 화면</td><td>가운데 1200px 2단(왼쪽 글·숫자 / 오른쪽 그림·막대), 게임 중엔 3단</td><td>그대로. 폰에서는 한 줄</td></tr>
+      <tr><td>배지·제목</td><td>"베타·무료·통계 기반" 띠, 거대한 제목</td><td>"v0.1 베타·무료·통계 256개·출처 공개", 노란 간판 제목</td></tr>
+      <tr><td>움직이는 숫자</td><td>태어난 아기·떠난 사람 / 오늘 0시부터 입사 지원·이직·사고 (환산값, 출처 보기)</td><td>오늘 0시부터 문 연 곳·닫은 곳 (환산값 + 출처)</td></tr>
+      <tr><td>라이브 느낌</td><td>"방금 · 누군가 스웨덴에서 태어났어요", "지금 N명이 하는 중"</td><td>"방금 · 대구에서 카페 한 곳이 문을 열었어요"(연출 표시). 플레이 수는 DB가 생기는 M4에</td></tr>
+      <tr><td>도트 그림</td><td>점 지도에 번지는 원 / 걸어 다니는 "일터의 하루"</td><td>움직이는 "골목의 하루"</td></tr>
+      <tr><td>확률 막대</td><td>"지금 태어나는 아기라면" / "어떤 사원증을 받게 될까요?"</td><td>"어떤 가게를 받게 될까요?"</td></tr>
+      <tr><td>시작 버튼</td><td>아래 고정 바 [이어하기][태어나기] / [이어 다니기][시작][오늘의 공채]</td><td>아래 고정 바 + 오늘의 공채</td></tr>
+      <tr><td>🕯 추모관</td><td>끝까지 산 삶을 도트 장면·촛불·한마디로 전시, "아무 삶이나 만나기"</td><td>간판 내린 가게들의 추모관</td></tr>
+      <tr><td>📚 도감</td><td>결말 5/38 · 줄기 7/48 · 훈장 4/11, 만난 통계 85/595</td><td>결말·사건 카드 40·훈장·지역 17·<b>만난 통계 n/256</b></td></tr>
+      <tr><td>익명 한마디</td><td>"함께 나눈 삶", "먼저 살아 본 사람들의 한마디"</td><td>M4(DB)에서. 가짜 후기는 만들지 않음</td></tr>
+      <tr><td>✅ 진짜 데이터인가</td><td>실제 vs 시뮬 비교표, "통계가 아닌 부분은?" FAQ</td><td>똑같이, 숫자는 데이터·시험에서 자동으로 가져옴</td></tr>
+      <tr><td>안 따라 하는 것</td><td>광고(쿠팡 파트너스), 16개 언어, 음악</td><td>광고는 2027-05-17 이후. 한국어만</td></tr>
+    </tbody></table>
+    <p class="muted">구성과 움직임은 따라 하되, 글·그림·색·이름은 우리 것으로 만들어요(그대로 베끼지 않음).</p>
+
+    <h3>② 화면 구성 (위에서 아래로)</h3>
+<pre class="wire">┌ 사이트 바: 아직 영업 중 · [도감] [출처] [🌙] ─────────────────┐
+│ ┌ 왼쪽 ────────────────────┐ ┌ 오른쪽 ──────────────────┐ │
+│ │ v0.1 베타·무료·통계 256개       │ │ 🏘 골목의 하루 (움직이는 도트)  │ │
+│ │ [ 아직 영업 중 ]  간판 제목      │ │  사람이 걷고 간판이 깜박이고…   │ │
+│ │ 오늘 0시부터 문 연 곳 1,0xx ▲   │ │  셔터가 내려오고 새 가게 개업   │ │
+│ │ 오늘 0시부터 닫은 곳   9xx ▼   │ │ ──────────────────────── │ │
+│ │ 방금 · 대구에서 카페가 문을 열었어요│ │ 어떤 가게를 받게 될까요? (막대) │ │
+│ └─────────────────────────┘ └────────────────────────┘ │
+│ 내 기록: 문 닫은 가게 N곳 · 만난 통계 n/256            [보기]  │
+│ 🕯 간판 내린 가게들 (추모관) 카드 3장                  [모두 보기]│
+│ 📚 도감: 결말 · 사건 카드 · 훈장 · 지역                        │
+│ [오늘의 공채] 오늘은 모두 같은 가게 · [커스텀(준비 중)]          │
+│ ✅ 이 게임의 숫자는 진짜인가요? 등급 막대 · 실제 vs 시뮬 표      │
+│ 통계가 아닌 부분 · FAQ · 도움 받을 곳 · 면책 · 업데이트 노트    │
+└ 화면 아래 고정: [이어서 하기 · 상호 N년차]  [창업하기] ───────┘</pre>
+
+    <h3>③ 움직임 — 먼저 알려 드릴 사실 하나</h3>
+    <div class="opt pick"><span class="tag t-high">중요</span><h3>통계대로 환산하면 숫자가 "1분에 한 번"만 바뀌어요</h3>
+      <p class="muted">새로 문 여는 곳은 <b>61초에 1곳</b>(연 513,669곳), 닫는 곳은 <b>69초에 1곳</b>(연 456,106곳)이에요. 하루로는 1,407곳·1,250곳이라 큰 수인데, 쳐다보면 느려요. 80억분의 1은 초당 4명이라 계속 움직여 보이는 거예요. 숫자를 일부러 빠르게 돌리면 "실제 통계"라는 약속이 깨지니 그렇게 하지 않고, 아래 세 가지로 살려요.</p>
+      <ul class="list">
+        <li class="item"><span class="e">🔢</span><div><h3>① 큰 수가 롤링하며 올라감</h3><p>"오늘 0시부터 1,0xx곳" — 1분마다 숫자가 굴러 올라가요. 새로고침해도 이어져요(현재 시각으로 계산). "환산값 · 출처 보기" 표시.</p></div></li>
+        <li class="item"><span class="e">💬</span><div><h3>② "방금" 한 줄</h3><p>61초·69초마다 "방금 · 부산에서 치킨집 한 곳이 문을 닫았어요". 지역은 실제 지역 비중대로, 모두에게 같은 시각엔 같은 줄이 보여요. <b>"통계 비율로 만든 연출"</b>이라고 적어요.</p></div></li>
+        <li class="item"><span class="e">🏘</span><div><h3>③ 도트 골목이 움직임</h3><p>사람이 걷고, 간판이 깜박이고, 배달 오토바이가 지나가고, 구름이 흘러요. 접속 시각이 밤이면 밤 장면. <b>한 가게는 셔터가 내려오고 불이 꺼지고, 몇 초 뒤 공사 막이 쳐졌다가 새 가게가 문을 열어요</b>(열고 닫는 비율만 실제 1407:1250, 속도는 연출).</p></div></li>
+      </ul>
+      <p class="muted">움직임 줄이기(기기 설정)를 켜 두면 모두 멈추고 "움직임 켜기" 버튼이 나와요. 깜박임은 초당 3번 이하.</p></div>
+
+    <h3>④ 모으는 재미 — 추모관과 도감</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🕯</span><div><h3>추모관: 간판 내린 가게들</h3><p>문 닫은 가게마다 한 장 — 폐업 장면 도트 + 상호 + "28세~35세·7년" + 결말 한 줄 + 촛불. 20년을 채운 가게는 "아직 영업 중" 칸에. 설명은 "끝까지 해 낸 가게를 오래 기억하려고 모신 곳이에요"처럼 담백하게.</p></div></li>
+      <li class="item"><span class="e">📚</span><div><h3>도감 5종</h3><p><b>결말</b>(지금 5 → 15 안팎으로 늘림) · <b>사건 카드</b> 40장 · <b>만난 통계</b> n/256(카드·결과에 실제로 나온 숫자 자동 집계) · <b>지역</b> 17곳 · <b>훈장</b> 12개(3년 넘김, 빚을 다 갚음, 아파도 쉬어 감, 4개 길 한 번씩, 오늘의 공채 완주, 20년 영업 …). 최고 기록(가장 오래 버틴 가게·가장 많이 남긴 돈)도.</p></div></li>
+      <li class="item"><span class="e">💾</span><div><h3>저장 장소</h3><p>처음엔 <b>내 브라우저 안에만</b> 저장해요("기록은 이 브라우저에만 남아요", 내보내기·지우기 버튼). 모두가 보는 공개 추모관과 익명 한 줄은 Supabase가 생기는 M4에서요.</p></div></li>
+    </ul>
+
+    <h3>⑤ 맨 아래 — "이 게임의 숫자는 진짜인가요?"</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🅰️</span><div><h3>등급 막대</h3><p>256개 중 원표·원문 A 189 · 공식 안내 B 10 · 기사 근거 C 51 · 추정 D 6 (데이터에서 자동 계산)</p></div></li>
+      <li class="item"><span class="e">⚖️</span><div><h3>실제 vs 시뮬레이션 표</h3><p>길별 3년 생존율: 통계 53.2 / 45.4 / 45.7 / 45.0% ↔ 시뮬 52.2 / 45.0 / 47.3 / 45.8%. 시험 결과를 빌드 때 가져와 넣어요(손으로 안 적음).</p></div></li>
+      <li class="item"><span class="e">🙋</span><div><h3>통계가 아닌 부분은?</h3><p>숨기지 않고 적어요: 카드 선택의 효과 숫자(게임용 가정), 스마트스토어 매출 분포(추정), 기사 인용 51개, 스마트스토어 1·5년 생존율 어긋남.</p></div></li>
+      <li class="item"><span class="e">🤝</span><div><h3>그 밖에</h3><p>FAQ 5~6개 · 도움 받을 곳(희망리턴패키지·새출발기금·노란우산, 금액은 안 씀) · "게임이며 창업·투자 조언이 아닙니다" · 업데이트 노트.</p></div></li>
+    </ul>
+
+    <h3>⑥ 만드는 순서 (한 단계씩, 끝날 때마다 보고)</h3>
+    <ol class="road">
+      <li class="step now"><span class="dot">L1</span><div><h3>골격</h3><p>길 나누기(<span class="mono">/</span>=랜딩, <span class="mono">/play</span>=게임), 사이트 바, 2단 히어로, 아래 고정 바, 정보 영역(정적)</p></div></li>
+      <li class="step"><span class="dot">L2</span><div><h3>움직임</h3><p>골목 도트 장면 · 숫자 롤링 · "방금" 한 줄</p></div></li>
+      <li class="step"><span class="dot">L3</span><div><h3>기록</h3><p>내 기록 · 추모관(내 가게) · 도감 5종 · 훈장 (내 브라우저 저장)</p></div></li>
+      <li class="step"><span class="dot">L4</span><div><h3>정보 영역 자동화</h3><p>등급 막대 · 실제 vs 시뮬 표 · 가정 목록 · FAQ</p></div></li>
+      <li class="step"><span class="dot">L5</span><div><h3>오늘의 공채</h3><p>날짜로 씨앗을 정해 오늘은 모두 같은 가게</p></div></li>
+      <li class="step"><span class="dot">M4</span><div><h3>공개 추모관·익명 한 줄·플레이 수</h3><p>Supabase(사용자가 계정 생성)가 필요</p></div></li>
+    </ol>
+
+    <h3>⑦ 위험과 대응</h3>
+    <table class="cmp"><thead><tr><th>위험</th><th>정도</th><th>대응</th></tr></thead><tbody>
+      <tr><td>숫자가 느려 "죽어 보임"</td><td>중</td><td>롤링 + "방금" 한 줄 + 도트 골목. 속도를 부풀리지 않음</td></tr>
+      <tr><td>가짜 활동으로 보임</td><td>높음</td><td>가짜 사용자 수·후기를 만들지 않음. 연출은 "연출" 표시</td></tr>
+      <tr><td>움직임이 어지럽거나 무거움</td><td>중</td><td>12fps, 탭이 안 보이면 정지, 움직임 줄이기 존중</td></tr>
+      <tr><td>두 사이트와 너무 닮음</td><td>중</td><td>구성은 따르고 글·그림·색은 우리 것</td></tr>
+      <tr><td>손으로 적은 숫자가 틀림</td><td>중</td><td>모든 숫자를 데이터·시험에서 자동으로</td></tr>
+    </tbody></table>
+
+    <h3>🗳️ 결정할 것 5개 (추천 포함 · 상세 기획서는 저장소 <span class="mono">docs/LANDING.md</span>)</h3>
+    <div class="opt pick"><span class="tag t-high">1</span><h3>길을 뽑는 확률</h3>
+      <div class="pc"><div><b>(가) 네 길 똑같이 25% (추천)</b><br>업종마다 통계 기준이 달라 사업체 수를 한 줄에 놓고 비교하기 어렵고, 비율대로 하면 쏠려요</div><div><b>(나) 실제 사업체 수 비중</b><br>스마트스토어 58.5% · 카페 19.3% · AI 앱 15.0% · 치킨집 7.2%. 현실에는 가깝지만 치킨집이 거의 안 나와요</div></div></div>
+    <div class="opt"><span class="tag t-mid">2</span><h3>추모관의 첫 모습</h3>
+      <div class="pc"><div><b>(가) 내 기록만 + 비어 있을 땐 흐린 "예시" 3장 (추천)</b><br>모양을 보여 주되 예시라고 표시</div><div><b>(나) 지금은 숨기고 M4에서 공개로</b><br>랜딩이 조금 비어 보여요</div></div></div>
+    <div class="opt"><span class="tag t-mid">3</span><h3>오늘의 공채(날짜로 모두 같은 가게) 넣을까요?</h3>
+      <div class="pc"><div><b>(가) 넣는다 (추천)</b><br>서버 없이 가능, 친구와 비교하기 좋음</div><div><b>(나) 나중에</b></div></div></div>
+    <div class="opt"><span class="tag t-mid">4</span><h3>숫자 움직임 방식</h3>
+      <div class="pc"><div><b>(가) 롤링 + "방금" 한 줄 + 도트 골목 (추천)</b></div><div><b>(나) 숫자만</b><br>가장 단순하지만 심심해요</div></div></div>
+    <div class="opt"><span class="tag t-mid">5</span><h3>도감 이름·훈장 12개</h3>
+      <div class="pc"><div><b>(가) 위 초안으로 시작 (추천)</b><br>만들면서 조정</div><div><b>(나) 지금 확정</b></div></div></div>
+    <p class="rec"><b>"추천대로"</b>라고만 해 주시면 L1부터 만들어요. 바꾸고 싶은 번호가 있으면 번호와 함께 알려 주세요.</p>
+  </section>
+
   <section class="sheet" id="next" role="tabpanel" aria-labelledby="tab-next">
-    <div class="sheet-head"><h2>🧭 앞으로 할 일</h2><span class="stamp">01 / 02</span></div>
+    <div class="sheet-head"><h2>🧭 앞으로 할 일</h2><span class="stamp">02 / 03</span></div>
     <div class="kid"><span class="e">🎮</span><p><b>게임은 이제 처음부터 끝까지 한 판이 돌아가요.</b> 길 고르기 → 시작 뽑기 → 사업자등록증 → 해마다 사건 카드 → 결말 → 결과까지요. 앞으로는 <b>① 다듬기 → ② 친구에게 보내는 기능 → ③ 공개</b> 순서로 가요. 지금 <b>답해 주실 결정은 없어요.</b></p></div>
 
     <h3>Claude가 순서대로 할 일</h3>
@@ -212,7 +315,7 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map">
-    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">02 / 02</span></div>
+    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
     <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 데이터 256개(M1) · 한 판 계산기와 보정 시험(M2) · 그림 4장면 · 사건 카드 40장 · 게임 화면 첫 판(M3). 자세한 기록은 저장소 <span class="mono">docs/</span>에 있어요.</p></div>
     <ol class="road">
       <li class="step now"><span class="dot">🎨</span><div><h3>M3 · 화면 다듬기 <span class="here">지금 여기</span></h3><p>끝의 기준: 폰 폭(400px)에서 한 판이 <b>10분 안</b>에 끝나고, 결과 화면을 실수로 넘기지 않아요.</p></div></li>
