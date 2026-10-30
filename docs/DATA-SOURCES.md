@@ -1,7 +1,7 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 256개: A 원표·원문 189개 · B 보도자료·공식 안내 10개 · C 기사·정리 글 51개 · D 대체값(추정) 6개.
+> 총 271개: A 원표·원문 204개 · B 보도자료·공식 안내 10개 · C 기사·정리 글 51개 · D 대체값(추정) 6개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
 ## D 대체값(추정) (6개)
@@ -86,7 +86,7 @@
 | support.yellow_umbrella | 6,000,000 | 원/년 | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 소득공제 한도 | [열기](https://www.8899.or.kr) |
 | support.yellow_umbrella.rate_example | 3.4 | % | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 계산기 예시 이율 | [열기](https://www.8899.or.kr) |
 
-## A 원표·원문 (189개)
+## A 원표·원문 (204개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -135,6 +135,21 @@
 | online.sellers.closures | 152,688 | 명 | 2025 | 국세청 100대 생활밀접업종 폐업 사업자 현황 (통신판매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=133&tblId=DT_133001_9832) |
 | online.market.size | 274,944,156,000,000 | 원/년 | 2025 | 국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071) |
 | online.market.mobile_share | 77.5 | % | 2025 | 국가데이터처 온라인쇼핑동향조사 · 온라인쇼핑몰 판매매체별/상품군별 거래액 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1KE10071) |
+| region.pop.total | 51,117,378 | 명 | 2025 | 행정안전부 주민등록인구통계 · 행정구역(시군구)별, 성별 인구수 (총인구수) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3) |
+| region.births.total | 254,341 | 명 | 2025 | 국가데이터처 인구동향조사 · 시군구/출생아수, 합계출산율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23) |
+| region.tfr.national | 0.799 | 명(가임여자 1명당) | 2025 | 국가데이터처 인구동향조사 · 시군구/출생아수, 합계출산율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23) |
+| region.units.count | 252 | 곳 | 2025 | 국가데이터처 인구동향조사 · 시군구/출생아수, 합계출산율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23) |
+| region.births.sigungu | 252칸 분포 | 명 | 2025 | 국가데이터처 인구동향조사 · 시군구/출생아수, 합계출산율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23) |
+| region.pop.sigungu | 252칸 분포 | 명 | 2025 | 행정안전부 주민등록인구통계 · 행정구역(시군구)별, 성별 인구수 (총인구수) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3) |
+| region.tfr.sigungu | 252칸 분포 | 명(가임여자 1명당) | 2025 | 국가데이터처 인구동향조사 · 시군구/출생아수, 합계출산율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23) |
+| region.life_expectancy.male.sido | 17칸 분포 | 세 | 2023 | 국가데이터처 기대여명(시도) · 출생 시 기대수명(남자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL0301E) |
+| region.life_expectancy.female.sido | 17칸 분포 | 세 | 2023 | 국가데이터처 기대여명(시도) · 출생 시 기대수명(여자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL0301E) |
+| region.household_income.sido | 17칸 분포 | 만원 | 2025 | 국가데이터처 가계금융복지조사 · 가구소득(지역별) 전가구 평균 경상소득(시도) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=INH_1HD_AAA01_01) |
+| region.household_income.national | 7427 | 만원 | 2025 | 국가데이터처 가계금융복지조사 · 가구소득(지역별) 전가구 평균 경상소득(시도) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=INH_1HD_AAA01_01) |
+| region.apt_price.sido | 17칸 분포 | 만원/㎡ | 2026 | 한국부동산원 아파트 매매 실거래 평균가격(시도) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_KAB_11672_S15) |
+| region.apt_price.national | 643 | 만원/㎡ | 2026 | 한국부동산원 아파트 매매 실거래 평균가격(시도) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_KAB_11672_S15) |
+| region.sex_ratio.sido | 17칸 분포 | 남아/여아 100명 | 2025 | 국가데이터처 인구동향조사 · 시도/출산순위별 출생성비(총출생성비) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A19) |
+| region.sex_ratio.national | 105.8 | 남아/여아 100명 | 2025 | 국가데이터처 인구동향조사 · 시도/출산순위별 출생성비(총출생성비) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A19) |
 | start.founder.age_dist | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (전체 업종) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
 | start.founder.age_dist.food | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (숙박 및 음식점업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |
 | start.founder.age_dist.retail | 6칸 분포 | % | 2025 | 중소벤처기업부 창업기업동향 · 업종별·연령별 창업기업수 (도매 및 소매업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_142N_F202A) |

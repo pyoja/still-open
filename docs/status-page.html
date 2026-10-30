@@ -184,7 +184,7 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-v2" aria-controls="v2" class="new"><span class="emo">🎮</span><span class="lab">게임 기획 v2.1</span><span class="num">01</span></button>
+    <button role="tab" id="tab-v2" aria-controls="v2" class="new"><span class="emo">🎮</span><span class="lab">게임 기획</span><span class="num">01</span></button>
     <button role="tab" id="tab-next" aria-controls="next"><span class="emo">🧭</span><span class="lab">앞으로 할 일</span><span class="num">02</span></button>
     <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
   </nav>
@@ -200,8 +200,8 @@ p{margin:0}
 
     <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② 앞으로 이 순서로 해요</h3>
       <ol class="road">
-        <li class="step now"><span class="dot">0</span><div><h3>기획 확정 <span class="here">지금</span></h3><p>아래 <b>결정 6개</b>에 답(제목 포함). "추천대로"면 바로 시작해요.</p></div></li>
-        <li class="step"><span class="dot">1</span><div><h3>통계 약 250개 더 모으기</h3><p>⑤의 목록. 지역(시·군·구 인구·출생) → 생명표·사망원인 → 학교·군대 → 일·임금 → 가족 → 집·돈 → 건강·미래 순서로 7번에 나눠서, 끝날 때마다 보고해요.</p></div></li>
+        <li class="step done"><span class="dot">0</span><div><h3>기획 확정 ✔</h3><p>제목 <b>「태어나 보니 한국」</b>(저장소 <span class="mono">born-in-korea</span>, 폴더·GitHub·Vercel 이름은 사용자가 직접), 한국만 비교, 직업 40종, 군 복무 포함, 랜덤 이름, 카카오톡은 링크 먼저.</p></div></li>
+        <li class="step now"><span class="dot">1</span><div><h3>통계 약 250개 더 모으기(G1) <span class="here">진행 중</span></h3><p><b>R9 지역 ✔</b> — 시·군·구 252곳의 인구·출생아 수·합계출산율(합계가 전국 값과 정확히 일치), 시·도별 기대수명(남·여)·가구소득·아파트 ㎡당 가격·출생성비. <b>다음 R10:</b> 생명표(성·연령별 사망확률)·사망원인·출생(어머니 나이·순위) → R11 학교·사교육·군 복무 → R12 일·임금·이직·퇴직 → R13 가족 → R14 집·돈 → R15 건강·미래. 라운드가 끝날 때마다 보고해요.</p></div></li>
         <li class="step"><span class="dot">2</span><div><h3>인생 엔진</h3><p>사람·가족·돈·일·건강이 해마다 굴러가는 계산기. 1만 번 굴려 통계와 맞는지 시험해요.</p></div></li>
         <li class="step"><span class="dot">3</span><div><h3>시작 연출과 게임 화면</h3><p>출생 룰렛·출생 신고서·0세 아기 장면, 3단 화면, 결정 창·배속·자동 결정.</p></div></li>
         <li class="step"><span class="dot">4~5</span><div><h3>내용과 결과</h3><p>결정·줄기·직업·결말, 엔딩·결과·추모관·도감.</p></div></li>
@@ -232,18 +232,6 @@ p{margin:0}
         <tr><td><b>한국에만 있는 것</b></td><td>전세·월세·청약·집값 지수, 희망퇴직·정년, 자영업(이미 256개), 국민연금</td><td>한국 현실 = 차별점</td></tr>
       </tbody></table>
       <p class="muted"><b>필요한 양:</b> 약 35묶음, 통계 값으로 약 250개 추가(총 약 500개). 이미 있는 자영업·일부 임금·퇴직 연령·요양 인정자 숫자는 그대로 써요. 미래(2030~2110)는 통계청 장래인구추계와 "가정"(D등급)으로. 표 이름·ID는 아직 검증 전이라 데이터 라운드에서 하나씩 확인해요(상세: <span class="mono">docs/LIFE-DATA-PLAN.md</span>).</p></div>
-
-    <div class="opt pick"><span class="tag t-high">제목</span><h3>⑤ 제목·저장소 이름 추천 (옛날 "3천만 남한"처럼)</h3>
-      <p class="muted">지금 한국 주민등록 인구는 약 5,100만 명이에요. 한국판 80억분의 1이니 "숫자 + 분의 1" 꼴이 가장 알아보기 쉬워요.</p>
-      <table class="cmp"><thead><tr><th>순위</th><th>제목</th><th>저장소(폴더)</th><th>느낌</th></tr></thead><tbody>
-        <tr><td>⭐ 1</td><td><b>오천만 분의 1</b></td><td><span class="mono">1in50m</span></td><td>"오천만 국민"처럼 입에 붙고 80억분의 1의 오마주가 분명. 인구가 바뀌어도 어색하지 않은 둥근 숫자</td></tr>
-        <tr><td>⭐ 2</td><td>5,100만 분의 1</td><td><span class="mono">1in51m</span></td><td>실제 인구에 맞춘 정직한 숫자(통계 게임답게). 발음은 "오천일백만"이라 조금 길어요</td></tr>
-        <tr><td>⭐ 3</td><td><b>태어나 보니</b></td><td><span class="mono">born-in-korea</span></td><td>"태어나 보니 강남이더라" 같은 우리말 유행 표현. 원작과 겹치지 않아 독창적, 부제 "한국에서 태어난 한 사람의 일생"</td></tr>
-        <tr><td>4</td><td>이번 생은</td><td><span class="mono">this-life</span></td><td>"이번 생은 처음이라"의 정서. 가볍고 따뜻함</td></tr>
-        <tr><td>5</td><td>고르지 않은 동네</td><td><span class="mono">unchosen-town</span></td><td>"어디서 태어날지 고를 수 없다"는 핵심을 시적으로</td></tr>
-        <tr><td>6</td><td>태어나 보니 한국 <span class="muted">(지금 이름 유지)</span></td><td><span class="mono">still-open</span> <span class="muted">(그대로)</span></td><td>"아직 살아 있는 중"이라는 중의적 뜻으로 어울리지만, 가게 게임 느낌이 남아요. 바꿀 비용 없음</td></tr>
-      </tbody></table>
-      <p class="muted"><b>추천:</b> <b>「오천만 분의 1」</b>(저장소 <span class="mono">1in50m</span>) + 부제 "한국에서 태어난 한 사람의 일생". 80억분의 1과 헷갈리지 않게 랜덤입사게임처럼 "원작과 관계 없는 별개의 게임"이라고 소개에 적어요. 이름을 바꾸면 <b>GitHub 저장소 이름·Vercel 프로젝트·로컬 폴더·도메인</b>도 바꿔야 해요(저장소 밖이라 사용자 몫, 방법은 그때 알려 드려요). 도메인은 구매 가능 여부를 아직 확인하지 못했어요.</p></div>
 
     <h3>⑥ 직접 해 보고 확인한 것 → 우리는 이렇게</h3>
     <table class="cmp"><thead><tr><th>장치</th><th>80억분의 1</th><th>랜덤입사게임</th><th>우리</th></tr></thead><tbody>
@@ -311,14 +299,6 @@ p{margin:0}
       <li class="step"><span class="dot">G6~7</span><div><h3>공유·익명 한 줄(Supabase) → 다듬기·공개</h3><p>가게 게임(/play)은 G3까지 그대로 둬요</p></div></li>
     </ol>
 
-    <h3>🗳️ 결정할 것 6개 (추천 포함)</h3>
-    <div class="opt pick"><span class="tag t-high">1</span><h3>비교 대상</h3><div class="pc"><div><b>(가) 전국 평균·같은 해 태어난 한국인과 나란히 (추천)</b><br>한국만 기반</div><div><b>(나) 세계와도 비교</b></div></div></div>
-    <div class="opt"><span class="tag t-mid">2</span><h3>직업 첫 버전</h3><div class="pc"><div><b>(가) 약 40종 + 진로 갈래 6개 + 통지서 (추천)</b><br>이후 늘림</div><div><b>(나) 처음부터 100종 이상</b></div></div></div>
-    <div class="opt"><span class="tag t-mid">3</span><h3>군 복무(남성)</h3><div class="pc"><div><b>(가) 포함 (추천)</b><br>통계 비율·기간, 결정 몇 개</div><div><b>(나) 뺌</b></div></div></div>
-    <div class="opt"><span class="tag t-mid">4</span><h3>이름</h3><div class="pc"><div><b>(가) 랜덤 한국 이름 부여 (추천)</b><br>80억처럼</div><div><b>(나) 직접 입력</b></div></div></div>
-    <div class="opt"><span class="tag t-mid">5</span><h3>카카오톡 공유</h3><div class="pc"><div><b>(가) 링크·이미지 공유 먼저 (추천)</b><br>카카오 전용 버튼은 카카오 개발자 계정(사용자 몫)이 생기면</div><div><b>(나) 처음부터 카카오 SDK</b></div></div></div>
-    <div class="opt pick"><span class="tag t-high">6</span><h3>제목과 저장소 이름</h3><div class="pc"><div><b>(가) 「오천만 분의 1」 · 1in50m (추천)</b><br>부제 "한국에서 태어난 한 사람의 일생"</div><div><b>(나) 다른 후보</b><br>「5,100만 분의 1」·「태어나 보니」·「이번 생은」·「고르지 않은 동네」·「태어나 보니 한국」 유지 — 번호나 이름을 알려 주세요</div></div></div>
-    <p class="rec"><b>"추천대로"</b>라고만 해 주시면 제목은 「오천만 분의 1」로 정하고 G1(통계 더 모으기)부터 시작해요. 이름 변경 중 저장소 밖 작업(GitHub·Vercel·도메인)은 그때 방법을 알려 드려요.</p>
   </section>
 
   <section class="sheet" id="next" role="tabpanel" aria-labelledby="tab-next">
@@ -327,7 +307,7 @@ p{margin:0}
 
     <h3>Claude가 순서대로 할 일</h3>
     <ol class="road">
-      <li class="step now"><span class="dot">1</span><div><h3>기획 확정 → 통계 더 모으기(G1) <span class="here">다음 차례</span></h3><p>두 게임을 끝까지 플레이한 기록으로 <b>"한국 버전 80억분의 1"</b> 기획서를 다시 썼어요(🎮 첫 탭). 결정 5개에 "추천대로" 하시면 G1(통계 약 250개 추가: 생명표·출산·혼인·주거·임금·순자산·투자 수익률…) → G2 인생 엔진 → G3 시작 연출·게임 화면 → G4 내용 → G5 결과·도감 순서로 가요. 가게 게임(/play)은 G3까지 그대로 둬요.</p></div></li>
+      <li class="step now"><span class="dot">1</span><div><h3>통계 더 모으기(G1) <span class="here">진행 중</span></h3><p>R9 지역(시·군·구 인구·출생, 시·도 기대수명·소득·집값) 완료. 다음 R10 생명표·사망원인 → 학교·군대 → 일·임금 → 가족 → 집·돈 → 건강·미래. 끝나면 인생 엔진(G2) → 시작 연출·게임 화면(G3) → 내용(G4) → 결과·도감(G5).</p></div></li>
       <li class="step"><span class="dot">2</span><div><h3>M4 · 친구에게 보내기</h3>
         <p>• 결과 그림(이미지로 저장·공유)<br>• "너도 해 봐" 링크: 같은 운으로 시작해 내 결말과 비교<br>• 이름·연락처 없는 <b>익명 한 줄 후기</b>(금칙어·신고·하루 횟수 제한)</p></div></li>
       <li class="step"><span class="dot">3</span><div><h3>M5 · 마무리와 공개</h3>

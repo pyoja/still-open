@@ -1,0 +1,427 @@
+[
+  {
+    "id": "region.life_expectancy.male.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 82
+      },
+      {
+        "label": "부산",
+        "value": 79.7
+      },
+      {
+        "label": "대구",
+        "value": 80.2
+      },
+      {
+        "label": "인천",
+        "value": 80.1
+      },
+      {
+        "label": "광주",
+        "value": 80.3
+      },
+      {
+        "label": "대전",
+        "value": 81.1
+      },
+      {
+        "label": "울산",
+        "value": 80.4
+      },
+      {
+        "label": "세종",
+        "value": 81.3
+      },
+      {
+        "label": "경기",
+        "value": 81.2
+      },
+      {
+        "label": "강원",
+        "value": 79.5
+      },
+      {
+        "label": "충북",
+        "value": 79.4
+      },
+      {
+        "label": "충남",
+        "value": 80
+      },
+      {
+        "label": "전북",
+        "value": 80
+      },
+      {
+        "label": "전남",
+        "value": 79.3
+      },
+      {
+        "label": "경북",
+        "value": 79.5
+      },
+      {
+        "label": "경남",
+        "value": 79.7
+      },
+      {
+        "label": "제주",
+        "value": 79.7
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 기대여명(시도) · 출생 시 기대수명(남자)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL0301E",
+    "grade": "A",
+    "note": "시·도별 남자 출생 시 기대수명. 시·군·구 단위는 이 표에 없어 시·도 값을 쓴다. 출생 신고서와 인생 지도의 기대수명 테두리에 쓴다."
+  },
+  {
+    "id": "region.life_expectancy.female.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 88
+      },
+      {
+        "label": "부산",
+        "value": 85.6
+      },
+      {
+        "label": "대구",
+        "value": 86.2
+      },
+      {
+        "label": "인천",
+        "value": 86.1
+      },
+      {
+        "label": "광주",
+        "value": 86
+      },
+      {
+        "label": "대전",
+        "value": 86.1
+      },
+      {
+        "label": "울산",
+        "value": 85.5
+      },
+      {
+        "label": "세종",
+        "value": 86.2
+      },
+      {
+        "label": "경기",
+        "value": 86.6
+      },
+      {
+        "label": "강원",
+        "value": 86.2
+      },
+      {
+        "label": "충북",
+        "value": 85.4
+      },
+      {
+        "label": "충남",
+        "value": 86.1
+      },
+      {
+        "label": "전북",
+        "value": 86.2
+      },
+      {
+        "label": "전남",
+        "value": 85.8
+      },
+      {
+        "label": "경북",
+        "value": 85.9
+      },
+      {
+        "label": "경남",
+        "value": 85.9
+      },
+      {
+        "label": "제주",
+        "value": 87.7
+      }
+    ],
+    "unit": "세",
+    "source": "국가데이터처 기대여명(시도) · 출생 시 기대수명(여자)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL0301E",
+    "grade": "A",
+    "note": "시·도별 여자 출생 시 기대수명. 시·군·구 단위는 이 표에 없어 시·도 값을 쓴다. 출생 신고서와 인생 지도의 기대수명 테두리에 쓴다."
+  },
+  {
+    "id": "region.household_income.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 8164
+      },
+      {
+        "label": "부산",
+        "value": 6349
+      },
+      {
+        "label": "대구",
+        "value": 6537
+      },
+      {
+        "label": "인천",
+        "value": 6335
+      },
+      {
+        "label": "광주",
+        "value": 6708
+      },
+      {
+        "label": "대전",
+        "value": 7588
+      },
+      {
+        "label": "울산",
+        "value": 8207
+      },
+      {
+        "label": "세종",
+        "value": 9482
+      },
+      {
+        "label": "경기",
+        "value": 8488
+      },
+      {
+        "label": "강원",
+        "value": 6479
+      },
+      {
+        "label": "충북",
+        "value": 6980
+      },
+      {
+        "label": "충남",
+        "value": 6882
+      },
+      {
+        "label": "전북",
+        "value": 6587
+      },
+      {
+        "label": "전남",
+        "value": 6764
+      },
+      {
+        "label": "경북",
+        "value": 6490
+      },
+      {
+        "label": "경남",
+        "value": 6392
+      },
+      {
+        "label": "제주",
+        "value": 6855
+      }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구소득(지역별) 전가구 평균 경상소득(시도)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=INH_1HD_AAA01_01",
+    "grade": "A",
+    "note": "시·도별 가구 평균 경상소득(조사 해 2025, 소득은 전년도 기준). 가정 형편 5분위를 지역에 맞게 보정하는 데 쓴다."
+  },
+  {
+    "id": "region.household_income.national",
+    "value": 7427,
+    "unit": "만원",
+    "source": "국가데이터처 가계금융복지조사 · 가구소득(지역별) 전가구 평균 경상소득(시도)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=INH_1HD_AAA01_01",
+    "grade": "A",
+    "note": "전국 가구 평균 경상소득(전가구 평균)."
+  },
+  {
+    "id": "region.apt_price.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 1537
+      },
+      {
+        "label": "부산",
+        "value": 560
+      },
+      {
+        "label": "대구",
+        "value": 483
+      },
+      {
+        "label": "인천",
+        "value": 577
+      },
+      {
+        "label": "광주",
+        "value": 405
+      },
+      {
+        "label": "대전",
+        "value": 483
+      },
+      {
+        "label": "울산",
+        "value": 431
+      },
+      {
+        "label": "세종",
+        "value": 672
+      },
+      {
+        "label": "경기",
+        "value": 755
+      },
+      {
+        "label": "강원",
+        "value": 300
+      },
+      {
+        "label": "충북",
+        "value": 319
+      },
+      {
+        "label": "충남",
+        "value": 308
+      },
+      {
+        "label": "전북",
+        "value": 299
+      },
+      {
+        "label": "전남",
+        "value": 269
+      },
+      {
+        "label": "경북",
+        "value": 258
+      },
+      {
+        "label": "경남",
+        "value": 353
+      },
+      {
+        "label": "제주",
+        "value": 484
+      }
+    ],
+    "unit": "만원/㎡",
+    "source": "한국부동산원 아파트 매매 실거래 평균가격(시도)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_KAB_11672_S15",
+    "grade": "A",
+    "note": "시·도별 아파트 매매 실거래 평균가격(㎡당, 2026년 08월). 3.3㎡(평)당은 약 3.3배. 집 사기 결정에서 지역 집값 차이를 보여 줄 때 쓴다. 시·군·구 단위는 다른 표(아파트 매매가격지수)에서 다음 라운드에 확인."
+  },
+  {
+    "id": "region.apt_price.national",
+    "value": 643,
+    "unit": "만원/㎡",
+    "source": "한국부동산원 아파트 매매 실거래 평균가격(시도)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_KAB_11672_S15",
+    "grade": "A",
+    "note": "전국 평균(㎡당)."
+  },
+  {
+    "id": "region.sex_ratio.sido",
+    "values": [
+      {
+        "label": "서울",
+        "value": 106.3
+      },
+      {
+        "label": "부산",
+        "value": 107.7
+      },
+      {
+        "label": "대구",
+        "value": 106.6
+      },
+      {
+        "label": "인천",
+        "value": 107.2
+      },
+      {
+        "label": "광주",
+        "value": 103.2
+      },
+      {
+        "label": "대전",
+        "value": 106.5
+      },
+      {
+        "label": "울산",
+        "value": 101.5
+      },
+      {
+        "label": "세종",
+        "value": 99.9
+      },
+      {
+        "label": "경기",
+        "value": 105.6
+      },
+      {
+        "label": "강원",
+        "value": 108.2
+      },
+      {
+        "label": "충북",
+        "value": 106.1
+      },
+      {
+        "label": "충남",
+        "value": 106.5
+      },
+      {
+        "label": "전북",
+        "value": 102.6
+      },
+      {
+        "label": "전남",
+        "value": 105.8
+      },
+      {
+        "label": "경북",
+        "value": 106.1
+      },
+      {
+        "label": "경남",
+        "value": 104
+      },
+      {
+        "label": "제주",
+        "value": 108.1
+      }
+    ],
+    "unit": "남아/여아 100명",
+    "source": "국가데이터처 인구동향조사 · 시도/출산순위별 출생성비(총출생성비)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A19",
+    "grade": "A",
+    "note": "시·도별 총 출생성비(여아 100명당 남아 수). 출생 성별을 뽑을 때 쓴다(남아 비율 = 비 ÷ (비 + 100))."
+  },
+  {
+    "id": "region.sex_ratio.national",
+    "value": 105.8,
+    "unit": "남아/여아 100명",
+    "source": "국가데이터처 인구동향조사 · 시도/출산순위별 출생성비(총출생성비)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A19",
+    "grade": "A",
+    "note": "전국 총 출생성비."
+  }
+]

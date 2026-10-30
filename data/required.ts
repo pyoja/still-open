@@ -73,4 +73,18 @@ export const REQUIRED: Required[] = [
     "support.selfemployed_insurance",
     "support.restart",
   ]),
+  ...r("R9", [
+    "region.pop.total",
+    "region.births.total",
+    "region.tfr.national",
+    "region.units.count",
+    "region.births.sigungu",
+    "region.pop.sigungu",
+    "region.tfr.sigungu",
+    "region.life_expectancy.male.sido",
+    "region.life_expectancy.female.sido",
+    "region.household_income.sido",
+    "region.apt_price.sido",
+    "region.sex_ratio.sido",
+  ]),
 ];
