@@ -1,13 +1,13 @@
 [
   {
     "id": "ai.genai.usage_rate",
-    "value": 44.5,
+    "value": 38.9,
     "unit": "%",
-    "source": "과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용)",
+    "source": "방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험",
     "year": 2025,
-    "url": "https://newsseoul.co.kr/news/view/1065588010791034",
-    "grade": "C",
-    "note": "생성형 AI 경험률. 전년 대비 +11.2%p. 원 자료 확인 필요."
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175",
+    "grade": "A",
+    "note": "만 18세 이상 4,324명 표본조사(조사명은 표 설명에서 R8 확인). 이용 경험이 있다는 응답 비율."
   },
   {
     "id": "ai.genai.paid_rate",
@@ -23,21 +23,21 @@
     "id": "ai.toss.revenue_share",
     "value": 71,
     "unit": "%",
-    "source": "토스 파트너 리포트 (앱인토스 1인 개발자 미니앱)",
-    "year": null,
+    "source": "토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계)",
+    "year": 2026,
     "url": "https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss",
-    "grade": "C",
-    "note": "연도 미확인. 약 71%가 매출 발생. 몇천 원 수준도 포함된 값이라 '돈을 벌었다'와 다르다. 원문 확인 필요."
+    "grade": "B",
+    "note": "앱인토스에서 1인 개발자 미니앱 중 매출이 발생한 비율(약 71%, 전체 계정 기준 약 74%). 회사 자체 집계이고 조사 대상 수·기간·매출 규모 분포는 공개되지 않았다. 몇천 원 수준도 '매출 발생'에 포함돼 '돈을 벌었다'와 다르다."
   },
   {
     "id": "ai.toss.days_to_first_revenue",
     "value": 3,
     "unit": "일",
-    "source": "토스 파트너 리포트 (앱인토스 1인 개발자 미니앱)",
-    "year": null,
+    "source": "토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계)",
+    "year": 2026,
     "url": "https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss",
-    "grade": "C",
-    "note": "연도 미확인. 첫 매출까지 평균 3일(몇천 원 포함). 원문 확인 필요."
+    "grade": "B",
+    "note": "출시 후 첫 매출이 발생하기까지 평균 3일. 회사 자체 집계."
   },
   {
     "id": "ai.saas.median_revenue",
@@ -58,5 +58,316 @@
     "url": "https://dodopayments.com/blogs/micro-saas-ideas-2026",
     "grade": "C",
     "note": "연도 미확인. 월 $1,000 미만인 비율. 해외 업체의 2차 정리글이라 원 조사 확인 필요."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.firms.count",
+    "value": 82930,
+    "unit": "개",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "조사 모집단 기준 출판·영상·방송통신 및 정보서비스업 1인창조기업 수. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.sales.avg_annual",
+    "value": 252816000,
+    "unit": "원/년",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 매출액. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.sales.net_income_avg",
+    "value": 31039000,
+    "unit": "원/년",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 당기순이익. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.sales.net_margin",
+    "value": 12.3,
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "당기순이익 ÷ 매출액(둘 다 연평균, 계산값). 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.debt.avg",
+    "value": 77561000,
+    "unit": "원",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043",
+    "note": "연평균 부채총계. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다. 연평균은 일부 큰 사업자가 끌어올려 중앙값보다 높을 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.first_sale.dist",
+    "values": [
+      {
+        "label": "3개월 미만",
+        "value": 35.1
+      },
+      {
+        "label": "3~6개월 미만",
+        "value": 39.1
+      },
+      {
+        "label": "6~9개월 미만",
+        "value": 17.1
+      },
+      {
+        "label": "9개월~1년 미만",
+        "value": 2.7
+      },
+      {
+        "label": "1년 이상",
+        "value": 6
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034",
+    "note": "창업 후 첫 매출이 발생하기까지 걸린 기간. 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.first_sale.avg_months",
+    "value": 4.5,
+    "unit": "개월",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A034",
+    "note": "창업 후 첫 매출이 발생하기까지 걸린 기간의 평균. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.breakeven.dist",
+    "values": [
+      {
+        "label": "6개월 미만",
+        "value": 9.9
+      },
+      {
+        "label": "6개월~1년 미만",
+        "value": 7
+      },
+      {
+        "label": "1년~1년 6개월 미만",
+        "value": 14.1
+      },
+      {
+        "label": "1년 6개월~2년 미만",
+        "value": 11.3
+      },
+      {
+        "label": "2년 이상",
+        "value": 51.1
+      },
+      {
+        "label": "도달하지 않음",
+        "value": 6.6
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050",
+    "note": "손익분기점 도달 소요기간. 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.breakeven.avg_months",
+    "value": 37.3,
+    "unit": "개월",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A050",
+    "note": "손익분기점 도달 소요기간의 평균. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.main_trade.dist",
+    "values": [
+      {
+        "label": "제품 판매(국내)",
+        "value": 55
+      },
+      {
+        "label": "제품 판매(수출)",
+        "value": 0.2
+      },
+      {
+        "label": "용역/서비스 제공",
+        "value": 44.4
+      },
+      {
+        "label": "특허수입(로열티)",
+        "value": 0.1
+      },
+      {
+        "label": "기타",
+        "value": 0.3
+      }
+    ],
+    "unit": "%",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A056",
+    "note": "주요 매출원의 거래 방식(1순위). 반올림으로 합이 100에서 ±0.1 어긋날 수 있다. 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "source": "중소벤처기업부 1인창조기업실태조사 (출판·영상·방송통신 및 정보서비스업)",
+    "year": 2024,
+    "grade": "A",
+    "id": "ai.app.closure.reasons",
+    "values": [
+      {
+        "label": "사업부진",
+        "value": 55
+      },
+      {
+        "label": "신규 사업분야로 전환",
+        "value": 10.7
+      },
+      {
+        "label": "양도·양수",
+        "value": 0
+      },
+      {
+        "label": "행정처분",
+        "value": 0
+      },
+      {
+        "label": "명의 변경",
+        "value": 1.4
+      },
+      {
+        "label": "법인전환",
+        "value": 1.4
+      },
+      {
+        "label": "해산·합병",
+        "value": 17.3
+      },
+      {
+        "label": "계절사업",
+        "value": 0
+      },
+      {
+        "label": "면세 포기·적용",
+        "value": 0
+      },
+      {
+        "label": "폐업안함",
+        "value": 10.6
+      },
+      {
+        "label": "기타",
+        "value": 3.8
+      }
+    ],
+    "unit": "%(중복응답)",
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A018",
+    "note": "'폐업'이라고 응답한 출판·영상·방송통신 및 정보서비스업 1인창조기업(12,106개)의 폐업 이유. 중복응답이라 합이 100이 아니다. '폐업안함'이 포함된 것은 표 그대로(설문 문항 구조 때문으로 보이며 R8에서 확인). 1인창조기업(창의성·전문성을 갖춘 1인 기업) 대상 조사라 같은 업종 전체와 다를 수 있다."
+  },
+  {
+    "id": "ai.genai.usage_rate_msit",
+    "value": 44.5,
+    "unit": "%",
+    "source": "과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용)",
+    "year": 2025,
+    "url": "https://newsseoul.co.kr/news/view/1065588010791034",
+    "grade": "C",
+    "note": "생성형 AI 경험률. 전년 대비 +11.2%p. 원 자료 확인 필요. 방송미디어통신위원회 조사(ai.genai.usage_rate)와 조사 주체·대상이 달라 값이 다르다."
+  },
+  {
+    "id": "ai.genai.usage_rate_20s",
+    "value": 51.9,
+    "unit": "%",
+    "source": "방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175",
+    "grade": "A",
+    "note": "20대 응답자. 만 18세 이상 4,324명 표본조사(조사명은 표 설명에서 R8 확인). 이용 경험이 있다는 응답 비율."
+  },
+  {
+    "id": "ai.genai.usage_rate_30s",
+    "value": 65.4,
+    "unit": "%",
+    "source": "방송미디어통신위원회 방송미디어이용행태조사 · 생성형 AI 이용 경험",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=164&tblId=DT_164004_2025175",
+    "grade": "A",
+    "note": "30대 응답자. 만 18세 이상 4,324명 표본조사(조사명은 표 설명에서 R8 확인). 이용 경험이 있다는 응답 비율."
+  },
+  {
+    "id": "ai.toss.revenue_share_all_accounts",
+    "value": 74,
+    "unit": "%",
+    "source": "토스 앱인토스 파트너 블로그 · 1인 개발자 미니앱 수익 (2026-04-16, 내부 집계)",
+    "year": 2026,
+    "url": "https://toss.im/apps-in-toss/blog/solo-developer-revenue-apps-in-toss",
+    "grade": "B",
+    "note": "전체 계정 기준 매출 발생 비율(약 74%). 회사 자체 집계."
+  },
+  {
+    "id": "ai.app.revenue_dist",
+    "values": [
+      {
+        "label": "출시 후 2년 안에 월 $1,000 도달",
+        "value": 20
+      },
+      {
+        "label": "출시 후 2년 안에 월 $10,000 도달",
+        "value": 5
+      }
+    ],
+    "unit": "%(누적 도달)",
+    "source": "RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android)",
+    "year": 2025,
+    "url": "https://www.revenuecat.com/state-of-subscription-apps-2025/",
+    "grade": "B",
+    "note": "신규 출시 구독 앱의 전 카테고리 평균(약 20%, 약 5%로 반올림해 표기). 구독 앱 한정이라 광고·일회성 결제 앱은 빠진다. 해외 앱 기준이고 한국 앱과 다를 수 있다. 구간 분포가 아니라 도달 비율이라 합이 100이 아니다."
+  },
+  {
+    "id": "ai.app.year1_top5_revenue",
+    "value": 8880,
+    "unit": "달러",
+    "source": "RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android)",
+    "year": 2025,
+    "url": "https://www.revenuecat.com/state-of-subscription-apps-2025/",
+    "grade": "B",
+    "note": "출시 1년 후 상위 5% 앱의 매출(약 $8,880). 월 매출인지 누적인지 페이지에 단위 설명이 부족해 R8 확인. 신규 출시 앱 기준."
+  },
+  {
+    "id": "ai.app.year1_bottom25_revenue",
+    "value": 19,
+    "unit": "달러",
+    "source": "RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android)",
+    "year": 2025,
+    "url": "https://www.revenuecat.com/state-of-subscription-apps-2025/",
+    "grade": "B",
+    "note": "출시 1년 후 하위 25% 앱의 매출(최대 $19). 월 매출인지 누적인지 확인 필요. 상·하위 격차가 전년 약 200배에서 400배 이상으로 커졌다고 보고서가 밝힌다."
+  },
+  {
+    "id": "ai.app.median_under50_monthly",
+    "value": 50,
+    "unit": "달러/월",
+    "source": "RevenueCat 2024 구독 앱 보고서 (TechCrunch·iMore 등 보도 인용)",
+    "year": 2024,
+    "url": "https://techcrunch.com/2024/03/12/most-subscription-mobile-apps-dont-make-money-new-report-shows/",
+    "grade": "C",
+    "note": "출시 1년 후 구독 앱의 월 매출 중앙값이 $50 미만(약 29,000개 앱, 2024 보고서). '미만'이라 정확한 값이 아니라 상한이다. 보도로만 확인."
   }
 ]
