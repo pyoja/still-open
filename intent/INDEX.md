@@ -1,0 +1,12 @@
+# intent 목록
+
+| 파일 | 한 줄 | 상태 |
+|---|---|---|
+| [00-overview.md](00-overview.md) | 지금까지 기획하고 만든 것 전체 정리 | 완료(갱신 계속) |
+| [life-game-pivot.md](life-game-pivot.md) | 가게 게임 → 한국 일생 게임으로 전환 | 진행 |
+| [stats-data.md](stats-data.md) | 통계 410개와 출처 규칙 | 진행 |
+| [life-engine-and-content.md](life-engine-and-content.md) | 인생 엔진과 이야기·선택·줄기 | 진행 |
+| [result-share-memorial.md](result-share-memorial.md) | 결과 화면·공유·추모관·도감 | 완료 |
+| [start-flow-and-play-ui.md](start-flow-and-play-ui.md) | 랜딩·출생 신고서·진행 화면 개편 | 진행 |
+
+새 파일을 만들면 이 표에 한 줄 추가한다.
