@@ -178,9 +178,14 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const instant = isInstantReveal(speed, ff, reduced);
   const visible = visibleCount(shown, log.length, instant);
   useEffect(() => {
-    if (!instant && visible >= log.length) return;
-    const id = setTimeout(() => setShown(instant ? log.length : visible + 1), instant ? 0 : revealDelay(speed));
-    return () => clearTimeout(id);
+    if (visible >= log.length) return;
+    const t = setTimeout(() => {
+      setShown(instant ? log.length : visible + 1);
+      // 스크롤 자동 내리기
+      const logEl = document.getElementById("life-log");
+      if (logEl) logEl.scrollTop = logEl.scrollHeight;
+    }, instant ? 0 : revealDelay(speed));
+    return () => clearTimeout(t);
   }, [instant, visible, log.length, speed]);
   const le = facts.lifeExpectancy.mine;
   const dText = decision ? decisionText(decision.id, decision.age, facts) : null;
@@ -189,7 +194,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const modalTitle = decision ? dText!.title : pending?.kind === "event" ? pending.event.title : pending?.kind === "notice" ? "합격 통지서" : "";
   const isModal = !!decision || !!pending;
 
-  // 키보드: Space 멈춤/계속 · 1~4 선택 · Enter 다음(접힌 결정은 펼치기, 아니면 한 해 넘기기)
+  // 키보드: Space 재생/멈춤 · 1~4 선택 · Enter 다음(접힌 결정은 펼치기, 아니면 한 해 넘기기)
   const keyApi = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     blockedRef.current = blocked;
@@ -221,34 +226,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-4">
-      <div className="z-10 mb-4 flex flex-wrap items-center gap-2 rounded-md border border-rule bg-paper/95 px-3 py-2 backdrop-blur lg:sticky lg:top-0" role="toolbar" aria-label="진행 조절">
-        <button type="button" className={`${TB} border-2 border-[#1a1f26] bg-sign px-3 font-bold text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "시간 이어서 흐르기" : "시간 멈춤"}>{paused ? "▶ 이어서" : "❚❚ 멈춤"}</button>
-        <div className="flex gap-1" role="group" aria-label="배속">
-          {SPEEDS.map((s) => (
-            <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s} aria-label={`${s}배속`} className={`${TB} min-w-11 px-2 font-bold ${speed === s ? "bg-office text-white dark:text-[#0d0f13]" : "border border-rule"}`}>{s}×</button>
-          ))}
-        </div>
-        <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} aria-label="다음 결정이나 사건이 나올 때까지 최대 속도로 흘리기" className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`} title="다음 결정이나 사건이 나올 때까지 최대 속도로 흘려요">{ff ? "달리는 중…" : "다음 결정까지 »"}</button>
-        <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} aria-label={`자동 결정 ${auto ? "켜짐" : "꺼짐"}. 켜 두면 일반 사건이 12초 뒤 기본 선택으로 정해져요. 큰 갈림길은 늘 직접 고릅니다`} title="켜 두면 일반 사건이 12초 뒤 기본 선택으로 정해져요. 큰 갈림길은 늘 직접 고릅니다" className={`${TB} border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-sheet text-ink-2"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
-        <details className="relative">
-          <summary aria-label="키보드 안내 열기" className={`${TB} grid min-w-11 cursor-pointer list-none place-items-center border border-rule font-bold text-ink-2 [&::-webkit-details-marker]:hidden`}>?</summary>
-          <div className="absolute left-0 top-full z-20 mt-1 w-56 rounded-md border-2 border-[#1a1f26] bg-sheet p-3 text-sm leading-relaxed shadow-[3px_3px_0_#1a1f26]">
-            <p className="mb-1 font-bold">키보드</p>
-            <ul className="flex flex-col gap-0.5 text-ink-2">
-              <li><kbd className="font-mono font-bold text-ink">1~4</kbd> 선택지 고르기</li>
-              <li><kbd className="font-mono font-bold text-ink">Space</kbd> 멈춤 / 이어서</li>
-              <li><kbd className="font-mono font-bold text-ink">Enter</kbd> 한 해 넘기기 · 접힌 결정 펼치기</li>
-            </ul>
-          </div>
-        </details>
-        <div className="flex min-w-[180px] basis-full items-center gap-2 lg:ml-auto lg:basis-[260px]">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-rule" role="progressbar" aria-label="인생 진행" aria-valuemin={0} aria-valuemax={Math.round(le)} aria-valuenow={Math.min(age, Math.round(le))}>
-            <div className="h-full bg-seal" style={{ width: `${Math.min(100, (age / le) * 100)}%` }} />
-          </div>
-          <span className="whitespace-nowrap font-mono text-sm font-bold">{age}세 <span className="font-normal text-ink-2">/ 기대 {le.toFixed(0)}세</span></span>
-        </div>
-      </div>
-
+      {/* 화면 위쪽에 나이/통장 등을 작게 요약하고, 큰 컨트롤바를 스토리 아래로 옮길 계획입니다. 지금은 우선순위에 따라 일부 구조만 손봅니다 */}
       <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)_310px]">
         {/* 모바일: 열을 풀어(contents) order로 장면 → 초점 → 기록 → 상태 → 지도·곡선·같은 날 4명 → 사람 카드 */}
         <div className="contents lg:order-1 lg:flex lg:flex-col lg:gap-3">
@@ -266,7 +244,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Info k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
               <Info k="가구 자산" v={cur && cur.assets > 0 ? formatMan(cur.assets) : "—"} />
             </dl>
-            <p className="mt-2 text-[13px] text-ink-2">소득·자산은 같은 나이 한국인의 분포에서 이 사람의 위치로 뽑은 값입니다.</p>
           </Panel>
           {cur && (
             <Panel title="상태" className="order-[40] lg:order-none">
@@ -276,17 +253,31 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
                 <Meter label={STATE_LABEL.skill} value={cur.state.skill} />
                 <Meter label={STATE_LABEL.bond} value={cur.state.bond} />
               </div>
-              <p className="mt-2 text-[13px] text-ink-2">막대는 사건 선택의 결과를 보여 줍니다. 소득·사망 위험은 선택지에 ‘결과’로 적힌 것만 바꿉니다.</p>
             </Panel>
           )}
         </div>
 
         <div className="contents lg:order-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
           <div className="order-[5] lg:order-none"><StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0} /></div>
-          <Doc title="인생 기록" className="order-[10] min-w-0 lg:order-none"><LifeLog log={log} visible={visible} heads={heads} /></Doc>
+
+          <div className="order-[10] min-w-0 flex-1 overflow-y-auto lg:order-none"><Doc title="인생 기록"><LifeLog log={log} visible={visible} heads={heads} /></Doc></div>
+
+          {/* 컨트롤바 이동 */}
+          <div className="z-10 flex flex-wrap items-center gap-2 rounded-md border border-rule bg-paper/95 px-3 py-2" role="toolbar" aria-label="진행 조절">
+            <button type="button" className={`${TB} border-2 border-[#1a1f26] bg-sign px-3 font-bold text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused}>{paused ? "▶ 재생" : "❚❚ 일시정지"}</button>
+            <div className="flex gap-1" role="group" aria-label="배속">
+              {SPEEDS.map((s) => (
+                <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s} className={`${TB} min-w-11 px-2 font-bold ${speed === s ? "bg-office text-white dark:text-[#0d0f13]" : "border border-rule"}`}>{s}×</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`}>{ff ? "달리는 중…" : "다음 사건까지 »"}</button>
+            <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`${TB} border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-ink-2/20"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
+          </div>
+
           <div className="order-[11] lg:order-none"><YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} /></div>
           <div className="order-[20] lg:order-none"><FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} /></div>
         </div>
+
 
         <div className="contents lg:order-3 lg:flex lg:flex-col lg:gap-3">
           <div className="order-[45] lg:order-none"><SceneSlot age={age} cur={cur} facts={facts} seed={seed} /></div>

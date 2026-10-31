@@ -34,7 +34,10 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
 
   useEffect(() => {
     const el = box.current;
-    if (el && nearBottom.current) el.scrollTop = el.scrollHeight;
+    if (el) {
+      // 새 내용이 오면 무조건 아래로 스크롤 (사용자 피드백 반영)
+      el.scrollTop = el.scrollHeight;
+    }
   }, [shown]);
 
   return (
