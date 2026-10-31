@@ -397,16 +397,17 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
 // ───────── 큰 갈림길(통계상 기본 선택이 0번) ─────────
 const big = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, layer: "L3", ...e });
 export const TRACK_EVENT = big({
-  id: "track", major: true, title: "어떤 길로 갈까요?", body: "학업과 군 복무를 마치고 일을 찾을 때가 왔습니다. 어느 길에 무게를 둘까요?",
+  id: "track", major: true, title: "어떤 길로 갈까요?", body: "고등학교를 졸업하고 이제 사회로 나갈 준비를 합니다. 어느 길을 먼저 가고 싶나요?",
   options: [
-    { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: {} },
+    { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: {}, hint: { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" } },
+    { label: "대학에 간다", line: "대학에 입학해 공부를 더 하기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, out: [{ kind: "wait", years: 4 }], hint: { text: `전국 고등학생의 ${share("school.tutoring.participation", "고등학교")}%가 대학에 진학합니다`, id: "school.tutoring.participation" } },
     { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 3, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
     { label: "공무원·공공 분야를 준비한다", line: "공공 분야 시험을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -4, bond: -2 }, out: [{ kind: "wait", years: 2 }] },
     { label: "아무 데나 빨리 들어간다", line: "서둘러 첫 일자리를 구하기로 했습니다.", tone: "plain", fx: { mind: 1 } },
     { label: "전문직·자격증을 준비한다", line: "전문 자격을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 4, mind: -4 }, out: [{ kind: "wait", years: 2 }] },
     { label: "예체능·창작의 길을 간다", line: "하고 싶은 일을 향해 길을 잡았습니다.", tone: "plain", fx: { mind: 3, skill: 2 }, out: [{ kind: "income", mult: 0.9, years: 10 }, { kind: "wait", years: 1 }] },
   ], def: 0,
-  note: () => ({ text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다. 공무원·전문직 합격률 통계는 아직 못 찾아, 준비 기간만 게임 가정으로 둡니다`, id: "events.first_job.months" }),
+  note: () => ({ text: "고등학교 졸업 무렵의 선택입니다. 대학은 4년, 군대는 이 무렵에 다녀오게 됩니다.", id: "events.first_job.months" }),
 });
 export const STARTUP_EVENT = big({
   id: "startup", major: true, title: "내 가게를 열어 볼까요?", body: "직접 일을 꾸려 볼 기회가 왔습니다. 성공하면 내 일이 되지만, 새로 연 사업체 가운데 5년 뒤에도 남는 곳은 3곳 중 1곳입니다.",

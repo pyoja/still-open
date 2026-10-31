@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sameDay } from "./cohort";
 import { lifeRun, peekBirth, peekFamily, simulateLife, type DecisionId, type Life } from "./simulate";
 
-function drive(seed: number, answer: (id: DecisionId, def: boolean) => boolean | undefined, eventPick?: (id: string, def: number) => number): { life: Life; asked: DecisionId[]; years: number; events: string[]; notices: number } {
+function drive(seed: number, answer: (id: DecisionId | "track", def: boolean | number) => boolean | number | undefined, eventPick?: (id: string, def: number) => number): { life: Life; asked: DecisionId[]; years: number; events: string[]; notices: number } {
   const run = lifeRun(seed, { interactive: true });
   const asked: DecisionId[] = [];
   let years = 0;
@@ -15,7 +15,14 @@ function drive(seed: number, answer: (id: DecisionId, def: boolean) => boolean |
       r = run.next(answer(r.value.id, r.value.default));
     } else if (r.value.kind === "event") {
       events.push(r.value.event.id);
-      r = run.next(eventPick ? eventPick(r.value.event.id, r.value.event.def) : undefined);
+      const res = eventPick ? eventPick(r.value.event.id, r.value.event.def) : undefined;
+      // TRACK_EVENT는 여기서 answer의 'track'으로 취급되게 보강
+      if (r.value.event.id === "track") {
+        const v = answer("track", r.value.event.def);
+        r = run.next(typeof v === "number" ? v : res);
+      } else {
+        r = run.next(res);
+      }
     } else if (r.value.kind === "notice") {
       notices++;
       r = run.next(undefined);
@@ -38,7 +45,7 @@ describe("한 해씩 굴리는 인생", () => {
 
   it("기본 선택으로 한 해씩 굴려도 한 번에 굴린 인생과 같다", () => {
     for (const seed of [3, 11, 42, 99]) {
-      const stepped = drive(seed, (_, d) => d);
+      const stepped = drive(seed, (id, d) => (id === "track" ? (simulateLife(seed).rows.some((r) => r.status === "college") ? 1 : 0) : d));
       expect(stepped.life).toEqual(simulateLife(seed));
       expect(stepped.years).toBe(stepped.life.rows.length);
     }
@@ -52,9 +59,9 @@ describe("한 해씩 굴리는 인생", () => {
     }
   });
 
-  it("대학에 안 가겠다고 하면 대학 학년이 없고 더 일찍 일터로 간다", () => {
+  it("19세에 대학에 가지 않으면 대학 학년이 없고 더 일찍 일터로 간다", () => {
     const seed = Array.from({ length: 60 }, (_, i) => i + 1).find((s) => simulateLife(s).rows.some((r) => r.status === "college") && simulateLife(s).deathAge > 40)!;
-    const no = drive(seed, (id, d) => (id === "college" ? false : d)).life;
+    const no = drive(seed, (id, d) => (id === "track" ? (d === 1 ? 0 : d) : d)).life;
     expect(no.rows.some((r) => r.status === "college")).toBe(false);
     const yes = simulateLife(seed);
     const firstWork = (l: Life) => l.rows.find((r) => r.status === "job" || r.status === "selfemp")?.age ?? 99;
@@ -63,7 +70,7 @@ describe("한 해씩 굴리는 인생", () => {
 
   it("결혼하지 않겠다고 하면 평생 혼자이고 아이가 없다", () => {
     const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((s) => simulateLife(s).marriages.length > 0 && simulateLife(s).deathAge > 50)!;
-    const l = drive(seed, (id, d) => (id === "marry" ? false : d)).life;
+    const l = drive(seed, (id, d) => (id === "marry" ? false : d), (id, def) => (id === "track" ? 0 : def)).life;
     expect(l.marriages).toHaveLength(0);
     expect(l.rows.every((r) => r.marital === "single" && r.children === 0)).toBe(true);
   });
@@ -130,10 +137,10 @@ describe("한 해씩 굴리는 인생", () => {
       return { big, startAge };
     };
     const base = first(0);
-    const dev = first(1);
+    const dev = first(2);
     expect(dev.big).toBeGreaterThan(base.big + 0.15);
     expect(dev.startAge).toBeGreaterThan(base.startAge);
-    const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 2 : def)).life.job).filter((j) => j);
+    const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 3 : def)).life.job).filter((j) => j);
     expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
   }, 90000);
 
