@@ -137,15 +137,15 @@ const SPECIFIC: (keyof Cond)[] = ["area", "q", "order", "parent", "younger", "gr
 
 /** 이 나이·처지에서 한 해에 몇 줄을 흘릴지 */
 export function targetLines(c: SCtx, u: number): number {
-  // 목표(해마다 평균): 0~5세 3~4 · 6~18세 3~5 · 19~59세 3~6(일하는 해 더) · 60세+ 3~5. 풀이 모자라면 pickStories가 알아서 줄인다(반복보다 침묵이 낫다)
+  // 사용자의 피드백을 반영하여 1년에 무조건 3~5줄로 제한합니다.
   if (c.age <= 5) return u < 0.6 ? 3 : 4;
-  if (c.age <= 12) return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
+  if (c.age <= 12) return u < 0.5 ? 3 : 4;
   if (c.status === "military") return u < 0.5 ? 3 : 4;
-  if (c.age <= 18) return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
-  if (c.status === "college") return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
-  if (c.age >= 60) return u < 0.4 ? 3 : u < 0.8 ? 4 : 5;
+  if (c.age <= 18) return u < 0.5 ? 3 : u < 0.85 ? 4 : 5;
+  if (c.status === "college") return u < 0.5 ? 3 : u < 0.85 ? 4 : 5;
+  if (c.age >= 60) return u < 0.5 ? 3 : 4;
   const working = c.status === "job" || c.status === "selfemp";
-  return working ? (u < 0.25 ? 3 : u < 0.6 ? 4 : u < 0.85 ? 5 : 6) : u < 0.4 ? 3 : u < 0.8 ? 4 : 5;
+  return working ? (u < 0.4 ? 3 : u < 0.8 ? 4 : 5) : u < 0.5 ? 3 : 4;
 }
 
 const buckets = new WeakMap<readonly { ages: [number, number] }[], { ages: [number, number] }[][]>();
