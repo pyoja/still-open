@@ -107,7 +107,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
       </Doc>
 
       <div className="sticky bottom-4 z-20">
-        <SignButton onClick={onNext} className="w-full" disabled={!done}>삶 시작하기</SignButton>
+        <SignButton onClick={onNext} disabled={!done}>삶 시작하기</SignButton>
       </div>
     </div>
   );
