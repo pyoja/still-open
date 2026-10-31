@@ -41,6 +41,7 @@ export function LifeGame() {
     setPhase("certificate");
   };
   const start = () => begin(makeRun(newSeed(), "births"));
+  const restart = () => begin(makeRun(newSeed(), "births"));
   /** 같은 날 태어난 사람 중 한 명(1번)의 인생으로 다시 시작 */
   const startSameDay = () => {
     if (!run) return;
