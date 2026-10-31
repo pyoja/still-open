@@ -8,5 +8,6 @@
 | [life-engine-and-content.md](life-engine-and-content.md) | 인생 엔진과 이야기·선택·줄기 | 진행 |
 | [result-share-memorial.md](result-share-memorial.md) | 결과 화면·공유·추모관·도감 | 완료 |
 | [start-flow-and-play-ui.md](start-flow-and-play-ui.md) | 랜딩·출생 신고서·진행 화면 개편 | 진행 |
+| [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구상 |
 
 새 파일을 만들면 이 표에 한 줄 추가한다.
