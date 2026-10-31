@@ -44,27 +44,27 @@ export function FocusPanel({ age, value, onChange }: { age: number; value: strin
   if (chips.length === 0) {
     return (
       <section className="rounded-md border border-rule bg-sheet px-4 py-3" aria-label="올해의 초점">
-        <h3 className="text-sm font-bold">올해의 초점</h3>
-        <p className="mt-1 text-sm text-ink-2">아직 아기입니다. 어른들이 알아서 돌봐 주고, 올해의 초점은 6세부터 정할 수 있어요.</p>
+        <h3 className="text-base font-bold">올해의 초점</h3>
+        <p className="mt-1 text-[15px] text-ink-2">아직 아기입니다. 어른들이 알아서 돌봐 주고, 올해의 초점은 6세부터 정할 수 있어요.</p>
       </section>
     );
   }
   return (
-    <section className="rounded-md border border-rule bg-sheet px-4 py-3" aria-label="올해의 초점">
+    <section className="rounded-md border-2 border-rule bg-sheet px-4 py-3" aria-label="올해의 초점">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-sm font-bold">올해의 초점</h3>
-        <p className={`text-[11px] font-bold ${chosen ? "text-ink-2" : "text-open"}`}>
+        <h3 className="text-base font-bold">올해의 초점</h3>
+        <p className={`text-[13px] font-bold ${chosen ? "text-ink-2" : "text-open"}`}>
           {chosen ? "직접 정했어요 · 같은 칩을 다시 누르면 자동으로" : "알아서 고르는 중 · 누르면 직접 정해요"}
         </p>
       </div>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="올해의 초점 고르기">
         {chips.map((c) => (
-          <button key={c.key} type="button" aria-pressed={chosen?.key === c.key} aria-label={`올해의 초점 ${c.label}: ${fxText(FOCUS[c.focus].fx)}`} onClick={() => onChange(chosen?.key === c.key ? undefined : c.key)} className={`min-h-11 rounded-full border px-4 py-1 text-xs font-bold lg:min-h-0 lg:px-3 ${chosen?.key === c.key ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule"}`}>
+          <button key={c.key} type="button" aria-pressed={chosen?.key === c.key} aria-label={`올해의 초점 ${c.label}: ${fxText(FOCUS[c.focus].fx)}`} onClick={() => onChange(chosen?.key === c.key ? undefined : c.key)} className={`min-h-11 rounded-full border px-4 py-1 text-[15px] font-bold lg:min-h-0 lg:px-4 ${chosen?.key === c.key ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule"}`}>
             {chosen?.key === c.key && <span aria-hidden="true">✓ </span>}{c.label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-ink-2">
+      <p className="mt-2 text-[13px] text-ink-2">
         {chosen ? `${chosen.label}: ${fxText(FOCUS[chosen.focus].fx)} (게임 가정)` : "한 해 동안 어디에 마음을 쓸지 정합니다. 상태 막대에만 영향을 줍니다."}
       </p>
     </section>

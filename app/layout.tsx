@@ -16,7 +16,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "태어나 보니 한국",
-  description: "실제 통계로 굴리는 가게 하나의 일생",
+  description: "한국에서 태어난 한 사람의 일생을 실제 통계로 살아 보는 게임",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

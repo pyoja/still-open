@@ -12,19 +12,19 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 
 describe("이야기 다양성(2천 인생)", () => {
-  it("60세 넘게 산 인생은 서로 다른 이야기를 평균 90개 넘게 겪는다", () => {
+  it("60세 넘게 산 인생은 서로 다른 이야기를 평균 220개 넘게 겪는다", () => {
     const distinct = adults.map((l) => new Set(lines(l).map((x) => x.id).filter(Boolean)).size);
     console.log(`서로 다른 사건 id: 평균 ${mean(distinct).toFixed(1)} · 중앙값 ${median(distinct)} · 최소 ${Math.min(...distinct)}`);
-    expect(median(distinct)).toBeGreaterThanOrEqual(90);
+    expect(median(distinct)).toBeGreaterThanOrEqual(220);
   });
 
-  it("19세 이후(성인기)만 봐도 서로 다른 이야기가 중앙값 40개 이상이다", () => {
+  it("19세 이후(성인기)만 봐도 서로 다른 이야기가 중앙값 150개 이상이다", () => {
     const distinct = adults.map((l) => new Set(l.rows.filter((r) => r.age >= 19).flatMap((r) => r.story.map((x) => x.id)).filter(Boolean)).size);
     console.log(`성인기 서로 다른 사건 id: 평균 ${mean(distinct).toFixed(1)} · 중앙값 ${median(distinct)} · 최소 ${Math.min(...distinct)}`);
-    expect(median(distinct)).toBeGreaterThanOrEqual(40);
+    expect(median(distinct)).toBeGreaterThanOrEqual(150);
   });
 
-  it("같은 이야기가 다시 나오는 간격의 중앙값이 5년 이상이다", () => {
+  it("같은 이야기가 다시 나오는 간격의 중앙값이 7년 이상이다", () => {
     const gaps: number[] = [];
     for (const l of adults) {
       const last = new Map<string, number>();
@@ -36,17 +36,17 @@ describe("이야기 다양성(2천 인생)", () => {
         }
     }
     console.log(`같은 id 반복 간격 중앙값 ${median(gaps)}년 (${gaps.length}번 반복)`);
-    expect(median(gaps)).toBeGreaterThanOrEqual(5);
+    expect(median(gaps)).toBeGreaterThanOrEqual(7);
   });
 
-  it("가장 자주 나온 3개 이야기가 전체 줄의 12%를 넘지 않는다", () => {
+  it("가장 자주 나온 3개 이야기가 전체 줄의 7%를 넘지 않는다", () => {
     const count = new Map<string, number>();
     let total = 0;
     for (const l of adults) for (const x of lines(l)) if (x.id) { count.set(x.id, (count.get(x.id) ?? 0) + 1); total++; }
     const top = [...count].sort((a, b) => b[1] - a[1]).slice(0, 3);
     const share = (100 * top.reduce((s, t) => s + t[1], 0)) / total;
     console.log(`상위 3개 점유율 ${share.toFixed(1)}% — ${top.map((t) => t[0] + " " + t[1]).join(", ")}`);
-    expect(share).toBeLessThanOrEqual(12);
+    expect(share).toBeLessThanOrEqual(7);
   });
 
   it("연속한 두 해에 같은 세부 태그가 나오는 비율이 5% 이하다", () => {
@@ -63,14 +63,14 @@ describe("이야기 다양성(2천 인생)", () => {
     expect(same / pairs).toBeLessThanOrEqual(0.05);
   });
 
-  it("0~5세는 해마다 이야기 줄이 2줄 이상이다", () => {
-    for (const l of lives) for (const r of l.rows) if (r.age <= 5) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
+  it("0~5세·13~18세는 해마다 이야기 줄이 3줄 이상이다", () => {
+    for (const l of lives) for (const r of l.rows) if (r.age <= 5 || (r.age >= 13 && r.age <= 18)) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
   });
 
-  it("6~12세는 해마다 3줄 이상이고, 군 복무 해는 2줄 이상이다", () => {
+  it("6~12세는 해마다 3줄 이상이고, 군 복무 해는 3줄 이상이다", () => {
     for (const l of lives) for (const r of l.rows) {
       if (r.age >= 6 && r.age <= 12) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
-      if (r.status === "military") expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
+      if (r.status === "military") expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
     }
   });
 

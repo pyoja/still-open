@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, rankOf, revealDelay, standingLong, standingShort, visibleCount } from "./pure";
+
+describe("직위", () => {
+  it("일한 햇수로 직위가 정해진다", () => {
+    expect([0, 2, 3, 6, 7, 11, 12, 17, 18, 30].map(rankOf)).toEqual(["사원", "사원", "대리", "대리", "과장", "과장", "차장", "차장", "부장", "부장"]);
+  });
+});
+
+describe("처지 한 줄", () => {
+  it("직장인은 직위 · 업종 · 연차", () => {
+    expect(standingLong({ status: "job", age: 25, workYears: 1, industry: "제조업" })).toBe("사원 · 제조업 · 1년 차");
+    expect(standingLong({ status: "job", age: 32, workYears: 8, industry: "제조업" })).toBe("과장 · 제조업 · 8년 차");
+    expect(standingLong({ status: "job", age: 25, workYears: 1 })).toBe("사원 · 1년 차");
+  });
+  it("자영업·학생·아기는 처지 이름만", () => {
+    expect(standingLong({ status: "selfemp", age: 40, workYears: 0 })).toBe("자영업 사장님");
+    expect(standingLong({ status: "school", age: 14, workYears: 0 })).toBe("중학생");
+    expect(standingLong({ status: "baby", age: 1, workYears: 0 })).toBe("아기");
+  });
+  it("사람 카드용은 짧게", () => {
+    expect(standingShort({ status: "job", age: 25, workYears: 1, industry: "제조업" })).toBe("사원 · 제조업");
+    expect(standingShort({ status: "military", age: 21, workYears: 0 })).toBe("군 복무");
+  });
+});
+
+describe("효과 칩", () => {
+  it("0은 빼고 체력·마음·역량·관계 순서", () => {
+    const c = fxChips({ bond: 2, health: -5, mind: 0 });
+    expect(c.map(fxChipText)).toEqual(["체력 −5", "관계 +2"]);
+    expect(fxChips(undefined)).toEqual([]);
+  });
+});
+
+describe("이야기 줄 순차 표시", () => {
+  it("배속이 빠를수록 간격이 짧다", () => {
+    expect(revealDelay(1)).toBe(700);
+    expect(revealDelay(8)).toBeLessThan(revealDelay(2));
+  });
+  it("16배속·달리기·움직임 줄이기는 한꺼번에", () => {
+    expect(isInstantReveal(16, false, false)).toBe(true);
+    expect(isInstantReveal(1, true, false)).toBe(true);
+    expect(isInstantReveal(1, false, true)).toBe(true);
+    expect(isInstantReveal(8, false, false)).toBe(false);
+  });
+  it("보여 줄 줄 수는 0~전체 사이", () => {
+    expect(visibleCount(2, 5, false)).toBe(2);
+    expect(visibleCount(9, 5, false)).toBe(5);
+    expect(visibleCount(0, 5, true)).toBe(5);
+  });
+});
+
+describe("자동 결정", () => {
+  it("큰 갈림길·합격 통지서는 어떤 경우에도 자동으로 정하지 않는다", () => {
+    expect(autoAllowed(true, true)).toBe(false);
+    expect(autoAllowed(true, false)).toBe(true);
+    expect(autoAllowed(false, false)).toBe(false);
+  });
+  it("일반 사건은 12초", () => {
+    expect(AUTO_PICK_MS).toBe(12000);
+  });
+});

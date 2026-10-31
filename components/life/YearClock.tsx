@@ -31,7 +31,7 @@ export function YearClock({ running, ms, age, skip, onYear }: { running: boolean
 
   return (
     <div aria-label="이번 해 진행">
-      <div className="flex justify-between text-[11px] text-ink-2">
+      <div className="flex justify-between text-[13px] text-ink-2">
         <span>{age}세 → {age + 1}세</span>
         <span>{running ? "이번 해가 흘러가는 중" : "시간이 멈춰 있어요"}</span>
       </div>

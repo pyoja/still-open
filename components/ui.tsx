@@ -97,28 +97,28 @@ export function Stamp({ children, tone = "seal", className = "" }: { children: R
 export function Cite({ id, dark }: { id: string; dark?: boolean }) {
   const c = cite(id);
   return (
-    <span className={`text-[11px] ${dark ? "text-white/50" : "text-ink-2"}`}>
+    <span className={`text-[13px] ${dark ? "text-white/50" : "text-ink-2"}`}>
       {c.source.length > 46 ? `${c.source.slice(0, 44)}…` : c.source} · {c.year}
       {c.grade === "C" || c.grade === "D" ? " · 기사 인용" : ""}
     </span>
   );
 }
 
-/** 자료 줄: 초록 "자료" 라벨 + 한 문장 + `기관 · 연도`(회색 한 줄). 누르면 전체 출처가 펼쳐진다. */
+/** 통계 줄: 초록 "통계" 라벨 + 한 문장 + `기관 · 연도` + ⌄. 기본은 한 줄로 접혀 있고, 누르면 문장 전체와 전체 출처가 펼쳐진다. */
 export function NoteLine({ text, id, className = "" }: { text: string; id: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const c = cite(id);
   const org = c.source.split("·")[0].trim();
   const mark = c.grade === "C" || c.grade === "D" ? " · 기사 인용" : "";
   return (
-    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`자료: ${text}. 출처 ${c.source} ${c.year}`} className={`block w-full text-left ${className}`}>
-      <span className="flex items-start gap-1.5">
-        <span className="mt-0.5 shrink-0 rounded-sm bg-open/15 px-1.5 text-[10px] font-bold text-open">자료</span>
-        <span className="text-xs leading-snug">{text}</span>
+    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`통계: ${text}. 출처 ${c.source} ${c.year}`} className={`block w-full text-left ${className}`}>
+      <span className="flex items-baseline gap-2">
+        <span className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] font-bold text-open">통계</span>
+        <span className={`min-w-0 flex-1 text-[14px] leading-snug ${open ? "" : "truncate"}`}>{text}</span>
+        {!open && <span className="hidden shrink-0 text-[13px] text-ink-2 sm:inline">{org} · {c.year}</span>}
+        <span aria-hidden="true" className={`shrink-0 text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}>⌄</span>
       </span>
-      <span className={`mt-0.5 block text-[11px] text-ink-2 ${open ? "whitespace-normal" : "truncate"}`}>
-        {open ? c.source : org} · {c.year}{mark}
-      </span>
+      {open && <span className="mt-0.5 block text-[13px] text-ink-2">{c.source} · {c.year}{mark}</span>}
     </button>
   );
 }
@@ -139,7 +139,7 @@ export function Delta({ value, fmt = formatWon, goodWhenUp = true }: { value: nu
 export function Stat({ label, value, delta, tone }: { label: string; value: string; delta?: ReactNode; tone?: "bad" }) {
   return (
     <div className="rounded-md bg-sheet-2 px-3 py-2">
-      <p className="text-[11px] text-ink-2">{label}</p>
+      <p className="text-[13px] text-ink-2">{label}</p>
       <p className={`font-mono text-base font-bold tabular-nums ${tone === "bad" ? "text-seal" : ""}`}>{value}</p>
       <div className="h-4">{delta}</div>
     </div>
@@ -152,8 +152,8 @@ export function Meter({ label, value, delta }: { label: string; value: number; d
   return (
     <div className="rounded-md bg-sheet-2 px-3 py-2">
       <div className="flex items-baseline justify-between">
-        <p className="text-[11px] text-ink-2">{label}</p>
-        <p className="font-mono text-xs font-bold">{Math.round(value)}</p>
+        <p className="text-[13px] text-ink-2">{label}</p>
+        <p className="font-mono text-sm font-bold">{Math.round(value)}</p>
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-rule" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
         <div className={`h-full ${color}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />

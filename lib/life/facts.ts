@@ -169,8 +169,6 @@ export function topRegions(basis: "births" | "pop", n = 10): { label: string; pc
   return [...src].sort((a, b) => b.value - a.value).slice(0, n).map((d) => ({ label: d.label, pct: (100 * d.value) / total }));
 }
 
-export const regionLabels = (basis: "births" | "pop") => dist(basis === "births" ? "region.births.sigungu" : "region.pop.sigungu").map((d) => d.label);
-
 /** 같은 해 태어난 한국인 중 deathAge보다 더 오래 산 사람의 비율(%) — 생명표 생존자 수로 */
 export function livedLongerShare(sex: Sex, deathAge: number): number {
   const lx = dist(`life.lx.${sex}`).map((d) => d.value);

@@ -137,14 +137,15 @@ const SPECIFIC: (keyof Cond)[] = ["area", "q", "order", "parent", "younger", "gr
 
 /** 이 나이·처지에서 한 해에 몇 줄을 흘릴지 */
 export function targetLines(c: SCtx, u: number): number {
-  if (c.age <= 1) return 3;
-  if (c.age === 2) return u < 0.5 ? 3 : 4;
-  if (c.age <= 5) return 2 + Math.floor(u * 3);
-  if (c.age <= 12) return u < 0.5 ? 3 : 4;
-  if (c.status === "military") return u < 0.5 ? 2 : 3;
-  if (c.age <= 18) return u < 0.5 ? 2 : 3;
-  if (c.status === "college") return u < 0.6 ? 2 : 3;
-  return u < 0.3 ? 0 : u < 0.85 ? 1 : 2; // 어른 해는 풀이 얇아서 줄을 아낀다(반복보다 침묵이 낫다)
+  // 목표(해마다 평균): 0~5세 3~4 · 6~18세 3~5 · 19~59세 3~6(일하는 해 더) · 60세+ 3~5. 풀이 모자라면 pickStories가 알아서 줄인다(반복보다 침묵이 낫다)
+  if (c.age <= 5) return u < 0.6 ? 3 : 4;
+  if (c.age <= 12) return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
+  if (c.status === "military") return u < 0.5 ? 3 : 4;
+  if (c.age <= 18) return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
+  if (c.status === "college") return u < 0.35 ? 3 : u < 0.8 ? 4 : 5;
+  if (c.age >= 60) return u < 0.4 ? 3 : u < 0.8 ? 4 : 5;
+  const working = c.status === "job" || c.status === "selfemp";
+  return working ? (u < 0.25 ? 3 : u < 0.6 ? 4 : u < 0.85 ? 5 : 6) : u < 0.4 ? 3 : u < 0.8 ? 4 : 5;
 }
 
 const buckets = new WeakMap<readonly { ages: [number, number] }[], { ages: [number, number] }[][]>();
@@ -159,7 +160,7 @@ function forAge<T extends { ages: [number, number] }>(defs: readonly T[], age: n
 }
 
 export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly StoryDef[]): PickedLine[] {
-  const target = targetLines(c, rs.next());
+  let target = targetLines(c, rs.next());
   const out: PickedLine[] = [];
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
@@ -180,6 +181,9 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const pool = forAge(defs, c.age).filter(ok);
   for (const d of pool) if (d.at === c.age) take(d);
   const free = pool.filter((d) => d.at === undefined);
+  target = Math.min(target, out.length + Math.floor(free.length / 3)); // 풀이 얇으면 줄 수를 줄인다: 같은 줄이 곧 되풀이되는 것보다 낫다
+  const domainCount = new Map<string, number>();
+  for (const o of out) domainCount.set(o.tags[0], (domainCount.get(o.tags[0]) ?? 0) + 1);
   while (out.length < target) {
     const cand = free.filter((d) => !out.some((o) => o.id === d.id) && !d.tags.some((t) => !isDomain(t) && yearTags.has(t)));
     if (cand.length === 0) break;
@@ -188,9 +192,12 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
       for (const t of d.tags) w *= Math.pow(isDomain(t) ? 0.7 : 0.3, tagCount(s, t, c.age));
       if (d.when && SPECIFIC.some((k) => d.when![k] !== undefined)) w *= 1.4;
       if (tagCount(s, d.tags[0], c.age) === 0) w *= 1.4;
+      w *= Math.pow(0.5, domainCount.get(d.tags[0]) ?? 0); // 한 해에 영역이 한쪽으로 쏠리지 않게
       return w;
     });
-    take(rs.pickWeighted(cand, score));
+    const d = rs.pickWeighted(cand, score);
+    take(d);
+    domainCount.set(d.tags[0], (domainCount.get(d.tags[0]) ?? 0) + 1);
   }
   return out;
 }

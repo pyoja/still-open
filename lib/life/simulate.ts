@@ -42,6 +42,16 @@ export interface StoryLine {
   tags?: string[];
   /** 쓰인 문장 변주 번호(0부터) */
   variant?: number;
+  /** 이 줄이 상태 4개에 준 변화(0은 뺌, 비면 생략). 화면 칩용 — 실제로 적용한 값과 같다 */
+  fx?: Partial<States>;
+}
+
+/** 0인 항목을 빼고, 비면 undefined */
+export function lineFx(fx: Partial<States> | undefined): Partial<States> | undefined {
+  if (!fx) return undefined;
+  const out: Partial<States> = {};
+  for (const k of ["health", "mind", "skill", "bond"] as const) if (fx[k]) out[k] = fx[k];
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 /** 첫 일자리 통지서: 업종·규모·고용형태를 통계 비중대로 뽑는다 */
@@ -285,7 +295,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     st = applyFx(st, ev.options[pick].fx);
     record(ss, ev.id, ["move"], age, [MEM[o.kind], "이동함"]);
     moves.push({ age, from, to: region });
-    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"] });
+    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"], fx: lineFx(ev.options[pick].fx) });
   }
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
@@ -502,7 +512,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       st = applyFx(st, l.fx ?? {});
-      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v });
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: lineFx(l.fx) });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -525,7 +535,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const next = ev.followUp?.(pick);
       if (next) arcs.push({ due: age + next.after, id: next.id });
       record(ss, ev.id, ev.tags ?? [], age);
-      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags });
+      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: lineFx(o.fx) });
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
     const cd = pickChoice(rs, sctx, ss, CHOICES);
@@ -540,7 +550,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       st = applyFx(st, o.fx);
       record(ss, cd.id, cd.tags, age, o.mem);
       if (cd.major) ss.lastMajor = age;
-      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags });
+      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: lineFx(o.fx) });
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
