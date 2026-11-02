@@ -383,5 +383,15 @@
     "url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?ancYnChk=&chrClsCd=010202&lsJoLnkSeq=1013685301",
     "grade": "A",
     "note": "'임차인의 계약갱신요구권은 최초의 임대차기간을 포함한 전체 임대차기간이 10년을 초과하지 아니하는 범위에서만 행사할 수 있다'(조문 원문). 2018년 개정으로 5년에서 10년으로 늘었다는 설명은 2차 자료. 연도는 확인한 법령의 최근 개정(2025.11.11, 법률 제21083호, 시행 2026.5.12)."
+  },
+  {
+    "id": "events.health.total_deaths",
+    "value": 362968,
+    "unit": "명",
+    "source": "국가데이터처 2025년 사망원인통계(2026-09-22 발표 보도자료, KDI 게재본)",
+    "year": 2025,
+    "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=287300",
+    "grade": "B",
+    "note": "2025년 총 사망자 수(확정, 전년 대비 +4,399명). 보도자료 원문은 KDI 게재본과 e-나라지표(idx_cd=1012)로 확인했고 KOSIS 원표는 직접 열지 못함."
   }
 ]

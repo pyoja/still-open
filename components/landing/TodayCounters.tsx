@@ -1,6 +1,6 @@
 "use client";
 
-import { BIRTHS_ID, MARRIAGES_ID, OPENS_ID, perDay, secondsSinceMidnightKST, todayCount } from "@/lib/landing/rates";
+import { BIRTHS_ID, CLOSES_ID, MARRIAGES_ID, OPENS_ID, perDay, secondsSinceMidnightKST, todayCount } from "@/lib/landing/rates";
 import { Cite } from "../ui";
 import { useNow } from "./hooks";
 
@@ -29,10 +29,15 @@ function Cell({ label, value, unit }: { label: string; value: number | null; uni
   );
 }
 
-const ROWS = [
+const ROWS: { id: string; title: string; unit: string; once: string; basis: string }[] = [
   { id: BIRTHS_ID, title: "태어난 아기", unit: "명", once: "한 명꼴", basis: "2025년 출생 통계를 하루로 나눈 값" },
   { id: MARRIAGES_ID, title: "혼인신고", unit: "건", once: "한 건꼴", basis: "2025년 혼인 통계를 하루로 나눈 값" },
   { id: OPENS_ID, title: "새로 문 가게", unit: "곳", once: "한 곳꼴", basis: "100대 생활밀접업종 신규 사업자(명)를 곳으로 읽은 값" },
+  { id: CLOSES_ID, title: "문 닫은 가게", unit: "곳", once: "한 곳꼴", basis: "100대 생활밀접업종 폐업 사업자(명)를 곳으로 읽은 값" },
+  { id: "family.divorce.count", title: "이혼신고", unit: "건", once: "한 건꼴", basis: "2025년 이혼 통계를 하루로 나눈 값" },
+  { id: "military.active_enlistees", title: "현역 입영", unit: "명", once: "한 명꼴", basis: "2025년 현역 입영 인원을 하루로 나눈 값" },
+  { id: "events.health.total_deaths", title: "세상을 떠난 사람", unit: "명", once: "한 명꼴", basis: "2025년 전체 사망자를 하루로 나눈 값" },
+  { id: "events.health.cancer_deaths", title: "암으로 세상을 떠난 사람", unit: "명", once: "한 명꼴", basis: "2025년 암 사망자(전체 사망 아님)를 하루로 나눈 값" },
 ];
 
 /** 오늘 0시(한국 시간)부터 지난 시간만큼 올라가는 환산 숫자 3개. 실제 집계가 아니라는 말은 한 줄만 두고, 방법·출처는 펼침 안에 둔다 */
@@ -51,7 +56,7 @@ export function TodayCounters() {
       </div>
       <details className="group text-xs text-ink-2">
         <summary className="cursor-pointer list-none leading-relaxed [&::-webkit-details-marker]:hidden">
-          <span aria-hidden className="inline-block group-open:rotate-90">▶</span> 실제 집계가 아니라 공개 통계를 나눈 <b>환산값</b>입니다 · <b className="text-office underline underline-offset-2">숫자 3가지와 출처 보기</b>
+          <span aria-hidden className="inline-block group-open:rotate-90">▶</span> 실제 집계가 아니라 공개 통계를 나눈 <b>환산값</b>입니다 · <b className="text-office underline underline-offset-2">{`숫자 ${ROWS.length}가지와 출처 보기`}</b>
         </summary>
         <p className="mt-2 font-mono">오늘 0시부터 한국 시간 {clock}까지</p>
         <div className="mt-2 flex flex-col gap-2">

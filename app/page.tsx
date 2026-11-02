@@ -37,14 +37,14 @@ export default function Home() {
                 <span className="text-seal">한국</span>
               </span>
             </h1>
-            <p className="text-xl font-extrabold leading-snug">어디서 태어날지는 고를 수 없습니다.</p>
-            <p className="max-w-[34rem] text-base leading-relaxed text-ink-2">
-              인구 비례로 뽑힌 시·군·구에서 태어나, 학교·군대·직장·가족을 겪으며 끝까지 살아 봅니다.
+            <p className="text-balance text-xl font-extrabold leading-snug">어디서 태어날지는 고를 수 없습니다.</p>
+            <p className="max-w-[34rem] text-balance text-base leading-relaxed text-ink-2">
+              추첨으로 정해진 동네에서 태어나, 끝까지 살아 봅니다.
             </p>
-            <p className="text-sm">출처와 연도가 붙은 통계 <b>{total}개</b> · 만 15세 이상</p>
+            <p className="text-sm">통계 <b>{total}개</b> · 숫자마다 출처와 연도</p>
             <TodayCounters />
             <StartCta />
-            <p className="-mt-3 text-xs text-ink-2">가입 없이 바로 시작 · 기록은 이 브라우저에만 남아요 · 언제든 멈춰도 괜찮아요</p>
+            <p className="-mt-3 text-xs text-ink-2">만 15세 이상 · 가입 없이 바로 시작 · 기록은 이 브라우저에만 남아요 · 언제든 멈춰도 괜찮아요</p>
             <Updates />
             <AgeRuler />
           </div>
