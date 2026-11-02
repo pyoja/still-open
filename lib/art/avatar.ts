@@ -52,12 +52,15 @@ export function avatarColors(): Set<string> {
   const base = [...s].map((c) => c.toUpperCase());
   // 몸통·다리·머리카락 명암(×1.18·×0.8·×0.82·×1.4)도 정해 둔 색에서 나온 것이다
   const tones = [...base, ...base.flatMap((c) => [shade(c, 1.18), shade(c, 0.8), shade(c, 0.82), shade(c, 1.4)])];
-  return new Set([...tones, ...tones.flatMap((c) => [shade(c, 1.1), shade(c, 0.88), shade(c, 0.5)])]);
+  return new Set([OUTLINE, ...tones, ...tones.flatMap((c) => [shade(c, 1.1), shade(c, 0.88), shade(c, 0.5)])]);
 }
 
 function pick(seed: number, div: number, n: number): number {
   return Math.floor(Math.abs(seed) / div) % n;
 }
+
+/** 1단계 견본과 같은 한 가지 짙은 자주빛 갈색 테두리 */
+const OUTLINE = "#3B2A33";
 
 interface Look {
   skin: string; hair: string; top: string; pants: string; style: number; extra: number;
@@ -84,7 +87,7 @@ const SPEC: Record<Stage, Spec> = {
 
 export function avatarSize(stage: Stage): { w: number; h: number } {
   const S = SPEC[stage];
-  return { w: S.w, h: S.top + S.hh - 1 + S.bh + S.lh };
+  return { w: S.w, h: S.top + S.hh + S.bh + S.lh };
 }
 
 interface Cloth { top: string; bottom: string; skirt: number; skirtColor: string; socks: boolean; shoe: string }
@@ -123,20 +126,8 @@ function clothOf(stage: Stage, sex: Sex, outfit: Outfit, L: Look, S: Spec): Clot
   return base;
 }
 
-/** 머리 모양 후보(고르기용). 모서리 둥글기·앞머리 모양만 다르다 */
-export type HeadVariant = "A" | "B" | "C" | "D";
-export const HEAD_VARIANTS: Record<HeadVariant, { cut: number; bangs: number; flat: boolean }> = {
-  A: { cut: 0.14, bangs: 0.48, flat: false },
-  B: { cut: 0.26, bangs: 0.48, flat: false },
-  C: { cut: 0.2, bangs: 0.4, flat: true },
-  D: { cut: 0.2, bangs: 0.36, flat: false },
-};
-let headVariant: HeadVariant = "A";
-export function withHeadVariant<T>(v: HeadVariant, fn: () => T): T {
-  const old = headVariant;
-  headVariant = v;
-  try { return fn(); } finally { headVariant = old; }
-}
+/** 머리 모양(후보 C 확정, 2026-11-02): 위쪽 모서리를 3줄만 깎고 앞머리는 일자로 내려온다(1단계 견본과 같은 모양) */
+const HEAD_CUT = 0.14;
 
 interface Head { x0: number; y0: number; hw: number; hh: number }
 
@@ -159,8 +150,7 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
 
   // 살
   // 머리 모양: 1단계 견본처럼 위·아래 두세 줄만 안으로 들어오고 나머지는 곧은 둥근 사각형(지붕처럼 뾰족해지지 않게)
-  const HV = HEAD_VARIANTS[headVariant];
-  const cut = Math.max(1, Math.round(hw * HV.cut));
+  const cut = Math.max(1, Math.round(hw * HEAD_CUT));
   const inHead = (x: number, y: number): boolean => {
     const r = y - y0;
     if (r < 0 || r >= hh) return false;
@@ -174,19 +164,26 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
   const he = inHead;
   const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
   const ax = (x: number) => Math.abs(x + 0.5 - cx) / rx; // 0 가운데 ~ 1 옆끝
-  const taper = (x: number, y: number, f: number) => HV.flat ? (y < fy(f) && (ax(x) > 0.55 || y < fy(f * 0.7))) : y < fy(f * 0.62) || (y < fy(f * 0.8) && ax(x) > 0.5) || (y < fy(f) && ax(x) > 0.78); // 앞머리가 옆으로 갈수록 길어진다
-  const hairAt = (x: number, y: number): boolean => {
+  // 바가지 앞머리(1단계 견본과 같은 줄 수): 위 42%는 머리카락, 그 아래 세 줄은 옆머리가 4→2→1칸으로 줄어든다
+  const fullRows = Math.round(hh * 0.42);
+  const flatFringe = (x: number, y: number) => {
+    const r = y - y0;
+    if (r < fullRows) return true;
+    const w = r === fullRows ? Math.round(hw * 0.29) : r === fullRows + 1 ? Math.round(hw / 7) : r === fullRows + 2 ? 1 : 0;
+    return x < x0 + w || x >= x0 + hw - w;
+  };
+    const hairAt = (x: number, y: number): boolean => {
     if (stage === "baby") return (he(x, y) && y < y0 + 2 && Math.abs(x + 0.5 - cx) < rx * 0.55) || (y === y0 - 1 && (x === Math.floor(cx) - 1 || x === Math.floor(cx)));
     if (stage === "elder") {
       if (!girl) return he(x, y) && (y < fy(0.16) || (side(x) && y >= fy(0.2) && y < fy(0.5)));
-      return (he(x, y) && (y < fy(0.36) || (side(x) && y < fy(0.62)))) || (y >= y0 - 2 && y < y0 && Math.abs(x + 0.5 - cx) < 2);
+      return (he(x, y) && (y < fy(0.36) || (side(x) && y < fy(0.62)))) || (y === y0 - 1 && Math.abs(x + 0.5 - cx) < 2.5);
     }
     if (!girl) {
       if (L.style === 2) return he(x, y) && y < fy(0.24);
-      if (he(x, y) && (taper(x, y, HV.bangs) || (side(x) && y < fy(0.58)))) return true;
+      if (he(x, y) && (flatFringe(x, y))) return true;
       return L.style === 1 && he(x, y) && y < fy(0.44) && x < cx + 1;
     }
-    if (he(x, y) && (taper(x, y, HV.bangs + 0.02) || (side(x) && y < fy(0.7)))) return true;
+    if (he(x, y) && (flatFringe(x, y))) return true;
     const longY = y >= fy(0.3) && y < y0 + hh + (L.style === 1 ? Math.round(hh * 0.1) : Math.round(hh * 0.4));
     if (longY && ((x >= x0 && x < x0 + sw) || (x >= x0 + hw - sw && x < x0 + hw))) return true;
     return L.style === 2 && y >= fy(0.3) && y < y0 + hh + Math.round(hh * 0.1) && x >= x0 + hw - 1 && x <= x0 + hw;
@@ -253,7 +250,7 @@ export function drawAvatarRaw(
   const blink = Math.floor((tMs + seed * 57) / 130) % 24 === 0;
   const step = Math.floor(tMs / 260) % 2;
   const bx = x + ((S.w - S.tw) >> 1);
-  const ty = y + S.top + S.hh - 1;
+  const ty = y + S.top + S.hh; // 턱 바로 아래에서 어깨가 시작(목 한 줄)
   const ly = ty + S.bh;
   const span = S.tw - 2 * S.inset;
   const lw = (span - S.gap) >> 1;
@@ -275,7 +272,7 @@ export function drawAvatarRaw(
   if (C.skirt > 0) R(bx, ly - 1, S.tw, C.skirt + 1, C.skirtColor);
 
   // 몸통(팔 포함)과 손
-  R(bx, ty, S.tw, S.bh, C.top);
+  R(bx + 1, ty, S.tw - 2, 1, C.top); R(bx, ty + 1, S.tw, S.bh - 1, C.top); // 윗줄은 한 칸씩 줄여 둥근 어깨
   R(bx + 1, ty + 1, 1, Math.max(1, S.bh - 3), shade(C.top, 1.18));
   R(bx + S.tw - 2, ty + 1, 1, Math.max(1, S.bh - 3), shade(C.top, 0.8));
   if (aw === 2) { R(bx + 2, ty + 2, 1, Math.max(1, S.bh - 4), shade(C.top, 0.82)); R(bx + S.tw - 3, ty + 2, 1, Math.max(1, S.bh - 4), shade(C.top, 0.82)); }
@@ -328,7 +325,7 @@ export function drawAvatar(
   p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
 ) {
   const S = SPEC[stage];
-  stylizeInto(p, x, y, avatarSize(stage).w, avatarSize(stage).h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose));
+  stylizeInto(p, x, y, avatarSize(stage).w, avatarSize(stage).h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose), undefined, OUTLINE);
 }
 
 /** 신원 카드 얼굴 클로즈업 32×32 */
@@ -346,7 +343,7 @@ const FACE_BG = new Set([A.bg.toUpperCase(), A.bg2.toUpperCase()]);
 export function drawFace(p: Painter, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0) {
   p.rect(0, 0, FACE_SIZE, FACE_SIZE, A.bg);
   p.rect(0, 22, FACE_SIZE, 10, A.bg2);
-  stylizeInto(p, 0, 0, FACE_SIZE, FACE_SIZE, (q) => drawFaceRaw(q, stage, sex, seed, outfit, tMs), FACE_BG);
+  stylizeInto(p, 0, 0, FACE_SIZE, FACE_SIZE, (q) => drawFaceRaw(q, stage, sex, seed, outfit, tMs), FACE_BG, OUTLINE);
 }
 
 export function drawFaceRaw(p: Painter, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0) {

@@ -19,7 +19,7 @@ function luma(hex: string): number {
 }
 
 /** draw를 (0,0)~(w,h) 안에 그려 둥글게 후처리한 뒤 p의 (x,y)에 옮긴다. transparent에 든 색은 비어 있는 것으로 본다. */
-export function stylizeInto(p: Painter, x: number, y: number, w: number, h: number, draw: (q: Painter) => void, transparent?: Set<string>): void {
+export function stylizeInto(p: Painter, x: number, y: number, w: number, h: number, draw: (q: Painter) => void, transparent?: Set<string>, outline?: string): void {
   const W = w + 2 * M;
   const H = h + 2 * M;
   const buf = new BufferPainter(W, H);
@@ -55,7 +55,7 @@ export function stylizeInto(p: Painter, x: number, y: number, w: number, h: numb
         p.rect(x - M + i, y - M + j, 1, 1, out);
       } else {
         const n = k(i, j + 1) ?? k(i - 1, j) ?? k(i + 1, j) ?? k(i, j - 1);
-        if (n) p.rect(x - M + i, y - M + j, 1, 1, shade(n, 0.5));
+        if (n) p.rect(x - M + i, y - M + j, 1, 1, outline ?? shade(n, 0.5));
       }
     }
 }
