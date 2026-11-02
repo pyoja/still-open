@@ -1,21 +1,20 @@
 "use client";
 
-import { BIRTHS_ID, MARRIAGES_ID, OPENS_ID, perDay, todayCount } from "@/lib/landing/rates";
+import { BIRTHS_ID, MARRIAGES_ID, OPENS_ID, perDay, secondsSinceMidnightKST, todayCount } from "@/lib/landing/rates";
 import { Cite } from "../ui";
 import { useNow } from "./hooks";
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");
+const DAY_S = 86400;
+const two = (n: number) => String(n).padStart(2, "0");
 
-/** 출생신고서 번호 칩. 오늘 0시부터 태어난 아기 수(환산값)가 번호가 된다 */
-export function SerialChip() {
-  const now = useNow(60_000);
-  const n = now > 0 ? todayCount(BIRTHS_ID, now) + 1 : null;
-  const year = new Date(now > 0 ? now + 9 * 3600_000 : 0).getUTCFullYear();
-  return (
-    <span className="w-max max-w-full rounded-full border border-office bg-sheet px-3 py-0.5 font-mono text-xs text-office">
-      출생신고서 · {n === null ? "제 – 호" : `제${year}-${String(n).padStart(5, "0")}호`} (환산값)
-    </span>
-  );
+/** 하루 환산 합계로 거꾸로 센 "몇 분 몇 초에 한 번꼴" */
+function periodText(perDayCount: number, unit: string): string {
+  const s = DAY_S / perDayCount;
+  if (s < 90) return `약 ${Math.round(s)}초에 ${unit}`;
+  const m = Math.floor(s / 60);
+  const rest = Math.round(s - m * 60);
+  return `약 ${m}분${rest >= 5 ? ` ${rest}초` : ""}에 ${unit}`;
 }
 
 function Cell({ label, value, unit }: { label: string; value: number | null; unit: string }) {
@@ -30,10 +29,19 @@ function Cell({ label, value, unit }: { label: string; value: number | null; uni
   );
 }
 
-/** 오늘 0시(한국 시간)부터 지난 시간만큼 올라가는 환산 숫자 3개. 실제 집계가 아니라는 말과 출처를 늘 붙인다 */
+const ROWS = [
+  { id: BIRTHS_ID, title: "태어난 아기", unit: "명", once: "한 명꼴", basis: "2025년 출생 통계를 하루로 나눈 값" },
+  { id: MARRIAGES_ID, title: "혼인신고", unit: "건", once: "한 건꼴", basis: "2025년 혼인 통계를 하루로 나눈 값" },
+  { id: OPENS_ID, title: "새로 문 가게", unit: "곳", once: "한 곳꼴", basis: "100대 생활밀접업종 신규 사업자(명)를 곳으로 읽은 값" },
+];
+
+/** 오늘 0시(한국 시간)부터 지난 시간만큼 올라가는 환산 숫자 3개. 실제 집계가 아니라는 말은 한 줄만 두고, 방법·출처는 펼침 안에 둔다 */
 export function TodayCounters() {
   const now = useNow(1000);
   const ready = now > 0;
+  const kst = new Date(ready ? now + 9 * 3600_000 : 0);
+  const clock = ready ? `${two(kst.getUTCHours())}:${two(kst.getUTCMinutes())}:${two(kst.getUTCSeconds())}` : "–";
+  const secs = ready ? secondsSinceMidnightKST(now) : 0;
   return (
     <section aria-label="오늘의 환산 숫자" className="flex flex-col gap-2">
       <div className="grid grid-cols-3 rounded-[3px] border border-rule border-t-[6px] border-t-office bg-sheet">
@@ -41,16 +49,31 @@ export function TodayCounters() {
         <Cell label="오늘 올린 혼인신고" value={ready ? todayCount(MARRIAGES_ID, now) : null} unit="건" />
         <Cell label="오늘 새로 문 연 가게" value={ready ? todayCount(OPENS_ID, now) : null} unit="곳" />
       </div>
-      <p className="text-xs leading-relaxed text-ink-2">
-        오늘 0시부터 지금까지, 2025년 통계를 하루로 나눈 <b>환산값</b>입니다(실제 집계 아님).
-      </p>
-      <details className="text-xs text-ink-2">
-        <summary className="cursor-pointer">환산 방법과 출처</summary>
-        <p className="mt-1 leading-relaxed">
-          모두 <b>연간 합계 ÷ 365일</b>을 오늘 0시(한국 시간)부터 지난 시간만큼 곱한 값입니다. 하루 환산은 출생 약 {fmt(Math.round(perDay(BIRTHS_ID)))}명, 혼인 약 {fmt(Math.round(perDay(MARRIAGES_ID)))}건, 새 가게 약 {fmt(Math.round(perDay(OPENS_ID)))}곳입니다. 새 가게는 100대 생활밀접업종의 신규 사업자(명)를 &ldquo;곳&rdquo;으로 읽은 값입니다.
-          <br />
-          <Cite id={BIRTHS_ID} /> · <Cite id={MARRIAGES_ID} /> · <Cite id={OPENS_ID} />
-        </p>
+      <details className="group text-xs text-ink-2">
+        <summary className="cursor-pointer list-none leading-relaxed [&::-webkit-details-marker]:hidden">
+          <span aria-hidden>▶</span> 실제 집계가 아니라 공개 통계를 나눈 <b>환산값</b>입니다 · <b className="text-office underline underline-offset-2">숫자 3가지와 출처 보기</b>
+        </summary>
+        <p className="mt-2 font-mono">오늘 0시부터 한국 시간 {clock}까지</p>
+        <div className="mt-2 flex flex-col gap-2">
+          {ROWS.map((r) => {
+            const pd = perDay(r.id);
+            const period = DAY_S / pd;
+            return (
+              <div key={r.id} className="overflow-hidden rounded-[3px] border border-rule bg-sheet">
+                <div className="flex items-start justify-between gap-3 px-3 pt-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink">{r.title}</p>
+                    <p className="leading-snug">{periodText(pd, r.once)} · 하루 약 {fmt(Math.round(pd))}{r.unit} · {r.basis}</p>
+                  </div>
+                  <b className="shrink-0 font-mono text-xl text-ink">{ready ? fmt(todayCount(r.id, now)) : "–"}{r.unit}</b>
+                </div>
+                <div className="mt-2 h-[3px] bg-rule"><div className="h-full bg-open" style={{ width: `${ready ? (100 * (secs % period)) / period : 0}%` }} /></div>
+                <p className="px-3 py-1"><Cite id={r.id} /></p>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-2 leading-relaxed">모두 <b>연간 합계 ÷ 365일</b>을 오늘 0시부터 지난 시간만큼 곱한 값이고, 막대는 다음 한 번까지 남은 시간입니다.</p>
       </details>
     </section>
   );

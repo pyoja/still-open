@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
-import { BirthCert } from "@/components/landing/BirthPanel";
-import { HeroMap } from "@/components/landing/HeroMap";
+import { BirthHero } from "@/components/landing/BirthPanel";
 import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
-import { SerialChip, TodayCounters } from "@/components/landing/TodayCounters";
+import { TodayCounters } from "@/components/landing/TodayCounters";
 import { Updates } from "@/components/landing/Updates";
 import { topRegions } from "@/lib/life/facts";
 import { gradeCounts } from "@/lib/landing/info";
@@ -28,7 +27,6 @@ export default function Home() {
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-16 pt-8">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div className="hero-ledger flex flex-col gap-6">
-            <SerialChip />
             <h1>
               <span className="sign-glow relative inline-block rounded-md border-4 border-[#1a1f26] bg-sign px-6 py-3 font-sign text-[2.75rem] leading-[1.1] text-[#1a1f26] shadow-[6px_6px_0_#1a1f26] sm:px-8 sm:py-4 sm:text-[5.5rem]">
                 <i aria-hidden className="absolute left-2 top-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
@@ -52,24 +50,22 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-5">
-            <div className="grid gap-4">
-              <HeroMap />
-              <BirthCert />
-            </div>
-            <details className="rounded-md border border-rule bg-sheet p-4" aria-label="지금 태어나는 아기가 많은 동네">
-              <summary className="cursor-pointer text-sm font-bold">지금 태어나는 아기가 가장 많은 동네 TOP10</summary>
-              <p className="mt-2 text-xs text-ink-2">많이 태어나는 곳에서 더 자주 태어나게 됩니다.</p>
-              <ul className="mt-3 flex flex-col gap-1.5">
-                {top.map((r) => (
-                  <li key={r.label} className="flex items-center gap-2 text-sm">
-                    <span className="w-28 shrink-0">{r.label}</span>
-                    <span className="h-3 grow overflow-hidden rounded-sm bg-rule"><span className="block h-full bg-office" style={{ width: `${(100 * r.pct) / max}%` }} /></span>
-                    <span className="w-12 text-right font-mono text-xs">{r.pct.toFixed(1)}%</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs text-ink-2">전국 252개 시·군·구 중 상위 10곳 · 국가데이터처 · 2025</p>
-            </details>
+            <BirthHero>
+              <details aria-label="지금 태어나는 아기가 많은 동네">
+                <summary className="cursor-pointer text-sm font-bold">지금 태어나는 아기가 가장 많은 동네 TOP10</summary>
+                <p className="mt-2 text-xs text-ink-2">많이 태어나는 곳에서 더 자주 태어나게 됩니다.</p>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {top.map((r) => (
+                    <li key={r.label} className="flex items-center gap-2 text-sm">
+                      <span className="w-28 shrink-0">{r.label}</span>
+                      <span className="h-3 grow overflow-hidden rounded-sm bg-rule"><span className="block h-full bg-office" style={{ width: `${(100 * r.pct) / max}%` }} /></span>
+                      <span className="w-12 text-right font-mono text-xs">{r.pct.toFixed(1)}%</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-ink-2">전국 252개 시·군·구 중 상위 10곳 · 국가데이터처 · 2025</p>
+              </details>
+            </BirthHero>
             <LifeSummary />
             <MyVsReal />
             <BadgeShelf />

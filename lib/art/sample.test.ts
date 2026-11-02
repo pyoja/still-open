@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawBubbleMap, HERO_H, HERO_W } from "./hero";
+import { bubbleLayout, drawBubbleMap, HERO_H, HERO_W } from "./hero";
 import { BufferPainter } from "./painter";
 import { FEMALE, MALE, PERSON_H, PERSON_W, ROOM_H, ROOM_W, drawRoom, femaleColors, maleColors } from "./sample";
 import { drawLifeRoom, LIFEROOM_H, LIFEROOM_W, roomCaption, roomItems } from "./lifeRoom";
@@ -26,6 +26,18 @@ describe("그림체 견본", () => {
   it("버블 지도는 가장 큰 시·도가 가장 큰 버블이다", () => {
     const p = new BufferPainter(HERO_W, HERO_H);
     expect(() => drawBubbleMap(p, provinceShares())).not.toThrow();
+  });
+  it("버블은 서로 겹치지 않고 화면 안에 있다", () => {
+    const bs = bubbleLayout(provinceShares());
+    expect(bs.length).toBe(17);
+    for (const b of bs) {
+      expect(b.x - b.r).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.r).toBeLessThanOrEqual(HERO_W);
+      expect(b.y - b.r).toBeGreaterThanOrEqual(0);
+      expect(b.y + b.r).toBeLessThanOrEqual(HERO_H);
+    }
+    for (let i = 0; i < bs.length; i++)
+      for (let j = i + 1; j < bs.length; j++) expect(Math.hypot(bs[i].x - bs[j].x, bs[i].y - bs[j].y), `${bs[i].name}·${bs[j].name}`).toBeGreaterThanOrEqual(bs[i].r + bs[j].r - 1);
   });
   it("삶이 남긴 방: 인생 기록에 따라 소품이 달라지고 같은 인생이면 같은 그림이다", () => {
     const seen = new Set<string>();
