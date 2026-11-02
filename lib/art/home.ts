@@ -1,6 +1,8 @@
 // 0세 집 장면: 형편과 동네에 따라 집이 네 가지. 포대기에 싸인 아기와 곁의 부모. 시각 t(ms)만 받아 그리는 움직이는 도트 그림.
 import { HAIR, SHIRT, SKIN } from "./palette";
 import { softGlow, type Painter } from "./painter";
+import { disc, rbox, tone } from "./sprite";
+import { stylizeInto } from "./stylize";
 
 export const HOME_W = 160;
 export const HOME_H = 90;
@@ -16,7 +18,7 @@ const FLOOR: Record<HomeArt, string> = { basement: "#8B7B62", villa: "#A98B62", 
 
 function window_(p: Painter, kind: HomeArt, t: number) {
   const x = 58, y = kind === "basement" ? 8 : 6, w = kind === "basement" ? 32 : 40, h = kind === "basement" ? 12 : 28;
-  p.rect(x - 2, y - 2, w + 4, h + 4, "#7A5A3C");
+  rbox(p, x - 3, y - 3, w + 6, h + 6, tone("#7A5A3C"), 2);
   p.rect(x, y, w, h, "#A9D6EE");
   if (kind === "apartment") {
     // 높은 건물들이 멀리 보인다
@@ -43,6 +45,45 @@ function window_(p: Painter, kind: HomeArt, t: number) {
   p.rect(x + Math.floor(w / 2), y, 1, h, "#7A5A3C");
   p.rect(x, y + Math.floor(h / 2), w, 1, "#7A5A3C");
   p.rect(x + 2, y + 2, 5, 3, "#D8EEF9");
+  if (kind !== "basement") {
+    const cur = kind === "apartment" ? "#8FB8D8" : kind === "villa" ? "#D98A8A" : "#C9A06B";
+    rbox(p, x - 8, y - 4, 9, h + 10, tone(cur), 2);
+    rbox(p, x + w - 1, y - 4, 9, h + 10, tone(cur), 2);
+  }
+}
+
+/** 벽 소품: 집 종류마다 다르게(창 양옆의 빈 벽에만 둔다) */
+function props(p: Painter, kind: HomeArt) {
+  if (kind === "basement") {
+    disc(p, 24, 22, 7, tone("#B3AB97")); // 습기 얼룩
+    p.rect(0, 4, HOME_W, 2, "#8C939E"); // 배관
+    rbox(p, 118, 22, 22, 14, tone("#7A5A3C"), 1); // 작은 선반
+    rbox(p, 122, 12, 14, 10, tone("#5B6470"), 1); // 라디오
+    p.rect(126, 15, 6, 3, "#D8EEF9");
+  } else if (kind === "villa") {
+    rbox(p, 14, 12, 22, 16, tone("#7A5A3C"), 1);
+    p.rect(17, 15, 16, 10, "#F7F7F4");
+    disc(p, 25, 20, 3, tone("#7FB06A"));
+    rbox(p, 114, 28, 34, 4, tone("#7A5A3C"), 1);
+    ["#C2362B", "#24406B", "#F2B630", "#1E8A5A"].forEach((c, i) => rbox(p, 117 + i * 6, 17, 5, 11, tone(c), 1));
+    disc(p, 143, 24, 4, tone("#4FAE5F"));
+  } else if (kind === "apartment") {
+    rbox(p, 12, 10, 14, 18, tone("#7A5A3C"), 1);
+    p.rect(15, 13, 8, 12, "#F7F7F4");
+    rbox(p, 30, 14, 14, 10, tone("#7A5A3C"), 1);
+    p.rect(33, 17, 8, 4, "#A9D6EE");
+    disc(p, 128, 20, 8, tone("#F7F7F4"));
+    p.rect(128, 15, 1, 5, "#1A1F26");
+    p.rect(128, 20, 4, 1, "#1A1F26");
+    rbox(p, 142, 44, 12, 14, tone("#B5533C"), 1);
+    disc(p, 148, 38, 7, tone("#4FAE5F"));
+  } else {
+    rbox(p, 14, 10, 18, 24, tone("#F7F7F4"), 1); // 달력
+    p.rect(17, 14, 12, 3, "#C2362B");
+    rbox(p, 116, 30, 32, 4, tone("#7A5A3C"), 1);
+    rbox(p, 120, 18, 10, 12, tone("#8A5A3C"), 3); // 항아리
+    rbox(p, 134, 20, 9, 10, tone("#8A5A3C"), 3);
+  }
 }
 
 function adult(p: Painter, x: number, y: number, skin: string, hair: string, shirt: string, long: boolean, bob: number) {
@@ -62,11 +103,17 @@ function adult(p: Painter, x: number, y: number, skin: string, hair: string, shi
 export function drawRoomBackdrop(p: Painter, kind: HomeArt, tMs: number) {
   const [w1, w2] = WALL[kind];
   p.rect(0, 0, HOME_W, HOME_H, w1);
-  p.rect(0, 0, 3, 62, w2);
+  for (let x = 0; x < HOME_W; x += 8) p.rect(x, 0, 4, 58, w2);
+  p.rect(0, 58, HOME_W, 4, "#8A5A3A");
+  p.rect(0, 58, HOME_W, 1, "#A9744E");
   p.rect(0, 62, HOME_W, 28, FLOOR[kind]);
-  for (let x = 6; x < HOME_W; x += 14) p.rect(x, 62, 1, 28, "#9C7547");
-  p.rect(0, 62, HOME_W, 1, "#7A5A3C");
+  for (let y = 62; y < HOME_H; y += 7) {
+    p.rect(0, y, HOME_W, 1, "#7A5A3C");
+    const off = ((y * 11) % 30) + 4;
+    for (let x = off; x < HOME_W; x += 30) p.rect(x, y, 1, 7, "#7A5A3C");
+  }
   window_(p, kind, tMs);
+  props(p, kind);
   softGlow(p, 58, kind === "basement" ? 8 : 6, 40, kind === "basement" ? 12 : 28, 0.1);
 }
 
@@ -112,8 +159,8 @@ export function drawHome(p: Painter, kind: HomeArt, tMs: number, seed = 0) {
 
   // 부모: 아기를 내려다본다
   const bob = Math.floor(tMs / 1100) % 2;
-  adult(p, 22, 28, SKIN[(seed + 1) % SKIN.length], HAIR[seed % HAIR.length], SHIRT[(seed + 2) % SHIRT.length], true, bob);
-  adult(p, 124, 28, SKIN[(seed + 2) % SKIN.length], HAIR[(seed + 1) % HAIR.length], SHIRT[(seed + 4) % SHIRT.length], false, 1 - bob);
+  stylizeInto(p, 22, 28, 10, 30, (q) => adult(q, 0, 0, SKIN[(seed + 1) % SKIN.length], HAIR[seed % HAIR.length], SHIRT[(seed + 2) % SHIRT.length], true, bob));
+  stylizeInto(p, 124, 28, 10, 30, (q) => adult(q, 0, 0, SKIN[(seed + 2) % SKIN.length], HAIR[(seed + 1) % HAIR.length], SHIRT[(seed + 4) % SHIRT.length], false, 1 - bob));
   // 문 바깥쪽 빛
   p.glow(0, 62, HOME_W, 28, 0.04);
 }

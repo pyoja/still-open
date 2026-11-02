@@ -1,6 +1,8 @@
 // 나이별 도트 캐릭터. 전신(drawAvatar)과 신원 카드 얼굴(drawFace). 순수 함수: 같은 입력·같은 시각이면 같은 그림.
 import { dim, type Painter } from "./painter";
 import { HAIR, SHIRT, SKIN } from "./palette";
+import { stylizeInto } from "./stylize";
+import { shade } from "./sprite";
 
 export type Stage = "baby" | "toddler" | "child" | "teen" | "young" | "middle" | "elder";
 export type Sex = "male" | "female";
@@ -46,7 +48,9 @@ export function skinShade(skin: string): string {
 /** 이 파일이 쓸 수 있는 색의 전부(시험용) */
 export function avatarColors(): Set<string> {
   const s = new Set<string>([...Object.values(A), ...SHIRT, ...SKIN, ...HAIR, ...SKIN.map(skinShade)]);
-  return new Set([...s].map((c) => c.toUpperCase()));
+  // 둥근 후처리가 만드는 밝은 줄(×1.1)·어두운 줄(×0.88)·테두리(×0.5)도 정해 둔 색에서 나온 것이다
+  const base = [...s].map((c) => c.toUpperCase());
+  return new Set([...base, ...base.flatMap((c) => [shade(c, 1.1), shade(c, 0.88), shade(c, 0.5)])]);
 }
 
 function pick(seed: number, div: number, n: number): number {
@@ -145,7 +149,8 @@ function hairStyle(p: Painter, stage: Stage, sex: Sex, L: Look, hx: number, hy: 
   void outfit;
 }
 
-export function drawAvatar(
+/** 둥글게 후처리하지 않은 원본 네모 그림(시험·후처리 입력용) */
+export function drawAvatarRaw(
   p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
 ) {
   const S = SPEC[stage];
@@ -242,6 +247,14 @@ export function drawAvatar(
   }
 }
 
+/** 둥근 도트 전신: 원본을 그린 뒤 모서리 깎기·명암·테두리를 입힌다 */
+export function drawAvatar(
+  p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
+) {
+  const S = SPEC[stage];
+  stylizeInto(p, x, y, S.w, S.h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose));
+}
+
 /** 신원 카드 얼굴 클로즈업 32×32 */
 export const FACE_SIZE = 32;
 
@@ -251,7 +264,16 @@ const FACE: Record<Stage, FaceSpec> = {
   teen: { hw: 17, hh: 19, top: 5 }, young: { hw: 16, hh: 20, top: 4 }, middle: { hw: 16, hh: 20, top: 4 }, elder: { hw: 16, hh: 20, top: 4 },
 };
 
+const FACE_BG = new Set([A.bg.toUpperCase(), A.bg2.toUpperCase()]);
+
+/** 둥근 도트 얼굴: 배경은 그대로 두고 사람에게만 모서리 깎기·명암·테두리를 입힌다 */
 export function drawFace(p: Painter, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0) {
+  p.rect(0, 0, FACE_SIZE, FACE_SIZE, A.bg);
+  p.rect(0, 22, FACE_SIZE, 10, A.bg2);
+  stylizeInto(p, 0, 0, FACE_SIZE, FACE_SIZE, (q) => drawFaceRaw(q, stage, sex, seed, outfit, tMs), FACE_BG);
+}
+
+export function drawFaceRaw(p: Painter, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0) {
   const F = FACE[stage];
   const S = SPEC[stage];
   const L = lookOf(stage, seed);

@@ -10,7 +10,7 @@
 | [ui-and-content-polish.md](ui-and-content-polish.md) | 사용자 피드백 반영(랜딩·진행화면·밸런스) | 진행 |
 | [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구상 |
 | [landing-redesign.md](landing-redesign.md) | 첫 화면 버튼 줄·업데이트 기록 새로 짜기 | 완료(점 지도 제외) |
-| [pixel-art-style.md](pixel-art-style.md) | 그림체를 둥글고 디테일 있게(버블 지도·사람·방·결말 방) | 진행(1단계 견본) |
+| [pixel-art-style.md](pixel-art-style.md) | 그림체를 둥글고 디테일 있게(버블 지도·사람·방·결말 방) | 완료(1~4단계) |
 | [balance-and-causality.md](balance-and-causality.md) | 선택의 대가·이야기-효과 일치·자산 정합·한국 공감(군대·수능) 개편 | 구상 |
 
 새 파일을 만들면 이 표에 한 줄 추가한다.

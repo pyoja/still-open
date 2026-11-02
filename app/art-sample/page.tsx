@@ -4,6 +4,9 @@ import Link from "next/link";
 import { PixelCanvas } from "@/components/PixelCanvas";
 import { drawPerson, drawRoom, PERSON_H, PERSON_W, ROOM_H, ROOM_W } from "@/lib/art/sample";
 import type { Painter } from "@/lib/art/painter";
+import { avatarSize, drawAvatar, drawFace, FACE_SIZE, STAGES, STAGE_LABEL } from "@/lib/art/avatar";
+import { drawLifeRoom, LIFEROOM_H, LIFEROOM_W, roomItems } from "@/lib/art/lifeRoom";
+import { simulateLife } from "@/lib/life/simulate";
 
 const male = (p: Painter) => drawPerson(p, false, 0, 0);
 const female = (p: Painter) => drawPerson(p, true, 0, 0);
@@ -18,7 +21,25 @@ export default function ArtSample() {
         <div className="w-[120px]"><PixelCanvas width={PERSON_W} height={PERSON_H} draw={male} label="청년 남자 견본" /></div>
         <div className="w-[120px]"><PixelCanvas width={PERSON_W} height={PERSON_H} draw={female} label="청년 여자 견본" /></div>
       </div>
-      <div className="mt-6"><PixelCanvas width={ROOM_W} height={ROOM_H} draw={drawRoom} label="아늑한 방 견본" /></div>
+      <h2 className="mt-8 text-lg font-bold">나이별 사람 (2단계)</h2>
+      <div className="mt-2 grid grid-cols-7 gap-2">
+        {STAGES.flatMap((st) => (["male", "female"] as const).map((sx) => (
+          <div key={st + sx} className="text-center text-xs">
+            <PixelCanvas width={16} height={34} draw={(p) => { const s = avatarSize(st); drawAvatar(p, (16 - s.w) >> 1, 34 - s.h, st, sx, 7); }} label={`${STAGE_LABEL[st]} ${sx}`} />
+            <PixelCanvas width={FACE_SIZE} height={FACE_SIZE} draw={(p) => drawFace(p, st, sx, 7)} label={`${STAGE_LABEL[st]} 얼굴`} />
+            {STAGE_LABEL[st]}
+          </div>
+        )))}
+      </div>
+      <h2 className="mt-8 text-lg font-bold">삶이 남긴 방 (4단계) — 씨앗값 5·6·7</h2>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        {[5, 6, 7].map((sd) => {
+          const it = roomItems(simulateLife(sd));
+          return <PixelCanvas key={sd} width={LIFEROOM_W} height={LIFEROOM_H} draw={(p) => drawLifeRoom(p, it)} label={`삶이 남긴 방 ${sd}`} />;
+        })}
+      </div>
+      <h2 className="mt-8 text-lg font-bold">방 견본 (1단계)</h2>
+      <div className="mt-2"><PixelCanvas width={ROOM_W} height={ROOM_H} draw={drawRoom} label="아늑한 방 견본" /></div>
     </main>
   );
 }

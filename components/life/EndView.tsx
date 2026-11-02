@@ -8,6 +8,7 @@ import type { LogLine } from "@/lib/life/narrate";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { ShareCards } from "./ShareCards";
 import { BlackEnding } from "./result/BlackEnding";
+import { LeftBehindRoom } from "./result/LeftBehindRoom";
 import { AssetDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
 
 export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDay }: {
@@ -29,6 +30,7 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 py-8">
       <TitleRecord life={life} facts={facts} />
+      <LeftBehindRoom life={life} />
       <TurningDoc life={life} />
       <AssetDoc life={life} />
       <LedgerDoc life={life} />
