@@ -349,7 +349,7 @@ const EV_TAGS: Record<string, string[]> = {
   exercise: ["건강", "운동"], military_year: ["일", "군복무"], long_search: ["일", "구직"], after_divorce: ["마음", "이혼후"], after_widow: ["마음", "사별후"],
   shop_slump: ["일", "가게"], voluntary_exit: ["일", "희망퇴직"],
 };
-const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 5, burnout: 6, checkup: 4, military_year: 2 };
+const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 10, exercise: 10, overtime: 6, loneliness: 6, burnout: 6, checkup: 8, military_year: 2 };
 for (const e of EVENTS) { e.tags = EV_TAGS[e.id]; e.cooldown = EV_COOLDOWN[e.id] ?? 3; e.layer = "L2"; }
 
 // 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
