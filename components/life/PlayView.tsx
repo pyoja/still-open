@@ -22,7 +22,7 @@ import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
 import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, standingShort, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
-const SPEEDS = [1, 2, 4]; // 누를 때마다 1→2→4→1
+const SPEEDS = [1, 2, 4]; // 1×·2×·4× 세 칸 중 고른다
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 16000; // 1배속에서 1년 ≈ 16초
 
@@ -225,7 +225,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
   const meters = cur && (
     <div className="grid grid-cols-2 gap-2">
       <Meter label={STATE_LABEL.health} value={cur.state.health} />
@@ -274,7 +273,24 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex min-h-0 min-w-0 flex-col gap-2">
-          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0} />
+          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0}
+            clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
+            controls={<>
+              <button type="button" className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"} title={paused ? "재생" : "일시정지"}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">{paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2h3.2v12H3.5zM9.3 2h3.2v12H9.3z" />}</svg>
+              </button>
+              <div className="inline-flex overflow-hidden rounded-full border border-rule" role="group" aria-label="배속">
+                {SPEEDS.map((v) => (
+                  <button key={v} type="button" onClick={() => { setSpeed(v); setFf(false); }} aria-pressed={speed === v && !ff} className={`${TB} min-w-11 px-3 font-bold ${speed === v && !ff ? "bg-office text-white dark:text-[#0d0f13]" : "bg-sheet-2 text-ink-2"}`}>{v}×</button>
+                ))}
+              </div>
+              <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sheet-2 disabled:opacity-60`} aria-label="다음 결정까지 빠르게" title="다음 결정까지 빠르게">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M2 2.5v11l7-5.5zM9 2.5v11l7-5.5z" /></svg>
+              </button>
+              <button type="button" role="switch" aria-checked={auto} onClick={() => setAuto((a) => !a)} title="일반 사건만 자동으로 넘겨요. 큰 결정은 항상 직접 골라요" className={`${TB} ml-auto inline-flex items-center gap-2 px-1 font-bold ${auto ? "text-ink" : "text-ink-2"}`}>
+                <span className={`relative h-5 w-9 rounded-full ${auto ? "bg-open" : "bg-rule"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow ${auto ? "left-[18px]" : "left-0.5"}`} /></span>자동 결정
+              </button>
+            </>} />
           <div className="lg:hidden">{meters}</div>
 
           <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px] border border-rule bg-sheet">
@@ -282,16 +298,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} /></div>
           </section>
 
-          <div className="flex items-center gap-2" role="toolbar" aria-label="진행 조절">
-            <button type="button" className={`${TB} grid w-11 place-items-center border-2 border-[#1a1f26] bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"}>
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">{paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2h3.2v12H3.5zM9.3 2h3.2v12H9.3z" />}</svg>
-            </button>
-            <button type="button" onClick={() => setSpeed(next)} className={`${TB} min-w-14 border border-rule bg-office px-3 font-bold text-white dark:text-[#0d0f13]`} aria-label={`배속 ${speed}배. 누르면 ${next}배`}>{speed}×</button>
-            <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`}>{ff ? "달리는 중…" : "다음 사건까지 »"}</button>
-            <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`${TB} ml-auto border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-ink-2/20"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
-          </div>
-
-          <YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} onProgress={onProgress} />
           <FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
         </div>
 
