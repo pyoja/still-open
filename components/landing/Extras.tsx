@@ -7,7 +7,6 @@ import { exampleLives } from "@/lib/landing/examples";
 import { BADGES, lifeBook } from "@/lib/life/badges";
 import { livedLongerShare } from "@/lib/life/facts";
 import { Cite } from "../ui";
-import { AlleyCanvas } from "./AlleyCanvas";
 import { useLifeRecords } from "./hooks";
 
 /** 나이 눈금 진행 줄: 인생이 어떻게 흘러가는지 한 줄로 */
@@ -99,17 +98,6 @@ export function MyVsReal() {
       </table>
       <p className="mt-1 text-xs text-ink-2">출처: <Cite id="life.expectancy.male" /> · 내 기록은 이 브라우저에만 있어요.</p>
     </section>
-  );
-}
-
-/** 인생의 한 토막: 가게. 펼쳤을 때만 그림을 그린다 */
-export function AlleyStrip() {
-  const [open, setOpen] = useState(false);
-  return (
-    <details className="rounded-md border border-rule bg-sheet p-4" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm font-bold">인생의 한 토막: 가게를 열면 이런 골목이에요</summary>
-      <div className="mt-3">{open && <AlleyCanvas />}</div>
-    </details>
   );
 }
 

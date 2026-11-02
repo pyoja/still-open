@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
 import { BirthCert, BirthMap } from "@/components/landing/BirthPanel";
-import { AgeRuler, AlleyStrip, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
+import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { SerialChip, TodayCounters } from "@/components/landing/TodayCounters";
 import { Updates } from "@/components/landing/Updates";
@@ -72,7 +72,6 @@ export default function Home() {
             <LifeSummary />
             <MyVsReal />
             <BadgeShelf />
-            <AlleyStrip />
           </div>
         </div>
 
