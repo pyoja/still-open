@@ -245,6 +245,17 @@ p{margin:0}
 .spec th{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-weight:500;border-top:0}
 .spec td:first-child{font-weight:700;white-space:nowrap}
 @media(min-width:900px){.toc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 이야기 개편 기획 */
+.chp{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.74rem;font-weight:800;margin:2px 4px 0 0}
+.chp.up{background:#dcefe3;color:#1b7a46}.chp.dn{background:#f8dcd9;color:#b3261e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chp.up{background:#1d3a2a;color:#7ad9a0}:root:not([data-theme="light"]) .chp.dn{background:#432321;color:#ff9a92}}
+:root[data-theme="dark"] .chp.up{background:#1d3a2a;color:#7ad9a0}:root[data-theme="dark"] .chp.dn{background:#432321;color:#ff9a92}
+.cc{border:1px solid var(--d-rule);border-radius:6px;background:var(--d-sheet);padding:9px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cc>b{font-size:.88rem}.cc small{color:var(--d-ink2);font-size:.72rem}
+.cc.bad{border-color:var(--d-seal)}.cc.good{border:2px solid var(--d-open)}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.cgrid{grid-template-columns:1fr}}
+.cgrid>h5{grid-column:1/-1;margin:4px 0 0;font-size:.82rem}
 </style>
 
 <div class="wrap">
@@ -272,13 +283,137 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-landing" aria-controls="landing" class="new"><span class="emo">🏠</span><span class="lab">첫 화면 새로 짜기</span><span class="num">01</span></button>
-    <button role="tab" id="tab-now" aria-controls="now"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">02</span></button>
-    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
+    <button role="tab" id="tab-story" aria-controls="story" class="new"><span class="emo">🎲</span><span class="lab">이야기·선택 로직 다시 짜기</span><span class="num">01</span></button>
+    <button role="tab" id="tab-landing" aria-controls="landing" class="new"><span class="emo">🏠</span><span class="lab">첫 화면 새로 짜기</span><span class="num">02</span></button>
+    <button role="tab" id="tab-now" aria-controls="now"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">03</span></button>
+    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">04</span></button>
   </nav>
 
+  <section class="sheet" id="story" role="tabpanel" aria-labelledby="tab-story">
+    <div class="sheet-head"><h2>🎲 이야기·선택 로직 다시 짜기</h2><span class="stamp">01 / 04 · 기획</span></div>
+    <div class="kid"><span class="e">🧪</span><p><b>지금 게임은 "모든 문제의 답이 +인 시험지"예요.</b> 보기마다 얻는 것과 잃는 것을 함께 적는다는 출제 규칙이 기획서에만 있고 채점기(자동 시험)에는 없어서, 낚시 같은 선택지가 그대로 통과했어요. 코드를 읽어 원인 6가지를 찾았고 고칠 순서를 5단계로 잡았어요. 이 탭은 기획이에요. 아직 코드는 바꾸지 않았어요.</p></div>
+
+    <div class="opt"><span class="tag t-high">왜 재미없었나</span><h3>원인 6가지 (코드에서 확인)</h3>
+      <ul class="list">
+        <li class="item"><span class="e">🏷️</span><div><h3>① 효과가 문장이 아니라 "주제"에 붙어 있어요</h3><p>"더위" 주제에 체력 −1 스티커를 붙이고 그 아래 문장 3개를 돌려써요. 그래서 "에어컨이 시원했다"에도 체력 −1이 붙어요. 버스 기사님의 친절에 마음 −1, 거짓말에 마음 +1도 같은 이유예요.</p></div></li>
+        <li class="item"><span class="e">📝</span><div><h3>② 출제 규칙이 문서에만 있어요</h3><p>"모든 선택에 장단점"이라고 적어 놨지만 검사기는 숫자가 ±10 안인지만 봐요. 그래서 −만 있는 보기, +만 있는 보기가 통과해요.</p></div></li>
+        <li class="item"><span class="e">🎟️</span><div><h3>③ 통장은 "내 인생과 상관없는 복권"이에요</h3><p>태어날 때 뽑은 부자 운으로 나이대 가구 자산표에서 숫자를 꺼내 와요. 취업 준비생이든 망해 가는 가게 사장이든 통장은 저 혼자 불어나요(31세 5억, 이사 뒤 9억).</p></div></li>
+        <li class="item"><span class="e">🪀</span><div><h3>④ 상태 막대는 "고무줄"이에요</h3><p>마음은 해마다 68 쪽으로 저절로 돌아오고 역량은 해마다 +3이에요. 바닥나도 아무 일이 안 생겨서 이길 듯 말 듯한 긴장이 없어요.</p></div></li>
+        <li class="item"><span class="e">🏦</span><div><h3>⑤ 창구 여덟 개짜리 은행이에요</h3><p>이동·진로·은퇴·창업·결혼·사건·이야기 선택이 각자 창을 열어 한 해에 선택이 줄줄이 떠요. 결과 문장은 해 끝에 몰려 나오고, 그해 이야기는 그해 선택을 모르고 먼저 뽑혀요(취미를 안 했는데 동호회 가입).</p></div></li>
+        <li class="item"><span class="e">🪖</span><div><h3>⑥ 군대는 "배경 설명", 수능은 "누구에게나 나오는 한 줄"이에요</h3><p>남자의 복무는 태어날 때 90%로 정해져 고를 게 없고, 수능은 특성화고를 골라도 나오며 점수·재수가 없어요. 한국인이 가장 공감할 두 갈림길이 선택이 아니에요.</p></div></li>
+      </ul></div>
+
+    <div class="opt pick"><span class="tag t-ok">고칠 모양</span><h3>선택지: 지금 vs 바꿀 모양 (15세 고등학교)</h3>
+      <div class="ds"><div class="ba">
+        <div><b class="lbl">지금 — 고민이 안 돼요</b>
+          <div class="cc"><b>1 집 가까운 일반고</b><span><span class="chp up">▲ 마음 +1</span></span></div>
+          <div class="cc"><b>2 특성화고</b><span><span class="chp dn">▼ 마음 −1</span><span class="chp up">▲ 역량 +3</span></span></div>
+          <div class="cc bad"><b>3 입시 센 학교</b><span><span class="chp dn">▼ 마음 −3</span><span class="chp up">▲ 역량 +3</span></span><small>2번보다 대가만 커서 아무도 안 골라요</small></div>
+        </div>
+        <div><b class="lbl">바꿀 — 셋 다 순이익 +1, 대가의 모양이 달라요</b>
+          <div class="cc good"><b>1 일반고 (안정형)</b><span><span class="chp up">▲ 마음 +2</span><span class="chp dn">▼ 역량 −1</span></span></div>
+          <div class="cc good"><b>2 특성화고 (도전형)</b><span><span class="chp up">▲ 역량 +3</span><span class="chp dn">▼ 관계 −1</span><span class="chp dn">▼ 마음 −1</span></span><small>취업 연계 이야기가 열려요</small></div>
+          <div class="cc good"><b>3 입시 센 학교 (도전형)</b><span><span class="chp up">▲ 역량 +4</span><span class="chp dn">▼ 마음 −2</span><span class="chp dn">▼ 체력 −1</span></span><small>수능 성적 확률이 올라가요</small></div>
+        </div>
+      </div></div>
+      <p class="muted">제안하신 대로 "−1 +2", "−3 +4"처럼 결국 +1로 귀결되되, 안정·도전·도박(확률)·관계·보류·거절·순수(대가 없는 +1은 선택마다 하나까지)로 모양이 서로 달라요. 거절과 보류는 효과와 뒷이야기가 달라요.</p>
+    </div>
+
+    <div class="opt"><span class="tag t-mid">장면별 예</span><h3>문장과 효과가 한 덩어리로, +와 −가 함께</h3>
+      <div class="ds"><div class="cgrid">
+        <h5>이야기 줄 (선택 없는 자동 사건)</h5>
+        <div class="cc bad"><b>지금 · 거짓말</b><small>"처음으로 작은 거짓말을 했습니다"</small><span><span class="chp up">▲ 마음 +1</span></span></div>
+        <div class="cc good"><b>바꿈 · 거짓말</b><small>같은 문장</small><span><span class="chp dn">▼ 마음 −1</span><span class="chp up">▲ 관계 +1</span></span><small>들킬까 무서웠지만 친구는 넘어가 줬어요</small></div>
+        <div class="cc good"><b>바꿈 · 버스 기사님</b><small>"짐 든 할머니를 기다려 줬습니다"</small><span><span class="chp up">▲ 마음 +1</span></span></div>
+        <h5>소개팅 제안 (거절과 보류가 같지 않게)</h5>
+        <div class="cc good"><b>1 나간다</b><span><span class="chp up">▲ 관계 +2</span><span class="chp dn">▼ 돈 −1</span></span></div>
+        <div class="cc good"><b>2 거절하고 혼자 시간을 보낸다</b><span><span class="chp up">▲ 마음 +2</span><span class="chp dn">▼ 관계 −1</span></span><small>주선한 지인이 서운해해요</small></div>
+        <div class="cc good"><b>3 생각해 보겠다</b><span><span class="chp up">▲ 마음 +1</span></span><small>2년 안에 다시 제안이 오거나 흐지부지돼요</small></div>
+        <h5>번아웃 (사망 위험 문구 없이)</h5>
+        <div class="cc good"><b>1 휴직하고 쉰다</b><span><span class="chp up">▲ 마음 +5</span><span class="chp dn">▼ 돈 −3</span><span class="chp dn">▼ 역량 −2</span></span></div>
+        <div class="cc good"><b>2 상담을 받는다</b><span><span class="chp up">▲ 마음 +3</span><span class="chp dn">▼ 돈 −1</span><span class="chp dn">▼ 역량 −1</span></span></div>
+        <div class="cc good"><b>3 버틴다</b><span><span class="chp up">▲ 역량 +2</span><span class="chp dn">▼ 마음 −2</span></span><small>마음이 바닥나면 이듬해 쓰러질 수 있어요</small></div>
+      </div></div></div>
+
+    <div class="opt"><span class="tag t-mid">한 해의 균형</span><h3>이야기 줄의 + / − 비율</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th>나이</th><th>− 줄 비율</th><th>한 해 자동 줄의 합</th></tr>
+        <tr><td>0~5세</td><td>25~35%</td><td>−2 ~ +3</td></tr>
+        <tr><td>6~12세</td><td>30~40%</td><td>−3 ~ +3</td></tr>
+        <tr><td>13~29세</td><td>40~50%</td><td>−4 ~ +2</td></tr>
+        <tr><td>30~59세</td><td>50~55%</td><td>−5 ~ +2</td></tr>
+        <tr><td>60세~</td><td>55~60%</td><td>−5 ~ +2</td></tr>
+      </table></div>
+      <ul class="list">
+        <li class="item"><span class="e">⚖️</span><div><p>칩이 3줄 이상인 해는 + 와 −가 둘 다 있어요. 대학 입학·첫 직장·개업 같은 축하 줄에는 반대 부호 짝 줄(월세 걱정, 긴장으로 못 잠)을 붙여요.</p></div></li>
+        <li class="item"><span class="e">🔻</span><div><p><b>이길 듯 말 듯:</b> 마음·체력이 30 아래면 관련 위기 사건이 3배 잘 오고, 70 이상이면 기회가 열려요. 관계 60 이상이면 위기 손실이 절반이에요. 10년에 한 번 큰 위기와 회복 이야기, 결과 화면에 「인생 고과」.</p></div></li>
+      </ul></div>
+
+    <div class="opt"><span class="tag t-high">돈</span><h3>자산을 "가계부"로 바꿔요</h3>
+      <div class="ds"><div class="ba">
+        <div><b class="lbl">지금</b><div class="cc bad"><b>취준 28세 → 31세 5억</b><small>나이대 가구 자산표에서 해마다 새로 뽑음. 가게 매출이 떨어져도 자산은 늘어요.</small></div></div>
+        <div><b class="lbl">바꿀</b><div class="cc good"><b>작년 순자산 + 저축 ± 큰 지출 ± 집값</b><small>가게 엔진의 해마다 이익·빚을 소득과 자산에 그대로 연결. 선택·사건에 「통장 −120만」 같은 돈 칩. 해마다 번 돈·쓴 돈·남은 돈 한 줄 결산.</small></div></div>
+      </div></div>
+      <ul class="list">
+        <li class="item"><span class="e">👛</span><div><p>화면에는 <b>세후 월소득</b>과 <b>내 순자산</b>만 보여요. 결혼 전에는 부모님 가구 자산을 통장으로 보여 주지 않아요.</p></div></li>
+        <li class="item"><span class="e">🙈</span><div><p>선택지의 「사망 위험 ▲ (게임 가정)」과 인생 지도의 기대수명 테두리는 진행 화면에서 빼요. 출생 신고서·결과 화면의 통계 기대수명은 그대로예요.</p></div></li>
+      </ul></div>
+
+    <div class="opt"><span class="tag t-me">한국 공감</span><h3>군대와 수능을 진짜 갈림길로</h3>
+      <div class="ds"><div class="fold">
+        <div class="hi"><b class="n">🪖</b><span><b>군대(남자)</b><small>병역 판정(현역·사회복무·면제) → 언제 입대할까(바로·1학년 뒤·졸업 뒤) → 어느 군(육·해·공) → 복무 중 분대장 제안·훈련·부조리(장면 없이, 도움받을 곳 안내) → 전역 후(복학·여행·알바)</small></span></div>
+        <div class="hi"><b class="n">✏️</b><span><b>수능</b><small>17세 수시냐 정시냐 → 18세 수능 결과(잘 봄·평소·망침, 확률) → 재수·반수·점수 맞춰 진학·바로 취업(재수 최대 2번). 특성화고는 취업 연계 줄로</small></span></div>
+        <div><b class="n">🏠</b><span><b>그 밖</b><small>알바·등록금·첫 집(월세·전세)·취준 2년 차·첫 월급·결혼식 규모·육아휴직·명절·회식·이직·희망퇴직·연금 수령 시기·부모 돌봄·손주 돌봄</small></span></div>
+      </div></div></div>
+
+    <div class="opt"><span class="tag t-mid">한 해에 하나</span><h3>선택 → 결과 → 다른 이야기 → 다음 선택</h3>
+      <div class="ds"><div class="fold">
+        <div><b class="n">1</b><span><b>한 해 번호표 한 장</b><small>그해 후보를 모아 하나만 열고, 나머지는 최대 2년 미뤄요. 19세의 이동·진로·상경은 한 화면으로 합쳐요.</small></span></div>
+        <div><b class="n">2</b><span><b>결정을 해의 맨 앞으로</b><small>선택 → 결과 → 기억 기록 → 그다음 이야기 줄. "취미 안 함" 뒤 3년간 동호회 줄이 안 나와요.</small></span></div>
+        <div><b class="n">3</b><span><b>고르면 바로 아래 결과</b><small>"▸ 선택" 줄 바로 밑에 결과 문장과 칩이 나와요.</small></span></div>
+      </div></div></div>
+
+    <div class="opt"><span class="tag t-ok">다시는 안 생기게</span><h3>자동 시험 8개</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th>시험</th><th>잡는 것</th></tr>
+        <tr><td>T1 선택 규칙</td><td>무반응·−만·+만·모양 같은 선택지</td></tr>
+        <tr><td>T2 감정 방향</td><td>좋은 장면인데 −, 나쁜 장면인데 +</td></tr>
+        <tr><td>T3 낱말 검사</td><td>"거짓말·들켰·고장"인데 +, "시원·웃었"인데 −</td></tr>
+        <tr><td>T4 부호 분포</td><td>2,000판에서 한 해가 +만/−만인 비율 5% 이하</td></tr>
+        <tr><td>T5 난이도</td><td>위험 구간을 겪는 인생 50~60%, 5년 안에 회복 60% 이상</td></tr>
+        <tr><td>T6 흐름</td><td>한 해 선택 창 1개, 결정 바로 다음이 결과</td></tr>
+        <tr><td>T7 모순</td><td>취미 안 함→동호회, 특성화고→재수 학원</td></tr>
+        <tr><td>T8 자산</td><td>취준 3년인데 상위 10% 자산, 적자인데 자산 증가 (10,000판에서 0건)</td></tr>
+      </table></div></div>
+
+    <div class="opt"><span class="tag t-mid">작업 순서</span><h3>5단계</h3>
+      <ol class="road">
+        <li class="step now"><span class="dot">1</span><div><h3>규칙·시험·표기 <span class="here">먼저</span></h3><p>출제 규칙과 시험을 만들고 지금 위반 수를 기록해요. 「게임 가정」·사망 위험 문구 삭제, 머리줄 중복 제거, <b>진로 선택의 통계 오류(사교육률을 대학 진학률처럼 표시) 수정</b>. 1~2일.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>기존 사건·선택 전수 재조정</h3><p>선택 117·사건 27·이야기 약 800에 감정 방향과 새 효과, 고무줄 약화. 가장 큰 일(5~8일).</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>흐름 고치기</h3><p>한 해 한 선택, 결과 즉시, 기억·금지 태그. 2~3일.</p></div></li>
+        <li class="step"><span class="dot">4</span><div><h3>자산 가계부</h3><p>통계 자료 수집 포함 3~5일. 기준 지문(골든)이 의도적으로 바뀌어요.</p></div></li>
+        <li class="step"><span class="dot">5</span><div><h3>군대·수능·한국 공감 콘텐츠</h3><p>선택 약 40개·이야기 약 120개. 4~6일. 기준 지문이 한 번 더 바뀌어요.</p></div></li>
+      </ol></div>
+
+    <h3>정해 주실 것 (추천대로면 "추천대로"라고만 하셔도 돼요)</h3>
+    <ul class="list">
+      <li class="item"><span class="e">1️⃣</span><div><p><b>상태가 소득·수명까지 바꿀까?</b> 추천: 아니요. 사건이 오는 것과 결말만 바꿔요.</p></div></li>
+      <li class="item"><span class="e">2️⃣</span><div><p><b>선택지 숫자 규칙</b>(순이익 +1, 허용 0~+2, 선택지끼리 차이 1 이하, 대가 없는 +1은 하나까지). 추천: 승인.</p></div></li>
+      <li class="item"><span class="e">3️⃣</span><div><p><b>위기 구조</b>(먼저 자동 손실 → 회복 선택, 각 +1). 추천: 승인.</p></div></li>
+      <li class="item"><span class="e">4️⃣</span><div><p><b>돈을 효과 칩에 넣을까?</b> 추천: 넣는다.</p></div></li>
+      <li class="item"><span class="e">5️⃣</span><div><p><b>기대수명·사망 위험 표시</b> 추천: 진행 화면에서 모두 뺀다.</p></div></li>
+      <li class="item"><span class="e">6️⃣</span><div><p><b>"(게임 가정)"</b> 추천: 첫 화면·도움말에 한 번만.</p></div></li>
+      <li class="item"><span class="e">7️⃣</span><div><p><b>돈 표시</b> 추천: 세후 소득·개인 순자산.</p></div></li>
+      <li class="item"><span class="e">8️⃣</span><div><p><b>난이도 목표</b> 추천: 위험 구간 경험 50~60%, 결과에 「인생 고과」.</p></div></li>
+      <li class="item"><span class="e">9️⃣</span><div><p><b>군대 범위</b> 추천: 판정·입대 시기·군 선택까지(여성 지원은 나중).</p></div></li>
+      <li class="item"><span class="e">🔟</span><div><p><b>수능</b> 추천: 재수 최대 2번, 수시·정시 구분.</p></div></li>
+      <li class="item"><span class="e">⏱️</span><div><p><b>한 해 선택 창</b> 추천: 엄격히 1개.</p></div></li>
+    </ul>
+    <p class="muted">알아 두세요: 경쟁작(랜덤입사)의 선택지 효과 전체 목록은 플레이 기록에 없어요. 더 정확히 배우려면 선택지 약 20개의 효과표를 따로 모아야 해요. 기획 원문은 <span class="mono">intent/balance-and-causality.md</span>.</p>
+  </section>
+
   <section class="sheet" id="landing" role="tabpanel" aria-labelledby="tab-landing" hidden>
-    <div class="sheet-head"><h2>🏠 첫 화면 새로 짜기</h2><span class="stamp">01 / 03 · 기획</span></div>
+    <div class="sheet-head"><h2>🏠 첫 화면 새로 짜기</h2><span class="stamp">02 / 04 · 기획</span></div>
     <div class="kid"><span class="e">🪧</span><p><b>첫 화면의 뼈대를 "큰 시작 버튼 하나 + 같은 폭의 버튼 둘"로 잡고, 「오늘의 인생」은 지워요. 둘째 줄은 [내 기록] [커스텀 모드(준비 중)]이고, 업데이트 기록은 버튼 아래 목록으로 보여 줘요.</b> 80억분의 1과 랜덤입사게임을 직접 열어 보고 가져올 것만 골랐어요. 아직 없는 기능은 자리를 만들지 않고, 있는 것만 깔끔하게 놓아요. 이 페이지는 기획이고 코드는 바꾸지 않았어요.</p></div>
 
     <div class="opt"><span class="tag t-high">왜 초라해 보였나</span><h3>버튼 줄: 지금 vs 바꿀 모양</h3>
@@ -444,8 +579,8 @@ p{margin:0}
     </ul>
   </section>
 
-  <section class="sheet" id="now" role="tabpanel" aria-labelledby="tab-now">
-    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">02 / 03 · 2026-11-02</span></div>
+  <section class="sheet" id="now" role="tabpanel" aria-labelledby="tab-now" hidden>
+    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">03 / 04 · 2026-11-02</span></div>
     <div class="kid"><span class="e">✅</span><p><b>한 판이 출생부터 추모관까지 돌아가고, 자동 시험 2,780개가 통과해요.</b> 빌드도 통과해요(9개는 일부러 건너뜀). 진행 화면은 데스크톱에서 직접 열어 확인했고, 폰 화면과 2·4배속은 아직 눈으로 못 봤어요.</p></div>
 
     <div class="opt pick"><span class="tag t-ok">이번에 한 것 · 11-02</span><h3>고친 것 네 가지</h3>
@@ -459,16 +594,17 @@ p{margin:0}
 
     <div class="opt"><span class="tag t-mid">다음 작업</span><h3>Claude가 순서대로 할 일</h3>
       <ol class="road">
-        <li class="step now"><span class="dot">1</span><div><h3>직접 한 판 해 보고 고칠 점 받기 <span class="here">다음 차례</span></h3><p>끝까지(결과·공유·추모관까지) 해 보시고 어색한 곳을 알려 주세요.</p></div></li>
-        <li class="step"><span class="dot">2</span><div><h3>집 구매를 진짜 선택으로</h3><p>지금은 글만 있어요. 전세·매매를 고르는 선택지로 바꿔요.</p></div></li>
-        <li class="step"><span class="dot">3</span><div><h3>이야기·줄기 넓히기</h3><p>60세 이후, 직무별 이야기, 줄기 20개, 가게 업종 확장, 대물림·시대 선택.</p></div></li>
-        <li class="step"><span class="dot">4</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>투자 수익률, 아파트 장기 가격, 청약, 연금, 치매, 인기 이름, 대학 진학률 등.</p></div></li>
-        <li class="step"><span class="dot">5</span><div><h3>M4 익명 한 줄 후기 → M5 공개</h3><p>Supabase로 이름·연락처 없는 한 줄 후기, 접근성 점검. 사용자가 "좋아" 하면 공개.</p></div></li>
+        <li class="step now"><span class="dot">1</span><div><h3>이야기·선택 로직 다시 짜기 <span class="here">다음 차례</span></h3><p>플레이 피드백(+만 나옴·인과 어긋남·낚시 선택지·자산 모순·군대와 수능 없음)의 원인 6가지를 찾아 5단계로 짰어요. 「이야기·선택 로직 다시 짜기」 탭의 결정 11개를 정해 주시면 1단계부터 시작해요.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>직접 한 판 해 보고 고칠 점 받기</h3><p>개편 뒤 끝까지(결과·공유·추모관까지) 해 보시고 어색한 곳을 알려 주세요.</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>집 구매를 진짜 선택으로</h3><p>지금은 글만 있어요. 전세·매매를 고르는 선택지로 바꿔요.</p></div></li>
+        <li class="step"><span class="dot">4</span><div><h3>이야기·줄기 넓히기</h3><p>60세 이후, 직무별 이야기, 줄기 20개, 가게 업종 확장, 대물림·시대 선택.</p></div></li>
+        <li class="step"><span class="dot">5</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>투자 수익률, 아파트 장기 가격, 청약, 연금, 치매, 인기 이름, 대학 진학률 등.</p></div></li>
+        <li class="step"><span class="dot">6</span><div><h3>M4 익명 한 줄 후기 → M5 공개</h3><p>Supabase로 이름·연락처 없는 한 줄 후기, 접근성 점검. 사용자가 "좋아" 하면 공개.</p></div></li>
       </ol></div>
 
     <h3>사용자(당신)가 할 일 · 결정할 것</h3>
     <ul class="list">
-      <li class="item"><span class="e">🎮</span><div><h3>한 판 해 보고 알려 주기</h3><p>느낀 점을 주시면 다음 작업이 여기서 정해져요.</p></div></li>
+      <li class="item"><span class="e">🎲</span><div><h3>이야기 개편 결정 11개 정하기</h3><p>「이야기·선택 로직 다시 짜기」 탭 맨 아래에 추천과 함께 있어요. "추천대로"라고만 하셔도 돼요.</p></div></li>
       <li class="item"><span class="e">🧑‍💼</span><div><h3>직장 시기 "태도 3버튼" — 할까요?</h3><p>초점 칩 대신 세 가지 태도 버튼을 두는 안이에요. 추천은 "한다"예요.</p></div></li>
       <li class="item"><span class="e">☎️</span><div><h3>도움받을 곳 전화번호 — 넣어도 될까요?</h3><p>지금은 기관 이름만 적었어요. 공식 사이트로 확인해 넣는 것에 "좋아"를 주세요.</p></div></li>
       <li class="item"><span class="e">🗄️</span><div><h3>Supabase 계정 만들기</h3><p>M4의 익명 한 줄 후기 저장용이에요. 말씀해 주시면 단계별로 알려 드려요.</p></div></li>
@@ -485,7 +621,7 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
+    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">04 / 04</span></div>
     <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 통계 410개(G1) · 인생 엔진(G2) · 시작 연출과 게임 화면(G3) · 이야기·선택·갈림길(G4) · 결과 화면·공유·추모관·도감(G5) · 시작 흐름과 진행 화면 개편(10-31) · 깨진 시험 복구·출생 신고서·진행 화면 고정(11-02).</p></div>
     <ol class="road">
       <li class="step now"><span class="dot">다듬기</span><div><h3>사용자 확인과 다듬기 <span class="here">지금 여기</span></h3><p>한 판 직접 해 보시고 이야기 균형·화면·모바일 의견 반영.</p></div></li>
