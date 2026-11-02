@@ -44,7 +44,7 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
     <ol
       ref={box}
       onScroll={(e) => { const el = e.currentTarget; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}
-      className="flex max-h-[min(560px,62vh)] min-h-[300px] flex-col overflow-y-auto overflow-x-hidden pr-1"
+      className="flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden px-4 pr-3"
       aria-live="polite"
       aria-label="인생 기록"
       tabIndex={0}
@@ -59,8 +59,10 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
               {g.lines.map((l, i) => {
                 if (l.pick) return <li key={i} className="reveal py-2 text-[15px] font-bold text-ink-2" style={{ animationDuration: "0.25s" }}>{l.text}</li>;
                 n += 1;
+                const sum = l.fx ? Object.values(l.fx).reduce((a, b) => a + (b ?? 0), 0) : 0;
+                const tint = !l.fx ? "" : sum < 0 ? "bg-seal/10" : "bg-open/10"; // 상태가 바뀐 사건은 칠해서 눈에 띄게
                 return (
-                  <li key={i} className="reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-2.5" style={{ animationDuration: "0.25s" }}>
+                  <li key={i} className={`reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-2.5 ${tint ? `my-1 rounded px-2 ${tint}` : ""}`} style={{ animationDuration: "0.25s" }}>
                     <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{n}</span>
                     <div className="min-w-0">
                       <p className="break-words text-[17px] leading-relaxed"><span className="sr-only">{SR[l.tone]}</span>{l.text}</p>

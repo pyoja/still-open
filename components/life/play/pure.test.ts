@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, rankOf, revealDelay, standingLong, standingShort, visibleCount } from "./pure";
+import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, linesAtProgress, rankOf, standingLong, standingShort, visibleCount } from "./pure";
 
 describe("직위", () => {
   it("일한 햇수로 직위가 정해진다", () => {
@@ -33,15 +33,18 @@ describe("효과 칩", () => {
 });
 
 describe("이야기 줄 순차 표시", () => {
-  it("배속이 빠를수록 간격이 짧다", () => {
-    expect(revealDelay(1)).toBe(700);
-    expect(revealDelay(8)).toBeLessThan(revealDelay(2));
+  it("줄은 이번 해 게이지가 찬 만큼만 나온다", () => {
+    expect(linesAtProgress(0, 4)).toBe(0);
+    expect(linesAtProgress(0.1, 4)).toBe(0);
+    expect(linesAtProgress(0.2, 4)).toBe(1);
+    expect(linesAtProgress(0.5, 4)).toBe(2);
+    expect(linesAtProgress(0.99, 4)).toBe(4);
+    expect(linesAtProgress(0.5, 0)).toBe(0);
   });
-  it("16배속·달리기·움직임 줄이기는 한꺼번에", () => {
-    expect(isInstantReveal(16, false, false)).toBe(true);
-    expect(isInstantReveal(1, true, false)).toBe(true);
-    expect(isInstantReveal(1, false, true)).toBe(true);
-    expect(isInstantReveal(8, false, false)).toBe(false);
+  it("달리기·움직임 줄이기는 한꺼번에", () => {
+    expect(isInstantReveal(true, false)).toBe(true);
+    expect(isInstantReveal(false, true)).toBe(true);
+    expect(isInstantReveal(false, false)).toBe(false);
   });
   it("보여 줄 줄 수는 0~전체 사이", () => {
     expect(visibleCount(2, 5, false)).toBe(2);

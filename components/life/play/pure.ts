@@ -63,14 +63,14 @@ export function fxChipText(c: FxChipData): string {
   return `${c.label} ${c.delta > 0 ? "+" : "−"}${Math.abs(c.delta)}`;
 }
 
-/** 이야기 줄 하나가 나타나는 간격(ms). 1배속 700ms, 배속이 빠를수록 짧게 */
-export function revealDelay(speed: number): number {
-  return Math.max(30, Math.round(700 / Math.max(1, speed)));
+/** 이번 해 게이지(0~1)에서 이야기 n줄 중 몇 줄이 나와 있어야 하나. 줄은 게이지가 1/(n+1), 2/(n+1)… 차오를 때 하나씩 나온다 */
+export function linesAtProgress(p: number, n: number): number {
+  return Math.max(0, Math.min(n, Math.floor(p * (n + 1))));
 }
 
-/** 16배속 이상·다음 결정까지 달리기·움직임 줄이기면 한꺼번에 */
-export function isInstantReveal(speed: number, fastForward: boolean, reducedMotion: boolean): boolean {
-  return speed >= 16 || fastForward || reducedMotion;
+/** 다음 결정까지 달리기·움직임 줄이기면 한꺼번에 */
+export function isInstantReveal(fastForward: boolean, reducedMotion: boolean): boolean {
+  return fastForward || reducedMotion;
 }
 
 /** 지금 보여 줄 줄 수 */

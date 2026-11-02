@@ -1,6 +1,7 @@
 // 엔진이 굴린 한 해를 "인생 기록" 한 줄(과 근거 자료 줄)로 바꾼다. 문장만 만들고 숫자는 data에서 읽는다.
 import { dist, num } from "../engine/data";
 import { bandTable } from "./tables";
+import type { States } from "./events";
 import type { Status, YearRow } from "./simulate";
 
 export interface LogLine {
@@ -9,6 +10,8 @@ export interface LogLine {
   tone: "good" | "bad" | "plain";
   /** 근거 자료 줄: 문장과 data id(출처·연도를 붙이는 데 쓴다) */
   note?: { text: string; id: string };
+  /** 이 줄(사건)이 상태 4개에 준 변화. 화면에서 초록·빨강 칩으로 보인다 */
+  fx?: Partial<States>;
 }
 
 export const STATUS_NAME: Record<Status, string> = {
@@ -64,6 +67,6 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story) add(st.text, st.tone, st.note);
+  for (const st of row.story) { add(st.text, st.tone, st.note); if (st.fx) out[out.length - 1].fx = st.fx; }
   return out;
 }

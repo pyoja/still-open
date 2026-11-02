@@ -5,18 +5,19 @@ import { useEffect, useRef, useState } from "react";
 
 const TICK = 50;
 
-export function YearClock({ running, ms, age, skip, onYear }: { running: boolean; ms: number; age: number; skip: number; onYear: () => void }) {
+export function YearClock({ running, ms, age, skip, onYear, onProgress }: { running: boolean; ms: number; age: number; skip: number; onYear: () => void; onProgress?: (p: number) => void }) {
   const [p, setP] = useState(0);
   const pr = useRef(1); // 처음엔 바로 첫 해를 굴린다
   const cb = useRef(onYear);
   const lastSkip = useRef(skip);
-  useEffect(() => { cb.current = onYear; });
+  const prog = useRef(onProgress);
+  useEffect(() => { cb.current = onYear; prog.current = onProgress; });
 
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => {
       pr.current += TICK / ms;
-      if (pr.current >= 1) { pr.current = 0; setP(0); cb.current(); } else setP(pr.current);
+      if (pr.current >= 1) { pr.current = 0; setP(0); cb.current(); prog.current?.(0); } else { setP(pr.current); prog.current?.(pr.current); }
     }, TICK);
     return () => clearInterval(id);
   }, [running, ms]);

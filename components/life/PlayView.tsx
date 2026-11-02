@@ -1,7 +1,7 @@
 "use client";
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cite, Doc, Meter, Panel } from "@/components/ui";
+import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, dist, num } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import type { Ctx, LifeEvent } from "@/lib/life/events";
@@ -20,10 +20,10 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, isInstantReveal, revealDelay, standingLong, standingShort, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, standingShort, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
-const SPEEDS = [1, 2, 4, 8, 16];
-const TB = "min-h-11 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
+const SPEEDS = [1, 2, 4]; // 누를 때마다 1→2→4→1
+const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 8000; // 1배속에서 1년 ≈ 8초 (기대수명 83세 ≈ 11분)
 
 export const STATUS_COLOR: Record<Status, string> = {
@@ -68,12 +68,12 @@ function LifeMap({ rows, expect: le }: { rows: YearRow[]; expect: number }) {
   const cells = Array.from({ length: 100 }, (_, i) => rows[i]);
   return (
     <div>
-      <div className="grid grid-cols-10 gap-[3px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
+      <div className="grid max-w-[140px] grid-cols-10 gap-[2px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
         {cells.map((r, i) => (
           <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className="aspect-square rounded-[2px]" style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: i === Math.round(le) ? "2px solid var(--seal)" : "1px solid var(--rule)" }} />
         ))}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-ink-2">
+      <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-ink-2">
         {(["school", "college", "military", "job", "selfemp", "seeking", "retired"] as Status[]).map((s) => (
           <li key={s} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: STATUS_COLOR[s] }} />{STATUS_NAME[s]}</li>
         ))}
@@ -109,14 +109,16 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [log, setLog] = useState<UiLine[]>([]);
   const [decision, setDecision] = useState<{ id: DecisionId; age: number; default: boolean } | null>(null);
   const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | null>(null);
-  const [speed, setSpeed] = useState(8);
+  const [speed, setSpeed] = useState(1); // 게임을 시작하면 언제나 1배속
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(false);
   const [ff, setFf] = useState(false); // 다음 결정까지 최대 속도
   const [skip, setSkip] = useState(0); // Enter: 한 해 즉시 넘기기
   const [folded, setFolded] = useState(false); // 결정 창을 잠깐 내려 둠
   const [industry, setIndustry] = useState<string | undefined>(undefined); // 첫 직장 업종(합격 통지서에서)
-  const [shown, setShown] = useState(0); // 인생 기록에서 화면에 나온 줄 수(한 줄씩 차례로)
+  const [shown, setShown] = useState(0); // 인생 기록에서 화면에 나온 줄 수(이번 해 게이지가 찬 만큼)
+  const baseRef = useRef(0); // 이번 해 이야기가 시작되는 줄 번호
+  const nRef = useRef(0); // 이번 해 이야기 줄 수
   const reduced = useReducedMotion();
   const rowsRef = useRef<YearRow[]>([]);
   const focusKeyRef = useRef<string | undefined>(undefined);
@@ -142,6 +144,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       rowsRef.current = [...rowsRef.current, row];
       setRows(rowsRef.current);
       const lines = narrate(prev, row, hadJob);
+      baseRef.current = logRef.current.length; // 앞 해 이야기는 모두 보여 주고, 이번 해 이야기는 게이지를 따라 나온다
+      nRef.current = lines.length;
+      setShown((s) => Math.max(s, baseRef.current));
       if (lines.length) { logRef.current = [...logRef.current, ...lines]; setLog(logRef.current); }
     },
     [seed, basis, onEnd],
@@ -154,6 +159,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const addPick = (age: number, label: string) => {
     logRef.current = [...logRef.current, { age, text: `▸ 선택: ${label}`, tone: "plain", pick: true }];
     setLog(logRef.current);
+    baseRef.current = logRef.current.length; nRef.current = 0;
+    setShown(logRef.current.length);
   };
   const pick = (v: boolean) => {
     if (decision) addPick(decision.age, (() => { const t = decisionText(decision.id, decision.age, facts); return v ? t.yes : t.no; })());
@@ -174,19 +181,13 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     for (const x of rows) { if (x.status === "job") w += 1; h[x.age] = standingLong({ status: x.status, age: x.age, workYears: w, industry }); }
     return h;
   }, [rows, industry]);
-  // 이야기 줄은 한 줄씩 차례로(16배속·달리기·움직임 줄이기면 한꺼번에)
-  const instant = isInstantReveal(speed, ff, reduced);
+  // 이야기 줄은 이번 해 게이지가 찬 만큼만 나온다(달리기·움직임 줄이기면 한꺼번에)
+  const instant = isInstantReveal(ff, reduced);
   const visible = visibleCount(shown, log.length, instant);
-  useEffect(() => {
-    if (visible >= log.length) return;
-    const t = setTimeout(() => {
-      setShown(instant ? log.length : visible + 1);
-      // 스크롤 자동 내리기
-      const logEl = document.getElementById("life-log");
-      if (logEl) logEl.scrollTop = logEl.scrollHeight;
-    }, instant ? 0 : revealDelay(speed));
-    return () => clearTimeout(t);
-  }, [instant, visible, log.length, speed]);
+  const onProgress = useCallback((p: number) => {
+    const want = baseRef.current + linesAtProgress(p, nRef.current);
+    setShown((s) => (s >= want ? s : want));
+  }, []);
   const le = facts.lifeExpectancy.mine;
   const dText = decision ? decisionText(decision.id, decision.age, facts) : null;
   const eventMajor = pending?.kind === "event" && (pending.event.major ?? MAJOR_EVENTS.has(pending.event.id));
@@ -224,18 +225,28 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+  const meters = cur && (
+    <div className="grid grid-cols-2 gap-2">
+      <Meter label={STATE_LABEL.health} value={cur.state.health} />
+      <Meter label={STATE_LABEL.mind} value={cur.state.mind} />
+      <Meter label={STATE_LABEL.skill} value={cur.state.skill} />
+      <Meter label={STATE_LABEL.bond} value={cur.state.bond} />
+    </div>
+  );
+
+  // 화면은 한 장에 고정: 위아래로 스크롤되는 것은 인생 기록(과 옆 칸 안쪽)뿐이다
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 py-4">
-      {/* 화면 위쪽에 나이/통장 등을 작게 요약하고, 큰 컨트롤바를 스토리 아래로 옮길 계획입니다. 지금은 우선순위에 따라 일부 구조만 손봅니다 */}
-      <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)_310px]">
-        {/* 모바일: 열을 풀어(contents) order로 장면 → 초점 → 기록 → 상태 → 지도·곡선·같은 날 4명 → 사람 카드 */}
-        <div className="contents lg:order-1 lg:flex lg:flex-col lg:gap-3">
-          <Panel className="order-[90] lg:order-none">
+    <div className="mx-auto flex h-dvh w-full max-w-[1100px] flex-col overflow-hidden px-3 py-3 lg:px-4">
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)_250px]">
+        {/* 왼쪽: 사람·상태·같은 날 4명 */}
+        <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
+          <Panel>
             <div className="mb-2 flex items-center justify-between gap-3">
               <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p><p className="text-[15px] text-ink-2">{standingShort(standing)} · {age}세</p></div>
-              <PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={72} />
+              <PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={64} />
             </div>
-            <p className="text-[15px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
+            <p className="text-[14px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
             <dl className="mt-3 grid grid-cols-2 gap-2 text-[15px]">
               <Info k="지금" v={cur ? STATUS_NAME[cur.status] : "—"} />
               <Info k="혼인" v={cur ? { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital] : "—"} />
@@ -245,52 +256,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Info k="가구 자산" v={cur && cur.assets > 0 ? formatMan(cur.assets) : "—"} />
             </dl>
           </Panel>
-          {cur && (
-            <Panel title="상태" className="order-[40] lg:order-none">
-              <div className="grid grid-cols-2 gap-2">
-                <Meter label={STATE_LABEL.health} value={cur.state.health} />
-                <Meter label={STATE_LABEL.mind} value={cur.state.mind} />
-                <Meter label={STATE_LABEL.skill} value={cur.state.skill} />
-                <Meter label={STATE_LABEL.bond} value={cur.state.bond} />
-              </div>
-            </Panel>
-          )}
-        </div>
-
-        <div className="contents lg:order-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
-          <div className="order-[5] lg:order-none"><StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0} /></div>
-
-          <div className="order-[10] min-w-0 flex-1 overflow-y-auto lg:order-none"><Doc title="인생 기록"><LifeLog log={log} visible={visible} heads={heads} /></Doc></div>
-
-          {/* 컨트롤바 이동 */}
-          <div className="z-10 flex flex-wrap items-center gap-2 rounded-md border border-rule bg-paper/95 px-3 py-2" role="toolbar" aria-label="진행 조절">
-            <button type="button" className={`${TB} border-2 border-[#1a1f26] bg-sign px-3 font-bold text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused}>{paused ? "▶ 재생" : "❚❚ 일시정지"}</button>
-            <div className="flex gap-1" role="group" aria-label="배속">
-              {SPEEDS.map((s) => (
-                <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s} className={`${TB} min-w-11 px-2 font-bold ${speed === s ? "bg-office text-white dark:text-[#0d0f13]" : "border border-rule"}`}>{s}×</button>
-              ))}
-            </div>
-            <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`}>{ff ? "달리는 중…" : "다음 사건까지 »"}</button>
-            <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`${TB} border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-ink-2/20"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
-          </div>
-
-          <div className="order-[11] lg:order-none"><YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} /></div>
-          <div className="order-[20] lg:order-none"><FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} /></div>
-        </div>
-
-
-        <div className="contents lg:order-3 lg:flex lg:flex-col lg:gap-3">
-          <div className="order-[45] lg:order-none"><SceneSlot age={age} cur={cur} facts={facts} seed={seed} /></div>
-          <Panel title="내 동네" className="order-[52] lg:order-none">
-            <details>
-              <summary className="cursor-pointer text-sm font-bold">{curRegion}{curRegion !== facts.region ? ` (태어난 곳: ${facts.region})` : ""} · 고향 카드 보기</summary>
-              <div className="mt-2"><HometownCard region={curRegion} birthRegion={facts.region} /></div>
-            </details>
-          </Panel>
-          <Panel title="인생 지도" className="order-[50] lg:order-none"><LifeMap rows={rows} expect={le} /></Panel>
-          <Panel title="생존 곡선" className="order-[51] lg:order-none"><SurvivalChart sex={facts.sex} age={age} /></Panel>
-          <Panel title="같은 날 태어난 4명" className="order-[52] lg:order-none">
-            <ul className="flex flex-col gap-2 text-sm">
+          {meters && <Panel title="상태">{meters}</Panel>}
+          <Panel title="같은 날 태어난 4명">
+            <ul className="flex flex-col gap-1.5 text-sm">
               {peers.map((p) => {
                 const r = p.life.rows[age];
                 return (
@@ -301,8 +269,43 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
                 );
               })}
             </ul>
-            <p className="mt-2 text-[13px] text-ink-2">같은 해, 다른 동네와 형편에서 태어나 같은 통계로 살아가는 사람들입니다.</p>
           </Panel>
+        </div>
+
+        {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
+        <div className="flex min-h-0 min-w-0 flex-col gap-2">
+          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0} />
+          <div className="lg:hidden">{meters}</div>
+
+          <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px] border border-rule bg-sheet">
+            <div className="bg-office px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-white dark:text-[#0d0f13]">인생 기록</div>
+            <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} /></div>
+          </section>
+
+          <div className="flex items-center gap-2" role="toolbar" aria-label="진행 조절">
+            <button type="button" className={`${TB} grid w-11 place-items-center border-2 border-[#1a1f26] bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"}>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">{paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2h3.2v12H3.5zM9.3 2h3.2v12H9.3z" />}</svg>
+            </button>
+            <button type="button" onClick={() => setSpeed(next)} className={`${TB} min-w-14 border border-rule bg-office px-3 font-bold text-white dark:text-[#0d0f13]`} aria-label={`배속 ${speed}배. 누르면 ${next}배`}>{speed}×</button>
+            <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} border-2 border-[#1a1f26] bg-sheet px-3 font-bold disabled:opacity-60`}>{ff ? "달리는 중…" : "다음 사건까지 »"}</button>
+            <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`${TB} ml-auto border-2 px-3 font-bold ${auto ? "border-open bg-open text-white dark:text-[#0d0f13]" : "border-rule bg-ink-2/20"}`}>자동 결정 {auto ? "ON" : "OFF"}</button>
+          </div>
+
+          <YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} age={age} skip={skip} onYear={onYear} onProgress={onProgress} />
+          <FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
+        </div>
+
+        {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
+        <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
+          <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
+          <Panel title="내 동네">
+            <details>
+              <summary className="cursor-pointer text-sm font-bold">{curRegion}{curRegion !== facts.region ? ` (태어난 곳: ${facts.region})` : ""} · 고향 카드 보기</summary>
+              <div className="mt-2"><HometownCard region={curRegion} birthRegion={facts.region} /></div>
+            </details>
+          </Panel>
+          <Panel title="인생 지도"><LifeMap rows={rows} expect={le} /></Panel>
+          <Panel title="생존 곡선"><SurvivalChart sex={facts.sex} age={age} /></Panel>
         </div>
       </div>
 

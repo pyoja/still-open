@@ -104,6 +104,15 @@ export function Cite({ id, dark }: { id: string; dark?: boolean }) {
   );
 }
 
+/** 접고 펴는 화살표(글자 대신 선 두 개라 어느 글꼴에서도 같은 모양) */
+export function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" className={`shrink-0 self-center text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}>
+      <path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** 통계 줄: 초록 "통계" 라벨 + 한 문장 + `기관 · 연도` + ⌄. 기본은 한 줄로 접혀 있고, 누르면 문장 전체와 전체 출처가 펼쳐진다. */
 export function NoteLine({ text, id, className = "" }: { text: string; id: string; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -116,7 +125,7 @@ export function NoteLine({ text, id, className = "" }: { text: string; id: strin
         <span className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] font-bold text-open">통계</span>
         <span className={`min-w-0 flex-1 text-[14px] leading-snug ${open ? "" : "truncate"}`}>{text}</span>
         {!open && <span className="hidden shrink-0 text-[13px] text-ink-2 sm:inline">{org} · {c.year}</span>}
-        <span aria-hidden="true" className={`shrink-0 text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}>⌄</span>
+        <Chevron open={open} />
       </span>
       {open && <span className="mt-0.5 block text-[13px] text-ink-2">{c.source} · {c.year}{mark}</span>}
     </button>

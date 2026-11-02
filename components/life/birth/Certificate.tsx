@@ -3,7 +3,7 @@
 // 누르거나 Enter/Space면 한꺼번에, 움직임 줄이기면 바로 전부.
 import { useEffect, useMemo, useState } from "react";
 import { cite, dist } from "@/lib/engine/data";
-import { Doc, SignButton } from "@/components/ui";
+import { Chevron, Doc, SignButton } from "@/components/ui";
 import { sameDay } from "@/lib/life/cohort";
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, type BirthFacts } from "@/lib/life/facts";
 import { KoreaMap } from "../KoreaMap";
@@ -83,7 +83,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
   const shareLine = f.basis === "births"
     ? `지금 태어나는 아기 중 ${share.pct.toFixed(1)}%가 ${f.sido}에서 태어납니다.`
     : `지금 한국에 사는 사람 중 ${share.pct.toFixed(1)}%가 ${f.sido}에 삽니다.`;
-  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.${f.older.length ? ` 위로 ${terms.join("·")}이(가) 있습니다.` : " 첫째입니다."}`;
+  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.${f.older.length ? ` 위로 ${terms.join("·")}${terms[terms.length - 1] === "형" ? "이" : "가"} 있습니다.` : " 첫째입니다."}`;
 
   const sourceIds = [...new Set([
     f.sidoShare.id, f.sexRatio.id, f.householdIncome.id, f.motherAge.id, "early.parents.dual_income.by_youngest_age",
@@ -137,7 +137,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
 
             <div className="flex flex-col gap-1 border-t border-dashed border-rule pt-2 text-xs text-ink-2">
               <details onClick={(e) => e.stopPropagation()}>
-                <summary className="cursor-pointer">출처 {sources.length}건 ▾</summary>
+                <summary className="flex cursor-pointer list-none items-center gap-1.5">출처 {sources.length}건 <Chevron open={false} /></summary>
                 <ul className="mt-1 flex flex-col gap-0.5">
                   {sources.map((s) => (
                     <li key={s.id}>{s.source} · {s.year}{s.grade === "C" || s.grade === "D" ? " · 기사 인용" : ""}</li>
