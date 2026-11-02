@@ -147,8 +147,10 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
 
   // 머리카락
   const sw = Math.max(1, Math.round(hw / 9));
-  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.4, rx + 0.6, ry + 0.5);
+  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.3, rx, ry + 0.3);
   const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
+  const ax = (x: number) => Math.abs(x + 0.5 - cx) / rx; // 0 가운데 ~ 1 옆끝
+  const taper = (x: number, y: number, f: number) => y < fy(f * 0.62) || (y < fy(f * 0.8) && ax(x) > 0.5) || (y < fy(f) && ax(x) > 0.78); // 앞머리가 옆으로 갈수록 길어진다
   const hairAt = (x: number, y: number): boolean => {
     if (stage === "baby") return (he(x, y) && y < y0 + 2 && Math.abs(x + 0.5 - cx) < rx * 0.55) || (y === y0 - 1 && (x === Math.floor(cx) - 1 || x === Math.floor(cx)));
     if (stage === "elder") {
@@ -157,13 +159,13 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
     }
     if (!girl) {
       if (L.style === 2) return he(x, y) && y < fy(0.24);
-      if (he(x, y) && (y < fy(0.3) || (side(x) && y < fy(0.56)))) return true;
-      return L.style === 1 && he(x, y) && y < fy(0.42) && x < cx + 1;
+      if (he(x, y) && (taper(x, y, 0.48) || (side(x) && y < fy(0.58)))) return true;
+      return L.style === 1 && he(x, y) && y < fy(0.44) && x < cx + 1;
     }
-    if (he(x, y) && (y < fy(0.38) || (side(x) && y < fy(0.7)))) return true;
+    if (he(x, y) && (taper(x, y, 0.5) || (side(x) && y < fy(0.7)))) return true;
     const longY = y >= fy(0.3) && y < y0 + hh + (L.style === 1 ? Math.round(hh * 0.1) : Math.round(hh * 0.4));
-    if (longY && ((x >= x0 - 1 && x < x0 + sw) || (x >= x0 + hw - sw && x <= x0 + hw))) return true;
-    return L.style === 2 && y >= fy(0.3) && y < y0 + hh + Math.round(hh * 0.1) && x >= x0 + hw && x <= x0 + hw + 1;
+    if (longY && ((x >= x0 && x < x0 + sw) || (x >= x0 + hw - sw && x < x0 + hw))) return true;
+    return L.style === 2 && y >= fy(0.3) && y < y0 + hh + Math.round(hh * 0.1) && x >= x0 + hw - 1 && x <= x0 + hw;
   };
   const hlo = shade(L.hair, 1.4);
   for (let y = y0 - 3; y < y0 + hh + Math.round(hh * 0.5); y++)
@@ -172,7 +174,7 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
       const hl = y <= y0 + 1 && x >= cx - rx * 0.65 && x < cx - rx * 0.1 && stage !== "baby";
       R(x, y, 1, 1, hl ? hlo : L.hair);
     }
-  if (!small && stage !== "elder") for (let x = x0 + sw + 1; x < x0 + hw - sw - 1; x++) if (inEll(x, fy(0.3), cx, cy, rx, ry) && !hairAt(x, fy(0.3))) R(x, fy(0.3), 1, 1, shd); // 앞머리 아래 그늘
+   // 앞머리 아래 그늘
   if (stage === "baby" && girl) R(x0 + hw - 4, y0, 3, 2, A.pink);
   if (stage === "toddler" && girl && outfit === "hanbok") R(x0 + 1, y0, 2, 2, A.red);
   if (stage === "middle" && L.extra) { R(x0, fy(0.3), 1, 2, A.midGray); R(x0 + hw - 1, fy(0.3), 1, 2, A.midGray); }
