@@ -44,7 +44,7 @@ function Cell({ open, k, tag, v, cap, roll, tick }: { open: boolean; k: string; 
   );
 }
 
-export function Certificate({ facts, name, serial, onNext, onReroll }: { facts: BirthFacts; name: string; serial: string; onNext: () => void; onReroll?: () => void }) {
+export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts; name: string; serial: string; onNext: () => void }) {
   const f = facts;
   const peers = useMemo(() => sameDay(f.seed, { basis: f.basis }), [f.seed, f.basis]);
   const [step, setStep] = useState(0);
@@ -145,11 +145,6 @@ export function Certificate({ facts, name, serial, onNext, onReroll }: { facts: 
                 </ul>
               </details>
             </div>
-            {onReroll && (
-              <button type="button" onClick={(e) => { e.stopPropagation(); onReroll(); }} className="self-center rounded border border-rule px-4 py-2 text-sm text-ink-2 hover:bg-sheet-2">
-                🎲 이 인생이 마음에 안 들면 다시 뽑기
-              </button>
-            )}
           </div>
         </div>
       </Doc>

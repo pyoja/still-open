@@ -41,7 +41,6 @@ export function LifeGame() {
     setPhase("certificate");
   };
   const start = () => begin(makeRun(newSeed(), "births"));
-  const restart = () => begin(makeRun(newSeed(), "births"));
   /** 같은 날 태어난 사람 중 한 명(1번)의 인생으로 다시 시작 */
   const startSameDay = () => {
     if (!run) return;
@@ -60,7 +59,7 @@ export function LifeGame() {
   );
 
   if (!run) return null;
-  if (phase === "certificate") return <Certificate key={run.seed} facts={run.facts} name={run.name} serial={run.serial} onNext={() => setPhase("play")} onReroll={restart} />;
+  if (phase === "certificate") return <Certificate key={run.seed} facts={run.facts} name={run.name} serial={run.serial} onNext={() => setPhase("play")} />;
   if (phase === "play") return <PlayView seed={run.seed} basis={run.basis} name={run.name} facts={run.facts} onEnd={onEnd} />;
   return end ? <EndView life={end.life} log={end.log} name={run.name} facts={run.facts} onAgain={start} seed={run.seed} basis={run.basis} onSameDay={startSameDay} /> : null;
 }
