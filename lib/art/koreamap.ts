@@ -68,7 +68,7 @@ const SIDO_DOT = "#6B7685";
 const MINE = "#E5483B";
 
 /** pulse가 true인 순간에 내 위치 점이 커진다(깜빡임은 호출하는 쪽이 시간으로 정한다). sido가 없으면 윤곽만 그린다. */
-export function drawKoreaMap(p: Painter, opts: { sido?: string; pulse?: boolean } = {}): void {
+export function drawKoreaMap(p: Painter, opts: { sido?: string; pulse?: boolean; mark?: number } = {}): void {
   for (const [x, y] of outlineDots()) p.rect(x - 2, y - 2, 4, 4, DOT);
   for (const [name, ll] of Object.entries(SIDO_LONLAT)) {
     if (name === opts.sido) continue;
@@ -79,12 +79,13 @@ export function drawKoreaMap(p: Painter, opts: { sido?: string; pulse?: boolean 
   if (mine) {
     const [x, y] = project(mine);
     if (opts.pulse) {
-      const r = 9; // 바깥 테두리(깜빡임)
+      const r = Math.round(((opts.mark ?? 9) / 9) * 9); // 바깥 테두리(깜빡임)
       p.rect(x - r, y - r, 2 * r + 1, 2, MINE);
       p.rect(x - r, y + r - 1, 2 * r + 1, 2, MINE);
       p.rect(x - r, y - r, 2, 2 * r + 1, MINE);
       p.rect(x + r - 1, y - r, 2, 2 * r + 1, MINE);
     }
-    p.rect(x - 4, y - 4, 9, 9, MINE);
+    const m = opts.mark ?? 9;
+    p.rect(x - (m >> 1), y - (m >> 1), m, m, MINE);
   }
 }

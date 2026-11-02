@@ -15,7 +15,7 @@ class MapPainter implements Painter {
   glow() {}
 }
 
-export function KoreaMap({ sido, label }: { sido: string; label: string }) {
+export function KoreaMap({ sido, label, mark }: { sido: string; label: string; mark?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
@@ -23,7 +23,7 @@ export function KoreaMap({ sido, label }: { sido: string; label: string }) {
     const p = new MapPainter(ctx);
     const draw = (pulse: boolean) => {
       ctx.clearRect(0, 0, MAP_W, MAP_H);
-      drawKoreaMap(p, { sido, pulse });
+      drawKoreaMap(p, { sido, pulse, mark });
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       draw(true);
@@ -33,7 +33,7 @@ export function KoreaMap({ sido, label }: { sido: string; label: string }) {
     draw(on);
     const id = setInterval(() => draw((on = !on)), 700);
     return () => clearInterval(id);
-  }, [sido]);
+  }, [sido, mark]);
   return (
     <canvas
       ref={ref}
