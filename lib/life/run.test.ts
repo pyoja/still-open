@@ -15,13 +15,13 @@ function drive(seed: number, answer: (id: DecisionId | "track", def: boolean | n
       r = run.next(answer(r.value.id, r.value.default));
     } else if (r.value.kind === "event") {
       events.push(r.value.event.id);
-      const res = eventPick ? eventPick(r.value.event.id, r.value.event.def) : undefined;
-      // TRACK_EVENT는 여기서 answer의 'track'으로 취급되게 보강
       if (r.value.event.id === "track") {
-        const v = answer("track", r.value.event.def);
-        r = run.next(typeof v === "number" ? v : res);
+        // 진로의 기본 선택은 진학률로 굴린 값(대학이면 1, 아니면 0). 따로 고르면 그 선택을 따른다.
+        const dflt = simulateLife(seed).rows.some((x) => x.status === "college") ? 1 : 0;
+        const v = eventPick ? eventPick("track", dflt) : answer("track", dflt);
+        r = run.next(typeof v === "number" ? v : undefined);
       } else {
-        r = run.next(res);
+        r = run.next(eventPick ? eventPick(r.value.event.id, r.value.event.def) : undefined);
       }
     } else if (r.value.kind === "notice") {
       notices++;

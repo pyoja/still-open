@@ -37,7 +37,6 @@ p{margin:0}
 /* 간판 버튼 목차 */
 .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.toc{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:639px){.toc button:last-child{grid-column:span 2}}
 .toc button.new::after{content:"NEW";position:absolute;top:-8px;right:-6px;font-family:var(--f-mono);font-size:.65rem;background:var(--closed);color:#fff;padding:1px 6px;border-radius:99px}
 .toc button{position:relative}
 .done-tag{color:var(--open)}
@@ -162,9 +161,9 @@ p{margin:0}
 <div class="wrap">
   <header class="hero">
     <div style="display:flex;flex-direction:column;gap:10px">
-      <span class="stamp">앞으로의 계획 · 2026-10-31</span>
+      <span class="stamp">앞으로의 계획 · 2026-11-02</span>
       <h1>태어나 보니 한국<br>한눈에 보기</h1>
-      <p class="lede">두 게임을 끝까지 플레이한 기록으로 <b>한국 버전 80억분의 1</b> 기획을 다시 짠 단계예요. 🪧</p>
+      <p class="lede"><b>한국 버전 80억분의 1</b>의 지금 상태와 앞으로 할 일이에요. 🪧</p>
     </div>
     <svg viewBox="0 0 340 240" role="img" aria-label="간판에 태어나 보니 한국이라고 쓰인 작은 가게 그림">
       <rect x="0" y="210" width="340" height="30" fill="var(--line)"/>
@@ -184,61 +183,94 @@ p{margin:0}
   </header>
 
   <nav class="toc" role="tablist" aria-label="목차">
-    <button role="tab" id="tab-now" aria-controls="now" class="new"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">01</span></button>
-    <button role="tab" id="tab-game" aria-controls="game"><span class="emo">🎮</span><span class="lab">게임 이렇게 해요</span><span class="num">02</span></button>
-    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">03</span></button>
+    <button role="tab" id="tab-now" aria-controls="now"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">01</span></button>
+    <button role="tab" id="tab-tree" aria-controls="tree" class="new"><span class="emo">🌳</span><span class="lab">Orca 트리 나누기</span><span class="num">02</span></button>
+    <button role="tab" id="tab-game" aria-controls="game"><span class="emo">🎮</span><span class="lab">게임 이렇게 해요</span><span class="num">03</span></button>
+    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">04</span></button>
   </nav>
 
   <section class="sheet" id="now" role="tabpanel" aria-labelledby="tab-now">
-    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">01 / 03</span></div>
-    <div class="kid"><span class="e">🎉</span><p><b>한 사람의 일생이 출생부터 추모관까지 한 판으로 돌아가요.</b> 출생 룰렛 → 출생 신고서 → 해마다 이야기와 선택 → 검은 엔딩 → 인생 결산 → 공유 카드 → 추모관·도감. 주소는 <span class="mono">/life</span>(랜딩의 "일생 시작하기"). 가게 편은 이제 이 일생 안의 <b>창업 줄기</b>로 들어와 있어요.</p></div>
+    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">01 / 04 · 2026-11-02 복구</span></div>
+    <div class="kid"><span class="e">✅</span><p><b>깨져 있던 시험 7개를 모두 고쳤어요.</b> 자동 시험 2,788개 중 2,779개 통과(9개는 일부러 건너뜀), 실패 0개이고 <span class="mono">npm run build</span>도 통과해요. 한 판은 출생부터 추모관까지 돌아가요. 아직 직접 화면을 열어 플레이해 보지는 않았어요.</p></div>
 
-    <div class="opt pick"><span class="tag t-high">지금 들어 있는 것</span><h3>① 이번 라운드까지 만든 것</h3>
+    <div class="opt pick"><span class="tag t-ok">이번에 고친 것</span><h3>원인은 두 가지였어요</h3>
       <ul class="list">
-        <li class="item"><span class="e">🧹</span><div><h3>랜딩·시작 흐름 정리 (이번 라운드)</h3><p>골목의 하루·창업하기·간판 내린 가게들을 걷어 내고 [일생 시작하기] 하나만 남겼어요. 기준 고르기·출생 룰렛·아기 장면을 없애고, 출생 신고서 칸이 한 칸씩 순서대로 열려요. 변명 문구와 계산식은 지우고 "사망 확률"로 통일했어요.</p></div></li>
-        <li class="item"><span class="e">🖥️</span><div><h3>진행 화면 개편 (이번 라운드)</h3><p>글을 위·가운데에, 도트 그림은 오른쪽 작게. 이름 오른쪽에 아바타·직업, 머리줄에 나이·처지·월 소득·통장. 효과 칩(−빨강 +초록), 통계는 초록 라벨+접기(⌄), 모든 선택은 가운데 팝업, 자동 결정 기본 꺼짐, 큰 결정은 막대 없이 직접. 이야기 문장은 1~2줄로 줄이고 한 해 줄 수를 늘렸어요.</p></div></li>
-        <li class="item"><span class="e">🗺️</span><div><h3>시작·진행 계획서 <span class="mono">docs/LIFE-FLOW-PLAN.md</span></h3><p>랜덤입사의 재미있는 선택(19세 갈림길)을 앞으로 당기는 안과 80억분의1·랜덤입사의 좋은 점을 가져오는 안. 결정할 것은 아래 "결정할 것"에 있어요.</p></div></li>
-        <li class="item"><span class="e">📚</span><div><h3>해마다 흐르는 이야기 814줄(변주 문장 약 2,500)</h3><p>0~5세도 해마다 2줄 이상, 한 해에 2~5줄이 흘러요. 직장 업종 16개·가게 4종·연애·결혼·육아·청소년·대학·군대·중장년·돌봄·노년·한국의 명절·의례·지역 이야기. 같은 패턴이 반복되지 않게 쿨다운·태그 규칙을 두고 자동 시험으로 지켜요.</p></div></li>
-        <li class="item"><span class="e">🔀</span><div><h3>선택 117개 + 사건 27개 + 이어지는 이야기 6개</h3><p>선택은 2~4택. <b>기본이 아닌 선택만</b> 소득·사망 위험·취업 시기를 바꿔요(선택지에 "결과"로 표시, 게임 가정). 기본으로 굴린 인생은 통계 그대로라 통계 시험 13가지가 유지돼요.</p></div></li>
-        <li class="item"><span class="e">🧳</span><div><h3>상경·귀향 갈림길과 "내 동네" 고향 카드</h3><p>19세 상경·이사, 58세 귀향·귀촌. 목적지는 시·도 순이동 통계(20대 서울 순유입 등)로 가중해요. 내 시·군·구의 인구·출산율·집값·소득을 전국 평균과 나란히 보여 줘요.</p></div></li>
-        <li class="item"><span class="e">📄</span><div><h3>출생 신고서 v2</h3><p>한국 점 지도(시·도 위치 근사), 이야기 문장, 부모 나이·부모님 일, 형제, 5세 전 사망 확률, 전국 비교표, 자라는 환경(조리원·어린이집·돌봄·맞벌이), 같은 날 태어난 4명.</p></div></li>
-        <li class="item"><span class="e">🧑</span><div><h3>나이별 도트 캐릭터와 가족·집 장면</h3><p>7단계 얼굴, 집·학교 가는 길·캠퍼스·군부대·일터·가족·노년의 집 장면. 가족 수에 따라 인물이 바뀌어요.</p></div></li>
-        <li class="item"><span class="e">🖥️</span><div><h3>화면 뼈대</h3><p>인생 진행 막대·이번 해 게이지, 올해의 초점(가운데, 자동 선택), 결정 [잠깐 내려 두기]·자동 결정·[다음 결정까지 »], 일반 사건은 하단 카드, 모바일 1열.</p></div></li>
-        <li class="item"><span class="e">📖</span><div><h3>인생 결산(결과 화면)</h3><p>검은 엔딩 4장면 → 인생 제목(16가지)·특징 칩 → 인생을 가른 일 3개 → 남은 재산 곡선 → 평생 가계부 → 같은 날 태어난 5명 순위 → 이 인생이 진 것 → 이 게임 vs 실제 통계 → 떠오른 장면 → 아직 살아 보지 않은 삶.</p></div></li>
-        <li class="item"><span class="e">📤</span><div><h3>공유 카드 5종과 공유 링크</h3><p>네 컷·같은 날 태어난 사람들·한마디·행복 그래프·인생 기록 카드를 이미지로 저장하거나 링크를 복사해요(<span class="mono">/life?seed=…</span>, 개인정보 없음). 카카오톡 버튼은 카카오 개발자 계정을 만든 뒤 추가해요.</p></div></li>
-        <li class="item"><span class="e">🕯️</span><div><h3>추모관·도감·내 기록</h3><p>끝낸 인생이 이 브라우저에 쌓여요(<span class="mono">/life/records</span>): 진열장, 훈장 38개, 인생 제목·가게 결말·이야기·통계 수집 현황.</p></div></li>
-        <li class="item"><span class="e">🔢</span><div><h3>통계 410개(A 339 · B 11 · C 54 · D 6)</h3><p>모든 숫자에 출처·연도가 붙어요. 이번에 어린 시절·돌봄·인구 이동 통계 16개를 더했어요.</p></div></li>
+        <li class="item"><span class="e">🎓</span><div><h3>19세 진로 통합이 인생을 흔들었어요</h3><p>모든 남자가 군대에 가게 되고, 대학을 고르면 "기다리는 해"가 4년 더 붙고, 진로 질문이 군 복무 뒤로 밀렸어요. 그래서 25~29세 실업률이 5.9%가 아니라 27.6%까지 올랐어요. 군 복무 확률(90%)을 되살리고 질문을 19세에 하도록 바로잡았더니, 기준 지문이 원래 값(<span class="mono">57ff1fd4</span>)으로 돌아왔어요. 기본 선택은 통계 그대로라는 원칙도 지켜져요.</p></div></li>
+        <li class="item"><span class="e">🧱</span><div><h3>이야기 규칙 위반 정리</h3><p><span class="mono">a_owner_repair</span> 중복을 하나로 줄이고, 집 구매 이야기의 금액 숫자를 문장에서 뺐어요.</p></div></li>
+        <li class="item"><span class="e">🧪</span><div><h3>시험 도우미 수정</h3><p>진로 시험이 고른 선택을 덮어써서 "대기업 준비" 시험이 엉뚱하게 실패했어요. 고른 선택이 우선하도록 고쳤어요.</p></div></li>
+        <li class="item"><span class="e">📄</span><div><h3>문서 바로잡기</h3><p><span class="mono">docs/FINAL-VALIDATION.md</span>의 상태와 링크 표기를 사실에 맞췄고, <span class="mono">.gitignore</span> 변경(<span class="mono">.vercel</span>, <span class="mono">.env*</span>)도 함께 올렸어요.</p></div></li>
       </ul></div>
 
     <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② Claude가 순서대로 할 일</h3>
       <ol class="road">
-        <li class="step now"><span class="dot">1</span><div><h3>직접 해 보신 느낌 반영 <span class="here">다음 차례</span></h3><p>이번에 이야기가 3배로 늘고 화면이 바뀌었어요. 한 판 해 보시고 어색한 곳(이야기 균형·카드 위치·모바일)을 알려 주시면 바로 다듬어요. 에이전트로 병렬 작업이 가능해요.</p></div></li>
-        <li class="step"><span class="dot">2</span><div><h3>이야기·줄기 더 넓히기</h3><p>직무별 이야기, 줄기 20개(전세 사기·청약·내 집 마련 등은 통계를 먼저 찾은 뒤), 가게 업종 확장(편의점·미용·학원 등), 이사(30대) 갈림길, 직업 40종 세분화.</p></div></li>
-        <li class="step"><span class="dot">3</span><div><h3>차별점 더하기</h3><p>집과 전세 줄기 → 가족 NPC와 대물림("자녀로 이어 살기") → 시대 선택("1975년생이었다면"). 계획서: <span class="mono">docs/LIFE-LOGIC-PLAN.md</span> §7.</p></div></li>
-        <li class="step"><span class="dot">4</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>코스피·금·가상자산 수익률과 아파트 장기 가격, 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨, 대학 진학률, 부모 직업·예방접종·사교육 시작 시기.</p></div></li>
-        <li class="step"><span class="dot">5</span><div><h3>M4 · 익명 한 줄 후기(Supabase) → M5 · 공개</h3><p>이름·연락처 없는 한 줄 후기, 출처 페이지와 접근성 점검, 공유 미리보기. 사용자가 "좋아" 하면 공개.</p></div></li>
+        <li class="step now"><span class="dot">1</span><div><h3>직접 한 판 해 보기 <span class="here">다음 차례</span></h3><p>일생을 끝까지(결과·공유·추모관까지) 해 보시고, 어색한 곳(이야기 균형·모바일·공유 카드)을 캡처와 함께 알려 주세요. 화면은 아직 눈으로 확인하지 못했어요.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>집 구매를 진짜 선택으로 만들기</h3><p>지금 집 구매 이야기는 글만 있고 고르는 칸이 없어요. 전세와 매매를 고르는 선택지로 바꿔요.</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>이야기·줄기 넓히기</h3><p>60세 이후 이야기(부족), 직무별 이야기, 줄기 20개, 가게 업종 확장. 뒤이어 대물림, 시대 선택.</p></div></li>
+        <li class="step"><span class="dot">4</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>투자 수익률, 아파트 장기 가격, 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨, 대학 진학률 등.</p></div></li>
+        <li class="step"><span class="dot">5</span><div><h3>M4 익명 한 줄 후기(Supabase) → M5 공개</h3><p>이름·연락처 없는 한 줄 후기, 출처 페이지·접근성 점검. 사용자가 "좋아" 하면 공개.</p></div></li>
       </ol></div>
 
     <h3>사용자(당신)가 할 일 · 결정할 것</h3>
     <ul class="list">
-      <li class="item"><span class="e">🧭</span><div><h3>시작·진행 계획 4가지 — 추천대로 갈까요?</h3><p>① 「오늘의 인생」 버튼(추천 함께) ② 19세 갈림길을 한 장의 통지서로 통합 ③ 1배속 = 한 해 약 8초 ④ 직장 시기엔 초점 칩 대신 태도 3버튼. 자세한 내용은 docs/LIFE-FLOW-PLAN.md §2-8.</p></div></li>
-      <li class="item"><span class="e">🎮</span><div><h3>한 판 해 보고 알려 주기</h3><p>배포 주소에서 <b>일생을 끝까지</b>(결과·공유·추모관까지) 해 보시고 캡처와 함께 주시면 가장 빨라요.</p></div></li>
-      <li class="item"><span class="e">☎️</span><div><h3>도움받을 곳 전화번호 — 넣어도 될까요?</h3><p>지금은 힘든 소재 줄에 "상담 기관 이름"만 적었어요. 최신 번호(보건복지상담·청소년상담·자살예방·학교폭력 신고 등)를 제가 공식 사이트로 확인해 넣는 것에 <b>"좋아"</b>를 주세요.</p></div></li>
-      <li class="item"><span class="e">🗄️</span><div><h3>Supabase 계정 만들기</h3><p>M4의 익명 한 줄 후기를 저장할 곳이에요. 무료 요금제로 충분해요. 말씀해 주시면 단계별로 알려 드려요.</p></div></li>
-      <li class="item"><span class="e">™️</span><div><h3>상표 확인(광고 전)</h3><p>「80억분의 1」과 혼동되지 않는지 KIPRIS 조회·변리사 상담은 사용자 몫이에요(저는 변호사가 아니에요).</p></div></li>
-      <li class="item"><span class="e">🌐</span><div><h3>도메인·공개 승인</h3><p>공개 직전에 정해요. 광고·결제는 실업급여 기간이 끝나는 <b>2027-05-17 이후</b>에만 생각해요. 폴더·GitHub·Vercel 이름을 <span class="mono">born-in-korea</span>로 바꾸는 것도 사용자 몫이에요.</p></div></li>
+      <li class="item"><span class="e">🌳</span><div><h3>Orca 트리를 이 구성으로 나눌까요?</h3><p>지금 만들 것은 <b>main · fix · story · screen</b> 4개예요. 나머지 4개는 필요할 때 더해요. 이유와 만드는 법은 「Orca 트리 나누기」 탭에 있어요.</p></div></li>
+      <li class="item"><span class="e">🎮</span><div><h3>한 판 해 보고 알려 주기</h3><p>배포 주소에서 일생을 끝까지 해 보시고 느낀 점을 주세요. 다음 작업이 여기서 정해져요.</p></div></li>
+      <li class="item"><span class="e">🧑‍💼</span><div><h3>직장 시기 "태도 3버튼" — 할까요?</h3><p>직장에 다니는 동안 초점 칩 대신 세 가지 태도 버튼을 두는 안이에요. 추천은 "한다"예요. 자세한 내용은 <span class="mono">intent/start-flow-and-play-ui.md</span>.</p></div></li>
+      <li class="item"><span class="e">☎️</span><div><h3>도움받을 곳 전화번호 — 넣어도 될까요?</h3><p>지금은 힘든 소재 줄에 상담 기관 이름만 적었어요. 최신 번호를 제가 공식 사이트로 확인해 넣는 것에 <b>"좋아"</b>를 주세요.</p></div></li>
+      <li class="item"><span class="e">🗄️</span><div><h3>Supabase 계정 만들기</h3><p>M4의 익명 한 줄 후기를 저장할 곳이에요. 무료 요금제로 충분하고, 말씀해 주시면 단계별로 알려 드려요.</p></div></li>
+      <li class="item"><span class="e">™️</span><div><h3>상표 확인 · 도메인 · 공개 승인</h3><p>「80억분의 1」과 혼동되지 않는지 KIPRIS 조회·변리사 상담은 사용자 몫이에요. 광고·결제는 실업급여가 끝나는 <b>2027-05-17 이후</b>에만 생각해요. 폴더·GitHub·Vercel 이름을 <span class="mono">born-in-korea</span>로 바꾸는 것도 사용자 몫이에요.</p></div></li>
     </ul>
 
     <h3>알려진 빈틈(숨기지 않고 적어 둬요)</h3>
     <ul class="list">
-      <li class="item"><span class="e">⚠️</span><div><p><b>게임 가정인 값:</b> 선택의 결과(소득 ×0.97, 사망 위험 ×1.12 등), 이동 효과의 계수, 대학 진학률 70%·군 복무 90%, 부모님 일·조부모 돌봄 여부, 가정 형편 5분위는 통계가 아니에요. 화면에 "게임 가정"이라고 적어 둬요.</p></div></li>
-      <li class="item"><span class="e">⚠️</span><div><p><b>대용치:</b> 출생 시 부모 직업은 못 찾아 "막내 6세 이하 맞벌이 비율"로 대신했고, 종교 통계는 2015년 기사 인용(C등급)이에요. 점 지도는 시·도 단위 근사 좌표예요.</p></div></li>
-      <li class="item"><span class="e">⚠️</span><div><p><b>아직 눈으로 못 본 곳:</b> 공유 카드 이미지 저장·링크 복사 버튼, 모바일 폭, 추모관 화면은 코드·시험으로만 확인했어요. 한 판 해 보시고 알려 주세요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>게임 가정인 값:</b> 선택의 결과(소득·사망 위험 배수), 이동 효과, 대학 진학률 70%·군 복무 90%, 부모님 일·조부모 돌봄, 가정 형편 5분위는 통계가 아니에요. 화면에 "게임 가정"이라고 적어 둬요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>대용치:</b> 출생 시 부모 직업은 "막내 6세 이하 맞벌이 비율"로 대신했고, 종교 통계는 2015년 기사 인용(C등급)이에요. 통계는 410개(A 339 · B 11 · C 54 · D 6)예요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>진로 질문의 기본 칸:</b> 19세 질문에서 처음 눈에 띄는 칸은 "되는 대로 구한다"예요. 통계상 기본은 대학(약 70%)이라 안내가 어긋나 보일 수 있어요. 자동 결정은 큰 결정에 쓰이지 않아 인생에는 영향이 없어요.</p></div></li>
+      <li class="item"><span class="e">⚠️</span><div><p><b>눈으로 못 본 곳:</b> 공유 카드 저장·링크 복사, 모바일 폭, 추모관 화면은 코드와 시험으로만 확인했고, 오늘은 화면을 열어 보지 않았어요. <span class="mono">/play</span>·<span class="mono">/codex</span>는 링크만 끊긴 옛 가게 화면으로 남아 있어요.</p></div></li>
     </ul>
   </section>
 
+  <section class="sheet" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
+    <div class="sheet-head"><h2>🌳 Orca 트리 나누기</h2><span class="stamp">02 / 04</span></div>
+    <div class="kid"><span class="e">🍳</span><p><b>한 주방에서 요리사 여럿이 도마 하나를 쓰면 서로 재료를 치워 버려요.</b> 트리(워크트리)는 역할마다 도마를 따로 주는 거예요. 같은 저장소의 복사본을 폴더별로 만들어 각자 자기 가지(브랜치)에서 일하고, 끝난 것만 본진(main)에 합쳐요.</p></div>
+
+    <div class="opt"><span class="tag t-high">만드는 법</span><h3>Orca에서 트리 추가하기</h3>
+      <ol class="road">
+        <li class="step now"><span class="dot">1</span><div><h3>새 트리 추가</h3><p>Orca 왼쪽 목록에서 still-open 저장소의 새 워크트리 추가(+) 버튼을 눌러요. 버튼 이름은 Orca 버전에 따라 조금 다를 수 있어요.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>이름은 영어, 별명은 한글</h3><p>이름 칸에는 아래 표의 영어 이름(예: <span class="mono">story</span>)을 쓰고, 브랜치는 <span class="mono">work/story</span>처럼 맞춰요. 한글 별명(이야기)은 워크트리 메모에 적어 두면 목록에서 알아보기 쉬워요.</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>첫 말로 역할을 알려 주기</h3><p>트리마다 Claude를 따로 띄우고 첫 문장에 "너는 story 담당, <span class="mono">lib/life/content/</span>만 고쳐"처럼 범위를 알려 주세요. 원하시면 제가 트리 만들기와 첫 안내까지 해 드려요.</p></div></li>
+      </ol></div>
+
+    <div class="opt pick"><span class="tag t-ok">지금 만들 것</span><h3>이름(한글) · 맡는 일 · 건드리는 곳</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th>트리 이름</th><th>맡는 일</th><th>주로 건드리는 곳</th></tr>
+        <tr><td>main(본진)</td><td>합치기·최종 시험·배포 확인·기획 문서. 직접 코딩은 안 함</td><td><span class="mono">intent/</span> <span class="mono">docs/</span></td></tr>
+        <tr><td>fix(고침)</td><td>시험이 깨지거나 빌드·배포가 막힐 때 바로 고치는 곳. 7개 복구는 끝났어요</td><td>그때그때 달라요</td></tr>
+        <tr><td>story(이야기)</td><td>문장·선택·사건·줄기, 집/전세, 60세 이후 이야기</td><td><span class="mono">lib/life/content/</span></td></tr>
+        <tr><td>screen(화면)</td><td>진행 화면·출생 신고서·모바일·엔딩 연출</td><td><span class="mono">components/life/</span> <span class="mono">app/</span></td></tr>
+      </table></div></div>
+
+    <div class="opt"><span class="tag t-me">필요할 때 만들 것</span><h3>일이 생기면 그때 더해요</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th>트리 이름</th><th>만드는 때</th><th>주로 건드리는 곳</th></tr>
+        <tr><td>engine(엔진)</td><td>대물림·시대 선택처럼 계산을 바꿀 때</td><td><span class="mono">lib/life/*.ts</span> (content 제외)</td></tr>
+        <tr><td>data(통계)</td><td>R16 통계를 채울 때</td><td><span class="mono">data/</span> <span class="mono">docs/M1-DATA.md</span></td></tr>
+        <tr><td>result(결과)</td><td>결산·공유 카드·추모관을 손볼 때</td><td><span class="mono">components/life/result,share,records</span></td></tr>
+        <tr><td>backend(서버)</td><td>Supabase 계정을 만든 뒤 M4 후기 작업</td><td>새 API·DB 설정</td></tr>
+      </table></div>
+      <p class="muted">문서와 길잡이 페이지는 가벼워서 따로 트리를 두지 않고 main에서 해요.</p></div>
+
+    <div class="opt"><span class="tag t-mid">부딪히지 않는 규칙</span><h3>다섯 가지만 지켜요</h3>
+      <ul class="list">
+        <li class="item"><span class="e">1️⃣</span><div><p><b>한 트리는 한 역할.</b> 다른 트리의 폴더는 고치지 않고, 필요하면 main에 알려 줘요.</p></div></li>
+        <li class="item"><span class="e">2️⃣</span><div><p><b>합치는 순서는 fix → engine → story → screen → data.</b> 엔진·이야기가 바뀌면 기준 지문(<span class="mono">golden</span>)이 바뀌니, fix가 먼저 기준을 맞춰 놔야 해요.</p></div></li>
+        <li class="item"><span class="e">3️⃣</span><div><p><b>기준 지문은 main에서 한 번만 갱신해요.</b> 두 트리가 동시에 고치면 반드시 부딪혀요.</p></div></li>
+        <li class="item"><span class="e">4️⃣</span><div><p><b>합치기 전에 <span class="mono">npm test</span>와 <span class="mono">npm run build</span> 통과.</b> 실패하면 합치지 않고 보고해요.</p></div></li>
+        <li class="item"><span class="e">5️⃣</span><div><p><b>시작 전과 합치기 직전에 <span class="mono">git pull --rebase origin master</span>.</b> 합치고 나면 그 트리의 가지는 정리해요.</p></div></li>
+      </ul></div>
+  </section>
+
   <section class="sheet" id="game" role="tabpanel" aria-labelledby="tab-game" hidden>
-    <div class="sheet-head"><h2>🎮 게임은 이렇게 해요</h2><span class="stamp">02 / 03</span></div>
+    <div class="sheet-head"><h2>🎮 게임은 이렇게 해요</h2><span class="stamp">03 / 04</span></div>
     <div class="kid"><span class="e">🇰🇷</span><p><b>2026년에 한국의 어느 동네에서 태어난 한 사람이 죽는 날까지 사는 게임이에요.</b> 어디서 누구로 태어날지는 고를 수 없고(지금 태어나는 아기의 시·군·구별 비중대로 뽑혀요), 가끔 오는 갈림길에서만 고릅니다. 게임이며 창업·투자 조언이 아닙니다.</p></div>
 
     <div class="opt"><span class="tag t-ok">조작</span><h3>화면은 이렇게 써요</h3>
@@ -264,8 +296,8 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">03 / 03</span></div>
-    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 통계 410개(G1) · 인생 엔진과 통계 시험(G2) · 시작 연출과 게임 화면(G3) · 내용 채우기 이야기 814줄·선택 117개·갈림길·이동·가게 합치기(G4) · 결과 화면·공유·추모관·도감(G5). 가게 편(<span class="mono">/play</span>)도 그대로 남아 있어요.</p></div>
+    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">04 / 04</span></div>
+    <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 통계 410개(G1) · 인생 엔진(G2) · 시작 연출과 게임 화면(G3) · 이야기·선택·갈림길(G4) · 결과 화면·공유·추모관·도감(G5) · 시작 흐름과 진행 화면 개편(10-31) · 깨진 시험 복구(11-02).</p></div>
     <ol class="road">
       <li class="step now"><span class="dot">다듬기</span><div><h3>사용자 확인과 다듬기 <span class="here">지금 여기</span></h3><p>한 판 직접 해 보시고 이야기 균형·화면·모바일 의견 반영.</p></div></li>
       <li class="step"><span class="dot">G6</span><div><h3>이야기 확대와 차별점</h3><p>직무·줄기 20개·가게 업종 확장 → 집과 전세 → 대물림 → 시대 선택.</p></div></li>

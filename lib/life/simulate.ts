@@ -242,6 +242,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const willMarry = rm.chance(P.everMarry);
   let marryAge = willMarry ? pickRange(rm, MARRY_AGE[sex]) : Infinity;
   let college = rw.chance(P.collegeRate);
+  const serve = sex === "male" && rw.chance(P.serveRate);
   const wait = rw.pickWeighted(WAIT, WAIT.map((x) => x.w)).range;
   let waitLeft = Math.round(rw.int(wait[0], wait[1]) / 12);
   let retireAge = pickRange(rw, RETIRE);
@@ -253,7 +254,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let lastBirthAge = 0;
   let children = 0;
   let studyLeft = 0;
-  let milLeft = sex === "male" ? 2 : 0;
+  let milLeft = serve ? 2 : 0;
   let leave = 0;
   let owner = false;
   let zNow = zPerson;
@@ -348,20 +349,20 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive && age === P.lateMoveAge) yield* askMove("late", age);
 
     // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
-    if (!trackAsked && age >= 19 && studyLeft === 0 && milLeft === 0 && age < retireAge) {
+    if (!trackAsked && age >= 19 && age < retireAge) {
       trackAsked = true;
-      let t = TRACK_EVENT.def;
+      // 답이 없으면(자동·비대화형) 진학률로 굴린 값이 기본 선택이다. 직접 고르면 그 선택을 따른다.
+      const dflt = college ? 1 : TRACK_EVENT.def;
+      let t = dflt;
       if (interactive) {
         const v = yield { kind: "event", age, event: TRACK_EVENT, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
-        t = typeof v === "number" && TRACK_EVENT.options[v] ? v : TRACK_EVENT.def;
-      } else {
-        // 비대화형(자동)일 때: 진학률 확률(70%)로 대학을 선택하거나 기본 선택
-        if (college) t = 1;
+        if (typeof v === "number" && TRACK_EVENT.options[v]) t = v;
       }
-      if (t !== TRACK_EVENT.def) {
+      college = t === 1;
+      if (t === 1) studyLeft = 4;
+      if (t !== dflt) {
         st = applyFx(st, TRACK_EVENT.options[t].fx);
         applyOut(TRACK_EVENT.options[t].out, age);
-        if (t === 1) { studyLeft = 4; college = true; }
         if (t === 2) bias = { size: "300인 이상" };
         if (t === 3) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
         if (t === 4) { waitLeft = 0; bias = { size: "5인 미만" }; }

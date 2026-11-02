@@ -400,7 +400,7 @@ export const TRACK_EVENT = big({
   id: "track", major: true, title: "어떤 길로 갈까요?", body: "고등학교를 졸업하고 이제 사회로 나갈 준비를 합니다. 어느 길을 먼저 가고 싶나요?",
   options: [
     { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: {}, hint: { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" } },
-    { label: "대학에 간다", line: "대학에 입학해 공부를 더 하기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, out: [{ kind: "wait", years: 4 }], hint: { text: `전국 고등학생의 ${share("school.tutoring.participation", "고등학교")}%가 대학에 진학합니다`, id: "school.tutoring.participation" } },
+    { label: "대학에 간다", line: "대학에 입학해 공부를 더 하기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, hint: { text: `전국 고등학생의 ${share("school.tutoring.participation", "고등학교")}%가 대학에 진학합니다`, id: "school.tutoring.participation" } },
     { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 3, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
     { label: "공무원·공공 분야를 준비한다", line: "공공 분야 시험을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -4, bond: -2 }, out: [{ kind: "wait", years: 2 }] },
     { label: "아무 데나 빨리 들어간다", line: "서둘러 첫 일자리를 구하기로 했습니다.", tone: "plain", fx: { mind: 1 } },
