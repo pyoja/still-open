@@ -51,7 +51,7 @@ export function TodayCounters() {
       </div>
       <details className="group text-xs text-ink-2">
         <summary className="cursor-pointer list-none leading-relaxed [&::-webkit-details-marker]:hidden">
-          <span aria-hidden>▶</span> 실제 집계가 아니라 공개 통계를 나눈 <b>환산값</b>입니다 · <b className="text-office underline underline-offset-2">숫자 3가지와 출처 보기</b>
+          <span aria-hidden className="inline-block group-open:rotate-90">▶</span> 실제 집계가 아니라 공개 통계를 나눈 <b>환산값</b>입니다 · <b className="text-office underline underline-offset-2">숫자 3가지와 출처 보기</b>
         </summary>
         <p className="mt-2 font-mono">오늘 0시부터 한국 시간 {clock}까지</p>
         <div className="mt-2 flex flex-col gap-2">
