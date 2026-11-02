@@ -123,6 +123,21 @@ function clothOf(stage: Stage, sex: Sex, outfit: Outfit, L: Look, S: Spec): Clot
   return base;
 }
 
+/** 머리 모양 후보(고르기용). 모서리 둥글기·앞머리 모양만 다르다 */
+export type HeadVariant = "A" | "B" | "C" | "D";
+export const HEAD_VARIANTS: Record<HeadVariant, { cut: number; bangs: number; flat: boolean }> = {
+  A: { cut: 0.14, bangs: 0.48, flat: false },
+  B: { cut: 0.26, bangs: 0.48, flat: false },
+  C: { cut: 0.2, bangs: 0.4, flat: true },
+  D: { cut: 0.2, bangs: 0.36, flat: false },
+};
+let headVariant: HeadVariant = "A";
+export function withHeadVariant<T>(v: HeadVariant, fn: () => T): T {
+  const old = headVariant;
+  headVariant = v;
+  try { return fn(); } finally { headVariant = old; }
+}
+
 interface Head { x0: number; y0: number; hw: number; hh: number }
 
 function inEll(x: number, y: number, cx: number, cy: number, rx: number, ry: number): boolean {
@@ -143,14 +158,23 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
   const fy = (f: number) => y0 + Math.round(hh * f);
 
   // 살
-  for (let y = y0 - 1; y <= y0 + hh; y++) for (let x = x0 - 1; x <= x0 + hw; x++) if (inEll(x, y, cx, cy, rx, ry)) R(x, y, 1, 1, sk);
+  // 머리 모양: 1단계 견본처럼 위·아래 두세 줄만 안으로 들어오고 나머지는 곧은 둥근 사각형(지붕처럼 뾰족해지지 않게)
+  const HV = HEAD_VARIANTS[headVariant];
+  const cut = Math.max(1, Math.round(hw * HV.cut));
+  const inHead = (x: number, y: number): boolean => {
+    const r = y - y0;
+    if (r < 0 || r >= hh) return false;
+    const inset = Math.max(r < cut ? cut - r : 0, hh - 1 - r < cut - 1 ? cut - 1 - (hh - 1 - r) : 0);
+    return x >= x0 + inset && x < x0 + hw - inset;
+  };
+  for (let y = y0; y < y0 + hh; y++) for (let x = x0; x < x0 + hw; x++) if (inHead(x, y)) R(x, y, 1, 1, sk);
 
   // 머리카락
   const sw = Math.max(1, Math.round(hw / 9));
-  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.3, rx, ry + 0.3);
+  const he = inHead;
   const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
   const ax = (x: number) => Math.abs(x + 0.5 - cx) / rx; // 0 가운데 ~ 1 옆끝
-  const taper = (x: number, y: number, f: number) => y < fy(f * 0.62) || (y < fy(f * 0.8) && ax(x) > 0.5) || (y < fy(f) && ax(x) > 0.78); // 앞머리가 옆으로 갈수록 길어진다
+  const taper = (x: number, y: number, f: number) => HV.flat ? (y < fy(f) && (ax(x) > 0.55 || y < fy(f * 0.7))) : y < fy(f * 0.62) || (y < fy(f * 0.8) && ax(x) > 0.5) || (y < fy(f) && ax(x) > 0.78); // 앞머리가 옆으로 갈수록 길어진다
   const hairAt = (x: number, y: number): boolean => {
     if (stage === "baby") return (he(x, y) && y < y0 + 2 && Math.abs(x + 0.5 - cx) < rx * 0.55) || (y === y0 - 1 && (x === Math.floor(cx) - 1 || x === Math.floor(cx)));
     if (stage === "elder") {
@@ -159,10 +183,10 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
     }
     if (!girl) {
       if (L.style === 2) return he(x, y) && y < fy(0.24);
-      if (he(x, y) && (taper(x, y, 0.48) || (side(x) && y < fy(0.58)))) return true;
+      if (he(x, y) && (taper(x, y, HV.bangs) || (side(x) && y < fy(0.58)))) return true;
       return L.style === 1 && he(x, y) && y < fy(0.44) && x < cx + 1;
     }
-    if (he(x, y) && (taper(x, y, 0.5) || (side(x) && y < fy(0.7)))) return true;
+    if (he(x, y) && (taper(x, y, HV.bangs + 0.02) || (side(x) && y < fy(0.7)))) return true;
     const longY = y >= fy(0.3) && y < y0 + hh + (L.style === 1 ? Math.round(hh * 0.1) : Math.round(hh * 0.4));
     if (longY && ((x >= x0 && x < x0 + sw) || (x >= x0 + hw - sw && x < x0 + hw))) return true;
     return L.style === 2 && y >= fy(0.3) && y < y0 + hh + Math.round(hh * 0.1) && x >= x0 + hw - 1 && x <= x0 + hw;
