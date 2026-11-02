@@ -203,6 +203,16 @@ export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
 }
 
 /** 기본 선택으로 끝까지 굴린 인생 */
+const STARTUP_TRIGGER: ((ind: string) => string)[] = [
+  (i) => `${i} 일을 하며 "이건 내가 더 잘할 수 있겠다"는 생각이 자꾸 들었습니다.`,
+  () => "오래 알던 사람이 같이 해 보자고 먼저 말을 꺼냈습니다.",
+  () => "월급만으로는 앞이 그려지지 않는다는 생각이 몇 해째 이어졌습니다.",
+  (i) => `${i} 쪽에서 아는 얼굴들이 하나둘 독립하는 걸 보며 마음이 흔들렸습니다.`,
+  () => "예전부터 접어 둔 꿈이 있었는데, 어느 날 문득 지금이 아니면 안 되겠다 싶었습니다.",
+];
+const MET_FIRST = ["직장 동료로 만나 가까워졌습니다.", "친구의 소개로 만나 몇 해를 이어 왔습니다.", "학창 시절부터 알던 사이였습니다.", "동네 모임에서 자주 마주치다 가까워졌습니다.", "소개팅에서 만나 천천히 마음을 열었습니다.", "가족의 소개로 만났고, 만날수록 편안했습니다."];
+const MET_AGAIN = ["서로의 지난 시간을 알아주는 사이였습니다.", "지인의 소개로 만나 조심스럽게 시작했습니다.", "오래 알던 사이가 인연이 되었습니다."];
+
 export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
   const run = lifeRun(seed, { ...opts, interactive: false });
   for (;;) {
@@ -419,7 +429,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (enter && !startupAsked && !forceShop) {
         startupAsked = true;
         if (interactive) {
-          const v = yield { kind: "event", age, event: STARTUP_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+          const trig = STARTUP_TRIGGER[(seed + age) % STARTUP_TRIGGER.length](job?.industry ?? "일터");
+          const v = yield { kind: "event", age, event: { ...STARTUP_EVENT, body: `${trig} ${STARTUP_EVENT.body}` }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
           if (v === 1) { enter = false; noStartup = true; }
         }
       }
@@ -536,6 +547,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (events.includes("결혼") || events.includes("재혼")) {
       const w = events.includes("재혼") ? Math.round(P.weddingCost / 2) : P.weddingCost;
       bank -= w;
+      const re = events.includes("재혼");
+      const pName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+      const met = re ? MET_AGAIN : MET_FIRST;
+      extra.push({ text: `${pName}(${spouseAge}살)${re ? "과 다시 가정을 꾸렸습니다. " : "과 부부가 되었습니다. "}${met[(seed + age) % met.length]}`, tone: "good", id: "partner", tags: ["사람"], fx: sr({ bond: 4, mind: 2 }, 1) });
       extra.push({ text: `결혼식과 살림 마련에 ${formatMan(w)}이 들었습니다.`, tone: "plain", id: "wedding_cost", cash: -w });
     }
     if (events.includes("이혼") && bank > 0) {
@@ -617,7 +632,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash });
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
-    const cd = pickChoice(rs, sctx, ss, CHOICES);
+    let cd = pickChoice(rs, sctx, ss, CHOICES);
+    if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
     if (cd && (!hadEvent || cd.at !== undefined)) {
       const ce = compileChoice(cd, sctx);
       let pick = ce.def;
