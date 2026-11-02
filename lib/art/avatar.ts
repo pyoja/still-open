@@ -126,8 +126,9 @@ function clothOf(stage: Stage, sex: Sex, outfit: Outfit, L: Look, S: Spec): Clot
 interface Head { x0: number; y0: number; hw: number; hh: number }
 
 function inEll(x: number, y: number, cx: number, cy: number, rx: number, ry: number): boolean {
-  const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
-  return dx * dx + dy * dy <= 1;
+  // 타원보다 네모에 가까운 둥근 사각형(1단계 견본의 머리 모양): 위·옆이 곧고 모서리만 둥글다
+  const dx = Math.abs(x + 0.5 - cx) / rx, dy = Math.abs(y + 0.5 - cy) / ry;
+  return dx ** 3 + dy ** 3 <= 1;
 }
 
 /** 둥근 머리: 살색 타원 → 머리카락(모자) → 눈·볼·입. 몸 그림(hw 12~14)과 얼굴 카드(hw 16~20)가 같은 규칙을 비율로 쓴다 */
@@ -146,7 +147,7 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
 
   // 머리카락
   const sw = Math.max(1, Math.round(hw / 9));
-  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.5, rx + 0.7, ry + 0.6);
+  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.4, rx + 0.6, ry + 0.5);
   const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
   const hairAt = (x: number, y: number): boolean => {
     if (stage === "baby") return (he(x, y) && y < y0 + 2 && Math.abs(x + 0.5 - cx) < rx * 0.55) || (y === y0 - 1 && (x === Math.floor(cx) - 1 || x === Math.floor(cx)));
