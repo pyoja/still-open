@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { avatarSize, drawAvatar, drawFace, FACE_SIZE, STAGE_LABEL, type Outfit, type Sex, type Stage } from "@/lib/art/avatar";
 import { CanvasPainter } from "@/lib/art/canvasPainter";
 
-const BODY_W = 16;
-const BODY_H = 32;
+const BODY_W = 24;
+const BODY_H = 34;
 
 /** 신원 카드용 도트 얼굴(face, 기본) 또는 전신. size 는 화면에서의 가로 픽셀 수. */
 export function PixelAvatar({

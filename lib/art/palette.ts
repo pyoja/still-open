@@ -24,8 +24,8 @@ export const NIGHT: Palette = {
 };
 
 export const SHIRT = ["#C2362B", "#24406B", "#1E8A5A", "#F2B630", "#7A5AA6", "#2E8FA3"];
-export const SKIN = ["#F1C9A5", "#D9A47E", "#B87F5A"];
-export const HAIR = ["#1A1F26", "#4A3426", "#6B4A2B"];
+export const SKIN = ["#F8E0C8", "#F4D3AB", "#EEC795"]; // 밝은 살구색~연한 황인 톤(어둡게 가지 않는다)
+export const HAIR = ["#1A1F26", "#2E2420", "#4A3426"];
 
 /** 낮 장면이 쓸 수 있는 색의 전부(시험용) */
 export function dayColors(): Set<string> {

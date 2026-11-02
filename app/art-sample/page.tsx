@@ -25,7 +25,7 @@ export default function ArtSample() {
       <div className="mt-2 grid grid-cols-7 gap-2">
         {STAGES.flatMap((st) => (["male", "female"] as const).map((sx) => (
           <div key={st + sx} className="text-center text-xs">
-            <PixelCanvas width={16} height={34} draw={(p) => { const s = avatarSize(st); drawAvatar(p, (16 - s.w) >> 1, 34 - s.h, st, sx, 7); }} label={`${STAGE_LABEL[st]} ${sx}`} />
+            <PixelCanvas width={24} height={34} draw={(p) => { const s = avatarSize(st); drawAvatar(p, (24 - s.w) >> 1, 34 - s.h, st, sx, 7); }} label={`${STAGE_LABEL[st]} ${sx}`} />
             <PixelCanvas width={FACE_SIZE} height={FACE_SIZE} draw={(p) => drawFace(p, st, sx, 7)} label={`${STAGE_LABEL[st]} 얼굴`} />
             {STAGE_LABEL[st]}
           </div>

@@ -50,7 +50,9 @@ export function avatarColors(): Set<string> {
   const s = new Set<string>([...Object.values(A), ...SHIRT, ...SKIN, ...HAIR, ...SKIN.map(skinShade)]);
   // 둥근 후처리가 만드는 밝은 줄(×1.1)·어두운 줄(×0.88)·테두리(×0.5)도 정해 둔 색에서 나온 것이다
   const base = [...s].map((c) => c.toUpperCase());
-  return new Set([...base, ...base.flatMap((c) => [shade(c, 1.1), shade(c, 0.88), shade(c, 0.5)])]);
+  // 몸통·다리·머리카락 명암(×1.18·×0.8·×0.82·×1.4)도 정해 둔 색에서 나온 것이다
+  const tones = [...base, ...base.flatMap((c) => [shade(c, 1.18), shade(c, 0.8), shade(c, 0.82), shade(c, 1.4)])];
+  return new Set([...tones, ...tones.flatMap((c) => [shade(c, 1.1), shade(c, 0.88), shade(c, 0.5)])]);
 }
 
 function pick(seed: number, div: number, n: number): number {
@@ -68,19 +70,21 @@ function lookOf(stage: Stage, seed: number): Look {
   };
 }
 
-interface Spec { w: number; h: number; hw: number; hh: number; bw: number; bh: number; lh: number }
+/** w 전체 가로, hw·hh 머리, tw 팔 포함 몸통 가로, bh 몸통 세로, lh 다리, inset 다리가 몸통에서 안쪽으로 들어간 칸, gap 다리 사이 */
+interface Spec { w: number; hw: number; hh: number; tw: number; bh: number; lh: number; inset: number; gap: number; top: number }
 const SPEC: Record<Stage, Spec> = {
-  baby: { w: 8, h: 10, hw: 6, hh: 5, bw: 6, bh: 4, lh: 1 },
-  toddler: { w: 8, h: 14, hw: 7, hh: 6, bw: 6, bh: 5, lh: 3 },
-  child: { w: 10, h: 20, hw: 8, hh: 7, bw: 6, bh: 7, lh: 6 },
-  teen: { w: 12, h: 28, hw: 8, hh: 7, bw: 8, bh: 10, lh: 11 },
-  young: { w: 12, h: 32, hw: 8, hh: 7, bw: 8, bh: 11, lh: 14 },
-  middle: { w: 12, h: 32, hw: 8, hh: 7, bw: 9, bh: 11, lh: 14 },
-  elder: { w: 14, h: 29, hw: 8, hh: 7, bw: 8, bh: 10, lh: 12 },
+  baby: { w: 14, hw: 12, hh: 10, tw: 8, bh: 4, lh: 2, inset: 1, gap: 0, top: 1 },
+  toddler: { w: 16, hw: 12, hh: 11, tw: 10, bh: 5, lh: 3, inset: 1, gap: 2, top: 1 },
+  child: { w: 18, hw: 14, hh: 12, tw: 12, bh: 7, lh: 6, inset: 2, gap: 2, top: 1 },
+  teen: { w: 20, hw: 14, hh: 12, tw: 14, bh: 9, lh: 9, inset: 2, gap: 2, top: 1 },
+  young: { w: 20, hw: 14, hh: 12, tw: 14, bh: 8, lh: 9, inset: 2, gap: 2, top: 1 },
+  middle: { w: 20, hw: 14, hh: 12, tw: 16, bh: 9, lh: 8, inset: 2, gap: 2, top: 1 },
+  elder: { w: 22, hw: 14, hh: 12, tw: 14, bh: 9, lh: 7, inset: 2, gap: 2, top: 2 },
 };
 
 export function avatarSize(stage: Stage): { w: number; h: number } {
-  return { w: SPEC[stage].w, h: SPEC[stage].h };
+  const S = SPEC[stage];
+  return { w: S.w, h: S.top + S.hh - 1 + S.bh + S.lh };
 }
 
 interface Cloth { top: string; bottom: string; skirt: number; skirtColor: string; socks: boolean; shoe: string }
@@ -119,37 +123,97 @@ function clothOf(stage: Stage, sex: Sex, outfit: Outfit, L: Look, S: Spec): Clot
   return base;
 }
 
-function hairStyle(p: Painter, stage: Stage, sex: Sex, L: Look, hx: number, hy: number, S: Spec, outfit: Outfit) {
-  const { hw, bh } = S;
-  const c = L.hair;
-  const R = p.rect.bind(p);
-  if (stage === "baby") { R(hx + 1, hy, hw - 2, 1, c); R(hx + 2, hy - 1, 2, 1, c); if (sex === "female") R(hx + hw - 2, hy, 2, 2, A.pink); return; }
-  if (stage === "elder") {
-    if (sex === "male") {
-      R(hx + 1, hy, hw - 2, 1, c); R(hx, hy + 1, 1, 2, c); R(hx + hw - 1, hy + 1, 1, 2, c);
-    } else {
-      R(hx, hy, hw, 2, c); R(hx, hy + 2, 1, 3, c); R(hx + hw - 1, hy + 2, 1, 3, c);
-    }
-    return;
-  }
-  if (sex === "male") {
-    if (L.style === 2) { R(hx + 1, hy, hw - 2, 1, c); R(hx, hy + 1, hw, 1, c); }
-    else {
-      R(hx, hy, hw, 2, c); R(hx, hy + 2, 1, 2, c); R(hx + hw - 1, hy + 2, 1, 2, c);
-      if (L.style === 1) R(hx + 1, hy + 2, 3, 1, c);
-    }
-  } else {
-    R(hx, hy, hw, 2, c);
-    const side = L.style === 1 ? 4 : stage === "toddler" ? 3 : Math.min(bh, 7) + 3;
-    R(hx - 1, hy + 1, 1, side, c); R(hx + hw, hy + 1, 1, side, c);
-    if (L.style === 2) { R(hx + hw + 1, hy + 2, 1, 6, c); R(hx + 1, hy + 2, 2, 1, c); } // 묶은 머리
-    else R(hx, hy + 2, 1, 2, c);
-  }
-  if (stage === "middle" && L.extra) { R(hx, hy + 2, 1, 1, A.midGray); R(hx + hw - 1, hy + 2, 1, 1, A.midGray); } // 흰머리 몇 가닥
-  void outfit;
+interface Head { x0: number; y0: number; hw: number; hh: number }
+
+function inEll(x: number, y: number, cx: number, cy: number, rx: number, ry: number): boolean {
+  const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+  return dx * dx + dy * dy <= 1;
 }
 
-/** 둥글게 후처리하지 않은 원본 네모 그림(시험·후처리 입력용) */
+/** 둥근 머리: 살색 타원 → 머리카락(모자) → 눈·볼·입. 몸 그림(hw 12~14)과 얼굴 카드(hw 16~20)가 같은 규칙을 비율로 쓴다 */
+function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: boolean, outfit: Outfit): void {
+  const R = p.rect.bind(p);
+  const { x0, y0, hw, hh } = H;
+  const cx = x0 + hw / 2, cy = y0 + hh / 2, rx = hw / 2, ry = hh / 2;
+  const big = hw >= 16;
+  const small = stage === "baby" || stage === "toddler" || stage === "child";
+  const girl = sex === "female";
+  const sk = L.skin, shd = skinShade(sk);
+  const fy = (f: number) => y0 + Math.round(hh * f);
+
+  // 살
+  for (let y = y0 - 1; y <= y0 + hh; y++) for (let x = x0 - 1; x <= x0 + hw; x++) if (inEll(x, y, cx, cy, rx, ry)) R(x, y, 1, 1, sk);
+
+  // 머리카락
+  const sw = Math.max(1, Math.round(hw / 9));
+  const he = (x: number, y: number) => inEll(x, y, cx, cy - 0.5, rx + 0.7, ry + 0.6);
+  const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
+  const hairAt = (x: number, y: number): boolean => {
+    if (stage === "baby") return (he(x, y) && y < y0 + 2 && Math.abs(x + 0.5 - cx) < rx * 0.55) || (y === y0 - 1 && (x === Math.floor(cx) - 1 || x === Math.floor(cx)));
+    if (stage === "elder") {
+      if (!girl) return he(x, y) && (y < fy(0.16) || (side(x) && y >= fy(0.2) && y < fy(0.5)));
+      return (he(x, y) && (y < fy(0.36) || (side(x) && y < fy(0.62)))) || (y >= y0 - 2 && y < y0 && Math.abs(x + 0.5 - cx) < 2);
+    }
+    if (!girl) {
+      if (L.style === 2) return he(x, y) && y < fy(0.24);
+      if (he(x, y) && (y < fy(0.3) || (side(x) && y < fy(0.56)))) return true;
+      return L.style === 1 && he(x, y) && y < fy(0.42) && x < cx + 1;
+    }
+    if (he(x, y) && (y < fy(0.38) || (side(x) && y < fy(0.7)))) return true;
+    const longY = y >= fy(0.3) && y < y0 + hh + (L.style === 1 ? Math.round(hh * 0.1) : Math.round(hh * 0.4));
+    if (longY && ((x >= x0 - 1 && x < x0 + sw) || (x >= x0 + hw - sw && x <= x0 + hw))) return true;
+    return L.style === 2 && y >= fy(0.3) && y < y0 + hh + Math.round(hh * 0.1) && x >= x0 + hw && x <= x0 + hw + 1;
+  };
+  const hlo = shade(L.hair, 1.4);
+  for (let y = y0 - 3; y < y0 + hh + Math.round(hh * 0.5); y++)
+    for (let x = x0 - 3; x <= x0 + hw + 3; x++) {
+      if (!hairAt(x, y)) continue;
+      const hl = y <= y0 + 1 && x >= cx - rx * 0.65 && x < cx - rx * 0.1 && stage !== "baby";
+      R(x, y, 1, 1, hl ? hlo : L.hair);
+    }
+  if (!small && stage !== "elder") for (let x = x0 + sw + 1; x < x0 + hw - sw - 1; x++) if (inEll(x, fy(0.3), cx, cy, rx, ry) && !hairAt(x, fy(0.3))) R(x, fy(0.3), 1, 1, shd); // 앞머리 아래 그늘
+  if (stage === "baby" && girl) R(x0 + hw - 4, y0, 3, 2, A.pink);
+  if (stage === "toddler" && girl && outfit === "hanbok") R(x0 + 1, y0, 2, 2, A.red);
+  if (stage === "middle" && L.extra) { R(x0, fy(0.3), 1, 2, A.midGray); R(x0 + hw - 1, fy(0.3), 1, 2, A.midGray); }
+
+  // 눈·볼·입
+  const ew = big ? (small ? 3 : 2) : small ? 2 : 1;
+  const eh = big ? (small ? 4 : 3) : 2;
+  const ey = y0 + Math.round(hh * (small ? 0.5 : 0.58));
+  const off = Math.round(hw * 0.28);
+  const ex1 = x0 + off, ex2 = x0 + hw - ew - off;
+  if (blink) { R(ex1, ey + eh - 1, ew, 1, A.eye); R(ex2, ey + eh - 1, ew, 1, A.eye); }
+  else {
+    R(ex1, ey, ew, eh, A.eye); R(ex2, ey, ew, eh, A.eye);
+    if (ew >= 2) { R(ex1, ey, 1, 1, A.white); R(ex2, ey, 1, 1, A.white); }
+  }
+  if (big && !small) { R(ex1 - 1, ey - 2, ew + 2, 1, L.hair); R(ex2 - 1, ey - 2, ew + 2, 1, L.hair); } // 눈썹
+  if (small || girl || stage === "young") { const bw = big ? 3 : 2; R(ex1 - 1, ey + eh, bw, 1, A.blush); R(ex2 + ew - bw + 1, ey + eh, bw, 1, A.blush); }
+  const mw = big ? 4 : 2;
+  const my = y0 + hh - (big ? 3 : 2);
+  R(Math.floor(cx - mw / 2), my, mw, 1, A.mouth);
+  if (big) R(Math.floor(cx) - 1, ey + eh, 2, 2, shd); // 코
+  if (stage === "elder") { R(ex1 - 1, ey + eh, 1, 1, shd); R(ex2 + ew, ey + eh, 1, 1, shd); if (big) { R(ex1 - 1, ey + eh + 1, ew + 2, 1, shd); R(ex2 - 1, ey + eh + 1, ew + 2, 1, shd); } }
+  if (stage === "middle") R(ex1 - 1, ey + eh, 1, 1, shd);
+  if ((stage === "elder" || stage === "middle") && L.extra) { // 안경
+    for (const ex of [ex1, ex2]) { R(ex - 1, ey - 1, ew + 2, 1, A.glasses); R(ex - 1, ey + eh, ew + 2, 1, A.glasses); R(ex - 1, ey, 1, eh, A.glasses); R(ex + ew, ey, 1, eh, A.glasses); }
+    R(ex1 + ew + 1, ey, Math.max(0, ex2 - ex1 - ew - 2), 1, A.glasses);
+  }
+  if (!girl && stage === "middle" && L.extra && big) R(Math.floor(cx) - 3, my - 1, 6, 1, L.hair); // 콧수염
+
+  // 머리 위 모자
+  if (outfit === "military") {
+    for (let y = y0 - 3; y < fy(0.4); y++) for (let x = x0 - 2; x <= x0 + hw + 1; x++) if (he(x, y)) R(x, y, 1, 1, A.olive);
+    R(x0 + Math.round(hw * 0.45), fy(0.4), Math.round(hw * 0.5) + 1, 1, A.oliveDk);
+    R(x0 + 2, fy(0.15), 2, 1, A.oliveDk); R(x0 + Math.round(hw * 0.6), fy(0.25), 2, 1, A.oliveDk);
+  }
+  if (outfit === "hanbok" && stage === "baby") {
+    for (let y = y0 - 2; y < fy(0.4); y++) for (let x = x0 - 1; x <= x0 + hw; x++) if (he(x, y)) R(x, y, 1, 1, A.ink);
+    R(x0, fy(0.38), hw, 1, A.yellow);
+  }
+}
+
+/** 둥글게 후처리하지 않은 원본 그림(시험·후처리 입력용) */
 export function drawAvatarRaw(
   p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
 ) {
@@ -161,89 +225,74 @@ export function drawAvatarRaw(
   const bob = Math.floor((tMs + seed * 131) / 900) % 2;
   const blink = Math.floor((tMs + seed * 57) / 130) % 24 === 0;
   const step = Math.floor(tMs / 260) % 2;
-  const bx = x + ((S.w - S.bw) >> 1);
-  const hx = x + ((S.w - S.hw) >> 1) + (stage === "elder" ? 1 : 0);
-  const ty = y + S.hh;
+  const bx = x + ((S.w - S.tw) >> 1);
+  const ty = y + S.top + S.hh - 1;
   const ly = ty + S.bh;
-  const lw = S.bw >= 8 ? 3 : 2;
-  const gap = S.bw - 2 * lw;
+  const span = S.tw - 2 * S.inset;
+  const lw = (span - S.gap) >> 1;
+  const aw = S.tw >= 12 ? 2 : 1;
+  const cx = bx + (S.tw >> 1);
 
   // 다리(걷기면 번갈아 짧아진다)
   const lenL = pose === "walk" && step ? S.lh - 1 : S.lh;
   const lenR = pose === "walk" && !step ? S.lh - 1 : S.lh;
   const legCol = C.skirt > 0 ? L.skin : C.bottom;
-  const lx = bx, rx = bx + lw + gap;
+  const lx = bx + S.inset, rx = lx + lw + S.gap;
   R(lx, ly, lw, lenL, legCol); R(rx, ly, lw, lenR, legCol);
+  R(rx + lw - 1, ly, 1, lenR, shade(legCol, 0.82)); // 오른쪽 다리 그늘
   if (S.lh >= 3) {
     if (C.socks) { R(lx, ly + lenL - 3, lw, 2, A.white); R(rx, ly + lenR - 3, lw, 2, A.white); }
     R(lx, ly + lenL - 1, lw, 1, C.shoe); R(rx, ly + lenR - 1, lw, 1, C.shoe);
+    R(lx - 1, ly + lenL - 1, 1, 1, C.shoe); R(rx + lw, ly + lenR - 1, 1, 1, C.shoe); // 발끝이 살짝 나옴
   }
-  if (C.skirt > 0) R(bx - 1, ly - 1, S.bw + 2, C.skirt + 1, C.skirtColor);
+  if (C.skirt > 0) R(bx, ly - 1, S.tw, C.skirt + 1, C.skirtColor);
 
-  // 몸통과 팔
-  R(bx, ty, S.bw, S.bh, C.top);
-  if (outfit === "military") { for (let i = 0; i < S.bh; i += 2) R(bx + 1 + ((i * 3) % (S.bw - 2)), ty + i, 2, 1, A.oliveDk); }
-  const armLen = Math.max(2, S.bh - 2);
-  R(bx - 1, ty + 1, 1, armLen, C.top);
-  R(bx - 1, ty + armLen, 1, 1, L.skin);
+  // 몸통(팔 포함)과 손
+  R(bx, ty, S.tw, S.bh, C.top);
+  R(bx + 1, ty + 1, 1, Math.max(1, S.bh - 3), shade(C.top, 1.18));
+  R(bx + S.tw - 2, ty + 1, 1, Math.max(1, S.bh - 3), shade(C.top, 0.8));
+  if (aw === 2) { R(bx + 2, ty + 2, 1, Math.max(1, S.bh - 4), shade(C.top, 0.82)); R(bx + S.tw - 3, ty + 2, 1, Math.max(1, S.bh - 4), shade(C.top, 0.82)); }
+  if (outfit === "military") { for (let i = 1; i < S.bh - 1; i += 2) R(bx + 2 + ((i * 3) % Math.max(2, S.tw - 6)), ty + i, 2, 1, A.oliveDk); }
+  R(bx, ty + S.bh - 1, aw, 1, L.skin);
   if (pose === "wave") {
     const f = Math.floor(tMs / 300) % 2;
-    R(bx + S.bw + f, ty - 2, 1, 3, C.top); R(bx + S.bw + f, ty - 3, 1, 1, L.skin);
-  } else {
-    R(bx + S.bw, ty + 1, 1, armLen, C.top); R(bx + S.bw, ty + armLen, 1, 1, L.skin);
-  }
+    R(bx + S.tw - aw, ty + S.bh - 1, aw, 1, C.top);
+    R(bx + S.tw + f, ty - 3, aw, 4, C.top); R(bx + S.tw + f, ty - 4, aw, 1, L.skin);
+  } else R(bx + S.tw - aw, ty + S.bh - 1, aw, 1, L.skin);
 
   // 역할 의상 장식
-  const cx = bx + (S.bw >> 1);
   switch (outfit) {
     case "uniform":
-      R(cx - 1, ty, 2, 2, A.white); R(cx, ty + 2, 1, girl ? 1 : 3, A.red);
-      if (girl) R(cx - 1, ty + 2, 3, 1, A.red);
+      R(cx - 2, ty, 4, 2, A.white); R(cx - 1, ty + 2, 2, girl ? 1 : Math.min(4, S.bh - 3), A.red);
+      if (girl) R(cx - 2, ty + 2, 4, 1, A.red);
       break;
     case "suit":
-      R(cx - 1, ty, 2, 3, A.white); R(cx, ty + 1, 1, 4, girl ? A.white : A.red);
+      R(cx - 2, ty, 4, 3, A.white); R(cx - 1, ty + 1, 2, Math.max(2, S.bh - 3), girl ? A.white : A.red);
       break;
     case "work":
-      R(cx - 1, ty, 2, 1, A.white); R(cx - 2, ty + 2, 1, 4, A.yellow); R(cx - 3, ty + 6, 3, 2, A.white);
+      R(cx - 2, ty, 4, 1, A.white); R(cx - 3, ty + 1, 1, Math.min(4, S.bh - 2), A.yellow); R(cx - 4, ty + 1 + Math.min(4, S.bh - 2), 3, 2, A.white);
       break;
-    case "apron": {
-      const ap = Math.max(2, S.bh - 2);
-      R(bx + 1, ty + 1, S.bw - 2, ap, A.white); R(bx + 1, ty + S.bh - 1, S.bw - 2, Math.max(2, Math.floor(S.lh * 0.5)), A.white);
-      R(bx + 2, ty + 2, 2, 1, A.red); R(bx + S.bw - 4, ty + 3, 2, 2, A.red);
+    case "apron":
+      R(bx + 3, ty + 1, S.tw - 6, S.bh - 1, A.white);
+      R(bx + 4, ty + 2, 2, 1, A.red); R(bx + S.tw - 6, ty + 3, 2, 2, A.red);
       break;
-    }
     case "hanbok":
-      R(cx - 1, ty, 2, 2, A.white);
-      if (!girl) { R(bx, ty + 2, 1, S.bh - 2, A.hanbokBlue); R(bx + S.bw - 1, ty + 2, 1, S.bh - 2, A.hanbokBlue); }
-      else R(bx, ty + S.bh - 1, S.bw, 1, A.white);
+      R(cx - 2, ty, 4, 2, A.white);
+      if (!girl) { R(bx + 2, ty + 2, 1, S.bh - 3, A.hanbokBlue); R(bx + S.tw - 3, ty + 2, 1, S.bh - 3, A.hanbokBlue); }
+      else { R(cx - 1, ty + 2, 2, 3, A.red); R(bx, ty + S.bh - 1, S.tw, 1, A.white); }
       break;
     default:
   }
 
   // 머리
-  const hy = y + (stage === "elder" ? 1 : 0) + bob;
-  R(hx, hy, S.hw, S.hh, L.skin);
-  hairStyle(p, stage, sex, L, hx, hy, S, outfit);
-  const eyeY = hy + Math.floor(S.hh / 2);
-  const e1 = hx + Math.floor(S.hw / 4), e2 = hx + S.hw - 1 - Math.floor(S.hw / 4);
-  if (!blink) { R(e1, eyeY, 1, 1, A.eye); R(e2, eyeY, 1, 1, A.eye); }
-  if (S.hh >= 6) R(hx + Math.floor(S.hw / 2) - 1, hy + S.hh - 2, 2, 1, A.mouth);
-  if (stage === "baby" || stage === "toddler" || stage === "child") { R(e1, eyeY + 1, 1, 1, A.blush); R(e2, eyeY + 1, 1, 1, A.blush); }
-  if (stage === "elder" && L.extra) { // 안경테
-    R(e1 - 1, eyeY - 1, 3, 1, A.glasses); R(e2 - 1, eyeY - 1, 3, 1, A.glasses);
-    R(e1 - 1, eyeY + 1, 3, 1, A.glasses); R(e2 - 1, eyeY + 1, 3, 1, A.glasses);
-  }
-
-  // 머리 위 장식
-  if (outfit === "military") { R(hx, hy - 1, S.hw, 3, A.olive); R(hx + S.hw - 3, hy + 2, 4, 1, A.oliveDk); }
-  if (outfit === "hanbok" && stage === "baby") { R(hx, hy - 1, S.hw, 3, A.ink); R(hx, hy + 2, S.hw, 1, A.yellow); }
-  if (outfit === "hanbok" && stage === "toddler" && girl) R(hx + 1, hy - 1, 2, 2, A.red);
+  const hy = y + S.top + bob;
+  paintHead(p, { x0: x + ((S.w - S.hw) >> 1), y0: hy, hw: S.hw, hh: S.hh }, stage, sex, L, blink, outfit);
 
   // 노년의 지팡이
   if (stage === "elder") {
-    const cxx = x + S.w - 1;
-    R(cxx, ty + S.bh - 2, 1, S.h - (S.hh + S.bh - 2) + 1, A.cane);
-    R(cxx - 1, ty + S.bh - 2, 2, 1, A.cane);
+    const cxx = bx + S.tw + 1;
+    R(cxx, ty + S.bh - 3, 1, S.lh + 3, A.cane);
+    R(cxx - 1, ty + S.bh - 3, 2, 1, A.cane);
   }
 }
 
@@ -252,7 +301,7 @@ export function drawAvatar(
   p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
 ) {
   const S = SPEC[stage];
-  stylizeInto(p, x, y, S.w, S.h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose));
+  stylizeInto(p, x, y, avatarSize(stage).w, avatarSize(stage).h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose));
 }
 
 /** 신원 카드 얼굴 클로즈업 32×32 */
@@ -292,52 +341,8 @@ export function drawFaceRaw(p: Painter, stage: Stage, sex: Sex, seed: number, ou
   R(hx - 3, shoulderTop - 1, F.hw + 6, 1, C.top);
   R(13, hy + F.hh - 1, 6, shoulderTop - (hy + F.hh) + 2, L.skin);
   R(13, hy + F.hh + 1, 6, 1, shade);
-  // 머리(모서리를 깎아 둥글게)
-  R(hx + 1, hy, F.hw - 2, F.hh, L.skin);
-  R(hx, hy + 2, F.hw, F.hh - 4, L.skin);
-  R(hx + 3, hy + F.hh, F.hw - 6, 1, L.skin);
-  R(hx - 1, hy + Math.floor(F.hh / 2), 1, 4, L.skin); R(hx + F.hw, hy + Math.floor(F.hh / 2), 1, 4, L.skin); // 귀
-
-  // 머리카락
-  const c = L.hair;
-  if (stage === "baby") { R(hx + 4, hy, F.hw - 8, 2, c); R(hx + 8, hy - 2, 3, 2, c); if (girl) R(hx + 12, hy, 5, 3, A.pink); }
-  else if (stage === "elder") {
-    if (sex === "male") { R(hx + 3, hy, F.hw - 6, 2, c); R(hx, hy + 3, 2, 6, c); R(hx + F.hw - 2, hy + 3, 2, 6, c); R(hx + 2, hy + 2, 3, 1, c); }
-    else { R(hx, hy, F.hw, 4, c); R(hx - 1, hy + 2, 3, 10, c); R(hx + F.hw - 2, hy + 2, 3, 10, c); R(hx + 2, hy + 4, 4, 1, c); }
-  } else if (!girl) {
-    R(hx + 1, hy - 1, F.hw - 2, 4, c); R(hx, hy + 2, 3, 5, c); R(hx + F.hw - 3, hy + 2, 3, 5, c);
-    if (L.style === 1) R(hx + 3, hy + 3, 7, 2, c); else if (L.style === 0) R(hx + 3, hy + 3, F.hw - 6, 1, c);
-    else R(hx + 3, hy + 3, 3, 1, c);
-  } else {
-    R(hx, hy - 1, F.hw, 5, c); R(hx + 4, hy + 4, F.hw - 8, 1, c);
-    const len = L.style === 1 ? 10 : 16;
-    R(hx - 2, hy + 1, 4, len, c); R(hx + F.hw - 2, hy + 1, 4, len, c);
-    if (L.style === 2) R(hx + F.hw + 1, hy + 4, 3, 10, c);
-  }
-  if (stage === "middle" && L.extra) { R(hx, hy + 5, 2, 3, A.midGray); R(hx + F.hw - 2, hy + 5, 2, 3, A.midGray); }
-
-  // 눈·눈썹·코·입
-  const ey = hy + Math.floor(F.hh * 0.5);
-  const small = stage === "baby" || stage === "toddler" || stage === "child";
-  const ex1 = hx + (small ? 4 : 3), ex2 = hx + F.hw - (small ? 7 : 6);
-  if (!blink) {
-    const eh = small ? 3 : 2;
-    R(ex1, ey, 3, eh, A.eye); R(ex2, ey, 3, eh, A.eye);
-    if (small) { R(ex1, ey, 1, 1, A.white); R(ex2, ey, 1, 1, A.white); }
-  } else { R(ex1, ey + 1, 3, 1, A.eye); R(ex2, ey + 1, 3, 1, A.eye); }
-  if (!small) { R(ex1, ey - 2, 3, 1, c); R(ex2, ey - 2, 3, 1, c); }
-  R(hx + (F.hw >> 1) - 1, ey + 3, 2, 3, shade);
-  const my = hy + F.hh - 4;
-  R(hx + (F.hw >> 1) - 2, my, 4, 1, A.mouth);
-  if (small || girl) { R(ex1 - 1, ey + 4, 2, 1, A.blush); R(ex2 + 2, ey + 4, 2, 1, A.blush); }
-  if (stage === "elder") { R(ex1 - 1, ey + 3, 4, 1, shade); R(ex2 - 1, ey + 3, 4, 1, shade); R(hx + 3, my - 1, 1, 2, shade); R(hx + F.hw - 4, my - 1, 1, 2, shade); R(hx + 3, hy + 5, 4, 1, shade); }
-  if (stage === "middle") { R(hx + 3, my - 1, 1, 1, shade); R(hx + F.hw - 4, my - 1, 1, 1, shade); }
-  if (!girl && stage === "middle" && L.extra) R(hx + 5, my - 1, F.hw - 10, 1, c);
-  if ((stage === "elder" || stage === "middle") && L.extra) { // 안경
-    R(ex1 - 1, ey - 1, 5, 1, A.glasses); R(ex1 - 1, ey + 2, 5, 1, A.glasses); R(ex1 - 1, ey - 1, 1, 4, A.glasses); R(ex1 + 3, ey - 1, 1, 4, A.glasses);
-    R(ex2 - 1, ey - 1, 5, 1, A.glasses); R(ex2 - 1, ey + 2, 5, 1, A.glasses); R(ex2 - 1, ey - 1, 1, 4, A.glasses); R(ex2 + 3, ey - 1, 1, 4, A.glasses);
-    R(ex1 + 4, ey, ex2 - ex1 - 4, 1, A.glasses);
-  }
+  // 머리·머리카락·눈코입(몸 그림과 같은 규칙, 얼굴 크기로)
+  paintHead(p, { x0: hx, y0: hy, hw: F.hw, hh: F.hh }, stage, sex, L, blink, outfit);
 
   // 의상 장식
   const cx = 16;
@@ -358,10 +363,8 @@ export function drawFaceRaw(p: Painter, stage: Stage, sex: Sex, seed: number, ou
       R(cx - 4, shoulderTop, 8, 3, A.white); R(cx - 1, shoulderTop + 3, 2, 5, girl ? A.red : A.hanbokBlue);
       break;
     case "military":
-      R(hx - 1, hy - 3, F.hw + 2, 6, A.olive); R(hx + F.hw - 6, hy + 3, 8, 2, A.oliveDk); R(hx + 2, hy, 3, 1, A.oliveDk); R(hx + 8, hy + 1, 3, 1, A.oliveDk);
       R(cx - 4, shoulderTop + 2, 3, 1, A.oliveDk); R(cx + 2, shoulderTop + 4, 3, 1, A.oliveDk);
       break;
     default:
   }
-  if (outfit === "hanbok" && stage === "baby") { R(hx - 1, hy - 3, F.hw + 2, 6, A.ink); R(hx - 1, hy + 3, F.hw + 2, 1, A.yellow); }
 }
