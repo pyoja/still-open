@@ -12,7 +12,7 @@ export function StandingBar({ age, standing, income, assets, controls, clock }: 
       </div>
       <dl className="flex gap-6">
         <div><dt className="text-[13px] text-ink-2">월 소득</dt><dd className="text-xl font-bold tabular-nums">{income > 0 ? formatMan(income) : "—"}</dd></div>
-        <div><dt className="text-[13px] text-ink-2">통장(자산)</dt><dd className="text-xl font-bold tabular-nums">{assets > 0 ? formatMan(assets) : "—"}</dd></div>
+        <div><dt className="text-[13px] text-ink-2">통장</dt><dd className="text-xl font-bold tabular-nums">{assets === 0 ? "—" : assets < 0 ? `−${formatMan(-assets)}` : formatMan(assets)}</dd></div>
       </dl>
       </div>
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="진행 조절">{controls}</div>

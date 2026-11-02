@@ -18,7 +18,7 @@ export interface Ctx {
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string } }
+export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string } }
 export interface LifeEvent {
   id: string;
   title: string;
@@ -332,6 +332,13 @@ const OUT: Record<string, Out[][]> = {
   voluntary_exit: [[], [{ kind: "seek", years: 2 }, { kind: "income", mult: 0.9, years: 8 }]],
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; });
+
+// 선택이 통장에 미치는 돈(만원, 허구 가정)
+const CASH: Record<string, (number | undefined)[]> = {
+  tutoring: [-600], part_time: [400], exam_prep: [-300], first_pay: [400, -300], overtime: [250], job_offer: [300], promotion: [400],
+  checkup: [-40], burnout: [-200], rent_renewal: [-300, -200], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
+};
+for (const e of EVENTS) e.options.forEach((o, i) => { o.cash = CASH[e.id]?.[i]; });
 
 // 반복 방지용 태그(첫 태그는 영역)와 쿨다운(년)
 const EV_TAGS: Record<string, string[]> = {

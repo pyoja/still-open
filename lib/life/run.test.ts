@@ -39,7 +39,7 @@ describe("한 해씩 굴리는 인생", () => {
     for (let seed = 1; seed <= 400; seed++)
       for (const r of simulateLife(seed).rows) {
         expect(Number.isFinite(r.income) && r.income >= 0, `seed ${seed} age ${r.age} income ${r.income}`).toBe(true);
-        expect(Number.isFinite(r.assets) && r.assets >= 0, `seed ${seed} age ${r.age} assets ${r.assets}`).toBe(true);
+        expect(Number.isFinite(r.assets) && r.assets >= -300000, `seed ${seed} age ${r.age} assets ${r.assets}`).toBe(true);
       }
   }, 90000);
 
@@ -81,8 +81,8 @@ describe("한 해씩 굴리는 인생", () => {
     const base = drive(seed, (_, d) => d);
     expect(base.events.length).toBeGreaterThan(5);
     const flipped = drive(seed, (_, d) => d, (id, def) => (noOut.has(id) ? 1 - def : def));
-    expect(flipped.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income, r.assets])).toEqual(
-      base.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income, r.assets]),
+    expect(flipped.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income])).toEqual(
+      base.life.rows.map((r) => [r.age, r.status, r.marital, r.children, r.owner, r.income]),
     );
   });
 

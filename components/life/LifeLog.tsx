@@ -69,7 +69,7 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
                     <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{nums[i]}</span>
                     <div className="min-w-0">
                       <p className="break-words text-[17px] leading-relaxed"><span className="sr-only">{SR[l.tone]}</span>{l.text}</p>
-                      <FxChips fx={l.fx} className="mt-1" />
+                      <FxChips fx={l.fx} cash={l.cash} className="mt-1" />
                       {l.note && <NoteLine className="mt-1.5" text={l.note.text} id={l.note.id} />}
                     </div>
                   </li>

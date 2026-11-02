@@ -250,7 +250,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Info k="자녀" v={`${cur?.children ?? 0}명`} />
               <Info k="내 집" v={cur?.owner ? "있음" : "없음"} />
               <Info k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
-              <Info k="가구 자산" v={cur && cur.assets > 0 ? formatMan(cur.assets) : "—"} />
+              <Info k="통장" v={cur && cur.age >= 19 ? (cur.bank < 0 ? `−${formatMan(-cur.bank)}` : formatMan(cur.bank)) : "—"} />
+              <Info k="집·대출" v={cur?.owner ? `${formatMan(cur.houseValue)} · 대출 ${formatMan(cur.loan)}` : "—"} />
             </dl>
           </Panel>
           {meters && <Panel title="상태">{meters}</Panel>}
@@ -271,7 +272,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex min-h-0 min-w-0 flex-col gap-2">
-          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.assets ?? 0}
+          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.bank ?? 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>
               <button type="button" className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"} title={paused ? "재생" : "일시정지"}>
@@ -326,7 +327,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
+  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
 function Info({ k, v }: { k: string; v: string }) {

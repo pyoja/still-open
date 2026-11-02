@@ -37,6 +37,28 @@ export const P = {
   flowSkillYoung: 1, // 30세 전 배우거나 일하는 해의 역량 +
   flowSkillMid: 1, // 30~49세 일하는 해의 역량 +
   flowBond: 5, // 20세부터 바쁘게 지내며 사람과 멀어지는 폭(결혼 중이면 1 덜)
+  // ── 통장 가계부(허구 가정, 만 원) ──
+  taxRate: 0.12, // 세금·4대보험
+  livingBase: 1500, // 혼자 사는 1년 생활비
+  marriedExtra: 900, // 결혼하면 더 드는 1년 생활비
+  perChild: 700, // 미성년 자녀 1명의 1년 비용
+  rent: 700, // 세입자의 1년 주거비(월세·이자 합)
+  lifestyleShare: 0.35, // 생활비를 넘는 순소득 중 씀씀이로 느는 몫
+  spouseIncomeShare: 0.6, // 배우자 소득은 같은 나이 중위 임금의 이 비율
+  shopDrawShare: 0.6, // 가게 사장이 해마다 가져가는 몫(나머지는 가게에 남아 폐업·정리 때 정산)
+  pensionMonthly: 80, // 65세부터 월 연금
+  depositRate: 0.02,
+  debtRate: 0.06,
+  loanRate: 0.045,
+  loanAnnualShare: 0.058, // 30년 원리금 균등 상환
+  maxDownShare: 0.5, // 모은 돈으로 낼 수 있는 집값 비율의 상한
+  maxLtv: 0.7,
+  loanIncomeMult: 4, // 대출은 연 가구 소득의 몇 배까지
+  homeArea: 60, // 사는 집 크기(㎡)
+  debtLimit: 10000, // 통장이 이 금액보다 더 마이너스가 되면 채무 조정
+  debtKeep: 3000, // 조정 뒤 남는 빚
+  weddingCost: 2500,
+  helpByQuintile: [0, 0.05, 0.1, 0.15, 0.25], // 집 살 때 가족이 보태는 집값 비율
   incomeRho: 0.9, // 해마다 소득 위치가 이어지는 정도
   classZWeight: 0.35, // 집안 형편이 소득 위치에 미치는 영향
   parentalLeaveFatherBoost: 1,

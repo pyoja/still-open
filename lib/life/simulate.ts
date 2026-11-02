@@ -5,9 +5,11 @@ import { PATH_NAME, PATHS, simulateLife as simulateShop, type Path } from "../en
 import { pathParams } from "../engine/params";
 import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
+import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
 import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { SHOCKS, yearFlow } from "./shocks";
+import { buyHome, settleYear } from "./ledger";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
@@ -27,6 +29,11 @@ export interface YearRow {
   income: number;
   /** 가구 자산(만원). 가계금융복지조사의 연령별 자산 분포에서 뽑는다. 19세 미만은 0 */
   assets: number;
+  /** 통장(만원). 0원에서 시작해 번 돈·쓴 돈이 쌓이고, 집을 사면 줄어든다. 음수면 빚 */
+  bank: number;
+  /** 집값(만원, 안 가졌으면 0)과 남은 대출(만원) */
+  houseValue: number;
+  loan: number;
   events: string[];
   /** 상태 4개(건강·마음·역량·관계 0~100). 지금은 보여 주기용이며 소득·수명에는 영향이 없다 */
   state: States;
@@ -46,6 +53,8 @@ export interface StoryLine {
   variant?: number;
   /** 이 줄이 상태 4개에 준 변화(0은 뺌, 비면 생략). 화면 칩용 — 실제로 적용한 값과 같다 */
   fx?: Partial<States>;
+  /** 이 줄이 통장에 준 변화(만원). 화면 칩용 */
+  cash?: number;
 }
 
 /** 0인 항목을 빼고, 비면 undefined */
@@ -260,6 +269,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let milLeft = serve ? 2 : 0;
   let leave = 0;
   let owner = false;
+  let bank = 0;
+  let loan = 0;
+  let loanAnnual = 0;
+  let houseValue = 0;
   let zNow = zPerson;
   let st: States = START_STATES;
   let job: Job | null = null;
@@ -323,11 +336,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const name = shopName(shopSeed, path);
     shop = { age, name, path, years, closed: res.closedYear !== null && years === res.closedYear, ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
     shopLeft = years;
-    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}.`, tone: "plain", note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+    const costMan = Math.round(res.startupCost / 10000);
+    bank -= costMan;
+    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}.`, tone: "plain", id: "shop_open", cash: -costMan, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
   const endShop = (atAge: number) => {
     if (!shop) return;
-    extra.push({ text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    const settleMan = Math.round(shop.netWorth / 10000);
+    bank += settleMan;
+    extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
     // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
@@ -489,15 +506,53 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const tCur = OWN(age) / 100;
       const out = Math.max(P.ownSellBase, tCur < tPrev ? 1 - tCur / tPrev : 0);
       if (owner) {
-        if (rh.chance(out)) owner = false;
+        if (rh.chance(out)) {
+          owner = false;
+          const back = Math.round(houseValue - loan);
+          bank += back;
+          extra.push({ text: `살던 집을 팔았습니다. 대출을 갚고 ${formatMan(Math.max(0, back))}이 통장에 들어왔습니다.`, tone: "plain", id: "house_sell", cash: back });
+          houseValue = 0; loan = 0; loanAnnual = 0;
+        }
       } else {
         const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
         const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0)) * aptAdj;
-        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* ask("home", age, true))) { owner = true; events.push("집 장만"); }
+        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* ask("home", age, true))) {
+          owner = true;
+          events.push("집 장만");
+          const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea);
+          const hh = income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0);
+          const help = Math.round(fullPrice * P.helpByQuintile[quintile - 1]);
+          const h = buyHome(bank, fullPrice, hh, help);
+          bank -= h.down;
+          houseValue = h.price;
+          loan = h.loan;
+          loanAnnual = Math.round(h.loan * P.loanAnnualShare);
+          extra.push({ text: `${formatMan(h.price)}짜리 집을 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
+        }
       }
     }
 
-    const assets = age < 19 ? 0 : Math.round(MEDIAN_ASSET(age) * Math.exp(Math.sqrt(2 * Math.log(AVG_ASSET(age) / MEDIAN_ASSET(age))) * zAsset));
+    // ── 통장: 번 돈·쓴 돈이 쌓인다(ledger.ts). 결혼·이혼 같은 일회성 돈은 줄로 따로 보인다 ──
+    if (events.includes("결혼") || events.includes("재혼")) {
+      const w = events.includes("재혼") ? Math.round(P.weddingCost / 2) : P.weddingCost;
+      bank -= w;
+      extra.push({ text: `결혼식과 살림 마련에 ${formatMan(w)}이 들었습니다.`, tone: "plain", id: "wedding_cost", cash: -w });
+    }
+    if (events.includes("이혼") && bank > 0) {
+      const split = Math.round(bank * 0.4);
+      bank -= split;
+      extra.push({ text: `재산을 나누며 통장에서 ${formatMan(split)}이 나갔습니다.`, tone: "bad", id: "divorce_split", cash: -split });
+    }
+    const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
+    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual });
+    bank = led.bank;
+    loan = led.loan;
+    if (bank < -P.debtLimit) {
+      const relief = -P.debtKeep - bank;
+      bank = -P.debtKeep;
+      extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1) });
+    }
+    const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) - loan;
     // ── 첫 일자리 통지서 ──
     if (status === "job" && !job) {
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
@@ -515,6 +570,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 해마다 쌓이고 닳는 것도 줄 하나로 보인다.
     const flow = yearFlow({ age, status, marital });
     if (flow) story.push({ text: flow.text, tone: flow.tone, id: "flow", tags: [], fx: sr(flow.fx, 1) });
+    if (age >= 19) {
+      const out = led.tax + led.spend + led.loanPay;
+      const text = led.saved >= 0
+        ? `올해 ${formatMan(led.earn)}을 벌고 ${formatMan(out)}을 썼습니다. 통장에 ${formatMan(led.saved)}이 남았습니다.`
+        : `올해는 번 돈 ${formatMan(led.earn)}보다 쓴 돈 ${formatMan(out)}이 더 많았습니다. 통장에서 ${formatMan(-led.saved)}이 빠져나갔습니다.`;
+      story.push({ text: text + (led.loanPay > 0 ? ` (대출 상환 ${formatMan(led.loanPay)} 포함)` : ""), tone: led.saved >= 0 ? "plain" : "bad", id: "ledger", tags: [], cash: led.saved });
+    }
     const focus = interactive ? opts.focus?.() : undefined;
     if (focus) story.push({ text: `올해는 ${FOCUS[focus].label}에 마음을 썼습니다.`, tone: "plain", id: "focus", tags: [], fx: sr(FOCUS[focus].fx, 1) });
     if (age >= 6 && rk.chance(P.shockPerYear)) {
@@ -546,11 +608,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
       const o = ev.options[pick];
       const evShown = sr(o.fx, ev.major ? 3 : 2);
+      if (o.cash) bank += o.cash;
       if (pick !== ev.def) applyOut(o.out, age);
       const next = ev.followUp?.(pick);
       if (next) arcs.push({ due: age + next.after, id: next.id });
       record(ss, ev.id, ev.tags ?? [], age);
-      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown });
+      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash });
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
     const cd = pickChoice(rs, sctx, ss, CHOICES);
@@ -570,7 +633,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
 
-    const row: YearRow = { age, status, marital, children, owner, income, assets, events, state: st, story };
+    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }

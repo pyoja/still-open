@@ -141,14 +141,16 @@ describe("인생 엔진 — 인생 안의 창업 줄기", () => {
 });
 
 describe("인생 엔진 — 자산", () => {
-  it("나이대별 가구 자산 중위값이 통계와 ±15%, 평균은 ±30%다", () => {
+  // 2026-11-02: 자산은 통계에서 뽑지 않고 통장 가계부(0원 시작)에서 쌓는다. 통계와 똑같이 맞추지 않고, 40~69세 순자산 중위가 통계의 0.3~2.5배 안에 드는지만 본다.
+  it("통장 가계부: 19세 전은 0원이고, 40~69세 순자산 중위가 통계의 0.3~2.5배 안이다", () => {
+    for (const l of lives) for (const r of l.rows) if (r.age < 19) expect(r.assets).toBe(0);
     for (const d of dist("money.asset.median.by_age")) {
       const [lo, hi] = parseBand(d.label);
-      const a = lives.flatMap((l) => l.rows.filter((r) => r.age >= Math.max(lo, 19) && r.age <= hi)).map((r) => r.assets).sort((x, y) => x - y);
+      if (hi < 40 || lo > 69) continue;
+      const a = lives.flatMap((l) => l.rows.filter((r) => r.age >= Math.max(lo, 40) && r.age <= Math.min(hi, 69))).map((r) => r.assets).sort((x, y) => x - y);
       const med = a[Math.floor(a.length / 2)];
-      expect(Math.abs(med / d.value - 1), `${d.label} 중위 ${med} vs ${d.value}`).toBeLessThan(0.15);
-      const avgWant = dist("money.asset.avg.by_age").find((x) => x.label === d.label)!.value;
-      expect(Math.abs(mean(a) / avgWant - 1), `${d.label} 평균 ${Math.round(mean(a))} vs ${avgWant}`).toBeLessThan(0.3);
+      expect(med / d.value, `${d.label} 중위 ${med} vs ${d.value}`).toBeGreaterThan(0.3);
+      expect(med / d.value, `${d.label} 중위 ${med} vs ${d.value}`).toBeLessThan(2.5);
     }
   });
 });

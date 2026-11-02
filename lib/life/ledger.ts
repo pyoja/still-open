@@ -1,0 +1,62 @@
+// 통장 가계부(2026-11-02 재미 개편 4단계): 0원에서 시작해 번 돈·쓴 돈이 해마다 쌓인다. 단위는 만 원.
+// 숫자(세금·생활비·월세·대출 금리)는 현실감을 위한 가정이다. 월 소득·집값 지역차·보유율만 통계(simulate.ts)에서 온다.
+import { P } from "./params";
+import type { Marital, Status } from "./simulate";
+
+export interface LedgerIn {
+  age: number;
+  status: Status;
+  marital: Marital;
+  /** 월 소득(만 원). 일하지 않으면 0 */
+  income: number;
+  /** 같은 나이 임금근로자 월 중위소득 × 지역 보정(배우자 소득 추정용) */
+  spouseMonthly: number;
+  owner: boolean;
+  /** 키우는 중인 미성년 자녀 수 */
+  kids: number;
+  /** 지역 물가 보정(소득 지역차의 제곱근) */
+  region: number;
+  bank: number;
+  loan: number;
+  loanAnnual: number;
+}
+export interface LedgerOut { earn: number; tax: number; spend: number; interest: number; loanPay: number; loan: number; bank: number; saved: number }
+
+const dependent = (c: LedgerIn) => c.age < 30 && c.marital === "single" && !c.owner && c.status !== "job" && c.status !== "selfemp";
+
+export function settleYear(c: LedgerIn): LedgerOut {
+  if (c.age < 19) return { earn: 0, tax: 0, spend: 0, interest: 0, loanPay: 0, loan: c.loan, bank: c.bank, saved: 0 };
+  const self = c.status === "selfemp" ? c.income * 12 * P.shopDrawShare : c.income * 12;
+  const spouse = c.marital === "married" && c.age < 62 ? Math.round(c.spouseMonthly * 12 * P.spouseIncomeShare) : 0;
+  const pension = c.age >= 65 ? P.pensionMonthly * 12 : 0;
+  const earn = Math.round(self + spouse + pension);
+  const tax = Math.round(earn * P.taxRate);
+  let spend: number;
+  if (dependent(c)) spend = 0; // 부모 집에서 지내는 동안 생활비는 부모가 낸다
+  else {
+    spend = P.livingBase * c.region + (c.marital === "married" ? P.marriedExtra : 0) + c.kids * P.perChild + (c.owner ? 0 : P.rent * c.region);
+    if (c.age >= 70) spend *= 0.7;
+    if (c.status === "seeking") spend *= 0.85;
+    // 소득이 높으면 씀씀이도 는다(생활비를 넘는 순소득의 일부)
+    spend += Math.max(0, (earn - tax - spend) * P.lifestyleShare);
+  }
+  spend = Math.round(spend);
+  const interest = Math.round(c.bank >= 0 ? c.bank * P.depositRate : c.bank * P.debtRate);
+  const loanInterest = c.loan * P.loanRate;
+  const loanPay = Math.min(c.loan + loanInterest, c.loanAnnual);
+  const loan = Math.max(0, Math.round(c.loan - (loanPay - loanInterest)));
+  // 빚이 있으면 번 돈 안에서만 쓴다(최소 생활비는 지킨다)
+  if (c.bank < 0) spend = Math.max(Math.round(P.livingBase * c.region * 0.6), Math.min(spend, earn - tax + interest - Math.round(loanPay)));
+  const saved = earn - tax - spend + interest - Math.round(loanPay);
+  return { earn, tax, spend, interest, loanPay: Math.round(loanPay), loan, bank: Math.round(c.bank + saved), saved };
+}
+
+/** 집을 살 때: 모은 돈(최대 절반)과 대출로 사되, 대출은 연 가구 소득의 몇 배까지만. 못 미치면 더 싼 집을 산다 */
+export function buyHome(bank: number, fullPrice: number, annualHouseholdGross: number, help: number): { price: number; down: number; loan: number } {
+  const down = Math.min(Math.max(bank, 0), fullPrice * P.maxDownShare) + help;
+  const loanCap = Math.min(fullPrice * P.maxLtv, annualHouseholdGross * P.loanIncomeMult);
+  const price = Math.round(Math.min(fullPrice, down + loanCap));
+  const useBank = Math.min(Math.max(bank, 0), fullPrice * P.maxDownShare);
+  const loan = Math.max(0, Math.round(price - useBank - help));
+  return { price, down: Math.round(useBank), loan };
+}
