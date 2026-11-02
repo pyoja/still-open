@@ -21,6 +21,13 @@ export function opensToday(nowMs: number): number {
 export function closesToday(nowMs: number): number {
   return Math.floor((CLOSES_PER_YEAR / YEAR_S) * secondsSinceMidnightKST(nowMs));
 }
+// 일생 편 첫 화면의 환산 숫자 3개(출생·혼인·새 가게). 계산은 모두 같다: 연간값 ÷ 365일 × 오늘 0시(한국 시간)부터 지난 초
+export const BIRTHS_ID = "region.births.total";
+export const MARRIAGES_ID = "family.marriage.count";
+export const todayCount = (id: string, nowMs: number): number => Math.floor((num(id) / YEAR_S) * secondsSinceMidnightKST(nowMs));
+/** 하루 환산 합계(소수 첫째 자리까지) */
+export const perDay = (id: string): number => Math.round((num(id) / 365) * 10) / 10;
+
 /** 하루 환산 합계 */
 export const OPENS_PER_DAY = Math.round(OPENS_PER_YEAR / 365);
 export const CLOSES_PER_DAY = Math.round(CLOSES_PER_YEAR / 365);

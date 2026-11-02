@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLOSE_PERIOD_S, CLOSES_PER_DAY, OPEN_PERIOD_S, OPENS_PER_DAY, closesToday, eventAt, opensToday, recentEvents, secondsSinceMidnightKST } from "./rates";
+import { BIRTHS_ID, MARRIAGES_ID, OPENS_ID, perDay, todayCount, CLOSE_PERIOD_S, CLOSES_PER_DAY, OPEN_PERIOD_S, OPENS_PER_DAY, closesToday, eventAt, opensToday, recentEvents, secondsSinceMidnightKST } from "./rates";
 
 const KST_MIDNIGHT = Date.UTC(2026, 9, 29, 15, 0, 0); // 한국 시간 2026-10-30 00:00
 
@@ -37,5 +37,13 @@ describe("랜딩 환산 숫자", () => {
       if (i > 0) expect(ev[i].at).toBeLessThanOrEqual(ev[i - 1].at);
     }
     expect(now - ev[0].at).toBeLessThanOrEqual(70_000);
+  });
+
+  it("출생·혼인·새 가게 환산 숫자는 0시에 0이고, 하루 값은 연간값 ÷ 365이다", () => {
+    for (const id of [BIRTHS_ID, MARRIAGES_ID, OPENS_ID]) expect(todayCount(id, KST_MIDNIGHT)).toBe(0);
+    expect(perDay(BIRTHS_ID)).toBeCloseTo(696.8, 1);
+    expect(perDay(MARRIAGES_ID)).toBeCloseTo(658.4, 1);
+    expect(todayCount(BIRTHS_ID, KST_MIDNIGHT + 12 * 3600_000)).toBe(348);
+    expect(todayCount(OPENS_ID, KST_MIDNIGHT + 86_399_000)).toBe(opensToday(KST_MIDNIGHT + 86_399_000));
   });
 });
