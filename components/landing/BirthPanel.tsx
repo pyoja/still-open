@@ -1,36 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { PROVINCES, provinceShares, sampleBirth } from "@/lib/landing/provinces";
+import { sampleBirth } from "@/lib/landing/provinces";
 import { useReducedMotion } from "./hooks";
-
-/** 시·도 17칸 지도. 칸이 진할수록 태어나는 아기가 많은 곳(합이 100%인 출생 비중) */
-export function BirthMap() {
-  const shares = useMemo(() => provinceShares(), []);
-  const max = Math.max(...shares.map((s) => s.pct));
-  const by = Object.fromEntries(shares.map((s) => [s.name, s.pct]));
-  return (
-    <figure aria-label="시·도별 출생 비중 칸 지도" className="rounded-md border border-rule bg-sheet p-4">
-      <figcaption className="text-sm font-bold">어디서 태어날지, 17칸으로 보면</figcaption>
-      <div className="mt-3 grid gap-1" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gridTemplateRows: "repeat(6, 2.6rem)" }}>
-        {PROVINCES.map((p) => {
-          const k = by[p.name] / max;
-          return (
-            <div
-              key={p.name}
-              className="flex flex-col items-center justify-center rounded-[3px] border border-office/30 text-center leading-none"
-              style={{ gridRow: p.row, gridColumn: p.col, background: `color-mix(in srgb, var(--color-office) ${Math.round(8 + 62 * k)}%, var(--color-sheet))`, color: k > 0.45 ? "#fff" : "var(--color-ink)" }}
-            >
-              <span className="text-[13px] font-bold">{p.name}</span>
-              <span className="font-mono text-[11px]">{by[p.name].toFixed(1)}%</span>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-2 text-xs text-ink-2">칸의 위치는 대략의 방향만 닮았어요 · 진할수록 많이 태어나요 · 국가데이터처 · 2025</p>
-    </figure>
-  );
-}
 
 const SEEDS = [3, 18, 41, 77, 129, 256, 404, 913];
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
-import { BirthCert, BirthMap } from "@/components/landing/BirthPanel";
+import { BirthCert } from "@/components/landing/BirthPanel";
+import { HeroMap } from "@/components/landing/HeroMap";
 import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { SerialChip, TodayCounters } from "@/components/landing/TodayCounters";
@@ -51,8 +52,8 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-5">
-            <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr] sm:items-start">
-              <BirthMap />
+            <div className="grid gap-4">
+              <HeroMap />
               <BirthCert />
             </div>
             <details className="rounded-md border border-rule bg-sheet p-4" aria-label="지금 태어나는 아기가 많은 동네">
