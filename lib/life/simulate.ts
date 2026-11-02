@@ -566,6 +566,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // ── 상태 4개와 해마다 오는 사건 ──
     const ctx: Ctx = { age, sex, status, marital, children, owner, sido };
     const story: StoryLine[] = [...extra];
+    let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 해마다 쌓이고 닳는 것도 줄 하나로 보인다.
     const flow = yearFlow({ age, status, marital });
@@ -613,7 +614,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const next = ev.followUp?.(pick);
       if (next) arcs.push({ due: age + next.after, id: next.id });
       record(ss, ev.id, ev.tags ?? [], age);
-      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash });
+      story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash });
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
     const cd = pickChoice(rs, sctx, ss, CHOICES);
@@ -628,7 +629,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const chShown = sr(o.fx, cd.major ? 3 : 2);
       record(ss, cd.id, cd.tags, age, o.mem);
       if (cd.major) ss.lastMajor = age;
-      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown });
+      story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown });
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
