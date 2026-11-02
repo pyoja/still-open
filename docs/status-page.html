@@ -36,7 +36,8 @@ p{margin:0}
 
 /* 간판 버튼 목차 */
 .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:640px){.toc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:640px){.toc{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:639px){.toc button:last-child{grid-column:span 2}}
 .toc button.new::after{content:"NEW";position:absolute;top:-8px;right:-6px;font-family:var(--f-mono);font-size:.65rem;background:var(--closed);color:#fff;padding:1px 6px;border-radius:99px}
 .toc button{position:relative}
 .done-tag{color:var(--open)}
@@ -156,6 +157,71 @@ p{margin:0}
 .cmp td:first-child{white-space:nowrap;font-weight:700}
 .wire{font-family:var(--f-mono);font-size:.7rem;line-height:1.35;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;white-space:pre}
 @media(max-width:560px){.cmp{font-size:.8rem}.cmp td:first-child{white-space:normal}}
+
+/* 출생 신고서 기획 시안 — .ds 토큰 위에서 그림 */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.why{grid-template-columns:1fr}}
+.whybox{background:var(--d-sheet);border:1px solid var(--d-rule);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;font-size:.82rem;line-height:1.5}
+.whybox p{margin:0;color:var(--d-ink2)}
+.grow{display:flex;align-items:flex-end;gap:6px;height:108px}
+.grow i{flex:1;background:var(--d-sheet2);border:2px solid var(--d-office);border-radius:3px}
+.narrow{height:60px;background:var(--d-paper);border:1px dashed var(--d-rule);border-radius:3px;display:flex;justify-content:center;align-items:stretch;padding:6px}
+.narrow i{width:34%;background:var(--d-sheet);border:2px solid var(--d-office);border-radius:2px}
+.narrow u{display:none}
+.few{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;height:60px}
+.few i{background:var(--d-office);border-radius:3px;opacity:.9}
+.few i.off{background:transparent;border:2px dashed var(--d-rule);opacity:1}
+
+.frame{border:2px solid var(--d-ink);border-radius:8px;overflow:hidden;background:var(--d-paper)}
+.bar-top{display:flex;gap:5px;padding:6px 10px;background:var(--d-sheet2);border-bottom:1px solid var(--d-rule)}
+.bar-top i{width:9px;height:9px;border-radius:50%;background:var(--d-rule)}
+.stage{padding:14px max(8px,3%);display:flex;justify-content:center}
+.paper{width:100%;max-width:640px;background:var(--d-sheet);border:1px solid var(--d-rule);border-radius:3px;overflow:hidden}
+.pband{background:var(--d-office);color:#fff;font-size:.74rem;font-weight:800;letter-spacing:.2em;padding:5px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pband span{font-family:var(--f-mono);letter-spacing:0;font-weight:500;opacity:.85}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pband{color:#0d0f13}}
+:root[data-theme="dark"] .pband{color:#0d0f13}
+.pbody{padding:12px;display:flex;flex-direction:column;gap:10px}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.head>div:first-child{min-width:0}
+.nm{font-family:var(--f-sign);font-size:1.9rem;line-height:1.2}
+.story{font-size:.86rem;color:var(--d-ink2);line-height:1.55}
+.kmap{flex:none;width:62px;height:72px;border:1px dashed var(--d-rule);border-radius:4px;position:relative;background:var(--d-sheet2)}
+.kmap b{position:absolute;left:46%;top:30%;width:9px;height:9px;border-radius:50%;background:var(--d-seal)}
+.cells{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--d-rule);border-radius:3px;overflow:hidden}
+.cell{padding:8px 10px;border:0 solid var(--d-rule);border-right-width:1px;border-bottom-width:1px;display:flex;flex-direction:column;gap:1px;min-width:0;min-height:5.2rem}
+.cell:nth-child(2n){border-right-width:0}
+.cell:nth-last-child(-n+2){border-bottom-width:0}
+.cell small{color:var(--d-office);font-weight:800;font-size:.72rem}
+.cell small u{text-decoration:none;font-weight:500;color:var(--d-ink2);border:1px solid var(--d-rule);border-radius:99px;padding:0 5px;margin-left:3px;font-size:.66rem}
+.cell b{font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
+.cell em{font-style:normal;font-size:.74rem;color:var(--d-ink2);line-height:1.4}
+.statband{display:flex;gap:8px;align-items:flex-start;background:var(--d-sheet2);border-radius:4px;padding:8px 10px;font-size:.84rem}
+.statband>div{flex:1;min-width:0}
+.meter{height:5px;border-radius:99px;background:var(--d-rule);margin-top:6px;overflow:hidden}
+.meter i{display:block;width:22%;height:100%;background:var(--d-office)}
+.peers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start;position:relative;padding-top:2px}
+.peers .peer:first-of-type{grid-column:1 / -1;font-size:.78rem;padding-left:26px}
+.peers .pin{position:absolute;left:0;top:0}
+.peer{border:1px solid var(--d-rule);border-radius:4px;padding:6px 8px;font-size:.7rem;color:var(--d-ink2);line-height:1.4;min-width:0}
+.peers .peer:first-of-type{border:0;padding:2px 0 0 26px;color:var(--d-ink)}
+.peer small{display:block;color:var(--d-ink);font-weight:800;font-size:.76rem}
+@media(max-width:520px){.peers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.srcrow{font-size:.8rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--d-rule);padding-top:8px}
+.srcrow small{color:var(--d-ink2)}
+.legal{font-size:.7rem;color:var(--d-ink2)}
+.dock{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:var(--d-sheet);border-top:1px solid var(--d-rule)}
+.ghost{font-size:.82rem;color:var(--d-ink2);text-decoration:underline}
+.pin{display:inline-grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:var(--d-seal);color:#fff;font-size:.68rem;font-weight:800;font-family:var(--f-mono);vertical-align:middle}
+.pin2{font-size:.74rem;color:var(--d-ink2);display:flex;gap:8px;align-items:center}
+
+.seq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.seq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fr{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:.74rem;text-align:center;color:var(--d-ink2)}
+.mini{width:100%;height:84px;border:2px solid var(--d-office);border-radius:3px;background:var(--d-sheet);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:6px}
+.mini i{border:1.5px dashed var(--d-rule);border-radius:2px}
+.mini i.on{background:var(--d-office);border:1.5px solid var(--d-office);opacity:.85}
+.mini.full{box-shadow:0 0 0 3px var(--d-sign)}
 </style>
 
 <div class="wrap">
@@ -184,16 +250,17 @@ p{margin:0}
 
   <nav class="toc" role="tablist" aria-label="목차">
     <button role="tab" id="tab-now" aria-controls="now"><span class="emo">🧭</span><span class="lab">지금 상태와 다음 할 일</span><span class="num">01</span></button>
-    <button role="tab" id="tab-tree" aria-controls="tree" class="new"><span class="emo">🌳</span><span class="lab">Orca 트리 나누기</span><span class="num">02</span></button>
-    <button role="tab" id="tab-game" aria-controls="game"><span class="emo">🎮</span><span class="lab">게임 이렇게 해요</span><span class="num">03</span></button>
-    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">04</span></button>
+    <button role="tab" id="tab-birth" aria-controls="birth" class="new"><span class="emo">📄</span><span class="lab">출생 신고서 기획</span><span class="num">02</span></button>
+    <button role="tab" id="tab-tree" aria-controls="tree"><span class="emo">🌳</span><span class="lab">Orca 트리 나누기</span><span class="num">03</span></button>
+    <button role="tab" id="tab-game" aria-controls="game"><span class="emo">🎮</span><span class="lab">게임 이렇게 해요</span><span class="num">04</span></button>
+    <button role="tab" id="tab-map" aria-controls="map"><span class="emo">🗺️</span><span class="lab">남은 단계 지도</span><span class="num">05</span></button>
   </nav>
 
   <section class="sheet" id="now" role="tabpanel" aria-labelledby="tab-now">
-    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">01 / 04 · 2026-11-02 복구</span></div>
+    <div class="sheet-head"><h2>🧭 지금 상태와 다음 할 일</h2><span class="stamp">01 / 05 · 2026-11-02</span></div>
     <div class="kid"><span class="e">✅</span><p><b>깨져 있던 시험 7개를 모두 고쳤어요.</b> 자동 시험 2,788개 중 2,779개 통과(9개는 일부러 건너뜀), 실패 0개이고 <span class="mono">npm run build</span>도 통과해요. 한 판은 출생부터 추모관까지 돌아가요. 아직 직접 화면을 열어 플레이해 보지는 않았어요.</p></div>
 
-    <div class="opt pick"><span class="tag t-ok">이번에 고친 것</span><h3>원인은 두 가지였어요</h3>
+    <div class="opt pick"><span class="tag t-ok">이번에 한 것</span><h3>출생 신고서를 새로 만들었어요 (11-02)</h3><p>폭 44rem, 8칸이 처음부터 제자리라 크기가 안 변해요. 칸마다 회색 한 줄 비교, 출처는 접기, 같은 날 태어난 4명, 하단 고정 [삶 시작하기]·[다시 뽑기]. 5세 전 사망 확률은 기대수명 칸의 회색 한 줄이에요. 앞서 깨진 시험 7개 복구는 원인 두 가지였어요.</p>
       <ul class="list">
         <li class="item"><span class="e">🎓</span><div><h3>19세 진로 통합이 인생을 흔들었어요</h3><p>모든 남자가 군대에 가게 되고, 대학을 고르면 "기다리는 해"가 4년 더 붙고, 진로 질문이 군 복무 뒤로 밀렸어요. 그래서 25~29세 실업률이 5.9%가 아니라 27.6%까지 올랐어요. 군 복무 확률(90%)을 되살리고 질문을 19세에 하도록 바로잡았더니, 기준 지문이 원래 값(<span class="mono">57ff1fd4</span>)으로 돌아왔어요. 기본 선택은 통계 그대로라는 원칙도 지켜져요.</p></div></li>
         <li class="item"><span class="e">🧱</span><div><h3>이야기 규칙 위반 정리</h3><p><span class="mono">a_owner_repair</span> 중복을 하나로 줄이고, 집 구매 이야기의 금액 숫자를 문장에서 뺐어요.</p></div></li>
@@ -203,7 +270,7 @@ p{margin:0}
 
     <div class="opt"><span class="tag t-mid">다음 작업</span><h3>② Claude가 순서대로 할 일</h3>
       <ol class="road">
-        <li class="step now"><span class="dot">1</span><div><h3>직접 한 판 해 보기 <span class="here">다음 차례</span></h3><p>일생을 끝까지(결과·공유·추모관까지) 해 보시고, 어색한 곳(이야기 균형·모바일·공유 카드)을 캡처와 함께 알려 주세요. 화면은 아직 눈으로 확인하지 못했어요.</p></div></li>
+        <li class="step now"><span class="dot">1</span><div><h3>직접 한 판 해 보기 <span class="here">다음 차례</span></h3><p>일생을 끝까지(결과·공유·추모관까지) 해 보시고, 어색한 곳(이야기 균형·모바일·공유 카드)을 캡처와 함께 알려 주세요. 특히 새 출생 신고서(8칸·고정 크기·다시 뽑기)를 눈으로 봐 주세요. 저는 화면을 직접 보지 못했어요.</p></div></li>
         <li class="step"><span class="dot">2</span><div><h3>집 구매를 진짜 선택으로 만들기</h3><p>지금 집 구매 이야기는 글만 있고 고르는 칸이 없어요. 전세와 매매를 고르는 선택지로 바꿔요.</p></div></li>
         <li class="step"><span class="dot">3</span><div><h3>이야기·줄기 넓히기</h3><p>60세 이후 이야기(부족), 직무별 이야기, 줄기 20개, 가게 업종 확장. 뒤이어 대물림, 시대 선택.</p></div></li>
         <li class="step"><span class="dot">4</span><div><h3>못 찾은 통계 채우기(R16)</h3><p>투자 수익률, 아파트 장기 가격, 청약 경쟁률, 국민연금 수급액, 치매 유병률, 인기 이름·성씨, 대학 진학률 등.</p></div></li>
@@ -229,8 +296,162 @@ p{margin:0}
     </ul>
   </section>
 
+  <section class="sheet" id="birth" role="tabpanel" aria-labelledby="tab-birth" hidden>
+    <div class="sheet-head"><h2>📄 출생 신고서 새로 짜기</h2><span class="stamp">02 / 05 · 기획</span></div>
+    <div class="kid"><span class="e">🪪</span><p><b>세 가지를 바꿔요. ① 박스를 넓고 길게, ② 처음부터 크기를 고정해 커졌다 작아지지 않게, ③ 칸은 늘리되 칸마다 숫자는 하나만.</b> 통계와 출처는 많이 적지 않고, 한 줄 비교만 보이게 하고 출처는 접어 둬요. 이 페이지는 기획이에요. 아직 코드는 바꾸지 않았어요.</p></div>
+
+    <div class="opt"><span class="tag t-high">왜 불편했나</span><h3>지금 신고서의 문제 세 가지</h3>
+      <div class="ds">
+        <div class="why">
+          <div class="whybox">
+            <b>① 박스가 커졌다 작아졌다</b>
+            <div class="grow" aria-hidden="true"><i style="height:34px"></i><i style="height:52px"></i><i style="height:76px"></i><i style="height:104px"></i></div>
+            <p>칸이 처음엔 "…" 한 줄이다가 열리면서 값과 설명이 붙어 높이가 계속 늘어요. 그래서 박스와 아래 버튼이 밀려 내려가요.</p>
+          </div>
+          <div class="whybox">
+            <b>② 화면이 작다</b>
+            <div class="narrow" aria-hidden="true"><i></i><u></u></div>
+            <p>넓은 화면에서도 카드 폭이 휴대폰 크기 정도(최대 약 36rem)에 묶여 있고, 양옆이 텅 비어요.</p>
+          </div>
+          <div class="whybox">
+            <b>③ 내용이 적다</b>
+            <div class="few" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+            <p>"너무 많다"를 줄이다가 칸이 4개만 남았어요. 부모님 일, 형제, 사는 집, 같은 날 태어난 사람들이 빠졌어요.</p>
+          </div>
+        </div>
+      </div>
+      <p class="muted">원인은 <span class="mono">components/life/birth/Certificate.tsx</span>에서 열리기 전 칸이 "…"만 그려지고 설명 줄이 없는 것, 그리고 바깥 폭이 <span class="mono">max-w-xl</span>인 것이에요.</p>
+    </div>
+
+    <div class="opt"><span class="tag t-mid">두 사이트는 어떻게 했나</span><h3>가져올 것과 버릴 것</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th></th><th>80억분의 1</th><th>랜덤입사게임</th><th>우리가 고른 것</th></tr>
+        <tr><td>폭·길이</td><td>한 장짜리 서류가 위에서 아래로 길게</td><td>서류가 한 칸씩 열리는 긴 통지서</td><td>가운데 넓은 서류, 세로는 스크롤</td></tr>
+        <tr><td>맨 위</td><td>이름, 번호, 한 문장 소개</td><td>"○○ 님, 합격을 축하합니다"</td><td>이름, 번호, 한 문장 소개</td></tr>
+        <tr><td>칸</td><td>12개 안팎(성별, 출생지, 형편, 부모 나이·일, 집, 종교, 기대수명, 5세 전 사망, 소득)</td><td>8개(형편, 머리, 나이·학력, 업종, 규모, 일터, 직무, 월급)</td><td><b>8개</b></td></tr>
+        <tr><td>칸마다 통계</td><td>값만 크게, 통계는 아래 문장으로 모음</td><td>칸마다 "전체의 ○%" 한 줄</td><td>칸마다 <b>한 줄만</b></td></tr>
+        <tr><td>출처</td><td>하단 문장에 섞여 있음</td><td>"출처 5건"으로 접어 둠</td><td><b>"출처 ○건"으로 접기</b></td></tr>
+        <tr><td>열리는 방식</td><td>룰렛 뒤 한꺼번에</td><td>한 칸씩, 누르면 한꺼번에</td><td>한 칸씩 빠르게, <b>자리는 처음부터 고정</b></td></tr>
+        <tr><td>끝</td><td>같은 1초에 태어난 4명, 공유</td><td>이야기 한 단락, 고정 버튼</td><td>같은 날 태어난 4명, 고정 버튼</td></tr>
+      </table></div></div>
+
+    <div class="opt pick"><span class="tag t-ok">새 모양(예시 화면)</span><h3>데스크톱에서는 이렇게 보여요</h3>
+      <p class="muted">○는 실제 값이 들어가는 자리예요. 번호 핀은 아래 설명과 짝이에요.</p>
+      <div class="ds">
+        <div class="frame" role="img" aria-label="넓은 화면에서 출생 신고서가 가운데 넓고 길게 놓인 모습">
+          <div class="bar-top"><i></i><i></i><i></i></div>
+          <div class="stage">
+            <div class="paper">
+              <div class="pband">출 생 신 고 서<span>No. KOR-2026-959917</span></div>
+              <div class="pbody">
+                <div class="head">
+                  <div>
+                    <div class="nm">박지유 <span class="pin">1</span></div>
+                    <div class="story">2026년 8월, 경기 안산시 단원구에서 여자아이로 태어났습니다. 위로 두 살 많은 언니가 있습니다.</div>
+                  </div>
+                  <div class="kmap" aria-hidden="true"><b></b></div>
+                </div>
+                <div class="cells">
+                  <div class="cell"><small>출생지</small><b>경기 안산시 단원구</b><em>전국 ○○명 중 1명</em></div>
+                  <div class="cell"><small>성별</small><b>여자</b><em>여자아이는 100명 중 ○○명</em></div>
+                  <div class="cell"><small>가정 형편</small><b>●●●●○</b><em>전국 5등분 중 4번째 칸</em></div>
+                  <div class="cell"><small>부모 나이</small><b>어머니 30세</b><em>전국 평균 ○○세</em></div>
+                  <div class="cell"><small>부모님 일 <u>설정</u></small><b>맞벌이</b><em>6세 이하 자녀 가구의 ○○%</em></div>
+                  <div class="cell"><small>형제</small><b>언니 1명</b><em>첫째 ○○%, 외동 ○○%</em></div>
+                  <div class="cell"><small>사는 집</small><b>전세</b><em>이 나이 가구의 ○○%</em></div>
+                  <div class="cell"><small>기대수명</small><b>86.6세</b><em>5세 전 사망 확률 ○.○%</em></div>
+                </div>
+                <div class="pin2"><span class="pin">2</span> 칸은 8개, 2열 4행. 칸마다 큰 값 하나와 회색 한 줄 비교.</div>
+                <div class="statband"><span class="pin">3</span><div>지금 태어나는 아기 중 <b>○.○%</b>가 경기에서 태어납니다.<div class="meter"><i></i></div></div></div>
+                <div class="peers"><span class="pin">4</span>
+                  <div class="peer"><b>같은 날 태어난 사람들</b></div>
+                  <div class="peer"><small>김○○</small>부산 · 남 · ●●●○○</div>
+                  <div class="peer"><small>이○○</small>전남 · 여 · ●●○○○</div>
+                  <div class="peer"><small>최○○</small>서울 · 남 · ●●●●●</div>
+                  <div class="peer"><small>정○○</small>충북 · 여 · ●●●○○</div>
+                </div>
+                <div class="srcrow"><span class="pin">5</span>출처 7건 ▾ <small>누르면 칸별 출처와 기준 연도가 펼쳐져요</small></div>
+                <div class="legal">게임이며 창업·투자 조언이 아닙니다.</div>
+              </div>
+            </div>
+          </div>
+          <div class="dock"><span class="pin">6</span><button type="button" class="sbtn" tabindex="-1">삶 시작하기</button><span class="ghost">다시 뽑기</span></div>
+        </div>
+      </div>
+      <ul class="list">
+        <li class="item"><span class="e">1️⃣</span><div><h3>이름과 한 문장</h3><p>"2026년 8월, 경기 안산시 단원구에서 여자아이로 태어났습니다."처럼 한 문장으로 읽혀요. 오른쪽에는 점 지도(위치만).</p></div></li>
+        <li class="item"><span class="e">2️⃣</span><div><h3>칸 8개, 칸마다 숫자는 하나</h3><p>큰 글씨는 이 아이의 값, 아래 회색 한 줄은 전국과의 비교예요. 한 줄은 20자 안팎으로 해요. 칸을 늘려도 숫자가 하나라 빽빽하지 않아요.</p></div></li>
+        <li class="item"><span class="e">3️⃣</span><div><h3>이 동네 아기 비중 한 줄</h3><p>가는 막대와 함께 문장 하나만. 지금 있는 설명 두 줄을 한 줄로 줄여요.</p></div></li>
+        <li class="item"><span class="e">4️⃣</span><div><h3>같은 날 태어난 4명</h3><p>이름 이니셜, 지역, 성별, 형편만 작은 카드로 나란히. 이미 만들어 둔 <span class="mono">sameDay</span>를 다시 연결해요.</p></div></li>
+        <li class="item"><span class="e">5️⃣</span><div><h3>출처는 접기</h3><p>기본은 "출처 7건 ▾" 한 줄뿐이에요. 누르면 칸별 출처·기준 연도·등급이 나와요. 규칙(출처·연도 필수)은 그대로 지켜요.</p></div></li>
+        <li class="item"><span class="e">6️⃣</span><div><h3>고정 버튼</h3><p>[삶 시작하기]는 화면 아래에 붙어 있고, 신고서가 다 열리기 전에는 흐리게 보여요. 옆에 [다시 뽑기]를 둬요.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="opt"><span class="tag t-ok">크기 고정</span><h3>커졌다 작아지지 않게: 자리를 먼저 잡고 글자만 켜요</h3>
+      <div class="ds">
+        <div class="seq" role="img" aria-label="칸의 자리는 그대로이고 내용만 차례로 나타나는 네 장면">
+          <div class="fr"><div class="mini"><i class="on"></i><i></i><i></i><i></i></div><small>0.4초<br>이름만</small></div>
+          <div class="fr"><div class="mini"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><small>칸이 하나씩<br>(0.3초 간격)</small></div>
+          <div class="fr"><div class="mini"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><small>8칸 모두<br>(약 3초)</small></div>
+          <div class="fr"><div class="mini full"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><small>비교·4명·출처<br>한꺼번에</small></div>
+        </div>
+      </div>
+      <ul class="list">
+        <li class="item"><span class="e">🔒</span><div><p>각 칸은 처음부터 <b>최종 높이로</b> 그려요(값 한 줄 + 비교 한 줄). 닫힌 칸은 글자만 투명하게 해 두고, 열리면 투명도만 바꿔요. 높이는 변하지 않아요.</p></div></li>
+        <li class="item"><span class="e">⏱️</span><div><p>지금은 칸 13단계를 0.6초씩 열어 약 8초가 걸려요. 칸 8개를 0.3초 간격으로 줄여 <b>3초 안팎</b>으로 하고, 화면을 누르거나 Enter를 치면 바로 전부 열려요.</p></div></li>
+        <li class="item"><span class="e">📱</span><div><p>폰에서도 같은 구성이에요. 2열은 유지하고, 칸 값이 길면 줄바꿈해요. 칸 높이가 늘어나는 것은 글이 줄바꿈될 때뿐이라 처음부터 두 줄 높이로 잡아 둬요.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="opt"><span class="tag t-mid">폭과 길이</span><h3>전체 넓이는 적당히, 세로는 길게</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th></th><th>지금</th><th>바꿀 값</th></tr>
+        <tr><td>카드 폭</td><td>최대 약 36rem(576px)</td><td>최대 약 44rem(700px), 폰은 양옆 16px 여백</td></tr>
+        <tr><td>카드 높이</td><td>내용만큼(열리며 변함)</td><td>화면의 약 1.5배, 위로 스크롤</td></tr>
+        <tr><td>칸 글자</td><td>이름표 xs, 값 xl</td><td>이름표 sm, 값 2xl(칸 안에서 줄바꿈)</td></tr>
+        <tr><td>바깥 배경</td><td>밝은 종이색, 카드만 뜸</td><td>같음. 카드 위에 서류 질감의 가는 줄만 더함</td></tr>
+      </table></div></div>
+
+    <div class="opt"><span class="tag t-me">칸별 정리</span><h3>무엇을 보이고, 무엇을 접을까</h3>
+      <div style="overflow-x:auto"><table class="cmp">
+        <tr><th>칸</th><th>큰 값</th><th>회색 한 줄</th><th>접어 둘 것</th></tr>
+        <tr><td>출생지</td><td>시·도 시·군·구</td><td>전국 ○○명 중 1명</td><td>시·도 소득·집값 비교</td></tr>
+        <tr><td>성별</td><td>남자 / 여자</td><td>그 성별 아기 비중</td><td>-</td></tr>
+        <tr><td>가정 형편</td><td>●●●●○</td><td>전국 5등분 중 몇 번째 칸</td><td>소득 비교표</td></tr>
+        <tr><td>부모 나이</td><td>어머니 ○세</td><td>전국 평균</td><td>아버지 나이</td></tr>
+        <tr><td>부모님 일</td><td>맞벌이 등</td><td>해당 가구 비중</td><td>"게임 설정" 표시</td></tr>
+        <tr><td>형제</td><td>언니 1명 / 외동</td><td>첫째·외동 비중</td><td>-</td></tr>
+        <tr><td>사는 집</td><td>자가 / 전세 / 월세</td><td>이 나이 가구의 비중</td><td>-</td></tr>
+        <tr><td>기대수명</td><td>○○.○세</td><td>5세 전 사망 확률</td><td>전국 평균과 차이</td></tr>
+      </table></div>
+      <p class="muted"><b>뺀 것:</b> 산후조리원·어린이집 같은 어린 시절 통계 4줄은 신고서에서 빼고, 해마다 흐르는 이야기 줄에서 보여 줘요. 신고서가 길어지는 가장 큰 이유였어요. 신고서의 "0년 짧습니다"는 "전국 평균과 같습니다"로 고쳐요.</p>
+    </div>
+
+    <div class="opt"><span class="tag t-high">지킬 규칙</span><h3>숫자를 줄여도 어기지 않는 것</h3>
+      <ul class="list">
+        <li class="item"><span class="e">📏</span><div><p>모든 숫자는 출처·기준 연도가 있어야 해요. 화면에서만 접고, <span class="mono">data/</span>의 기록은 그대로예요.</p></div></li>
+        <li class="item"><span class="e">🏷️</span><div><p>통계가 아닌 값(부모님 일, 형편 5분위, 형제)은 칸 이름표에 작게 <b>설정</b>이라고 적어요.</p></div></li>
+        <li class="item"><span class="e">🕊️</span><div><p>"5세 전 사망 확률"은 기대수명 칸의 회색 한 줄 안에서 담담하게 한 번만 말해요. 게임이며 조언이 아니라는 문구도 서류 맨 아래에 유지해요.</p></div></li>
+      </ul></div>
+
+    <div class="opt"><span class="tag t-mid">작업 순서</span><h3>만들 때 이렇게 해요 (<span class="mono">screen</span> 트리)</h3>
+      <ol class="road">
+        <li class="step now"><span class="dot">1</span><div><h3>자리 고정</h3><p>칸을 최종 높이로 그리고 투명도만 바꾸게 해요. 이 하나로 커졌다 작아지는 문제가 사라져요. 확인: 0단계와 마지막 단계의 카드 높이가 같아요.</p></div></li>
+        <li class="step"><span class="dot">2</span><div><h3>폭 넓히고 칸 8개로</h3><p>카드 폭을 넓히고 칸을 2열 4행으로 늘려요. 확인: 폰 폭(400px)과 데스크톱 폭에서 가로 스크롤이 없어요.</p></div></li>
+        <li class="step"><span class="dot">3</span><div><h3>한 문장 소개와 같은 날 4명</h3><p>한 문장과 4명 카드를 붙이고 점 지도를 오른쪽에 둬요.</p></div></li>
+        <li class="step"><span class="dot">4</span><div><h3>출처 접기와 고정 버튼</h3><p>"출처 ○건 ▾"와 [다시 뽑기]를 붙여요. 확인: <span class="mono">npm test</span>, <span class="mono">npm run build</span>, 직접 화면 확인.</p></div></li>
+      </ol></div>
+
+    <h3>결정할 것</h3>
+    <ul class="list">
+      <li class="item"><span class="e">🧮</span><div><h3>이 칸 구성(8개)과 "뺀 것"으로 갈까요?</h3><p>추천은 "그대로 간다"예요. 칸을 더 늘리거나 빼고 싶으면 칸 이름을 알려 주세요.</p></div></li>
+      <li class="item"><span class="e">🕊️</span><div><h3>"5세 전 사망 확률"을 신고서에 둘까요?</h3><p>추천은 "기대수명 칸 한 줄에만 둔다"예요. 불편하면 빼요.</p></div></li>
+    </ul>
+  </section>
+
   <section class="sheet" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
-    <div class="sheet-head"><h2>🌳 Orca 트리 나누기</h2><span class="stamp">02 / 04</span></div>
+    <div class="sheet-head"><h2>🌳 Orca 트리 나누기</h2><span class="stamp">03 / 05</span></div>
     <div class="kid"><span class="e">🍳</span><p><b>한 주방에서 요리사 여럿이 도마 하나를 쓰면 서로 재료를 치워 버려요.</b> 트리(워크트리)는 역할마다 도마를 따로 주는 거예요. 같은 저장소의 복사본을 폴더별로 만들어 각자 자기 가지(브랜치)에서 일하고, 끝난 것만 본진(main)에 합쳐요.</p></div>
 
     <div class="opt"><span class="tag t-high">만드는 법</span><h3>Orca에서 트리 추가하기</h3>
@@ -270,7 +491,7 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="game" role="tabpanel" aria-labelledby="tab-game" hidden>
-    <div class="sheet-head"><h2>🎮 게임은 이렇게 해요</h2><span class="stamp">03 / 04</span></div>
+    <div class="sheet-head"><h2>🎮 게임은 이렇게 해요</h2><span class="stamp">04 / 05</span></div>
     <div class="kid"><span class="e">🇰🇷</span><p><b>2026년에 한국의 어느 동네에서 태어난 한 사람이 죽는 날까지 사는 게임이에요.</b> 어디서 누구로 태어날지는 고를 수 없고(지금 태어나는 아기의 시·군·구별 비중대로 뽑혀요), 가끔 오는 갈림길에서만 고릅니다. 게임이며 창업·투자 조언이 아닙니다.</p></div>
 
     <div class="opt"><span class="tag t-ok">조작</span><h3>화면은 이렇게 써요</h3>
@@ -296,7 +517,7 @@ p{margin:0}
   </section>
 
   <section class="sheet" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">04 / 04</span></div>
+    <div class="sheet-head"><h2>🗺️ 남은 단계 지도</h2><span class="stamp">05 / 05</span></div>
     <div class="kid"><span class="e">✅</span><p><b>끝낸 것:</b> 통계 410개(G1) · 인생 엔진(G2) · 시작 연출과 게임 화면(G3) · 이야기·선택·갈림길(G4) · 결과 화면·공유·추모관·도감(G5) · 시작 흐름과 진행 화면 개편(10-31) · 깨진 시험 복구(11-02).</p></div>
     <ol class="road">
       <li class="step now"><span class="dot">다듬기</span><div><h3>사용자 확인과 다듬기 <span class="here">지금 여기</span></h3><p>한 판 직접 해 보시고 이야기 균형·화면·모바일 의견 반영.</p></div></li>

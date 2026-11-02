@@ -60,7 +60,7 @@ export function LifeGame() {
   );
 
   if (!run) return null;
-  if (phase === "certificate") return <Certificate facts={run.facts} name={run.name} serial={run.serial} onNext={() => setPhase("play")} />;
+  if (phase === "certificate") return <Certificate key={run.seed} facts={run.facts} name={run.name} serial={run.serial} onNext={() => setPhase("play")} onReroll={restart} />;
   if (phase === "play") return <PlayView seed={run.seed} basis={run.basis} name={run.name} facts={run.facts} onEnd={onEnd} />;
   return end ? <EndView life={end.life} log={end.log} name={run.name} facts={run.facts} onAgain={start} seed={run.seed} basis={run.basis} onSameDay={startSameDay} /> : null;
 }

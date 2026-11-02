@@ -30,6 +30,8 @@ export const QUINTILE_NAME = ["하위 20%", "하위 20~40%", "중간 40~60%", "�
 
 const byLabel = (id: string, label: string) => dist(id).find((d) => d.label === label)!.value;
 
+const ORDER_LABEL = ["첫째", "둘째", "셋째", "넷째 이상"];
+
 /** 출생 신고서가 2026년생으로 적는 해 */
 export const BIRTH_YEAR = 2026;
 
@@ -112,6 +114,10 @@ export interface BirthFacts {
   householdIncome: { mine: number; national: number; id: string };
   infantDeath: { mine: number; id: string };
   home: HomeKind;
+  /** 이 시·도의 출생 성비(여아 100명당 남아) */
+  sexRatio: { mine: number; id: string };
+  /** 첫째·둘째… 가운데 내 순서가 차지하는 비율(%) */
+  orderShare: { pct: number; id: string };
 }
 
 export function birthFacts(seed: number, basis: "births" | "pop" = "births"): BirthFacts {
@@ -159,6 +165,8 @@ export function birthFacts(seed: number, basis: "births" | "pop" = "births"): Bi
     householdIncome: { mine: byLabel("region.household_income.sido", b.sido), national: num("region.household_income.national"), id: "region.household_income.sido" },
     infantDeath: { mine: QX[b.sex][0] * 1000, id: "life.qx." + b.sex },
     home: homeKind(b.region, b.quintile),
+    sexRatio: { mine: byLabel("region.sex_ratio.sido", b.sido), id: "region.sex_ratio.sido" },
+    orderShare: { pct: byLabel("birth.order.dist", ORDER_LABEL[Math.min(fam.order, 4) - 1]), id: "birth.order.dist" },
   };
 }
 

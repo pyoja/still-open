@@ -70,4 +70,11 @@ describe("출생 신고서 계산", () => {
     expect(sum).toBe(total);
     expect(sidos.size).toBe(17);
   });
+  it("신고서 칸에 쓰는 성비·형제 비율이 모든 씨앗에서 나온다", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const f = birthFacts(seed);
+      expect(f.sexRatio.mine).toBeGreaterThan(90);
+      expect(f.orderShare.pct).toBeGreaterThan(0);
+    }
+  });
 });
