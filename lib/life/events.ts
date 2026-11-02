@@ -292,19 +292,29 @@ export const START_STATES: States = { health: 85, mind: 70, skill: 10, bond: 60 
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
-/** 해마다 저절로 일어나는 변화: 나이 들며 건강이 닳고, 마음은 제자리로 돌아오고, 일하거나 공부하면 역량이 쌓인다 */
-export function driftStates(s: States, c: Ctx): States {
-  const learning = c.status === "school" || c.status === "college" || working(c) || c.status === "military";
-  return {
-    health: clamp(s.health - (c.age > 35 ? 0.2 + (c.age - 35) * 0.02 : 0.05)),
-    mind: clamp(s.mind + (68 - s.mind) * 0.1),
-    skill: clamp(s.skill + (learning ? (c.age < 30 ? 3 : 1) : c.status === "retired" ? -0.5 : -0.2)),
-    bond: clamp(s.bond + (c.marital === "married" ? 0.4 : 0) + (c.status === "seeking" ? -0.3 : 0) + (60 - s.bond) * 0.03),
-  };
-}
-
 export function applyFx(s: States, fx: Partial<States>): States {
   return { health: clamp(s.health + (fx.health ?? 0)), mind: clamp(s.mind + (fx.mind ?? 0)), skill: clamp(s.skill + (fx.skill ?? 0)), bond: clamp(s.bond + (fx.bond ?? 0)) };
+}
+
+/** 효과에 배율을 곱한다(2026-11-02 D13: 일상 ±2~6, 큰 갈림길 ×3) */
+export function scaleFx(fx: Partial<States> | undefined, mult: number): Partial<States> {
+  const out: Partial<States> = {};
+  for (const k of ["health", "mind", "skill", "bond"] as const) if (fx?.[k]) out[k] = Math.round(fx[k]! * mult);
+  return out;
+}
+
+/** 효과를 적용하고, 실제로 바뀐 값(shown)을 함께 돌려준다. 화면 칩은 이 값이라 "보이는 만큼만" 막대가 바뀐다.
+ *  80을 넘으면 오르기 어렵다(D14): 80~89에서는 절반(올림), 90 이상에서는 절반(내림). 내려가는 값은 그대로. */
+export function applyShown(s: States, fx: Partial<States> | undefined, mult = 1): { st: States; shown: Partial<States> | undefined } {
+  const st = { ...s };
+  const shown: Partial<States> = {};
+  for (const k of ["health", "mind", "skill", "bond"] as const) {
+    let d = Math.round((fx?.[k] ?? 0) * mult);
+    if (d > 0) d = s[k] >= 90 ? Math.floor(d / 2) : s[k] >= 80 ? Math.ceil(d / 2) : d;
+    const next = clamp(s[k] + d);
+    if (next !== s[k]) { shown[k] = next - s[k]; st[k] = next; }
+  }
+  return { st, shown: Object.keys(shown).length > 0 ? shown : undefined };
 }
 
 // ───────── 선택이 결과에 미치는 영향(게임 가정) ─────────
@@ -403,7 +413,6 @@ export const TRACK_EVENT = big({
     { label: "대학에 간다", line: "대학에 입학해 공부를 더 하기로 했습니다.", tone: "plain", fx: { skill: 3, mind: -2 } },
     { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 4, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
     { label: "공무원·공공 분야를 준비한다", line: "공공 분야 시험을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 3, bond: -2 }, out: [{ kind: "wait", years: 2 }] },
-    { label: "아무 데나 빨리 들어간다", line: "서둘러 첫 일자리를 구하기로 했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "전문직·자격증을 준비한다", line: "전문 자격을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, out: [{ kind: "wait", years: 2 }] },
     { label: "예체능·창작의 길을 간다", line: "하고 싶은 일을 향해 길을 잡았습니다.", tone: "plain", fx: { mind: 3, health: -2 }, out: [{ kind: "income", mult: 0.9, years: 10 }, { kind: "wait", years: 1 }] },
   ], def: 0,

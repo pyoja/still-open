@@ -39,7 +39,12 @@ describe("StoryLine.fx", () => {
       }
       if (x.variant === undefined || !x.id) continue;
       total++;
-      expect(x.fx, x.id).toEqual(lineFx(((d) => (d.vfx ? d.vfx[x.variant!] : d.fx))(byId.get(x.id)!)));
+      // 칩은 정의 효과의 2배(D13)에서 80 넘는 오름을 줄인(D14) 실제 변화다: 방향은 같고 크기는 2배 이하
+      const def = lineFx(((d) => (d.vfx ? d.vfx[x.variant!] : d.fx))(byId.get(x.id)!)) ?? {};
+      for (const k of Object.keys(x.fx ?? {}) as (keyof typeof def)[]) {
+        expect(Math.sign(x.fx![k]!), x.id).toBe(Math.sign(def[k] ?? 0));
+        expect(Math.abs(x.fx![k]!), x.id).toBeLessThanOrEqual(Math.abs(def[k]!) * 2);
+      }
     }
     console.log(`이야기 줄 ${total}개 중 fx 있는 줄(전체 줄 기준) ${withFx}개`);
     expect(withFx).toBeGreaterThan(0);

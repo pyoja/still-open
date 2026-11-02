@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, dist, num } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
-import type { Ctx, LifeEvent } from "@/lib/life/events";
+import { scaleFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
@@ -326,7 +326,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, fx: o.fx, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
+  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
 function Info({ k, v }: { k: string; v: string }) {

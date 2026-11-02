@@ -79,7 +79,7 @@ export function visibleCount(shown: number, total: number, instant: boolean): nu
 }
 
 /** 일반 사건의 자동 결정 시간(ms). 배속과 무관하게 고정 */
-export const AUTO_PICK_MS = 12000;
+export const AUTO_PICK_MS = 5000;
 
 /** 자동 결정을 걸어도 되는 창인가: 켜져 있고 큰 갈림길·합격 통지서가 아닐 때만 */
 export function autoAllowed(auto: boolean, major: boolean): boolean {

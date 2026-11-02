@@ -60,6 +60,6 @@ describe("자동 결정", () => {
     expect(autoAllowed(false, false)).toBe(false);
   });
   it("일반 사건은 12초", () => {
-    expect(AUTO_PICK_MS).toBe(12000);
+    expect(AUTO_PICK_MS).toBe(5000);
   });
 });

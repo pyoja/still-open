@@ -6,7 +6,8 @@ import { pathParams } from "../engine/params";
 import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { shopName } from "../game/play";
-import { applyFx, ARC_EVENTS, driftStates, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { SHOCKS, yearFlow } from "./shocks";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
@@ -217,6 +218,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rj = root.fork("job");
   const rv = root.fork("event");
   const rh = root.fork("house");
+  const rk = root.fork("shock"); // 큰 충격·행운 전용 줄기
   const rs = root.fork("story"); // 이야기 줄 전용 줄기: 통계를 맞춘 줄기에 영향을 주지 않는다
 
   const birth = drawBirth(rb, opts.basis);
@@ -274,6 +276,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let shop: ShopRecord | null = null;
   const shops: ShopRecord[] = [];
   const extra: StoryLine[] = [];
+  /** 효과를 적용하고 화면에 보일 칩(실제로 바뀐 값)을 돌려준다. 막대는 이 칩만큼만 바뀐다 */
+  const sr = (fx: Partial<States> | undefined, mult = 2): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
   /** 이동 갈림길: 0번(남는다)이면 아무것도 바뀌지 않는다. 목적지는 별도 난수 줄기(fork)로 뽑는다 */
@@ -293,10 +297,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
     wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
     aptAdj = Math.pow((APT_SIDO.get(sido) ?? 1) / (APT_SIDO.get(birth.sido) ?? 1), -P.aptOwnW);
-    st = applyFx(st, ev.options[pick].fx);
+    const mvShown = sr(ev.options[pick].fx);
     record(ss, ev.id, ["move"], age, [MEM[o.kind], "이동함"]);
     moves.push({ age, from, to: region });
-    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"], fx: lineFx(ev.options[pick].fx) });
+    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"], fx: mvShown });
   }
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
@@ -366,19 +370,18 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       college = t === 1;
       if (t === 1) studyLeft = 4;
       if (t !== dflt) {
-        st = applyFx(st, TRACK_EVENT.options[t].fx);
+        extra.push({ text: TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(TRACK_EVENT.options[t].fx, 3) });
         applyOut(TRACK_EVENT.options[t].out, age);
         if (t === 2) bias = { size: "300인 이상" };
         if (t === 3) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
-        if (t === 4) { waitLeft = 0; bias = { size: "5인 미만" }; }
-        if (t === 5) bias = { industry: "전문 과학 및 기술 서비스업" };
-        if (t === 6) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
+        if (t === 4) bias = { industry: "전문 과학 및 기술 서비스업" };
+        if (t === 5) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
       }
     }
     if (interactive && age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-      if (v === 1) { retireAge += 3; st = applyFx(st, RETIRE_EVENT.options[1].fx); }
+      if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(RETIRE_EVENT.options[1].fx) }); }
     }
 
     // ── 일·학업 ──
@@ -507,18 +510,24 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── 상태 4개와 해마다 오는 사건 ──
     const ctx: Ctx = { age, sex, status, marital, children, owner, sido };
-    st = driftStates(st, ctx);
-    const focus = interactive ? opts.focus?.() : undefined;
-    if (focus) st = applyFx(st, FOCUS[focus].fx);
     const story: StoryLine[] = [...extra];
     extra.length = 0;
+    // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 해마다 쌓이고 닳는 것도 줄 하나로 보인다.
+    const flow = yearFlow({ age, status, marital });
+    if (flow) story.push({ text: flow.text, tone: flow.tone, id: "flow", tags: [], fx: sr(flow.fx, 1) });
+    const focus = interactive ? opts.focus?.() : undefined;
+    if (focus) story.push({ text: `올해는 ${FOCUS[focus].label}에 마음을 썼습니다.`, tone: "plain", id: "focus", tags: [], fx: sr(FOCUS[focus].fx, 1) });
+    if (age >= 6 && rk.chance(P.shockPerYear)) {
+      const pool = SHOCKS.filter((x) => !x.when || x.when({ age, status, marital, children }));
+      const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;
+      if (sh) story.push({ text: sh.text, tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) });
+    }
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
     const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
-      st = applyFx(st, l.fx ?? {});
-      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: lineFx(l.fx) });
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx) });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -536,12 +545,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (typeof v === "number" && ev.options[v]) pick = v;
       }
       const o = ev.options[pick];
-      st = applyFx(st, o.fx);
+      const evShown = sr(o.fx, ev.major ? 3 : 2);
       if (pick !== ev.def) applyOut(o.out, age);
       const next = ev.followUp?.(pick);
       if (next) arcs.push({ due: age + next.after, id: next.id });
       record(ss, ev.id, ev.tags ?? [], age);
-      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: lineFx(o.fx) });
+      story.push({ text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown });
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
     const cd = pickChoice(rs, sctx, ss, CHOICES);
@@ -553,10 +562,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (typeof v === "number" && ce.options[v]) pick = v;
       }
       const o = cd.options[pick];
-      st = applyFx(st, o.fx);
+      const chShown = sr(o.fx, cd.major ? 3 : 2);
       record(ss, cd.id, cd.tags, age, o.mem);
       if (cd.major) ss.lastMajor = age;
-      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: lineFx(o.fx) });
+      story.push({ text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown });
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
