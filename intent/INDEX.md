@@ -9,5 +9,6 @@
 | [result-share-memorial.md](result-share-memorial.md) | 결과 화면·공유·추모관·도감 | 완료 |
 | [ui-and-content-polish.md](ui-and-content-polish.md) | 사용자 피드백 반영(랜딩·진행화면·밸런스) | 진행 |
 | [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구상 |
+| [landing-redesign.md](landing-redesign.md) | 첫 화면 버튼 줄·업데이트 기록 새로 짜기 | 진행 |
 
 새 파일을 만들면 이 표에 한 줄 추가한다.

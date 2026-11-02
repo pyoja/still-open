@@ -12,6 +12,19 @@ describe("랜딩 화면", () => {
     expect(html).toContain('href="/life"');
   });
 
+  it("둘째 줄은 내 기록·커스텀 모드(준비 중)이고 오늘의 인생은 없다", () => {
+    expect(html).toContain("내 기록");
+    expect(html).toContain("커스텀 모드");
+    expect(html).toContain("준비 중");
+    expect(html).not.toContain("오늘의 인생");
+  });
+
+  it("버튼 아래에 업데이트 기록과 모두 보기를 보인다", () => {
+    expect(html).toContain("업데이트 기록");
+    expect(html).toContain("모두 보기");
+    expect(html.indexOf("커스텀 모드")).toBeLessThan(html.indexOf("업데이트 기록"));
+  });
+
   it("가게 편의 흔적(창업하기·시험판·무료 가입 없음·골목·가게 뽑기)이 없다", () => {
     for (const t of ["창업하기", "시험판", "가입 없음", "골목의 하루", "어떤 가게를 받게 될까요", "오늘의 공채", "간판 내린 가게들", "오늘 0시부터 새로 문 연 곳"]) expect(html).not.toContain(t);
   });

@@ -1,41 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
+import { BADGES, lifeBook } from "@/lib/life/badges";
+import { useLifeRecords } from "./hooks";
 
-/** 오늘 날짜 기반 씨앗값(YYYYMMDD를 해시) */
-function todaySeed(): number {
-  const d = new Date();
-  const Y = d.getFullYear();
-  const M = String(d.getMonth() + 1).padStart(2, "0");
-  const D = String(d.getDate()).padStart(2, "0");
-  const num = Number(`${Y}${M}${D}`);
-  return ((num * 7919 + 104729) % 2_000_000_000) + 1;
-}
+// 버튼 모양은 이 둘뿐: 큰 것(h-[60px]) 하나, 작은 것(h-[52px]) 둘. 모서리·테두리·그림자·간격은 모두 같다.
+const BTN = "flex w-full flex-col items-center justify-center rounded-lg border-2 border-[#1a1f26] px-3 text-center font-extrabold shadow-[3px_3px_0_#1a1f26] dark:border-ink dark:shadow-[3px_3px_0_var(--color-ink)]";
 
-/** 랜딩의 시작 버튼 (일생 시작하기 + 오늘의 인생) */
+/** 랜딩의 시작 버튼 줄: 큰 시작 버튼 하나 + 같은 폭 둘(내 기록 · 커스텀 모드) */
 export function StartCta() {
-  const [seed, setSeed] = useState<number | null>(null);
-
-  useEffect(() => {
-    setSeed(todaySeed());
-  }, []);
-
+  const lives = useLifeRecords();
+  const earned = useMemo(() => lifeBook(lives, 0).earned.length, [lives]);
   return (
-    <div className="flex flex-col gap-2.5 sm:max-w-md sm:flex-row">
-      <Link
-        href="/life"
-        className="block flex-1 rounded-md border-2 border-[#1a1f26] bg-sign px-5 py-4 text-center text-xl font-extrabold text-[#1a1f26] shadow-[3px_3px_0_#1a1f26] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26]"
-      >
-        일생 시작하기
+    <div className="flex flex-col gap-3">
+      <Link href="/life" className={`${BTN} h-[60px] bg-sign text-xl text-[#1a1f26] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26]`}>
+        ▷ 일생 시작하기
       </Link>
-      <Link
-        href={seed ? `/life?seed=${seed}` : "/life"}
-        className="block flex-1 rounded-md border-2 border-[#1a1f26] bg-sheet px-4 py-4 text-center text-base font-bold text-ink shadow-[3px_3px_0_#1a1f26] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26]"
-        title="오늘 날짜가 정한 씨앗으로 시작해요. 친구와 공유해서 같은 출생으로 살 수 있어요."
-      >
-        📅 오늘의 인생
-      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/life/records" className={`${BTN} h-[52px] bg-sheet text-base text-ink active:translate-x-[2px] active:translate-y-[2px]`}>
+          내 기록
+          <span className="text-xs font-medium text-ink-2">끝낸 인생 {lives.length}번 · 훈장 {earned}/{BADGES.length}</span>
+        </Link>
+        <button type="button" disabled aria-disabled="true" className={`${BTN} h-[52px] cursor-not-allowed bg-sheet text-base text-ink opacity-70`}>
+          커스텀 모드
+          <span className="text-xs font-medium text-ink-2">준비 중</span>
+        </button>
+      </div>
     </div>
   );
 }

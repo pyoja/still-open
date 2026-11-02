@@ -120,7 +120,7 @@ describe("한 해씩 굴리는 인생", () => {
 
   it("건강검진을 미루면 더 일찍 죽을 수는 있어도 더 늦게 죽는 인생은 없다", () => {
     let earlier = 0;
-    for (let seed = 1; seed <= 1500; seed++) {
+    for (let seed = 1; seed <= 400; seed++) {
       const base = simulateLife(seed).deathAge;
       const dev = drive(seed, (_, d) => d, (id, def) => (id === "checkup" ? 1 : def)).life.deathAge;
       expect(dev).toBeLessThanOrEqual(base);

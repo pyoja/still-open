@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
 import { StartCta } from "@/components/landing/StartBar";
+import { Updates } from "@/components/landing/Updates";
 import { topRegions } from "@/lib/life/facts";
 import { gradeCounts } from "@/lib/landing/info";
 
 const STEPS: [string, string][] = [
-  ["태어나기", "한국의 어느 동네에서, 어떤 형편의 집에서 태어날지가 통계의 비율대로 정해져요."],
-  ["해마다 이야기", "학교, 군대, 첫 직장, 결혼, 육아, 노년까지 한 해에 여러 줄씩 흘러가요."],
-  ["갈림길", "진학, 상경, 창업, 이직, 은퇴 같은 중요한 순간에는 멈춰서 직접 골라요."],
-  ["끝", "마지막 해를 지나면 인생 결산이 나오고, 추모관에 남아요."],
+  ["태어나기", "동네와 형편이 통계 비율대로 정해져요."],
+  ["해마다 이야기", "학교·군대·직장·가족이 한 해씩 흘러가요."],
+  ["갈림길", "중요한 순간엔 멈춰서 직접 골라요."],
+  ["끝", "인생 결산이 나오고 추모관에 남아요."],
 ];
 
 export default function Home() {
@@ -41,13 +42,14 @@ export default function Home() {
               어디서 누구의 아이로 태어날지는 고를 수 없습니다. 한국의 한 동네에서 태어난 사람이 되어 학교도, 군대도, 직장도, 가족도 겪으며 끝까지 살아 봅니다. 나오는 숫자는 모두 공개된 통계이고, 출처와 연도를 함께 보여 드립니다.
             </p>
             <StartCta />
+            <Updates />
             <section aria-label="이렇게 진행돼요" className="rounded-md border border-rule bg-sheet p-4">
               <h2 className="text-sm font-bold">이렇게 진행돼요</h2>
-              <ol className="mt-3 flex flex-col gap-3">
-                {STEPS.map(([t, d], i) => (
-                  <li key={t} className="flex gap-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-office font-mono text-sm font-bold text-white dark:text-[#0d0f13]">{i + 1}</span>
-                    <span className="text-sm"><b>{t}</b><br /><span className="text-ink-2">{d}</span></span>
+              <ol className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {STEPS.map(([t, d]) => (
+                  <li key={t} className="border-t-[3px] border-office pt-2 text-xs leading-snug">
+                    <b className="block text-sm">{t}</b>
+                    <span className="text-ink-2">{d}</span>
                   </li>
                 ))}
               </ol>
