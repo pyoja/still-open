@@ -16,7 +16,7 @@ export function StartCta() {
   const earned = useMemo(() => lifeBook(lives, 0).earned.length, [lives]);
   return (
     <div className="flex flex-col gap-3">
-      <Link href="/life" className={`${BTN} ${SHADOW} h-[60px] bg-sign text-xl text-[#1a1f26] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26]`}>
+      <Link id="start-cta" href="/life" className={`${BTN} ${SHADOW} h-[60px] bg-sign text-xl text-[#1a1f26] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26]`}>
         ▷ 일생 시작하기
       </Link>
       <div className="grid grid-cols-2 gap-3">

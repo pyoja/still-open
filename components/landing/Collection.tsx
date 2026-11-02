@@ -7,6 +7,7 @@ import { dailyPreview, dateKST } from "@/lib/game/daily";
 import { BADGES, lifeBook } from "@/lib/life/badges";
 import { MEDALS, book, type RunRecord } from "@/lib/records/store";
 import { PixelScene } from "../PixelScene";
+import { ExampleMemorials } from "./Extras";
 import { useLifeRecords, useNow, useRuns } from "./hooks";
 
 const EXAMPLES: (RunRecord & { example: true })[] = [
@@ -54,7 +55,7 @@ export function LifeSummary() {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-ink-2">아직 끝낸 인생이 없어요. 한 사람의 일생을 끝까지 살아 보면 이곳에 기록됩니다.</p>
+        <ExampleMemorials />
       )}
     </section>
   );

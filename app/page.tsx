@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
+import { BirthCert, BirthMap } from "@/components/landing/BirthPanel";
+import { AgeRuler, AlleyStrip, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { SerialChip, TodayCounters } from "@/components/landing/TodayCounters";
 import { Updates } from "@/components/landing/Updates";
 import { topRegions } from "@/lib/life/facts";
 import { gradeCounts } from "@/lib/landing/info";
-
-const STEPS: [string, string][] = [
-  ["태어나기", "동네와 형편이 통계 비율대로 정해져요."],
-  ["해마다 이야기", "학교·군대·직장·가족이 한 해씩 흘러가요."],
-  ["갈림길", "중요한 순간엔 멈춰서 직접 골라요."],
-  ["끝", "인생 결산이 나오고 추모관에 남아요."],
-];
 
 export default function Home() {
   const total = gradeCounts().total;
@@ -31,10 +26,10 @@ export default function Home() {
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-16 pt-8">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col gap-6">
+          <div className="hero-ledger flex flex-col gap-6">
             <SerialChip />
             <h1>
-              <span className="relative inline-block rounded-md border-4 border-[#1a1f26] bg-sign px-6 py-3 font-sign text-[2.75rem] leading-[1.1] text-[#1a1f26] shadow-[6px_6px_0_#1a1f26] sm:px-8 sm:py-4 sm:text-[5.5rem]">
+              <span className="sign-glow relative inline-block rounded-md border-4 border-[#1a1f26] bg-sign px-6 py-3 font-sign text-[2.75rem] leading-[1.1] text-[#1a1f26] shadow-[6px_6px_0_#1a1f26] sm:px-8 sm:py-4 sm:text-[5.5rem]">
                 <i aria-hidden className="absolute left-2 top-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
                 <i aria-hidden className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
                 <i aria-hidden className="absolute bottom-2 left-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
@@ -52,23 +47,17 @@ export default function Home() {
             <StartCta />
             <p className="-mt-3 text-xs text-ink-2">가입 없이 바로 시작 · 기록은 이 브라우저에만 남아요 · 언제든 멈춰도 괜찮아요</p>
             <Updates />
-            <section aria-label="이렇게 진행돼요" className="rounded-md border border-rule bg-sheet p-4">
-              <h2 className="text-sm font-bold">이렇게 진행돼요</h2>
-              <ol className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {STEPS.map(([t, d]) => (
-                  <li key={t} className="border-t-[3px] border-office pt-2 text-xs leading-snug">
-                    <b className="block text-sm">{t}</b>
-                    <span className="text-ink-2">{d}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <AgeRuler />
           </div>
 
           <div className="flex flex-col gap-5">
-            <section className="rounded-md border border-rule bg-sheet p-4" aria-label="지금 태어나는 아기가 많은 동네">
-              <h2 className="text-sm font-bold">지금 태어나는 아기가 가장 많은 동네</h2>
-              <p className="text-xs text-ink-2">많이 태어나는 곳에서 더 자주 태어나게 됩니다.</p>
+            <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr] sm:items-start">
+              <BirthMap />
+              <BirthCert />
+            </div>
+            <details className="rounded-md border border-rule bg-sheet p-4" aria-label="지금 태어나는 아기가 많은 동네">
+              <summary className="cursor-pointer text-sm font-bold">지금 태어나는 아기가 가장 많은 동네 TOP10</summary>
+              <p className="mt-2 text-xs text-ink-2">많이 태어나는 곳에서 더 자주 태어나게 됩니다.</p>
               <ul className="mt-3 flex flex-col gap-1.5">
                 {top.map((r) => (
                   <li key={r.label} className="flex items-center gap-2 text-sm">
@@ -79,8 +68,11 @@ export default function Home() {
                 ))}
               </ul>
               <p className="mt-2 text-xs text-ink-2">전국 252개 시·군·구 중 상위 10곳 · 국가데이터처 · 2025</p>
-            </section>
+            </details>
             <LifeSummary />
+            <MyVsReal />
+            <BadgeShelf />
+            <AlleyStrip />
           </div>
         </div>
 
@@ -88,6 +80,7 @@ export default function Home() {
           게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
         </p>
       </main>
+      <StickyStart />
     </>
   );
 }

@@ -127,3 +127,14 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--paper);
 }
+
+/* 랜딩 히어로: 장부 줄무늬(아주 옅게)와, 어두운 모드에서 제목 간판에만 은은한 불빛 */
+.hero-ledger { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, color-mix(in srgb, var(--color-rule) 40%, transparent) 27px, color-mix(in srgb, var(--color-rule) 40%, transparent) 28px); }
+.sign-glow { transition: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sign-glow { text-shadow: 0 0 12px var(--color-neon); box-shadow: 6px 6px 0 #1a1f26, 0 0 28px color-mix(in srgb, var(--color-neon) 35%, transparent); }
+}
+:root[data-theme="dark"] .sign-glow { text-shadow: 0 0 12px var(--color-neon); box-shadow: 6px 6px 0 #1a1f26, 0 0 28px color-mix(in srgb, var(--color-neon) 35%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .sign-glow { text-shadow: none !important; }
+}
