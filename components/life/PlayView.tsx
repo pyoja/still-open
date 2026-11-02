@@ -24,7 +24,7 @@ import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, standingSh
 
 const SPEEDS = [1, 2, 4]; // 누를 때마다 1→2→4→1
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
-const YEAR_MS = 8000; // 1배속에서 1년 ≈ 8초 (기대수명 83세 ≈ 11분)
+const YEAR_MS = 16000; // 1배속에서 1년 ≈ 16초
 
 export const STATUS_COLOR: Record<Status, string> = {
   baby: "#CFE3F2", school: "#9FC4DE", college: "#7A5AA6", military: "#4A6B3B", job: "#24406B",

@@ -30,13 +30,14 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
   const box = useRef<HTMLOListElement>(null);
   const nearBottom = useRef(true);
   const shown = visible ?? log.length;
-  const groups = groupByAge(log.slice(0, shown));
+  // 최신이 위, 과거가 아래. 번호는 일어난 순서 그대로(1, 2, 3…)
+  const groups = groupByAge(log.slice(0, shown)).reverse();
 
   useEffect(() => {
     const el = box.current;
     if (el) {
-      // 새 내용이 오면 무조건 아래로 스크롤 (사용자 피드백 반영)
-      el.scrollTop = el.scrollHeight;
+      // 새 이야기는 위에 쌓이므로 스크롤은 맨 위에 둔다
+      el.scrollTop = 0;
     }
   }, [shown]);
 
@@ -51,19 +52,21 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
     >
       {groups.length === 0 && <li className="text-base text-ink-2">아직 기록이 없습니다. 아기는 자라는 중입니다.</li>}
       {groups.map((g, gi) => {
-        let n = 0;
+        // 한 해 안의 번호는 일어난 순서, 화면에는 최신 줄이 위
+        const nums: number[] = [];
+        let c = 0;
+        g.lines.forEach((l, i) => { if (!l.pick) nums[i] = ++c; });
         return (
           <li key={gi} className={`py-3 ${gi > 0 ? "border-t-2 border-rule" : ""}`}>
             <p className="mb-1 text-[15px] font-bold text-ink-2">{g.age}세{heads?.[g.age] ? ` · ${heads[g.age]}` : ""}</p>
             <ul className="flex flex-col divide-y divide-rule/70">
-              {g.lines.map((l, i) => {
+              {g.lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => {
                 if (l.pick) return <li key={i} className="reveal py-2 text-[15px] font-bold text-ink-2" style={{ animationDuration: "0.25s" }}>{l.text}</li>;
-                n += 1;
                 const sum = l.fx ? Object.values(l.fx).reduce((a, b) => a + (b ?? 0), 0) : 0;
                 const tint = !l.fx ? "" : sum < 0 ? "bg-seal/10" : "bg-open/10"; // 상태가 바뀐 사건은 칠해서 눈에 띄게
                 return (
                   <li key={i} className={`reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-2.5 ${tint ? `my-1 rounded px-2 ${tint}` : ""}`} style={{ animationDuration: "0.25s" }}>
-                    <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{n}</span>
+                    <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{nums[i]}</span>
                     <div className="min-w-0">
                       <p className="break-words text-[17px] leading-relaxed"><span className="sr-only">{SR[l.tone]}</span>{l.text}</p>
                       <FxChips fx={l.fx} className="mt-1" />
