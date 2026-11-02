@@ -193,33 +193,33 @@ export const YOUTH_WORK_STORIES = [
 
 export const YOUTH_WORK_CHOICES = [
   choice("L2", "y_c_dinner_second", ["사람", "회식선택"], [21, 32], "이차 회식에 갈까요?", "회식이 끝나갈 즈음 상사가 이차를 제안합니다. 내일 아침 일찍 처리할 일이 있습니다.", [
-    { label: "분위기를 위해 같이 간다", line: "끝까지 자리를 지켰습니다. 사람들과 가까워졌지만 다음 날 아침이 고단했습니다.", tone: "plain", fx: { bond: 2, health: -2 } },
-    { label: "일정이 있다고 정중히 빠진다", line: "사정을 말하고 먼저 일어났습니다. 아쉬워하는 사람은 있어도 서운해하는 사람은 없었습니다.", tone: "plain", fx: { health: 1, mind: 1 } },
-    { label: "잠깐 얼굴만 비치고 나온다", line: "한 잔만 하고 빠져나왔습니다. 오간 인사가 나쁘지 않아 마음이 편했습니다.", tone: "good", fx: { bond: 1, health: 0 } },
+    { label: "분위기를 위해 같이 간다", line: "끝까지 자리를 지켰습니다. 사람들과 가까워졌지만 다음 날 아침이 고단했습니다.", tone: "plain", fx: { bond: 3, health: -2 } },
+    { label: "일정이 있다고 정중히 빠진다", line: "사정을 말하고 먼저 일어났습니다. 아쉬워하는 사람은 있어도 서운해하는 사람은 없었습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
+    { label: "잠깐 얼굴만 비치고 나온다", line: "한 잔만 하고 빠져나왔습니다. 오간 인사가 나쁘지 않아 마음이 편했습니다.", tone: "good", fx: { bond: 2, health: -1 } },
   ], 1, { when: NEW, p: 0.25, cooldown: 10 }),
   choice("L3", "y_c_quit_first", ["일", "퇴사선택"], [22, 33], "퇴사를 고민합니다", "첫 직장에서 몇 해를 보내며 몸과 마음이 지쳤습니다. 계속 다닐까요?", [
-    { label: "조금 더 버텨 본다", line: "마음을 다잡고 한 해 더 다녔습니다. 힘들었지만 경력이 쌓였습니다.", tone: "plain", fx: { skill: 2, mind: -2 } },
+    { label: "조금 더 버텨 본다", line: "마음을 다잡고 한 해 더 다녔습니다. 힘들었지만 경력이 쌓였습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
     { label: "이직을 준비하며 다닌다", line: "퇴근 후 이직을 준비했습니다. 몸은 고단했지만 앞날의 불안이 줄었습니다.", tone: "good", fx: { skill: 2, health: -1 } },
-    { label: "먼저 그만두고 쉬며 정한다", line: "퇴사하고 몇 달 쉬며 생각을 정리했습니다. 통장은 얇아졌지만 숨통이 트였습니다.", tone: "plain", fx: { mind: 3, health: 2 } },
+    { label: "먼저 그만두고 쉬며 정한다", line: "퇴사하고 몇 달 쉬며 생각을 정리했습니다. 통장은 얇아졌지만 숨통이 트였습니다.", tone: "plain", fx: { mind: 3, skill: -2 } },
   ], 1, { when: { status: ["job"], yin: [1, 3] }, p: 0.2, major: true, cooldown: 30, note: TENURE }),
   choice("L2", "y_c_blind_date", ["사람", "소개팅선택"], [22, 34], "소개팅 제안", "지인이 소개팅을 제안했습니다. 요즘 일도 바쁘고 마음의 여유도 없습니다.", [
-    { label: "한번 만나 본다", line: "가볍게 커피 한 잔 하기로 하고 나갔습니다. 대화가 의외로 이어져 한참 웃었습니다.", tone: "good", fx: { bond: 2, mind: 1 } },
+    { label: "한번 만나 본다", line: "가볍게 커피 한 잔 하기로 하고 나갔습니다. 대화가 의외로 이어져 한참 웃었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "다음에 하겠다고 미룬다", line: "다음에 하겠다고 정중히 답했습니다. 마음의 준비가 되면 만나기로 했습니다.", tone: "plain", fx: { mind: 1 } },
-    { label: "거절하고 혼자 시간을 보낸다", line: "혼자 영화를 보며 오랜만에 여유를 누렸습니다. 주말이 짧게 느껴졌습니다.", tone: "plain", fx: { mind: 2 } },
+    { label: "거절하고 혼자 시간을 보낸다", line: "혼자 영화를 보며 오랜만에 여유를 누렸습니다. 주말이 짧게 느껴졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 1, { when: SINGLE, p: 0.2, cooldown: 8 }),
   choice("L2", "y_c_reserve_day", ["일", "예비군선택"], [21, 36], "예비군 훈련 날", "훈련 날이 직장의 중요한 일정과 겹쳤습니다. 어떻게 할까요?", [
-    { label: "상사에게 알리고 훈련에 간다", line: "일정을 미리 공유하고 훈련에 갔습니다. 상사도 흔쾌히 이해해 주었습니다.", tone: "good", fx: { mind: 1, bond: 1 } },
-    { label: "훈련 날짜를 다른 날로 조정한다", line: "신청 가능한 다른 날짜로 바꿨습니다. 일이 순조롭게 풀려 마음이 놓였습니다.", tone: "good", fx: { skill: 1 } },
-    { label: "눈치만 보다 전날에야 알린다", line: "미루다 전날에야 말씀드렸습니다. 난처해하는 표정에 미안했습니다.", tone: "bad", fx: { mind: -2 } },
+    { label: "상사에게 알리고 훈련에 간다", line: "일정을 미리 공유하고 훈련에 갔습니다. 상사도 흔쾌히 이해해 주었습니다.", tone: "good", fx: { mind: 2, health: -1 } },
+    { label: "훈련 날짜를 다른 날로 조정한다", line: "신청 가능한 다른 날짜로 바꿨습니다. 일이 순조롭게 풀려 마음이 놓였습니다.", tone: "good", fx: { skill: 2, bond: -1 } },
+    { label: "눈치만 보다 전날에야 알린다", line: "미루다 전날에야 말씀드렸습니다. 난처해하는 표정에 미안했습니다.", tone: "bad", fx: { health: 2, bond: -1 } },
   ], 0, { when: { status: ["job"], sex: "male" }, p: 0.2, cooldown: 10 }),
   choice("L2", "y_c_leave_military", ["가족", "군휴가선택"], [19, 30], "휴가 중 하루가 남았습니다", "복귀까지 하루가 남았습니다. 이 하루를 어떻게 쓸까요?", [
-    { label: "가족과 천천히 저녁을 먹는다", line: "가족과 오래 저녁을 먹으며 이야기했습니다. 복귀 열차에서도 그 장면이 떠올랐습니다.", tone: "good", fx: { bond: 3, mind: 2 } },
-    { label: "친구들을 만나 밤새 논다", line: "친구들과 밤새 이야기했습니다. 복귀 버스에서 졸음과 싸웠지만 웃음이 났습니다.", tone: "good", fx: { mind: 3, health: -1 } },
-    { label: "혼자 조용히 산책한다", line: "혼자 동네를 걸으며 변한 풍경을 눈에 담았습니다. 이상하게 마음이 정리됐습니다.", tone: "plain", fx: { mind: 2 } },
+    { label: "가족과 천천히 저녁을 먹는다", line: "가족과 오래 저녁을 먹으며 이야기했습니다. 복귀 열차에서도 그 장면이 떠올랐습니다.", tone: "good", fx: { bond: 3, health: -2 } },
+    { label: "친구들을 만나 밤새 논다", line: "친구들과 밤새 이야기했습니다. 복귀 버스에서 졸음과 싸웠지만 웃음이 났습니다.", tone: "good", fx: { mind: 3, health: -2 } },
+    { label: "혼자 조용히 산책한다", line: "혼자 동네를 걸으며 변한 풍경을 눈에 담았습니다. 이상하게 마음이 정리됐습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 0, { when: { status: ["military"] }, p: 0.25, cooldown: 3, note: SERVICE }),
   choice("L2", "y_c_after_discharge", ["일", "전역후선택"], [21, 28], "전역하고 나서", "전역 직후 몇 주의 시간이 있습니다. 무엇부터 할까요?", [
     { label: "아르바이트로 목돈을 모은다", line: "전역 직후부터 일을 시작했습니다. 몸이 군대 시간표에 익숙해 새벽에 눈이 떠졌습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
-    { label: "여행을 다녀온다", line: "오래 꿈꾸던 여행을 다녀왔습니다. 자유가 이렇게 가벼운 거였나 싶었습니다.", tone: "good", fx: { mind: 4 } },
+    { label: "여행을 다녀온다", line: "오래 꿈꾸던 여행을 다녀왔습니다. 자유가 이렇게 가벼운 거였나 싶었습니다.", tone: "good", fx: { mind: 3, skill: -2 } },
     { label: "복학과 취업 준비를 바로 시작한다", line: "쉬지 않고 바로 준비를 시작했습니다. 불안은 줄었지만 피로가 남았습니다.", tone: "plain", fx: { skill: 3, mind: -2 } },
   ], 1, { when: { ...AFTER, yin: [0, 0] }, p: 0.3, cooldown: 30 }),
 ];

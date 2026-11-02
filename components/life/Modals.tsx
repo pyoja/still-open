@@ -11,9 +11,9 @@ import { useAutoPick } from "./useAutoPick";
 export const fxText = (fx: Partial<States>) =>
   (Object.keys(fx) as (keyof States)[]).filter((k) => fx[k]).map((k) => `${STATE_LABEL[k]} ${fx[k]! > 0 ? "▲" : "▼"}`).join(" · ");
 
-/** 선택이 소득·사망 위험·취업 시기를 바꾸는 경우의 한 줄(게임 가정) */
+/** 선택이 소득·취업 시기를 바꾸는 경우의 한 줄. 사망 위험 배수는 화면에 보이지 않는다 */
 export const outText = (o: EventOption) =>
-  (o.out ?? []).map((x) => (x.kind === "wait" ? `일을 시작하기까지 +${x.years}년` : `${x.kind === "income" ? "소득" : "사망 위험"} ${(x.mult ?? 1) > 1 ? "▲" : "▼"} ${x.years}년`)).join(" · ");
+  (o.out ?? []).filter((x) => x.kind === "income" || x.kind === "wait").map((x) => (x.kind === "wait" ? `일을 시작하기까지 +${x.years}년` : `소득 ${(x.mult ?? 1) > 1 ? "▲" : "▼"} ${x.years}년`)).join(" · ");
 
 export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string }
 
@@ -50,7 +50,7 @@ function ChoicePanel({ kicker, title, body, note, options, defIndex, auto, onPic
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
               {o.fx && <FxChips fx={o.fx} size="md" className="mt-1.5" />}
-              {o.out && <span className="mt-1 block text-[14px] font-bold text-ink-2">결과: {o.out} (게임 가정)</span>}
+              {o.out && <span className="mt-1 block text-[14px] font-bold text-ink-2">결과: {o.out}</span>}
               {o.hint && <span className="mt-1.5 flex items-baseline gap-2 text-[13px] text-ink-2"><b className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] text-open">통계</b><span className="min-w-0">{o.hint}</span></span>}
             </span>
           </button>

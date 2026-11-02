@@ -108,6 +108,9 @@ export interface StoryDef {
   variants: string[];
   tone?: Tone;
   fx?: Partial<States>;
+  /** 문장마다 따로 매기는 효과·말투(변주와 같은 순서). 있으면 fx·tone보다 우선한다. 문장이 좋은 일이면 +, 나쁜 일이면 −가 붙게 하려는 것 */
+  vfx?: (Partial<States> | undefined)[];
+  vtone?: (Tone | undefined)[];
   note?: NoteDef;
   /** 이 줄이 남기는 기억 태그 */
   sets?: string[];

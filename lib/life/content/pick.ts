@@ -169,7 +169,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     const text = fill(d.variants[vi], c);
     record(s, d.id, d.tags, c.age, d.sets);
     for (const t of d.tags) if (!isDomain(t)) yearTags.add(t);
-    out.push({ v: vi, id: d.id, tags: d.tags, text, tone: d.tone ?? "plain", fx: d.fx, def: d });
+    out.push({ v: vi, id: d.id, tags: d.tags, text, tone: d.vtone ? d.vtone[vi] ?? "plain" : d.tone ?? "plain", fx: d.vfx ? d.vfx[vi] : d.fx, def: d });
   };
   const ok = (d: StoryDef) => {
     if (c.age < d.ages[0] || c.age > d.ages[1]) return false;

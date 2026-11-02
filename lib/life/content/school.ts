@@ -158,25 +158,25 @@ export const SCHOOL_STORIES = [
 
 export const SCHOOL_CHOICES = [
   choice("L3", "s15_high_choice", ["학업", "고교선택"], [15, 15], "어느 고등학교로 갈까요?", "중학교 졸업이 다가옵니다. 가족이 고등학교를 어떻게 고를지 이야기합니다.", [
-    { label: "집 가까운 일반고에 간다", line: "집에서 가까운 일반 고등학교에 지원했습니다. 익숙한 동네에서 고등학교 생활이 시작됩니다.", tone: "plain", fx: { mind: 1 } },
-    { label: "특성화고에서 기술을 배운다", line: "기술과 자격증을 일찍 배울 수 있는 특성화고를 택했습니다. 실습 시간이 기다려졌습니다.", tone: "plain", fx: { skill: 3, mind: -1 } },
-    { label: "입시 경쟁이 센 학교에 도전한다", line: "경쟁이 센 학교에 지원서를 냈습니다. 입시 준비로 겨울방학이 빡빡했습니다.", tone: "plain", fx: { skill: 3, mind: -3 } },
+    { label: "집 가까운 일반고에 간다", line: "집에서 가까운 일반 고등학교에 지원했습니다. 익숙한 동네에서 고등학교 생활이 시작됩니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+    { label: "특성화고에서 기술을 배운다", line: "기술과 자격증을 일찍 배울 수 있는 특성화고를 택했습니다. 실습 시간이 기다려졌습니다.", tone: "plain", fx: { skill: 3, bond: -1, mind: -1 } },
+    { label: "입시 경쟁이 센 학교에 도전한다", line: "경쟁이 센 학교에 지원서를 냈습니다. 입시 준비로 겨울방학이 빡빡했습니다.", tone: "plain", fx: { skill: 4, mind: -2, health: -1 } },
   ], 0, { at: 15, major: true }),
   choice("L2", "s14_club_choice", ["사람", "동아리선택"], [13, 16], "동아리를 고를 때", "학교 동아리 모집 기간입니다.", [
-    { label: "운동 동아리에 들어간다", line: "운동 동아리에서 땀 흘리는 시간이 좋았습니다. 점심시간마다 친구들과 공을 찼습니다.", tone: "good", fx: { health: 3, bond: 2 } },
-    { label: "책·글쓰기 동아리에 들어간다", line: "독서 토론 동아리에서 좋아하는 책 이야기를 나눴습니다. 처음으로 내 생각을 글로 정리해 봤습니다.", tone: "good", fx: { skill: 2, mind: 2 } },
-    { label: "악기·방송 동아리에 들어간다", line: "새로 배운 악기 소리가 방 안에 가득했습니다. 어설펐지만 즐거운 시간이었습니다.", tone: "good", fx: { mind: 3, bond: 1 } },
-    { label: "어느 곳에도 들어가지 않는다", line: "동아리 대신 일찍 귀가해 쉬었습니다. 혼자만의 시간이 늘었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+    { label: "운동 동아리에 들어간다", line: "운동 동아리에서 땀 흘리는 시간이 좋았습니다. 점심시간마다 친구들과 공을 찼습니다.", tone: "good", fx: { health: 2, bond: 1, skill: -2 } },
+    { label: "책·글쓰기 동아리에 들어간다", line: "독서 토론 동아리에서 좋아하는 책 이야기를 나눴습니다. 처음으로 내 생각을 글로 정리해 봤습니다.", tone: "good", fx: { skill: 2, mind: 1, health: -2 } },
+    { label: "악기·방송 동아리에 들어간다", line: "새로 배운 악기 소리가 방 안에 가득했습니다. 어설펐지만 즐거운 시간이었습니다.", tone: "good", fx: { mind: 2, bond: 1, skill: -2 } },
+    { label: "어느 곳에도 들어가지 않는다", line: "동아리 대신 일찍 귀가해 쉬었습니다. 혼자만의 시간이 늘었습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 0, { p: 0.3, cooldown: 30 }),
   choice("L2", "s17_study_style", ["학업", "공부방식"], [16, 18], "공부를 어떻게 이어 갈까요?", "시험이 다가오며 몸이 점점 지칩니다.", [
-    { label: "밤늦게까지 독서실에 남는다", line: "독서실에서 밤늦게까지 버텼습니다. 성적은 올랐지만 아침마다 몸이 무거웠습니다.", tone: "plain", fx: { skill: 3, health: -3, mind: -2 } },
-    { label: "충분히 자고 낮에 집중한다", line: "잠을 충분히 자고 낮에 집중했습니다. 효율은 의외로 나쁘지 않았습니다.", tone: "good", fx: { health: 2, mind: 2, skill: 1 } },
-    { label: "친구와 스터디 그룹을 만든다", line: "친구들과 스터디 그룹을 만들어 서로 문제를 설명해 줬습니다. 설명하다 보니 더 잘 외워졌습니다.", tone: "good", fx: { skill: 2, bond: 2 } },
+    { label: "밤늦게까지 독서실에 남는다", line: "독서실에서 밤늦게까지 버텼습니다. 성적은 올랐지만 아침마다 몸이 무거웠습니다.", tone: "plain", fx: { skill: 4, health: -2, mind: -1 } },
+    { label: "충분히 자고 낮에 집중한다", line: "잠을 충분히 자고 낮에 집중했습니다. 효율은 의외로 나쁘지 않았습니다.", tone: "good", fx: { health: 2, mind: 1, skill: -2 } },
+    { label: "친구와 스터디 그룹을 만든다", line: "친구들과 스터디 그룹을 만들어 서로 문제를 설명해 줬습니다. 설명하다 보니 더 잘 외워졌습니다.", tone: "good", fx: { skill: 2, bond: 1, mind: -2 } },
   ], 1, { p: 0.25, cooldown: 3 }),
   choice("L2", "u_vacation_choice", ["일", "방학선택"], [19, 25], "긴 방학, 무엇을 할까요?", "방학이 시작됐습니다.", [
-    { label: "아르바이트로 돈을 번다", line: "방학 내내 일해서 용돈과 등록금 일부를 마련했습니다. 몸은 고단했지만 통장이 든든했습니다.", tone: "plain", fx: { skill: 1, health: -1 } },
+    { label: "아르바이트로 돈을 번다", line: "방학 내내 일해서 용돈과 등록금 일부를 마련했습니다. 몸은 고단했지만 통장이 든든했습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
     { label: "인턴이나 공모전에 도전한다", line: "인턴과 공모전에 도전해 경력 한 줄을 만들었습니다. 쉽지 않았지만 많이 배웠습니다.", tone: "plain", fx: { skill: 3, mind: -2 } },
-    { label: "여행을 다녀온다", line: "배낭을 메고 여행을 다녀왔습니다. 낯선 곳에서 보낸 며칠이 큰 위로가 됐습니다.", tone: "good", fx: { mind: 4, bond: 1 } },
-    { label: "집에서 푹 쉰다", line: "집에서 푹 쉬며 밀린 드라마와 책을 봤습니다. 방학이 지나가는 게 아까웠습니다.", tone: "plain", fx: { mind: 2, health: 1 } },
+    { label: "여행을 다녀온다", line: "배낭을 메고 여행을 다녀왔습니다. 낯선 곳에서 보낸 며칠이 큰 위로가 됐습니다.", tone: "good", fx: { mind: 2, bond: 1, skill: -2 } },
+    { label: "집에서 푹 쉰다", line: "집에서 푹 쉬며 밀린 드라마와 책을 봤습니다. 방학이 지나가는 게 아까웠습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
   ], 0, { when: COLLEGE, p: 0.3, cooldown: 2 }),
 ];

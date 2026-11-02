@@ -20,7 +20,7 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, standingShort, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
 const SPEEDS = [1, 2, 4]; // 1×·2×·4× 세 칸 중 고른다
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
@@ -35,7 +35,7 @@ interface DecisionText { title: string; body: string; yes: string; no: string; n
 function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionText {
   switch (id) {
     case "college":
-      return { title: "대학에 갈까요?", body: `${age}세, 고등학교 졸업이 다가옵니다. 대학에 가면 4년을 더 공부하고 늦게 일을 시작합니다.${facts.sex === "male" ? " 군 복무도 이 무렵에 합니다." : ""}`, yes: "대학에 간다", no: "바로 일을 시작한다", note: { text: "전국 대학 진학률은 아직 통계를 못 찾아, 게임에서는 10명 중 7명으로 가정했습니다.", id: "school.tutoring.participation" } };
+      return { title: "대학에 갈까요?", body: `${age}세, 고등학교 졸업이 다가옵니다. 대학에 가면 4년을 더 공부하고 늦게 일을 시작합니다.${facts.sex === "male" ? " 군 복무도 이 무렵에 합니다." : ""}`, yes: "대학에 간다", no: "바로 일을 시작한다" };
     case "marry":
       return { title: "결혼할까요?", body: `${age}세, 결혼 이야기가 나옵니다. 함께 사는 사람이 생기면 가족이 늘고 지출도 달라집니다.`, yes: "결혼한다", no: "혼자 산다", note: { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" } };
     case "child":
@@ -64,20 +64,19 @@ function SceneSlot({ age, cur, facts, seed }: { age: number; cur: YearRow | unde
   );
 }
 
-function LifeMap({ rows, expect: le }: { rows: YearRow[]; expect: number }) {
+function LifeMap({ rows }: { rows: YearRow[] }) {
   const cells = Array.from({ length: 100 }, (_, i) => rows[i]);
   return (
     <div>
       <div className="grid max-w-[140px] grid-cols-10 gap-[2px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
         {cells.map((r, i) => (
-          <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className="aspect-square rounded-[2px]" style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: i === Math.round(le) ? "2px solid var(--seal)" : "1px solid var(--rule)" }} />
+          <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className="aspect-square rounded-[2px]" style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: "1px solid var(--rule)" }} />
         ))}
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-ink-2">
         {(["school", "college", "military", "job", "selfemp", "seeking", "retired"] as Status[]).map((s) => (
           <li key={s} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: STATUS_COLOR[s] }} />{STATUS_NAME[s]}</li>
         ))}
-        <li className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px] border-2 border-seal" />기대수명</li>
       </ul>
     </div>
   );
@@ -188,7 +187,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     const want = baseRef.current + linesAtProgress(p, nRef.current);
     setShown((s) => (s >= want ? s : want));
   }, []);
-  const le = facts.lifeExpectancy.mine;
   const dText = decision ? decisionText(decision.id, decision.age, facts) : null;
   const eventMajor = pending?.kind === "event" && (pending.event.major ?? MAJOR_EVENTS.has(pending.event.id));
   const noAuto = !autoAllowed(auto, !!decision || !!eventMajor || pending?.kind === "notice"); // 큰 갈림길·결정·합격 통지서는 자동 없음
@@ -242,7 +240,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
           <Panel>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p><p className="text-[15px] text-ink-2">{standingShort(standing)} · {age}세</p></div>
+              <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p></div>
               <PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={64} />
             </div>
             <p className="text-[14px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
@@ -310,7 +308,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <div className="mt-2"><HometownCard region={curRegion} birthRegion={facts.region} /></div>
             </details>
           </Panel>
-          <Panel title="인생 지도"><LifeMap rows={rows} expect={le} /></Panel>
+          <Panel title="인생 지도"><LifeMap rows={rows} /></Panel>
           <Panel title="생존 곡선"><SurvivalChart sex={facts.sex} age={age} /></Panel>
         </div>
       </div>

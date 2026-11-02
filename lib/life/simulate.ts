@@ -2,6 +2,7 @@
 // 지금은 자동 진행(선택은 규칙 기반)이다. 결정 창은 G3에서 이 위에 얹는다.
 import { dist, num, share } from "../engine/data";
 import { PATH_NAME, PATHS, simulateLife as simulateShop, type Path } from "../engine";
+import { pathParams } from "../engine/params";
 import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { shopName } from "../game/play";
@@ -309,7 +310,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const rs = root.fork("shop" + age);
     const shopSeed = Math.floor(rs.next() * 2_000_000_000) + 1;
     const path = rs.pickWeighted(PATHS, PATHS.map(() => 1));
-    const res = simulateShop(shopSeed, path);
+    // 가게마다 운이 갈린다(2026-11-02 사용자 결정: 창업이 늘 힘들면 안 된다). 대박 20%·안정 30%·나머지는 통계 그대로. 통계에서 벗어난 가정이다.
+    const luck = rs.next();
+    const base = pathParams(path);
+    const params = luck < 0.2 ? { rev0: base.rev0 * 2, margin: base.margin + 0.06, drag: base.drag * 0.5 } : luck < 0.5 ? { rev0: base.rev0 * 1.4, margin: base.margin + 0.03 } : undefined;
+    const res = simulateShop(shopSeed, path, { params });
     const years = Math.max(1, Math.min(res.closedYear ?? retireAge - age, retireAge - age)); // 20년을 넘긴 가게는 은퇴 때까지 이어진다
     const name = shopName(shopSeed, path);
     shop = { age, name, path, years, closed: res.closedYear !== null && years === res.closedYear, ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };

@@ -25,7 +25,7 @@ export const REGION_STORIES: StoryDef[] = [
     "막차 시간이 일러서 읍내 약속은 해 지기 전에 끝내야 했습니다.",
     "버스 기사님이 짐 든 할머니를 기다려 주었습니다. 그 정류장에서는 흔한 풍경이었습니다.",
     "눈이 오면 버스가 끊길까 봐 아침부터 하늘을 올려다보았습니다.",
-  ], { when: RURAL, cooldown: 5, fx: { mind: -1 } }),
+  ], { when: RURAL, cooldown: 5, vfx: [undefined, { mind: -1 }, { mind: 1 }, { mind: -1 }], vtone: ["plain", "bad", "good", "bad"] }),
   story("cu_r_clinic", ["건강", "읍내병원"], [25, 85], [
     "큰 병원은 멀어서 읍내 의원에서 약부터 지었습니다. 의사 선생님은 동네 사람 사정을 훤히 알았습니다.",
     "검사받으러 하루를 통째로 비워 시내 병원에 다녀왔습니다. 오가는 길이 검사보다 고단했습니다.",
@@ -248,34 +248,34 @@ export const REGION_STORIES: StoryDef[] = [
 
 export const REGION_CHOICES: ChoiceDef[] = [
   choice("L3", "cu_c_seoul_or_stay", ["동네", "상경"], [19, 20], "대학과 첫 직장, 어디로 갈까요?", "{동네}에서 자란 {이름}(은)는 이제 어른의 문턱에 섰습니다. 수도권 대학이 손짓하지만 이곳에도 붙잡는 것들이 있습니다.", [
-    { label: "수도권으로 올라간다", line: "수도권으로 올라갔습니다. 낯선 도시의 불빛이 설레고도 막막했습니다.", tone: "plain", fx: { skill: 3, mind: -1, bond: -2 }, mem: ["상경"] },
-    { label: "지역에 남아 진학한다", line: "익숙한 도시에 남아 학교를 다녔습니다. 부모님이 안심하셨고 생활비도 덜 들었습니다.", tone: "plain", fx: { skill: 1, mind: 2, bond: 1 }, mem: ["지역남음"] },
-    { label: "일단 일자리부터 알아본다", line: "고향에서 일부터 구하기로 했습니다. 월급을 받으며 앞날을 더 생각해 보기로 했습니다.", tone: "plain", fx: { skill: -1, mind: 1 } },
+    { label: "수도권으로 올라간다", line: "수도권으로 올라갔습니다. 낯선 도시의 불빛이 설레고도 막막했습니다.", tone: "plain", fx: { skill: 4, mind: -2, bond: -1 }, mem: ["상경"] },
+    { label: "지역에 남아 진학한다", line: "익숙한 도시에 남아 학교를 다녔습니다. 부모님이 안심하셨고 생활비도 덜 들었습니다.", tone: "plain", fx: { mind: 2, bond: 1, skill: -2 }, mem: ["지역남음"] },
+    { label: "일단 일자리부터 알아본다", line: "고향에서 일부터 구하기로 했습니다. 월급을 받으며 앞날을 더 생각해 보기로 했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
   ], 1, { major: true, p: 0.3, when: { area: ["rural", "city"], status: ["school", "prep"] }, note: n("region.migration.net.age20_29.sido", "20대의 시·도 간 이동은 수도권으로 쏠리는 경향이 있습니다.") }),
   choice("L3", "cu_c_return_or_stay", ["동네", "귀향고민"], [30, 45], "계속 남을까요, 내려갈까요?", "수도권에서 지낸 지 여러 해입니다. 고향 부모님은 나이가 드시고 마음은 자꾸 고향으로 기웁니다.", [
-    { label: "수도권에 그대로 남는다", line: "이곳 일자리와 인맥을 놓지 않기로 했습니다. 부모님께는 더 자주 연락하겠다고 약속했습니다.", tone: "plain", fx: { mind: -1, bond: -1, skill: 1 } },
-    { label: "고향으로 내려간다", line: "고향으로 내려갔습니다. 수입은 줄었지만 부모님과 저녁 밥상을 마주하는 날이 늘었습니다.", tone: "good", fx: { mind: 3, bond: 3, skill: -1 }, mem: ["귀향"] },
-    { label: "부모님을 모셔 온다", line: "부모님이 새 도시로 오셨습니다. 낯선 동네를 낯설어하셨지만 손주 얼굴을 매일 볼 수 있어 웃으셨습니다.", tone: "plain", fx: { mind: 1, bond: 2 } },
-    { label: "당분간 결정을 미룬다", line: "결정을 한 해 더 미루었습니다. 고민이 쌓이는 만큼 전화 통화도 길어졌습니다.", tone: "plain", fx: { mind: -1 } },
+    { label: "수도권에 그대로 남는다", line: "이곳 일자리와 인맥을 놓지 않기로 했습니다. 부모님께는 더 자주 연락하겠다고 약속했습니다.", tone: "plain", fx: { skill: 3, bond: -2 } },
+    { label: "고향으로 내려간다", line: "고향으로 내려갔습니다. 수입은 줄었지만 부모님과 저녁 밥상을 마주하는 날이 늘었습니다.", tone: "good", fx: { mind: 2, bond: 2, skill: -3 }, mem: ["귀향"] },
+    { label: "부모님을 모셔 온다", line: "부모님이 새 도시로 오셨습니다. 낯선 동네를 낯설어하셨지만 손주 얼굴을 매일 볼 수 있어 웃으셨습니다.", tone: "plain", fx: { bond: 2, health: -1 } },
+    { label: "당분간 결정을 미룬다", line: "결정을 한 해 더 미루었습니다. 고민이 쌓이는 만큼 전화 통화도 길어졌습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], 0, { major: true, p: 0.2, when: { area: ["metro"], status: ["job", "selfemp"] }, note: n("family.elderly_alone.rate.national", "혼자 사는 고령 가구가 전국적으로 적지 않습니다.") }),
   choice("L2", "cu_c_flood_basement", ["동네", "반지하장마"], [20, 55], "장마 예보가 떴습니다", "여러 날 이어지는 비 소식입니다. 집이 낮은 곳이라 물이 찰까 걱정입니다.", [
-    { label: "미리 모래주머니와 물막이를 준비한다", line: "물막이판과 배수구 점검으로 한나절을 보냈습니다. 다행히 이번에는 물이 들지 않았습니다.", tone: "good", fx: { mind: 1, health: 0 } },
-    { label: "이사를 알아본다", line: "비가 갠 뒤 더 높은 지대의 집을 알아보았습니다. 이사비 걱정에 오래 계산기를 두드렸습니다.", tone: "plain", fx: { mind: -1 } },
-    { label: "일단 버틴다", line: "비는 지나갔지만 곰팡이 냄새가 한동안 남았습니다. 마음도 눅눅했습니다.", tone: "bad", fx: { mind: -2, health: -1 } },
+    { label: "미리 모래주머니와 물막이를 준비한다", line: "물막이판과 배수구 점검으로 한나절을 보냈습니다. 다행히 이번에는 물이 들지 않았습니다.", tone: "good", fx: { mind: 2, health: -1 } },
+    { label: "이사를 알아본다", line: "비가 갠 뒤 더 높은 지대의 집을 알아보았습니다. 이사비 걱정에 오래 계산기를 두드렸습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
+    { label: "일단 버틴다", line: "비는 지나갔지만 곰팡이 냄새가 한동안 남았습니다. 마음도 눅눅했습니다.", tone: "bad", fx: { skill: 2, mind: -1 } },
   ], 0, { p: 0.35, when: { area: ["metro"], q: [1, 2], owner: false }, cooldown: 5 }),
   choice("L2", "cu_c_jeonse_renew", ["돈", "전세갱신"], [27, 50], "전세 갱신 철이 돌아왔습니다", "집주인이 보증금을 올려 달라고 합니다. 이사 비용도, 올려 주는 것도 부담입니다.", [
-    { label: "올려 주고 눌러앉는다", line: "대출을 조금 늘려 보증금을 올려 주었습니다. 이사는 피했지만 이자가 늘었습니다.", tone: "plain", fx: { mind: -1 } },
-    { label: "다른 집을 구해 이사한다", line: "발품을 팔아 새 집을 구했습니다. 이삿짐을 싸다 오래된 물건이 한가득 나왔습니다.", tone: "plain", fx: { mind: 0, health: -1 } },
-    { label: "월세로 돌려 달라고 협상한다", line: "집주인과 이야기 끝에 월세가 섞인 조건으로 정리했습니다. 매달 나가는 돈은 늘었습니다.", tone: "plain", fx: { mind: -1 } },
+    { label: "올려 주고 눌러앉는다", line: "대출을 조금 늘려 보증금을 올려 주었습니다. 이사는 피했지만 이자가 늘었습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+    { label: "다른 집을 구해 이사한다", line: "발품을 팔아 새 집을 구했습니다. 이삿짐을 싸다 오래된 물건이 한가득 나왔습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
+    { label: "월세로 돌려 달라고 협상한다", line: "집주인과 이야기 끝에 월세가 섞인 조건으로 정리했습니다. 매달 나가는 돈은 늘었습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
   ], 0, { p: 0.3, when: { owner: false, status: ["job", "selfemp"] }, cooldown: 4, note: n("money.tenure.dist", "집을 소유한 사람과 전월세로 사는 사람의 비율을 통계로 볼 수 있습니다.") }),
   choice("L2", "cu_c_market_stall", ["동네", "장터선택"], [20, 60], "장날, 무엇을 할까요?", "오일장이 서는 날입니다. 일손도 필요하고 구경거리도 많습니다.", [
-    { label: "어르신 장보기를 돕는다", line: "무거운 짐을 대신 들어 드렸더니 덤으로 나물을 한 봉지 얹어 주셨습니다.", tone: "good", fx: { bond: 2, mind: 1 } },
-    { label: "좌판 한 자리를 빌려 본다", line: "작은 좌판에 물건을 펼쳤습니다. 손님이 적어 속이 탔지만 마지막에 단골 한 분을 얻었습니다.", tone: "plain", fx: { skill: 1, mind: 1 } },
-    { label: "집에서 쉰다", line: "장날을 건너뛰고 집에서 쉬었습니다. 마을이 떠들썩해도 오늘은 조용히 보냈습니다.", tone: "plain", fx: { health: 1 } },
+    { label: "어르신 장보기를 돕는다", line: "무거운 짐을 대신 들어 드렸더니 덤으로 나물을 한 봉지 얹어 주셨습니다.", tone: "good", fx: { bond: 3, health: -2 } },
+    { label: "좌판 한 자리를 빌려 본다", line: "작은 좌판에 물건을 펼쳤습니다. 손님이 적어 속이 탔지만 마지막에 단골 한 분을 얻었습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
+    { label: "집에서 쉰다", line: "장날을 건너뛰고 집에서 쉬었습니다. 마을이 떠들썩해도 오늘은 조용히 보냈습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
   ], 2, { p: 0.15, when: { area: ["rural"] }, cooldown: 6 }),
   choice("L2", "cu_c_bus_missed", ["동네", "막차놓침"], [16, 45], "막차를 놓쳤습니다", "읍내에서 볼일을 보다 돌아가는 막차를 놓쳤습니다. 집까지는 아직 먼 길입니다.", [
-    { label: "택시를 부른다", line: "비싼 택시비를 냈습니다. 잠깐 아까웠지만 집에 일찍 들어가 푹 잤습니다.", tone: "plain", fx: { mind: -1, health: 1 } },
-    { label: "가족에게 데리러 와 달라고 한다", line: "아버지가 흔쾌히 트럭을 끌고 나오셨습니다. 돌아오는 길에 오랜만에 긴 이야기를 나누었습니다.", tone: "good", fx: { bond: 2 } },
-    { label: "친구 집에서 하룻밤 잔다", line: "읍내 친구 집에서 라면을 끓여 먹고 잤습니다. 막차를 놓친 덕에 좋은 밤을 얻었습니다.", tone: "good", fx: { bond: 1, mind: 1 } },
+    { label: "택시를 부른다", line: "비싼 택시비를 냈습니다. 잠깐 아까웠지만 집에 일찍 들어가 푹 잤습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+    { label: "가족에게 데리러 와 달라고 한다", line: "아버지가 흔쾌히 트럭을 끌고 나오셨습니다. 돌아오는 길에 오랜만에 긴 이야기를 나누었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+    { label: "친구 집에서 하룻밤 잔다", line: "읍내 친구 집에서 라면을 끓여 먹고 잤습니다. 막차를 놓친 덕에 좋은 밤을 얻었습니다.", tone: "good", fx: { mind: 2, health: -1 } },
   ], 1, { p: 0.15, when: { area: ["rural", "city"] }, cooldown: 6 }),
 ];

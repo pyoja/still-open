@@ -65,7 +65,7 @@ export function FocusPanel({ age, value, onChange }: { age: number; value: strin
         ))}
       </div>
       <p className="mt-2 text-[13px] text-ink-2">
-        {chosen ? `${chosen.label}: ${fxText(FOCUS[chosen.focus].fx)} (게임 가정)` : "한 해 동안 어디에 마음을 쓸지 정합니다. 상태 막대에만 영향을 줍니다."}
+        {chosen ? `${chosen.label}: ${fxText(FOCUS[chosen.focus].fx)}` : "한 해 동안 어디에 마음을 쓸지 정합니다. 상태 막대에만 영향을 줍니다."}
       </p>
     </section>
   );

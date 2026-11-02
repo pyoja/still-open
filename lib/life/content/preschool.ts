@@ -100,7 +100,7 @@ export const PRESCHOOL_STORIES = [
     "{이름}(은)는 처음으로 작은 거짓말을 했습니다. 과자를 안 먹었다는 입가에 부스러기가 붙어 있었습니다.",
     "친구 집 장난감을 몰래 가방에 넣었다가 들켰습니다. 돌려주러 가는 길이 길었습니다.",
     "컵을 깨고 숨겼다가 저녁에 털어놓았습니다. 부모님은 말해 줘서 고맙다고 했습니다.",
-  ], { tone: "plain", fx: { mind: 1 } }),
+  ], { vfx: [{ mind: -1 }, { mind: -1 }, { mind: 1, bond: 1 }], vtone: ["bad", "bad", "good"] }),
   story("c5_tv_game", ["마음", "화면"], [4, 6], [
     "만화를 한 편만 더 보겠다는 실랑이가 매일 저녁 이어졌습니다. 부모님은 시간을 정하기로 했습니다.",
     "태블릿으로 영상을 보여 주면 밥을 잘 먹었습니다. 어머니는 마음이 편치 않았지만 매번 눈을 감았습니다.",
@@ -136,12 +136,12 @@ export const PRESCHOOL_STORIES = [
 export const PRESCHOOL_CHOICES = [
   choice("L2", "c4_afterschool", ["학업", "학원선택"], [5, 6], "학원을 더 보낼까요?", "{이름}(이)가 친구들이 다닌다며 학원을 하나 더 다니고 싶다고 합니다.", [
     { label: "하고 싶다는 대로 보낸다", line: "아이가 원하는 학원을 하나 더 다니기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, mem: ["학원"] },
-    { label: "집에서 놀게 한다", line: "학원을 늘리지 않고 놀이터에서 더 오래 놀게 했습니다.", tone: "good", fx: { mind: 2, health: 1 } },
-    { label: "함께 알아보고 정한다", line: "가족이 함께 학원을 둘러보고 아이 마음에 드는 곳을 정했습니다.", tone: "plain", fx: { bond: 2 } },
+    { label: "집에서 놀게 한다", line: "학원을 늘리지 않고 놀이터에서 더 오래 놀게 했습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
+    { label: "함께 알아보고 정한다", line: "가족이 함께 학원을 둘러보고 아이 마음에 드는 곳을 정했습니다.", tone: "plain", fx: { bond: 2, health: -1 } },
   ], 1, { p: 0.35, when: { q: [2, 5] }, note: { id: "school.tutoring.monthly_cost", text: () => `초등학생의 월평균 사교육비는 ${share("school.tutoring.monthly_cost", "초등학교")}만 원입니다` } }),
   choice("L2", "c3_picky", ["가족", "식사"], [3, 5], "편식하는 아이", "밥 때마다 {이름}(이)가 채소를 밀어냅니다.", [
-    { label: "한 입만 먹어 보자고 달랜다", line: "한 입씩 먹어 보자고 달랬더니 조금씩 늘었습니다.", tone: "good", fx: { health: 1 } },
-    { label: "좋아하는 것만 먹게 둔다", line: "아이가 좋아하는 반찬 위주로 식탁이 차려졌습니다.", tone: "plain", fx: { mind: 1, health: -1 } },
-    { label: "아무것도 하지 않고 지켜본다", line: "아이를 혼내지 않고 지켜봤습니다. 시간이 지나자 입맛이 바뀌었습니다.", tone: "plain", fx: {} },
+    { label: "한 입만 먹어 보자고 달랜다", line: "한 입씩 먹어 보자고 달랬더니 조금씩 늘었습니다.", tone: "good", fx: { health: 2, mind: -1 } },
+    { label: "좋아하는 것만 먹게 둔다", line: "아이가 좋아하는 반찬 위주로 식탁이 차려졌습니다.", tone: "plain", fx: { mind: 2, health: -1 } },
+    { label: "아무것도 하지 않고 지켜본다", line: "아이를 혼내지 않고 지켜봤습니다. 시간이 지나자 입맛이 바뀌었습니다.", tone: "plain", fx: { mind: 1 } },
   ], 0, { p: 0.15 }),
 ];

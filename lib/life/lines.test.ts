@@ -39,7 +39,7 @@ describe("StoryLine.fx", () => {
       }
       if (x.variant === undefined || !x.id) continue;
       total++;
-      expect(x.fx, x.id).toEqual(lineFx(byId.get(x.id)!.fx));
+      expect(x.fx, x.id).toEqual(lineFx(((d) => (d.vfx ? d.vfx[x.variant!] : d.fx))(byId.get(x.id)!)));
     }
     console.log(`이야기 줄 ${total}개 중 fx 있는 줄(전체 줄 기준) ${withFx}개`);
     expect(withFx).toBeGreaterThan(0);

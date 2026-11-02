@@ -14,6 +14,6 @@ function fingerprint(): string {
 
 describe("인생 엔진 기준 지문", () => {
   it("씨앗 1~300의 인생이 이전과 같다", () => {
-    expect(fingerprint()).toBe("57ff1fd4");
+    expect(fingerprint()).toBe("3b49fc8c");
   });
 });

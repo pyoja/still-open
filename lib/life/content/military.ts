@@ -120,25 +120,25 @@ export const MILITARY_STORIES = [
 
 export const MILITARY_CHOICES = [
   choice("L2", "m_choice_cert", ["학업", "군선택"], [18, 40], "자율 학습 시간", "일과 뒤 자율 시간이 생겼습니다.", [
-    { label: "자격증 공부를 한다", line: "자율 시간마다 자격증 책을 폈습니다. 전역할 즈음 시험에 합격했습니다.", tone: "good", fx: { skill: 4, mind: -1 } },
-    { label: "운동으로 몸을 만든다", line: "매일 저녁 체력 단련장에서 운동을 했습니다. 전역할 즈음 체력이 눈에 띄게 좋아졌습니다.", tone: "good", fx: { health: 3, mind: 1 } },
-    { label: "책을 읽는다", line: "생활관 책장에서 빌린 책을 한 권씩 읽었습니다. 복무 중 읽은 책이 꽤 됐습니다.", tone: "good", fx: { skill: 2, mind: 2 } },
-    { label: "그냥 쉰다", line: "자율 시간에는 동기들과 이야기하며 쉬었습니다. 푹 쉰 만큼 마음이 가벼웠습니다.", tone: "plain", fx: { mind: 2, bond: 2 } },
+    { label: "자격증 공부를 한다", line: "자율 시간마다 자격증 책을 폈습니다. 전역할 즈음 시험에 합격했습니다.", tone: "good", fx: { skill: 3, mind: -2 } },
+    { label: "운동으로 몸을 만든다", line: "매일 저녁 체력 단련장에서 운동을 했습니다. 전역할 즈음 체력이 눈에 띄게 좋아졌습니다.", tone: "good", fx: { health: 2, bond: -1 } },
+    { label: "책을 읽는다", line: "생활관 책장에서 빌린 책을 한 권씩 읽었습니다. 복무 중 읽은 책이 꽤 됐습니다.", tone: "good", fx: { skill: 2, health: -1 } },
+    { label: "그냥 쉰다", line: "자율 시간에는 동기들과 이야기하며 쉬었습니다. 푹 쉰 만큼 마음이 가벼웠습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], 3, { when: M, p: 0.3, cooldown: 3 }),
   choice("L2", "m_choice_leave", ["가족", "휴가선택"], [18, 40], "휴가를 어떻게 쓸까요?", "정기 휴가가 나왔습니다.", [
-    { label: "가족과 시간을 보낸다", line: "휴가 내내 집에서 가족과 지냈습니다. 어머니가 해 준 밥이 제일 좋았습니다.", tone: "good", fx: { mind: 3, bond: 3 } },
-    { label: "친구들과 만난다", line: "친구들을 만나 밤새 이야기했습니다. 복귀 열차에서 졸음과 싸웠습니다.", tone: "good", fx: { mind: 3, bond: 2 } },
-    { label: "혼자 여행을 다녀온다", line: "혼자 짧은 여행을 다녀왔습니다. 처음으로 아무에게도 보고하지 않아도 되는 며칠이었습니다.", tone: "plain", fx: { mind: 3 } },
-    { label: "하루 종일 잠만 잔다", line: "쌓인 피로를 풀려고 이틀을 내리 잤습니다. 마지막 날에야 밖으로 나갔습니다.", tone: "plain", fx: { health: 2, mind: 1 } },
+    { label: "가족과 시간을 보낸다", line: "휴가 내내 집에서 가족과 지냈습니다. 어머니가 해 준 밥이 제일 좋았습니다.", tone: "good", fx: { bond: 2, mind: 1, health: -2 } },
+    { label: "친구들과 만난다", line: "친구들을 만나 밤새 이야기했습니다. 복귀 열차에서 졸음과 싸웠습니다.", tone: "good", fx: { mind: 2, bond: 1, health: -2 } },
+    { label: "혼자 여행을 다녀온다", line: "혼자 짧은 여행을 다녀왔습니다. 처음으로 아무에게도 보고하지 않아도 되는 며칠이었습니다.", tone: "plain", fx: { mind: 3, bond: -2 } },
+    { label: "하루 종일 잠만 잔다", line: "쌓인 피로를 풀려고 이틀을 내리 잤습니다. 마지막 날에야 밖으로 나갔습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
   ], 0, { when: M, p: 0.3, cooldown: 2 }),
   choice("L2", "m_choice_pay", ["돈", "월급선택"], [18, 40], "첫 월급을 받았습니다", "한 달 치 군 월급이 통장에 들어왔습니다.", [
-    { label: "적금에 넣는다", line: "월급 대부분을 적금에 넣었습니다. 전역할 때 목돈이 생길 것 같았습니다.", tone: "good", fx: { mind: 1 } },
-    { label: "가족에게 선물한다", line: "월급으로 부모님께 작은 선물을 보냈습니다. 부모님이 오래 자랑하셨다고 했습니다.", tone: "good", fx: { bond: 3 } },
-    { label: "매점에서 마음껏 쓴다", line: "월급을 매점 군것질에 썼습니다. 월말에는 통장이 비었지만 후회는 크지 않았습니다.", tone: "plain", fx: { mind: 2 } },
+    { label: "적금에 넣는다", line: "월급 대부분을 적금에 넣었습니다. 전역할 때 목돈이 생길 것 같았습니다.", tone: "good", fx: { mind: 2, bond: -1 } },
+    { label: "가족에게 선물한다", line: "월급으로 부모님께 작은 선물을 보냈습니다. 부모님이 오래 자랑하셨다고 했습니다.", tone: "good", fx: { bond: 3, mind: -2 } },
+    { label: "매점에서 마음껏 쓴다", line: "월급을 매점 군것질에 썼습니다. 월말에는 통장이 비었지만 후회는 크지 않았습니다.", tone: "plain", fx: { mind: 2, health: -1 } },
   ], 0, { when: first, p: 0.25, cooldown: 30 }),
   choice("L2", "m_choice_senior", ["사람", "선임부탁"], [18, 40], "선임의 부탁", "선임이 자기 일을 대신 맡아 달라고 합니다. 내 일도 밀려 있습니다.", [
-    { label: "정중하게 거절한다", line: "사정을 설명하며 정중히 거절했습니다. 선임은 잠깐 인상을 찌푸렸지만 더 말하지 않았습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
-    { label: "내 일을 하고 나서 돕는다", line: "내 일을 먼저 마친 뒤 도왔습니다. 선임이 다음부터는 미리 말하겠다고 했습니다.", tone: "good", fx: { bond: 2 } },
-    { label: "간부에게 의논한다", line: "믿을 만한 간부에게 사정을 말하고 조언을 구했습니다. 일이 순조롭게 정리됐습니다.", tone: "good", fx: { mind: 2 } },
+    { label: "정중하게 거절한다", line: "사정을 설명하며 정중히 거절했습니다. 선임은 잠깐 인상을 찌푸렸지만 더 말하지 않았습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
+    { label: "내 일을 하고 나서 돕는다", line: "내 일을 먼저 마친 뒤 도왔습니다. 선임이 다음부터는 미리 말하겠다고 했습니다.", tone: "good", fx: { bond: 2, health: -1 } },
+    { label: "간부에게 의논한다", line: "믿을 만한 간부에게 사정을 말하고 조언을 구했습니다. 일이 순조롭게 정리됐습니다.", tone: "good", fx: { skill: 2, bond: -1 } },
   ], 1, { when: M, p: 0.2, cooldown: 3 }),
 ];
