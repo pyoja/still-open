@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, START_STATES, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { SHOCKS, yearFlow } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
@@ -284,7 +284,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let loanAnnual = 0;
   let houseValue = 0;
   let zNow = zPerson;
-  let st: States = START_STATES;
+  const rt = root.fork("startstat"); // 시작 능력치 전용 줄기: 다른 줄기를 건드리지 않는다
+  let st: States = { health: 50 + rt.int(-15, 15), mind: 50 + rt.int(-15, 15), skill: 50 + rt.int(-15, 15), bond: 50 + rt.int(-15, 15) };
   let job: Job | null = null;
   // 기본이 아닌 선택이 남기는 결과(기본 선택은 아무것도 남기지 않아 통계 그대로다)
   const mods: { kind: "income" | "mort"; mult: number; until: number }[] = [];

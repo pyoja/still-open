@@ -5,7 +5,7 @@ import type { Marital, Status } from "./simulate";
 import type { Sex } from "./tables";
 
 export interface States { health: number; mind: number; skill: number; bond: number }
-export const STATE_NAME: Record<keyof States, string> = { health: "건강", mind: "마음", skill: "역량", bond: "관계" };
+export const STATE_NAME: Record<keyof States, string> = { health: "건강", mind: "행복", skill: "역량", bond: "관계" };
 
 export interface Ctx {
   age: number;
@@ -288,7 +288,6 @@ export const EVENTS: LifeEvent[] = [
   },
 ];
 
-export const START_STATES: States = { health: 85, mind: 70, skill: 10, bond: 60 };
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 

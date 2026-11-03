@@ -15,3 +15,4 @@
 | [landing-polish](landing-polish.md) | 첫 화면 다듬기(번호 칩 삭제·환산값 한 줄·신고서 위로·지도+순위판) | 완료 |
 
 새 파일을 만들면 이 표에 한 줄 추가한다.
+| [life-voice.md](life-voice.md) | 인생 기록 말투·중복 제거(80억분의 1 비교) | 기획 |

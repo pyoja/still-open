@@ -84,7 +84,7 @@ export function LedgerDoc({ life }: { life: Life }) {
           );
         })}
       </dl>
-      <p className="mt-3 text-xs text-ink-2">평생 평균 — 건강 {st.health} · 마음 {st.mind} · 역량 {st.skill} · 관계 {st.bond} (0~100, 게임 안의 점수)</p>
+      <p className="mt-3 text-xs text-ink-2">평생 평균 — 건강 {st.health} · 행복 {st.mind} · 역량 {st.skill} · 관계 {st.bond} (0~100, 게임 안의 점수)</p>
     </Doc>
   );
 }

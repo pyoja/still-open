@@ -25,7 +25,7 @@ describe("처지 한 줄", () => {
 });
 
 describe("효과 칩", () => {
-  it("0은 빼고 체력·마음·역량·관계 순서", () => {
+  it("0은 빼고 체력·행복·역량·관계 순서", () => {
     const c = fxChips({ bond: 2, health: -5, mind: 0 });
     expect(c.map(fxChipText)).toEqual(["체력 −5", "관계 +2"]);
     expect(fxChips(undefined)).toEqual([]);

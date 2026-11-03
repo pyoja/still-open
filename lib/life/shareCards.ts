@@ -19,7 +19,7 @@ const M = 72; // 바깥 여백
 export type CardKind = "four" | "peers" | "quote" | "happy" | "record";
 export const CARD_KINDS: CardKind[] = ["four", "peers", "quote", "happy", "record"];
 export const CARD_LABEL: Record<CardKind, string> = { four: "네 컷", peers: "같은 날", quote: "한마디", happy: "행복 그래프", record: "인생 기록" };
-export const HAPPY_DEFINITION = "행복 = 마음과 관계 점수의 평균(게임 속 점수이며 실제 통계가 아닙니다)";
+export const HAPPY_DEFINITION = "행복 그래프 = 행복과 관계 점수의 평균(게임 속 점수이며 실제 통계가 아닙니다)";
 export const DISCLAIMER = "게임이며 창업·투자 조언이 아닙니다";
 export const SITE_NAME = "태어나 보니 한국";
 

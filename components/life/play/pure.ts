@@ -3,7 +3,7 @@ import type { States } from "@/lib/life/events";
 import type { Status, YearRow } from "@/lib/life/simulate";
 
 /** 화면에 쓰는 상태 이름(엔진의 '건강'은 화면에서 '체력') */
-export const STATE_LABEL: Record<keyof States, string> = { health: "체력", mind: "마음", skill: "역량", bond: "관계" };
+export const STATE_LABEL: Record<keyof States, string> = { health: "체력", mind: "행복", skill: "역량", bond: "관계" };
 
 /** 일한 햇수(끝낸 해) → 직위. 사원 0~2·대리 3~6·과장 7~11·차장 12~17·부장 18+ */
 export function rankOf(yearsWorked: number): string {

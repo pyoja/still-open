@@ -37,14 +37,14 @@ describe("글 줄바꿈", () => {
 });
 
 describe("카드 데이터", () => {
-  it("행복 그래프: 마음·관계의 평균, 해마다 한 점, 최고·최저가 맞다", () => {
+  it("행복 그래프: 행복·관계의 평균, 해마다 한 점, 최고·최저가 맞다", () => {
     const { life } = input(4242);
     const d = happySeries(life);
     expect(d.series).toHaveLength(life.rows.length);
     life.rows.forEach((r, i) => expect(d.series[i].v).toBe(Math.round((r.state.mind + r.state.bond) / 2)));
     expect(d.peak.v).toBe(Math.max(...d.series.map((s) => s.v)));
     expect(d.low.v).toBe(Math.min(...d.series.map((s) => s.v)));
-    expect(HAPPY_DEFINITION).toContain("마음");
+    expect(HAPPY_DEFINITION).toContain("행복");
   });
   it("그래프 좌표는 상자 안에 있다", () => {
     const box = { x: 100, y: 200, w: 800, h: 500 };
