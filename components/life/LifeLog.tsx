@@ -23,8 +23,6 @@ export function groupByAge(log: UiLine[]): YearGroup[] {
   return out;
 }
 
-const SR = { good: "좋은 일: ", bad: "나쁜 일: ", plain: "" } as const;
-
 /** log: 지금까지 나온 줄 전체, visible: 그중 화면에 보여 줄 줄 수(순차 표시), heads: 나이 → 머리줄 글 */
 export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: number; heads?: Record<number, string> }) {
   const box = useRef<HTMLOListElement>(null);
@@ -68,7 +66,7 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
                   <li key={i} className={`reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-2.5 ${tint ? `my-1 rounded px-2 ${tint}` : ""}`} style={{ animationDuration: "0.25s" }}>
                     <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{nums[i]}</span>
                     <div className="min-w-0">
-                      <p className="break-words text-[17px] leading-relaxed"><span className="sr-only">{SR[l.tone]}</span>{l.text}</p>
+                      <p className="break-words text-[17px] leading-relaxed">{l.text}</p>
                       <FxChips fx={l.fx} cash={l.cash} className="mt-1" />
                       {l.note && <NoteLine className="mt-1.5" text={l.note.text} id={l.note.id} />}
                     </div>
