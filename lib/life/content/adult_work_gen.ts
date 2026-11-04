@@ -257,7 +257,7 @@ export const WORK_GEN_CHOICES: ChoiceDef[] = [
   choice("L2", "wkc_unpaid_wage", ["돈", "임금체불"], [19, 60], "월급날이 지났습니다", "월급날이 두 번 지나 밀린 돈이 {밀린돈}(이)가 됐습니다. 사장님은 다음 주에는 꼭 주겠다고 합니다.", [
     { label: "조금 더 기다린다", line: "다음 주에는 꼭 준다는 말을 믿고 기다렸습니다. 달력에 밀린 날짜를 하나씩 적었습니다.", tone: "plain", fx: { mind: -2, bond: 3 } },
     { label: "노동청에 진정을 넣는다", line: "고용노동부에 진정을 넣었습니다. 몇 달 뒤 밀린 월급이 통장에 들어왔습니다.", tone: "good", fx: { mind: 2, bond: -1 }, chance: { base: 60, min: 35, max: 85, bar: "skill", fail: { line: "진정은 받아들여졌지만 사장님은 돈이 없다고 버텼습니다. 체불 확인서만 서랍에 남았습니다.", fx: { mind: -2 } } } },
-    { label: "그만두고 다른 일을 찾는다", line: "짐을 챙겨 나왔습니다. 받지 못한 월급 명세서를 파일에 끼워 두었습니다.", tone: "plain", fx: { mind: -1, skill: 2 } },
+    { label: "그만두고 다른 일을 찾는다", line: "짐을 챙겨 나왔습니다. 받지 못한 월급 명세서를 파일에 끼워 두었습니다.", tone: "plain", fx: { mind: -1, skill: 2 }, out: [{ kind: "seek", years: 1 }] },
   ], 0, { when: { status: ["job"], size: ["5인 미만", "5~49인"] }, p: 0.06, cooldown: 99, help: "wage" }),
   choice("L2", "wkc_mistake", ["일", "업무실수"], [22, 52], "실수를 발견했습니다", "제출한 자료에서 작은 실수를 찾았습니다. 아직 아무도 모르는 것 같습니다.", [
     { label: "바로 팀장에게 말한다", line: "바로 팀장에게 알리고 수정본을 보냈습니다. 혼날 줄 알았는데 빨리 알려 줘서 고맙다고 했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },

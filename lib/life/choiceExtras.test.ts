@@ -86,3 +86,54 @@ describe("선택지 돈·확률·나중 일", () => {
     expect(n).toBeGreaterThan(5);
   });
 });
+
+// 이야기 7단계: 처지를 바꾸는 선택(out). 성공했을 때만 다음 해 처지가 바뀐다.
+function playWith(seed: number, want: Record<string, number>) {
+  const run = lifeRun(seed, { interactive: true });
+  let r = run.next(undefined);
+  while (!r.done) {
+    const v = r.value;
+    if (v.kind === "event") r = run.next(want[v.event.id]);
+    else r = run.next(v.kind === "decision" ? v.default : undefined);
+  }
+  return r.value as Life;
+}
+const okAt = (l: Life, id: string) => {
+  const row = l.rows.find((x) => x.story.some((s) => s.id === id && (!s.roll || s.roll.ok)));
+  return row?.age;
+};
+
+describe("처지를 바꾸는 선택(이야기 7단계)", () => {
+  it("희망퇴직·밀린 월급에서 떠나면 다음 해 구직, 퇴직 전 가게를 열면 다음 해 자영업", () => {
+    const cases: [string, number, string][] = [["wkc_early_retire", 0, "seeking"], ["wkc_unpaid_wage", 2, "seeking"], ["l_retire_next", 3, "selfemp"]];
+    for (const [id, pick, want] of cases) {
+      let hit = 0;
+      for (let s = 1; s <= 600 && hit < 5; s++) {
+        const l = playWith(s, { [id]: pick });
+        const a = okAt(l, id);
+        if (a === undefined) continue;
+        const next = l.rows.find((x) => x.age === a + 1);
+        if (!next) continue;
+        expect(next.status, `${id} seed ${s} age ${a}`).toBe(want);
+        hit++;
+      }
+      expect(hit, id).toBeGreaterThanOrEqual(3);
+    }
+  }, 120_000);
+
+  it("이직에 성공하면 다음 해 월급이 남았을 때보다 높다", () => {
+    let hit = 0, up = 0;
+    for (let s = 1; s <= 600 && hit < 10; s++) {
+      const moved = playWith(s, { wkc_change_job: 0 });
+      const a = okAt(moved, "wkc_change_job");
+      if (a === undefined) continue;
+      const stay = playWith(s, { wkc_change_job: 1 });
+      const m = moved.rows.find((x) => x.age === a + 1), st = stay.rows.find((x) => x.age === a + 1);
+      if (!m || !st || m.status !== "job" || st.status !== "job") continue;
+      hit++;
+      if (m.income > st.income) up++;
+    }
+    expect(hit).toBeGreaterThanOrEqual(5);
+    expect(up).toBe(hit);
+  }, 120_000);
+});

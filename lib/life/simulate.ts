@@ -358,7 +358,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
       else if (o.kind === "seek") seekLeft += o.years;
-      else if (o.kind === "shop") forceShop = true;
+      else if (o.kind === "shop") { forceShop = true; retireAge = Math.max(retireAge, age + 2); } // 은퇴 직전에 연 가게도 한 해는 문을 연다
       else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
     }
   };
@@ -698,7 +698,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash, roll: r });
       }
     }
-    // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
+    // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     let cd = pickChoice(rs, sctx, ss, CHOICES);
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
     if (cd && (!hadEvent || cd.at !== undefined)) {
@@ -724,6 +724,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         record(ss, cd.id, cd.tags, age, o.mem);
         meet(o.line, age);
         if (o.cash) bank += o.cash;
+        applyOut(o.out, age);
         if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash: o.cash, roll: r, help });
       }

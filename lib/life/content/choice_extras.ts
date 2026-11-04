@@ -3,7 +3,7 @@
 // 돈(만원)과 확률은 게임 속 가정이며 통계가 아니다. 확률은 화면에 "게임 속 확률"로 보이고, 실패하면 돈·나중 일 없이 실패 줄만 남는다.
 import type { ChoiceOption } from "./types";
 
-type Extra = Pick<ChoiceOption, "cash" | "chance" | "later">;
+type Extra = Pick<ChoiceOption, "cash" | "chance" | "later" | "out">;
 
 export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   m_choice_pay: {
@@ -13,12 +13,13 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   wkc_change_job: {
     0: {
       chance: { base: 55, min: 30, max: 80, bar: "skill", fail: { line: "마지막 면접에서 다른 사람이 뽑혔습니다. 써 둔 사직서를 서랍에 다시 넣었습니다.", fx: { mind: -2 } } },
+      out: [{ kind: "income", mult: 1.1, years: 5 }],
       later: { after: 2, line: "새 회사 사원증 사진이 이제야 얼굴에 익었습니다. 목걸이 줄을 새것으로 바꿨습니다.", tone: "good", fx: { skill: 1 } },
     },
-    2: { chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "연봉 이야기를 꺼냈지만 인사팀은 내년에 보자고 했습니다. 회의실을 나와 식은 커피를 마셨습니다.", fx: { mind: -1 } } } },
+    2: { chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "연봉 이야기를 꺼냈지만 인사팀은 내년에 보자고 했습니다. 회의실을 나와 식은 커피를 마셨습니다.", fx: { mind: -1 } } }, out: [{ kind: "income", mult: 1.05, years: 3 }] },
   },
   wkc_early_retire: {
-    0: { later: { after: 3, line: "가계부 맨 윗줄에 위로금 통장 잔액을 옮겨 적었습니다. 해마다 그 줄이 조금씩 짧아졌습니다.", tone: "plain" } },
+    0: { out: [{ kind: "seek", years: 1 }], later: { after: 3, line: "가계부 맨 윗줄에 위로금 통장 잔액을 옮겨 적었습니다. 해마다 그 줄이 조금씩 짧아졌습니다.", tone: "plain" } },
     2: { chance: { base: 45, min: 20, max: 70, bar: "skill", fail: { line: "마감 날까지 연락 온 곳이 없었습니다. 다음 날도 같은 책상에 가방을 내려놓았습니다.", fx: { mind: -2 } } } },
   },
   wkc_save: {
@@ -74,7 +75,7 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   l_retire_next: {
     0: { chance: { base: 55, min: 30, max: 80, bar: "skill", fail: { line: "교육은 마쳤지만 나이를 묻는 면접관 앞에서 말이 막혔습니다. 수료증은 서류 봉투에 그대로 두었습니다.", fx: { mind: -2 } } } },
     2: { cash: -1000 },
-    3: { cash: -2000, chance: { base: 40, min: 15, max: 65, bar: "skill", fail: { line: "가게 자리를 알아보다 권리금 앞에서 접었습니다. 퇴직금은 통장에 그대로 두었습니다.", fx: { mind: -1 } } } },
+    3: { out: [{ kind: "shop", years: 0 }], /* 창업 비용은 가게를 열 때 빠진다 */ chance: { base: 40, min: 15, max: 65, bar: "skill", fail: { line: "가게 자리를 알아보다 권리금 앞에서 접었습니다. 퇴직금은 통장에 그대로 두었습니다.", fx: { mind: -1 } } } },
   },
   l_after_retire_work: {
     0: { chance: { base: 60, min: 35, max: 85, bar: "health", fail: { line: "면접 자리에서 무릎이 시원찮다는 말을 들었습니다. 고용센터 번호표를 다시 뽑았습니다.", fx: { mind: -1 } } } },

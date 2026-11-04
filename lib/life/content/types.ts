@@ -1,7 +1,7 @@
 // 이야기 콘텐츠의 모양(선언형). 문장은 이 파일들에 쓰고, 고르는 규칙은 pick.ts, 검사는 validate.ts가 한다.
 // 이야기 줄은 허구다. 통계처럼 보이는 숫자는 문장에 직접 쓰지 않고, 필요하면 note로 data id에서 읽는다.
 import type { Marital, Status } from "../simulate";
-import type { States } from "../events";
+import type { Out, States } from "../events";
 import type { Sex } from "../tables";
 import type { Cast } from "./cast";
 import type { ChanceSpec } from "../chance";
@@ -140,6 +140,8 @@ export interface ChoiceOption {
   chance?: ChanceSpec;
   /** 몇 해 뒤에 이어지는 한 줄. 기본 선택에는 붙이지 않는다 */
   later?: { after: number; line: string; tone: Tone; fx?: Partial<States>; cash?: number };
+  /** 처지를 바꾸는 효과(소득 배율·구직·창업). 성공했을 때만 걸린다. 기본 선택에는 붙이지 않는다 */
+  out?: Out[];
 }
 
 /** L2 작은 선택 · L3 중대 결정 */

@@ -65,7 +65,7 @@ export function validateContent(stories: readonly StoryDef[], choices: readonly 
       checkText(`${d.id}.o${i}.line`, o.line, probs);
       checkFx(`${d.id}.o${i}`, o.fx, probs);
       if (d.heavy && SCENE.test(o.line)) probs.push(`${d.id}.o${i}: heavy인데 장면 표현이 있음`);
-      if (i === d.def && (o.cash !== undefined || o.chance || o.later)) probs.push(`${d.id}.o${i}: 기본 선택에 돈·확률·나중 일이 붙음`);
+      if (i === d.def && (o.cash !== undefined || o.chance || o.later || o.out)) probs.push(`${d.id}.o${i}: 기본 선택에 돈·확률·나중 일·처지 변화가 붙음`);
       if (o.chance) { checkText(`${d.id}.o${i}.fail`, o.chance.fail.line, probs); checkFx(`${d.id}.o${i}.fail`, o.chance.fail.fx, probs); }
       if (o.later) { checkText(`${d.id}.o${i}.later`, o.later.line, probs); checkFx(`${d.id}.o${i}.later`, o.later.fx, probs); if (o.later.after < 1) probs.push(`${d.id}.o${i}: 나중 일은 한 해 뒤부터`); }
     });
