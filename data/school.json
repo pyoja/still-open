@@ -280,5 +280,48 @@
     "url": "https://www.hankyung.com/article/2025091668567",
     "grade": "C",
     "note": "전체 피해응답률 2.5%(2024년 2.1%, 2019년 1.6%, 2020년 0.9%)."
+  },
+  {
+    "id": "school.college_rate",
+    "values": [
+      {
+        "label": "2011",
+        "value": 72.5
+      },
+      {
+        "label": "2015",
+        "value": 70.8
+      },
+      {
+        "label": "2017",
+        "value": 68.9
+      },
+      {
+        "label": "2020",
+        "value": 72.5
+      },
+      {
+        "label": "2021",
+        "value": 73.7
+      },
+      {
+        "label": "2022",
+        "value": 73.3
+      },
+      {
+        "label": "2023",
+        "value": 72.8
+      },
+      {
+        "label": "2024",
+        "value": 73.6
+      }
+    ],
+    "unit": "%(당해 고교 졸업자 중 진학자, 재수생 제외)",
+    "source": "한국교육개발원·교육부 유·초·중등교육통계 (청소년정책분석평가센터 재게시표)",
+    "year": 2024,
+    "url": "https://www.ypec.re.kr/mps/youthStat/education/collegeEmployRate?menuId=MENU00757",
+    "grade": "B",
+    "note": "재게시 표라 원표(교육통계서비스, e-나라지표 idx_cd=1520) 직접 확인은 못 함. 2024 남 70.7, 여 76.7. 2025년 값은 못 찾음. 직업계고 졸업자 진학률 2025는 48.7%/49.2%로 출처별 차이. 확인일 2026-11-04(R16 조사)."
   }
 ]

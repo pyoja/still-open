@@ -12,6 +12,8 @@ export interface LedgerIn {
   /** 같은 나이 임금근로자 월 중위소득 × 지역 보정(배우자 소득 추정용) */
   spouseMonthly: number;
   owner: boolean;
+  /** 전세에 사는가(월세가 나가지 않는다) */
+  jeonse?: boolean;
   /** 키우는 중인 미성년 자녀 수 */
   kids: number;
   /** 지역 물가 보정(소득 지역차의 제곱근) */
@@ -34,7 +36,7 @@ export function settleYear(c: LedgerIn): LedgerOut {
   let spend: number;
   if (dependent(c)) spend = 0; // 부모 집에서 지내는 동안 생활비는 부모가 낸다
   else {
-    spend = P.livingBase * c.region + (c.marital === "married" ? P.marriedExtra : 0) + c.kids * P.perChild + (c.owner ? 0 : P.rent * c.region);
+    spend = P.livingBase * c.region + (c.marital === "married" ? P.marriedExtra : 0) + c.kids * P.perChild + (c.owner || c.jeonse ? 0 : P.rent * c.region);
     if (c.age >= 70) spend *= 0.7;
     if (c.status === "seeking") spend *= 0.85;
     // 소득이 높으면 씀씀이도 는다(생활비를 넘는 순소득의 일부)

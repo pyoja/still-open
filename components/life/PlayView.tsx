@@ -2,13 +2,12 @@
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
-import { cite, dist, num } from "@/lib/engine/data";
+import { cite, dist, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import { scaleFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
-import { bandTable } from "@/lib/life/tables";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
 import { HometownCard } from "./HometownCard";
 import { PixelAvatar } from "./PixelAvatar";
@@ -35,18 +34,16 @@ interface DecisionText { title: string; body: string; yes: string; no: string; n
 function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionText {
   switch (id) {
     case "college":
-      return { title: "대학에 갈까요?", body: `${age}세, 고등학교 졸업이 다가옵니다. 대학에 가면 4년을 더 공부하고 늦게 일을 시작합니다.${facts.sex === "male" ? " 군 복무도 이 무렵에 합니다." : ""}`, yes: "대학에 간다", no: "바로 일을 시작한다" };
+      return { title: "대학에 갈까요?", body: `${age}세, 고등학교 졸업이 다가옵니다. 대학에 가면 4년을 더 공부하고 늦게 일을 시작합니다.${facts.sex === "male" ? " 군 복무도 이 무렵에 합니다." : ""}`, yes: "대학에 간다", no: "바로 일을 시작한다", note: { text: `고등학교 졸업자의 ${share("school.college_rate", "2024")}%가 바로 대학에 갑니다(2024년)`, id: "school.college_rate" } };
     case "marry":
       return { title: "결혼할까요?", body: `${age}세, 결혼 이야기가 나옵니다. 함께 사는 사람이 생기면 가족이 늘고 지출도 달라집니다.`, yes: "결혼한다", no: "혼자 산다", note: { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" } };
     case "child":
       return { title: "아이를 맞을까요?", body: `${age}세, 아이를 가질 수 있는 때가 왔습니다. 아이가 생기면 돈과 시간이 많이 듭니다.`, yes: "아이를 맞는다", no: "아직은 아니다", note: { text: `합계출산율은 ${num("region.tfr.national")}명으로 세계에서 가장 낮은 수준입니다`, id: "region.tfr.national" } };
-    case "home":
-      return { title: "내 집을 마련할까요?", body: `${age}세, 살 만한 집이 나왔습니다. 사면 안정되지만 빚을 지고 한 곳에 묶입니다.`, yes: "집을 산다", no: "계속 세 들어 산다", note: { text: `이 나이대에서 집을 가진 사람은 ${bandTable("money.homeownership.by_age")(age)}%`, id: "money.homeownership.by_age" } };
   }
 }
 
 /** 큰 갈림길(사건 id). 모든 선택은 가운데 팝업이고, 큰 갈림길·갈림길 결정·합격 통지서는 자동으로 정해지지 않는다 */
-const MAJOR_EVENTS = new Set(["track", "startup", "retire"]);
+const MAJOR_EVENTS = new Set(["track", "startup", "retire", "home"]);
 
 const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "military", job: "work", selfemp: "apron" };
 

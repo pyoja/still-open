@@ -364,6 +364,17 @@ for (const e of EVENTS) { e.tags = EV_TAGS[e.id]; e.cooldown = EV_COOLDOWN[e.id]
 const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | null> = {
   voluntary_exit: (p) => (p === 1 ? { id: "reemploy", after: 2 } : null),
   care_parents: (p) => (p === 2 ? { id: "care_burnout", after: 2 } : p === 1 ? { id: "care_cost", after: 2 } : { id: "care_end", after: 3 }),
+  // 2026-11-04 줄기 넓히기: 작은 선택이 몇 해 뒤 한 번 더 돌아온다
+  rent_renewal: (p) => (p === 1 ? { id: "new_town", after: 1 } : { id: "rent_again", after: 2 }),
+  job_offer: (p) => (p === 0 ? { id: "new_job_check", after: 1 } : null),
+  promotion: (p) => (p === 0 ? { id: "lead_weight", after: 2 } : null),
+  burnout: (p) => (p === 0 ? { id: "back_from_rest", after: 1 } : { id: "burnout_body", after: 2 }),
+  blind_date: (p) => (p === 0 ? { id: "second_date", after: 1 } : null),
+  loneliness: (p) => (p === 0 ? { id: "club_regular", after: 2 } : null),
+  hobby: (p) => (p === 0 ? { id: "hobby_deep", after: 3 } : null),
+  checkup: (p) => (p === 1 ? { id: "checkup_again", after: 3 } : null),
+  friends: (p) => (p === 0 ? { id: "friend_favor", after: 2 } : null),
+  part_time: (p) => (p === 0 ? { id: "part_time_offer", after: 1 } : null),
 };
 for (const e of EVENTS) if (FOLLOW[e.id]) e.followUp = FOLLOW[e.id];
 
@@ -415,6 +426,128 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
         { label: "학원을 알아본다", line: "아이의 학원을 알아보기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
+    }),
+    // ───── 2026-11-04 줄기 넓히기(6 → 22). 기본 선택에는 돈·처지 변화를 붙이지 않는다 ─────
+    arc({
+      id: "rent_again", title: "다시 돌아온 재계약", body: "인상분을 받아들이고 산 지 두 해, 집주인이 또 계약 이야기를 꺼냅니다.",
+      options: [
+        { label: "한 번 더 맞춰 준다", line: "다시 도장을 찍었습니다. 계약서는 서랍 같은 칸에 겹쳐 넣었습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
+        { label: "이번엔 조건을 따져 본다", line: "부동산 세 곳을 돌며 시세를 물었습니다. 그 숫자를 들고 집주인과 다시 마주 앉았습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
+      ], def: 0,
+      note: () => ({ text: `임대료 인상 상한은 ${num("events.rent.increase_cap")}%입니다`, id: "events.rent.increase_cap" }),
+    }),
+    arc({
+      id: "new_town", title: "낯선 동네의 첫해", body: "이사 온 동네에서 한 해를 보냈습니다. 아직 단골집이 없습니다.",
+      options: [
+        { label: "천천히 익숙해진다", line: "출근길만 오가며 한 해를 보냈습니다. 동네 이름이 입에 붙었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+        { label: "동네를 걸어 다녀 본다", line: "주말마다 골목을 걸었습니다. 세탁소 주인이 먼저 인사를 했습니다.", tone: "good", fx: { bond: 2, health: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "new_job_check", title: "옮긴 회사에서 한 해", body: "새 회사로 옮긴 지 한 해가 지났습니다. 처음 들은 이야기와 다른 점도 보입니다.",
+      options: [
+        { label: "적응하며 버틴다", line: "새 회사 방식에 맞춰 일했습니다. 사원증 사진이 익숙해졌습니다.", tone: "plain", fx: { skill: 1, mind: -1 } },
+        { label: "전 직장 동료에게 묻는다", line: "전 직장 동료와 저녁을 먹으며 속을 털어놓았습니다. 돌아오는 길에 이력서 파일을 열어 보지 않았습니다.", tone: "good", fx: { bond: 2, skill: -1 } },
+      ], def: 0,
+      note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),
+    }),
+    arc({
+      id: "lead_weight", title: "자리의 무게", body: "승진하고 두 해, 팀원들의 사정이 내 책상으로 모입니다.",
+      options: [
+        { label: "일을 직접 끌어안는다", line: "팀원 몫까지 밤늦게 마무리했습니다. 책상 위 커피 잔이 늘었습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
+        { label: "팀원에게 나눠 맡긴다", line: "회의에서 일을 나눠 적었습니다. 처음엔 불안해 메신저를 자주 들여다봤습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "back_from_rest", title: "쉬고 돌아온 자리", body: "잠시 쉬고 돌아왔습니다. 책상은 그대로인데 일이 조금 바뀌어 있습니다.",
+      options: [
+        { label: "예전처럼 일한다", line: "예전 속도로 일을 다시 잡았습니다. 휴가 때 산 화분을 모니터 옆에 두었습니다.", tone: "plain", fx: { skill: 1, mind: -1 } },
+        { label: "일하는 방식을 바꾼다", line: "퇴근 시간을 달력에 먼저 적었습니다. 저녁 약속이 생겼습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "burnout_body", title: "몸이 먼저 신호를 보냅니다", body: "버틴 지 두 해, 아침마다 두통이 옵니다.",
+      options: [
+        { label: "진통제로 넘긴다", line: "서랍에 진통제를 채워 두고 일했습니다.", tone: "bad", fx: { skill: 2, health: -2 } },
+        { label: "병원에 간다", line: "점심시간에 병원에 들렀습니다. 의사가 잠은 몇 시간 자느냐고 물었습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "second_date", title: "두 번째 만남", body: "소개팅에서 만난 사람에게서 다시 연락이 왔습니다.",
+      options: [
+        { label: "한 번 더 만난다", line: "같은 카페에서 다시 만났습니다. 이번엔 서로 메뉴를 먼저 골라 주었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+        { label: "정중하게 거절한다", line: "고마웠다는 답장을 보내고 휴대폰을 엎어 두었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "club_regular", title: "모임의 단골", body: "모임에 나간 지 두 해, 이제 모임 날을 다들 내게 묻습니다.",
+      options: [
+        { label: "꾸준히 나간다", line: "모임 날마다 같은 자리에 앉았습니다. 빠지는 날엔 안부 문자가 왔습니다.", tone: "good", fx: { bond: 2, health: -1 } },
+        { label: "총무를 맡는다", line: "회비 장부를 넘겨받았습니다. 단체방 공지를 쓰느라 밤이 짧아졌습니다.", tone: "plain", fx: { bond: 1, skill: 1, mind: -1 } },
+      ], def: 0,
+      note: () => ({ text: `어려울 때 의지할 사람이 있다고 답한 비율은 ${num("health.social_support.korea")}%입니다`, id: "health.social_support.korea" }),
+    }),
+    arc({
+      id: "hobby_deep", title: "취미가 깊어졌습니다", body: "취미를 시작한 지 세 해, 장비가 하나둘 늘었습니다.",
+      options: [
+        { label: "지금처럼 즐긴다", line: "주말마다 시간을 내어 즐겼습니다. 장비는 베란다 한쪽에 모아 두었습니다.", tone: "good", fx: { mind: 1, skill: -1 } },
+        { label: "대회나 전시에 나가 본다", line: "처음으로 작은 대회에 이름을 올렸습니다. 결과보다 번호표를 오래 간직했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "checkup_again", title: "미뤄 둔 검사", body: "미뤄 둔 정밀검사 안내문이 다시 왔습니다.",
+      options: [
+        { label: "또 미룬다", line: "안내문을 냉장고에 붙여 두기만 했습니다.", tone: "bad", fx: { skill: 1, health: -1 } },
+        { label: "이번엔 받는다", line: "휴가를 하루 내 검사를 받았습니다. 결과지를 받는 날까지 잠을 설쳤습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      ], def: 0,
+      note: () => ({ text: `사망자 중 ${num("events.health.cancer_share")}%가 암으로 숨집니다`, id: "events.health.cancer_share" }),
+    }),
+    arc({
+      id: "friend_favor", title: "친구의 부탁", body: "다시 자주 만나던 친구가 어렵게 말을 꺼냅니다. 대출 보증을 서 달라고 합니다.",
+      options: [
+        { label: "보증은 어렵다고 말한다", line: "보증은 못 선다고 말했습니다. 친구는 한참 말이 없다가 알겠다고 했습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+        { label: "보증을 서 준다", line: "은행에서 친구와 나란히 서류에 서명했습니다. 도장을 찍는 손이 조금 떨렸습니다.", tone: "plain", fx: { bond: 2, mind: -2 } },
+        { label: "보증 대신 조금 빌려준다", line: "보증 대신 감당할 만큼만 빌려주었습니다. 친구가 차용증을 직접 써 왔습니다.", tone: "plain", fx: { bond: 1, mind: -1 }, cash: -300 },
+      ], def: 0,
+    }),
+    arc({
+      id: "part_time_offer", title: "사장님의 제안", body: "아르바이트하던 곳 사장님이 일을 더 맡아 보지 않겠느냐고 합니다.",
+      options: [
+        { label: "지금만큼만 한다", line: "하던 만큼만 하겠다고 했습니다. 사장님은 다음에 또 묻겠다고 했습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
+        { label: "일을 더 맡는다", line: "마감까지 맡게 됐습니다. 가게 열쇠 하나를 받았습니다.", tone: "good", fx: { skill: 2, health: -1 }, cash: 200 },
+      ], def: 0,
+      note: () => ({ text: `최저임금은 시간당 ${minWage()}원입니다`, id: "events.wage.minimum" }),
+    }),
+    arc({
+      id: "wedding_house", title: "신혼 살림", body: "결혼하고 한 해, 살림을 합치니 물건이 두 벌씩입니다.",
+      options: [
+        { label: "있는 것으로 산다", line: "냄비와 그릇을 한쪽으로 모으고 나머지는 이웃에 나눴습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
+        { label: "새로 장만한다", line: "주말마다 가구점을 돌았습니다. 소파 색을 두고 처음으로 길게 다퉜습니다.", tone: "plain", fx: { bond: 1, mind: -1 }, cash: -500 },
+      ], def: 0,
+    }),
+    arc({
+      id: "pension_start", title: "연금을 받기 시작합니다", body: "일을 그만두고 나서 연금 신청 안내가 왔습니다. 생활비를 다시 짜야 합니다.",
+      options: [
+        { label: "연금에 맞춰 줄인다", line: "가계부를 새로 펴고 연금 들어오는 날에 동그라미를 쳤습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+        { label: "작은 일을 함께 한다", line: "동네에서 하루 몇 시간짜리 일을 구했습니다. 연금 통장과 월급 통장을 따로 만들었습니다.", tone: "plain", fx: { skill: 1, health: -1 }, cash: 300 },
+      ], def: 0,
+      note: () => ({ text: `국민연금 노령연금 월평균은 약 ${Math.round(share("life.pension.avg", "노령연금 전체 월평균(2025-12)") / 10000)}만 원입니다(2025년 말)`, id: "life.pension.avg" }),
+    }),
+    arc({
+      id: "shop_first_year", title: "가게의 첫해", body: "가게를 연 지 한 해가 지났습니다. 단골도 생기고 빚도 생겼습니다.",
+      options: [
+        { label: "지금 방식대로 간다", line: "같은 시간에 문을 열고 같은 시간에 닫았습니다. 단골이 시간을 맞춰 왔습니다.", tone: "plain", fx: { mind: 1, health: -1 } },
+        { label: "메뉴와 시간을 바꿔 본다", line: "영업시간을 늘리고 메뉴판을 새로 썼습니다. 마감 뒤 장부를 덮는 시간이 늦어졌습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
+      ], def: 0,
+      note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
+    }),
+    arc({
+      id: "child_leave", title: "아이가 집을 떠납니다", body: "다 큰 첫째가 독립하겠다고 합니다. 방 하나가 비게 됩니다.",
+      options: [
+        { label: "보내 주고 방을 비워 둔다", line: "첫째 방을 그대로 두었습니다. 이불만 한 번씩 털었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
+        { label: "이삿짐을 같이 싼다", line: "주말 내내 상자를 같이 쌌습니다. 냄비 하나를 몰래 더 넣었습니다.", tone: "good", fx: { bond: 2, health: -1 } },
+        { label: "보증금을 보태 준다", line: "보증금에 보태라며 봉투를 건넸습니다. 첫째가 고개를 숙인 채 받았습니다.", tone: "good", fx: { bond: 2, mind: -1 }, cash: -1000 },
+      ], def: 0,
     }),
   ].map((e) => [e.id, e]),
 );

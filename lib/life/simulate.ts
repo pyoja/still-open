@@ -120,6 +120,24 @@ const LE_SIDO: Record<Sex, Map<string, number>> = {
 const INCOME_SIDO = new Map(dist("region.household_income.sido").map((d) => [d.label, d.value]));
 const INCOME_NAT = num("region.household_income.national");
 const APT_SIDO = new Map(dist("region.apt_price.sido").map((d) => [d.label, d.value]));
+/** 시도별 아파트 전세가율(%) — 전세 보증금 = 집값 × 전세가율 */
+const JEONSE_SIDO = new Map(dist("money.jeonse_ratio.sido").map((d) => [d.label, d.value]));
+const TENURE_2019 = new Map(dist("money.tenure.detail_2019").map((d) => [d.label, d.value]));
+export type HomePick = "buy" | "jeonse" | "rent";
+/** 집 갈림길(2026-11-04): 매매 · 전세 · 월세. 기본은 매매라 자동 인생은 예전과 같다 */
+function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean): LifeEvent {
+  return {
+    id: "home", major: true, p: 0, when: () => true, def: 0,
+    title: "살 집을 정할 때입니다",
+    body: `${age}세, 마음에 드는 집이 나왔습니다. 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.`,
+    options: [
+      { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
+      { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
+      { label: inJeonse ? "보증금을 빼서 월세로 옮긴다" : "월세로 계속 산다", line: inJeonse ? "전세 보증금을 돌려받고 월세로 옮겼습니다." : "월세로 계속 살기로 했습니다.", tone: "plain", fx: {} },
+    ],
+    note: () => ({ text: `가구의 ${TENURE_2019.get("전세")}%가 전세, ${Math.round(((TENURE_2019.get("보증금 있는 월세") ?? 0) + (TENURE_2019.get("보증금 없는 월세") ?? 0)) * 10) / 10}%가 월세에 삽니다(2019년)`, id: "money.tenure.detail_2019" }),
+  };
+}
 
 const CAUSE_GROUPS: [string, number, number][] = [
   ["age_0", 0, 0], ["age_1_9", 1, 9], ["age_10_19", 10, 19], ["age_20_29", 20, 29], ["age_30_39", 30, 39],
@@ -183,7 +201,7 @@ export interface BirthOptions {
 }
 
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
-export type DecisionId = "college" | "marry" | "child" | "home";
+export type DecisionId = "college" | "marry" | "child";
 export type Step =
   | { kind: "year"; row: YearRow; life: { region: string; sex: Sex } }
   | { kind: "decision"; id: DecisionId; age: number; default: boolean }
@@ -241,6 +259,28 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (!interactive) return def;
     const v = yield { kind: "decision", id, age, default: def };
     return typeof v === "boolean" ? v : def;
+  }
+  /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
+  function* askHome(age: number, price: number): Generator<Step, HomePick, Answer> {
+    if (!interactive) return "buy";
+    const deposit = Math.round(price * (JEONSE_SIDO.get(sido) ?? JEONSE_SIDO.get("전국")!) / 100);
+    const ev = homeEvent(age, price, deposit, jeonse > 0);
+    const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+    const pick: HomePick = v === 1 ? "jeonse" : v === 2 ? "rent" : "buy";
+    if (jeonse > 0 && pick !== "jeonse") {
+      const back = jeonse - loan;
+      bank += back;
+      extra.push({ text: `전세 보증금 ${formatMan(jeonse)}을 돌려받아 전세 대출을 갚았습니다.`, tone: "plain", id: "jeonse_out", cash: back });
+      jeonse = 0; loan = 0; loanAnnual = 0;
+    } else if (jeonse === 0 && pick === "jeonse") {
+      const own = Math.min(Math.max(bank, 0), deposit);
+      bank -= own;
+      jeonse = deposit;
+      loan = deposit - own;
+      loanAnnual = Math.round(loan * P.loanAnnualShare);
+      extra.push({ text: `전세 보증금 ${formatMan(deposit)}을 냈습니다. 모은 돈 ${formatMan(own)}${loan > 0 ? `, 전세 대출 ${formatMan(loan)}` : ""}. 이제 월세가 나가지 않습니다.`, tone: "plain", id: "jeonse_in", cash: -own });
+    }
+    return pick;
   }
   const root = createRng(seed);
   const rb = root.fork("birth");
@@ -300,6 +340,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let loan = 0;
   let loanAnnual = 0;
   let houseValue = 0;
+  /** 전세 보증금(만원). 전세 대출은 loan에 함께 잡는다 */
+  let jeonse = 0;
   let zNow = zPerson;
   const rt = root.fork("startstat"); // 시작 능력치 전용 줄기: 다른 줄기를 건드리지 않는다
   let st: States = { health: 50 + rt.int(-15, 15), mind: 50 + rt.int(-15, 15), skill: 50 + rt.int(-15, 15), bond: 50 + rt.int(-15, 15) };
@@ -307,6 +349,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // 기본이 아닌 선택이 남기는 결과(기본 선택은 아무것도 남기지 않아 통계 그대로다)
   const mods: { kind: "income" | "mort"; mult: number; until: number }[] = [];
   const arcs: { due: number; id: string }[] = [];
+  // 줄기는 한 판에 한 번씩만(부모 돌봄 줄기는 부모마다 다시 올 수 있다)
+  const arcSeen = new Set<string>();
+  const pushArc = (due: number, id: string) => { if (!id.startsWith("care_") && arcSeen.has(id)) return; arcSeen.add(id); arcs.push({ due, id }); };
   const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
   let trackAsked = false;
   let startupAsked = false;
@@ -577,7 +622,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       } else {
         const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
         const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0)) * aptAdj;
-        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* ask("home", age, true))) {
+        if (rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) && (yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea))) === "buy") {
           owner = true;
           events.push("집 장만");
           const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea);
@@ -609,7 +654,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       extra.push({ text: `재산을 나누며 통장에서 ${formatMan(split)}이 나갔습니다.`, tone: "bad", id: "divorce_split", cash: -split });
     }
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
-    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual });
+    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual });
     bank = led.bank;
     loan = led.loan;
     if (bank < -P.debtLimit) {
@@ -617,7 +662,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       bank = -P.debtKeep;
       extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt });
     }
-    const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) - loan;
+    const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan;
     // ── 첫 일자리 통지서 ──
     if (status === "job" && !job) {
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
@@ -698,7 +743,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (o.cash) bank += o.cash;
         if (pick !== ev.def) applyOut(o.out, age);
         const next = ev.followUp?.(pick);
-        if (next) arcs.push({ due: age + next.after, id: next.id });
+        if (next) pushArc(age + next.after, next.id);
         story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash, roll: r });
       }
     }
@@ -733,8 +778,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash: o.cash, roll: r, help });
       }
     }
-    if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
-    if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });
+    if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
+    if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
+    if (events.includes("결혼")) pushArc(age + 1, "wedding_house");
+    if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
+    if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
     const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story };
     rows.push(row);

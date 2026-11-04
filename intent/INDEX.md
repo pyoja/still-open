@@ -16,3 +16,4 @@
 
 새 파일을 만들면 이 표에 한 줄 추가한다.
 | [life-voice.md](life-voice.md) | 인생 기록 말투·중복 제거(80억분의 1 비교) | 기획 |
+| [play-ready-expansion.md](play-ready-expansion.md) | 플레이 전 확장: 집 매매·전세·월세, 노년·직무별 이야기, 줄기 20, 가게 업종, R16 통계 | 끝(가게 업종 보류) |

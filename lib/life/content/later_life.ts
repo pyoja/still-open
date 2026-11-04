@@ -3,6 +3,7 @@
 import { num, share } from "../../engine/data";
 import { choice, story } from "./define";
 import { LATER_STORIES_2 } from "./later_life_2";
+import { LATER_CHOICES_3, LATER_STORIES_3 } from "./later_life_3";
 import type { ChoiceDef, Cond, NoteDef, StoryDef } from "./types";
 
 const JOB: Cond = { status: ["job"] };
@@ -308,9 +309,10 @@ const LATER_STORIES_1: StoryDef[] = [
   ], { when: { status: ["job", "selfemp", "retired", "seeking"] }, tone: "plain", fx: { mind: 1 }, cooldown: 8 }),
 ];
 
-export const LATER_STORIES: StoryDef[] = [...LATER_STORIES_1, ...LATER_STORIES_2];
+export const LATER_STORIES: StoryDef[] = [...LATER_STORIES_1, ...LATER_STORIES_2, ...LATER_STORIES_3];
 
 export const LATER_CHOICES: ChoiceDef[] = [
+  ...LATER_CHOICES_3,
   choice("L2", "l_checkup_result", ["건강", "재검"], [45, 68], "건강검진에서 재검 권유를 받았습니다", "검진 결과표에 재검이 필요하다고 적혀 있습니다. 바쁜 일정 사이에서 어떻게 하시겠어요?", [
     { label: "바로 병원에 가서 정밀 검사를 받는다", line: "일정을 바꿔 정밀 검사를 받았습니다. 결과를 기다리는 시간은 길었지만 마음의 짐은 덜었습니다.", tone: "good", fx: { health: 3, mind: -2 }, mem: ["l_checked"] },
     { label: "식단과 운동부터 바꿔 본다", line: "식단과 운동부터 바꾸고 석 달 뒤 다시 검사를 받았습니다. 수치가 조금 나아져 안도했습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
