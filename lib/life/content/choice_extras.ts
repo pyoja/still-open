@@ -12,7 +12,7 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   },
   wkc_change_job: {
     0: {
-      chance: { base: 55, min: 30, max: 80, bar: "skill", fail: { line: "마지막 면접에서 다른 사람이 뽑혔습니다. 써 둔 사직서를 서랍에 다시 넣었습니다.", fx: { mind: -2 } } },
+      chance: { base: 55, min: 30, max: 80, bar: "skill", move: true, fail: { line: "마지막 면접에서 다른 사람이 뽑혔습니다. 써 둔 사직서를 서랍에 다시 넣었습니다.", fx: { mind: -2 } } },
       out: [{ kind: "income", mult: 1.1, years: 5 }],
       later: { after: 2, line: "새 회사 사원증 사진이 이제야 얼굴에 익었습니다. 목걸이 줄을 새것으로 바꿨습니다.", tone: "good", fx: { skill: 1 } },
     },
@@ -20,7 +20,7 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   },
   wkc_early_retire: {
     0: { out: [{ kind: "seek", years: 1 }], later: { after: 3, line: "가계부 맨 윗줄에 위로금 통장 잔액을 옮겨 적었습니다. 해마다 그 줄이 조금씩 짧아졌습니다.", tone: "plain" } },
-    2: { chance: { base: 45, min: 20, max: 70, bar: "skill", fail: { line: "마감 날까지 연락 온 곳이 없었습니다. 다음 날도 같은 책상에 가방을 내려놓았습니다.", fx: { mind: -2 } } } },
+    2: { chance: { base: 45, min: 20, max: 70, bar: "skill", move: true, fail: { line: "마감 날까지 연락 온 곳이 없었습니다. 다음 날도 같은 책상에 가방을 내려놓았습니다.", fx: { mind: -2 } } } },
   },
   wkc_save: {
     1: { cash: -40 },

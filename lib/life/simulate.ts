@@ -324,11 +324,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // ── 게임 속 확률(chance.ts) ──
   const laters: ({ due: number; id: string; tags: string[] } & NonNullable<ChoiceOption["later"]>)[] = []; // 선택이 남긴 나중 일
   let fails = 0; // 연속 실패 수. 2번이면 다음 확률에 오기 +15%p(보이게)
-  const pctOf = (spec: ChanceSpec) => chancePct(spec, st, quintile, fails >= 2);
+  let prepAt = -99; // "이직 준비" 태도를 마지막으로 고른 나이. 올해·지난해면 옮기는 선택에 +10%p(보이게)
+  let prepOn = false;
+  const pctOf = (spec: ChanceSpec) => chancePct(spec, st, quintile, fails >= 2, prepOn);
   /** 정해 둔 확률로 굴린다(보인 값 = 굴린 값) */
   const roll = (pct: number) => { const ok = rc.next() * 100 < pct; fails = ok ? 0 : fails + 1; return { pct, ok }; };
   /** 물을 때 선택지에 지금 확률을 채운다 */
-  const withPct = (e: LifeEvent): LifeEvent => ({ ...e, options: e.options.map((o) => (o.chance ? { ...o, pct: pctOf(o.chance), grit: fails >= 2 } : o)) });
+  const withPct = (e: LifeEvent): LifeEvent => ({ ...e, options: e.options.map((o) => (o.chance ? { ...o, pct: pctOf(o.chance), grit: fails >= 2, prep: prepOn && !!o.chance.move } : o)) });
   let bigTries = 0; // 대기업 준비: 1 첫 도전 대기, 2 마지막 도전 대기
   let bigPct = 0; // 고를 때 보인 확률(그대로 굴린다)
   let bigPass = false;
@@ -643,6 +645,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       story.push({ text: text + (led.loanPay > 0 ? ` (대출 상환 ${formatMan(led.loanPay)} 포함)` : ""), tone: led.saved >= 0 ? "plain" : "bad", id: "ledger", tags: [], cash: led.saved });
     }
     const focus = interactive ? opts.focus?.() : undefined;
+    if (focus === "prep") prepAt = age;
+    prepOn = age - prepAt <= 1;
     if (focus) story.push({ text: FOCUS[focus].line ?? `올해는 ${FOCUS[focus].label}에 마음을 썼습니다.`, tone: "plain", id: "focus", tags: [], fx: sr(FOCUS[focus].fx, 1) });
     if (age >= 6 && rk.chance(P.shockPerYear)) {
       const pool = SHOCKS.filter((x) => !x.when || x.when({ age, status, marital, children }));

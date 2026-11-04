@@ -25,6 +25,8 @@ export interface EventOption { label: string; line: string; tone: "good" | "bad"
   /** 화면에 보일 확률(%)·오기 보정 여부 — 엔진이 물을 때 채운다 */
   pct?: number;
   grit?: boolean;
+  /** "이직 준비" 보정이 붙었는가 */
+  prep?: boolean;
 }
 export interface LifeEvent {
   id: string;
@@ -113,7 +115,7 @@ export const EVENTS: LifeEvent[] = [
     id: "job_offer", title: "이직 제안이 왔습니다", body: "다른 회사에서 연락이 왔습니다.", p: 0.08,
     when: (c) => c.status === "job" && between(c, 27, 50),
     options: [
-      { label: "옮긴다", line: "새 직장으로 옮겼습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, chance: { base: 65, min: 45, max: 85, bar: "skill", fail: { line: "최종 면접까지 갔지만 떨어졌습니다. 다음 날 아무 일 없던 얼굴로 출근했습니다.", fx: { mind: -2 } } } },
+      { label: "옮긴다", line: "새 직장으로 옮겼습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, chance: { base: 65, min: 45, max: 85, bar: "skill", move: true, fail: { line: "최종 면접까지 갔지만 떨어졌습니다. 다음 날 아무 일 없던 얼굴로 출근했습니다.", fx: { mind: -2 } } } },
       { label: "남는다", line: "지금 직장에 남기로 했습니다.", tone: "plain", fx: { bond: 2, skill: -1 } },
     ], def: 1,
     note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),

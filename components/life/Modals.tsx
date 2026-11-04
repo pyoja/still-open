@@ -16,7 +16,7 @@ export const fxText = (fx: Partial<States>) =>
 export const outText = (o: EventOption) =>
   (o.out ?? []).filter((x) => x.kind === "income" || x.kind === "wait").map((x) => (x.kind === "wait" ? `일을 시작하기까지 +${x.years}년` : `소득 ${(x.mult ?? 1) > 1 ? "▲" : "▼"} ${x.years}년`)).join(" · ");
 
-export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; /** 통장 변화(만원) */ cash?: number; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string; /** 게임 속 확률(%)·오기 보정·"게임 가정" 표시 */ chance?: number; grit?: boolean; assumed?: boolean }
+export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; /** 통장 변화(만원) */ cash?: number; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string; /** 게임 속 확률(%)·오기 보정·"게임 가정" 표시 */ chance?: number; grit?: boolean; prep?: boolean; assumed?: boolean }
 
 interface PanelProps {
   kicker: string;
@@ -51,7 +51,7 @@ function ChoicePanel({ kicker, title, body, note, options, defIndex, auto, onPic
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
               {(o.fx || o.cash) && <FxChips fx={o.fx} cash={o.cash} size="md" className="mt-1.5" />}
-              {o.chance !== undefined && <ChanceChip pct={o.chance} grit={o.grit} assumed={o.assumed} />}
+              {o.chance !== undefined && <ChanceChip pct={o.chance} grit={o.grit} prep={o.prep} assumed={o.assumed} />}
               {o.out && <span className="mt-1 block text-[14px] font-bold text-ink-2">결과: {o.out}</span>}
               {o.hint && <span className="mt-1.5 flex items-baseline gap-2 text-[13px] text-ink-2"><b className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] text-open">통계</b><span className="min-w-0">{o.hint}</span></span>}
             </span>

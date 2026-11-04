@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../engine/rng";
-import { chancePct, chanceWord, GRIT, type ChanceSpec } from "./chance";
+import { chancePct, chanceWord, GRIT, PREP, type ChanceSpec } from "./chance";
 import { BIGCO_CHANCE, EVENTS } from "./events";
 import { lifeRun, type Life, type StoryLine } from "./simulate";
 import { rollSummary } from "./result";
@@ -110,4 +110,38 @@ describe("결과·공유에 굴림 반영(확률 5단계)", () => {
     expect(rollTag({ roll: { pct: 30, ok: false } })).toBe("게임 확률 30% · 실패");
     expect(rollTag({})).toBe("");
   });
+});
+
+describe("이직 준비 태도가 이직 확률을 올린다(2026-11-04 결정)", () => {
+  it("옮기는 선택에만 +10%p, 범위 90% 안", () => {
+    const mv: ChanceSpec = { ...spec, move: true };
+    expect(chancePct(mv, S(50), 3, false, true)).toBe(65 + PREP);
+    expect(chancePct(spec, S(50), 3, false, true)).toBe(65);
+    expect(chancePct(mv, S(100), 3, true, true)).toBe(90);
+  });
+
+  it("직장 시기에 이직 준비를 고르면 이직 제안의 옮긴다에 +10%p 칩이 붙는다", () => {
+    const pcts = (prep: boolean) => {
+      const out: { age: number; pct: number; prep?: boolean }[] = [];
+      for (let s = 1; s <= 300 && out.length < 8; s++) {
+        const run = lifeRun(s, { interactive: true, focus: () => (prep ? "prep" : "endure") });
+        let r = run.next(undefined);
+        while (!r.done) {
+          const v = r.value;
+          if (v.kind === "event") {
+            const o = v.event.options.find((x) => x.chance?.move);
+            if (o && o.pct !== undefined) out.push({ age: v.age, pct: o.pct, prep: o.prep });
+            r = run.next(undefined);
+          } else r = run.next(v.kind === "decision" ? v.default : undefined);
+        }
+      }
+      return out;
+    };
+    const on = pcts(true), off = pcts(false);
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.every((x) => x.prep)).toBe(true);
+    expect(off.every((x) => !x.prep)).toBe(true);
+    const avg = (a: { pct: number }[]) => a.reduce((t, x) => t + x.pct, 0) / a.length;
+    expect(avg(on)).toBeGreaterThan(avg(off));
+  }, 120_000);
 });

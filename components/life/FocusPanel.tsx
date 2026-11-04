@@ -1,7 +1,7 @@
 "use client";
 // 올해의 초점: 가운데 위 카드. 기본은 자동, 칩을 눌러 직접 정하고 다시 누르면 자동으로 돌아간다.
 // 칩 이름은 단계별로 다르지만 효과는 엔진의 초점(study/health/people/rest) 중 하나로 이어진다.
-// 직장에 다니는 동안은 초점 대신 "올해의 태도" 3버튼(버티기/이직 준비/딱 월급만큼)을 보인다.
+// 직장에 다니는 동안은 초점 대신 "올해의 태도" 3버튼(버티기/이직 준비/딱 월급만큼)을 보인다. 이직 준비는 올해·내년 옮기는 선택 확률 +10%p.
 import { FOCUS, type Focus } from "@/lib/life/events";
 import type { Status } from "@/lib/life/simulate";
 import { fxText } from "./Modals";
@@ -73,7 +73,7 @@ export function FocusPanel({ age, status, value, onChange }: { age: number; stat
         ))}
       </div>
       <p className="mt-2 text-[13px] text-ink-2">
-        {chosen ? `${chosen.label}: ${fxText(FOCUS[chosen.focus].fx)}` : chips === WORK ? "회사에서 올해를 어떤 태도로 보낼지 정합니다. 상태 막대에만 영향을 줍니다." : "한 해 동안 어디에 마음을 쓸지 정합니다. 상태 막대에만 영향을 줍니다."}
+        {chosen ? `${chosen.label}: ${fxText(FOCUS[chosen.focus].fx)}${chosen.focus === "prep" ? " · 올해와 내년 이직 확률 +10%p" : ""}` : chips === WORK ? "회사에서 올해를 어떤 태도로 보낼지 정합니다. 이직 준비는 이직 확률도 올립니다." : "한 해 동안 어디에 마음을 쓸지 정합니다. 상태 막대에만 영향을 줍니다."}
       </p>
     </section>
   );
