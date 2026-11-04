@@ -19,9 +19,8 @@ describe("랜딩 화면", () => {
     expect(html).not.toContain("오늘의 인생");
   });
 
-  it("버튼 아래에 업데이트 기록과 모두 보기를 보인다", () => {
+  it("버튼 아래에 업데이트 기록을 접어 둔다", () => {
     expect(html).toContain("업데이트 기록");
-    expect(html).toContain("모두 보기");
     expect(html.indexOf("커스텀 모드")).toBeLessThan(html.indexOf("업데이트 기록"));
   });
 

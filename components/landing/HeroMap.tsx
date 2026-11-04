@@ -46,7 +46,7 @@ export function HeroMap({ mark, children }: { mark?: string; children?: ReactNod
         </div>
       </div>
       {children && <div className="border-t border-dashed border-rule px-4 py-3">{children}</div>}
-      <p className="border-t border-dashed border-rule px-4 py-1.5 text-[11px] text-ink-2">출처 국가데이터처 2025 출생통계 · 지도 위치는 대략적이에요</p>
+      <p className="border-t border-dashed border-rule px-4 py-1.5 text-[11px] text-ink-2">출처 국가데이터처 2025 출생통계</p>
     </figure>
   );
 }

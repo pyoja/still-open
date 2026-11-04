@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
 import { BirthHero } from "@/components/landing/BirthPanel";
+import { About } from "@/components/landing/About";
 import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { TodayCounters } from "@/components/landing/TodayCounters";
@@ -41,10 +42,9 @@ export default function Home() {
             <p className="max-w-[34rem] text-balance text-base leading-relaxed text-ink-2">
               추첨으로 정해진 동네에서 태어나, 끝까지 살아 봅니다.
             </p>
+            <StartCta />
             <p className="text-sm">통계 <b>{total}개</b> · 숫자마다 출처와 연도</p>
             <TodayCounters />
-            <StartCta />
-            <p className="-mt-3 text-xs text-ink-2">만 15세 이상 · 가입 없이 바로 시작 · 기록은 이 브라우저에만 남아요 · 언제든 멈춰도 괜찮아요</p>
             <Updates />
             <AgeRuler />
           </div>
@@ -72,7 +72,9 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="mt-12 border-t border-rule pt-4 text-xs leading-relaxed text-ink-2">
+        <About />
+
+        <p className="mt-8 border-t border-rule pt-4 text-xs leading-relaxed text-ink-2">
           게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 선택지의 확률(🎲)은 게임 속 확률이며 통계가 아닙니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
         </p>
       </main>

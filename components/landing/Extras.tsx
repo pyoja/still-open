@@ -96,7 +96,7 @@ export function MyVsReal() {
           <tr><th className="py-1 text-left font-normal text-ink-2">내 인생보다 더 오래 산 실제 사람 비율</th><td className="text-right font-mono font-bold">{Math.round(longer)}%</td></tr>
         </tbody>
       </table>
-      <p className="mt-1 text-xs text-ink-2">출처: <Cite id="life.expectancy.male" /> · 내 기록은 이 브라우저에만 있어요.</p>
+      <p className="mt-1 text-xs text-ink-2">출처: <Cite id="life.expectancy.male" /></p>
     </section>
   );
 }

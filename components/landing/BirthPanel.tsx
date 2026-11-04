@@ -12,7 +12,7 @@ type Birth = ReturnType<typeof sampleBirth>;
 function Cert({ b, i }: { b: Birth; i: number }) {
   const rows: [string, string][] = [["태어난 곳", b.region], ["가정 형편", b.income], ["형제 순서", b.order], ["태어난 달", b.month]];
   return (
-    <div className="relative rotate-[-2deg] overflow-hidden rounded-[3px] border border-rule bg-sheet shadow-sm" aria-label="출생신고서 미리보기(통계 비율로 뽑은 예시)">
+    <div className="relative overflow-hidden rounded-[3px] border border-rule bg-sheet shadow-sm" aria-label="출생신고서 미리보기(통계 비율로 뽑은 예시)">
       <p className="bg-office px-4 py-2 text-sm font-bold tracking-[0.3em] text-white">출 생 신 고 서</p>
       <dl className="grid gap-1.5 p-4 text-base">
         {rows.map(([k, v]) => (
