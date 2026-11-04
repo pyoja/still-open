@@ -2,6 +2,7 @@
 import { dist, num } from "../engine/data";
 import { bandTable } from "./tables";
 import type { States } from "./events";
+import { CHOICE_BY_ID } from "./content";
 import type { Status, YearRow } from "./simulate";
 
 export interface LogLine {
@@ -16,6 +17,30 @@ export interface LogLine {
   cash?: number;
   /** 무거운 장면 아래 작은 글씨 도움 줄 */
   help?: string;
+  /** 글자 색: big 큰 좋은 일(초록 굵게) · bad 나쁜 일(빨강 굵게) · plain 보통 */
+  mood?: Mood;
+}
+
+export type Mood = "big" | "bad" | "plain";
+
+/** 이정표(개업·집·배우자)는 칩과 상관없이 큰 좋은 일 */
+const MILESTONE = new Set(["partner", "house_buy", "shop_open"]);
+/** 해마다 오는 결산·흐름 줄은 칩만 보이고 굵게 칠하지 않는다(빚이 날 때만 빨강) */
+const QUIET = new Set(["ledger", "flow", "focus", "wedding_cost"]);
+
+/** 색 규칙(S1): 칩 합 +5 이상·통장 +100만 이상·이정표 → 초록 굵게. 일상 줄은 칩 하나라도 −(고른 결과 줄은 칩 합이 −), 통장 −, 무거운 장면 → 빨강 굵게. 나머지는 보통 글씨 */
+export function lineMood(st: { tone: LogLine["tone"]; id?: string; fx?: Partial<States>; cash?: number; help?: string }): Mood {
+  if (st.help) return "bad";
+  if (st.id && MILESTONE.has(st.id)) return "big";
+  const sum = Object.values(st.fx ?? {}).reduce((a, b) => a + (b ?? 0), 0);
+  const cash = st.cash ?? 0;
+  if (st.id && QUIET.has(st.id)) return cash < 0 && st.id === "ledger" ? "bad" : "plain";
+  if (!st.fx && !st.cash) return st.tone === "good" ? "big" : st.tone === "bad" ? "bad" : "plain"; // 이정표 줄(취직·결혼·출생·집·전역)
+  // 고른 결과 줄은 대가가 붙는 게 원칙이라 칩 합으로, 일상 줄은 한 방향이어야 하니 칩 하나라도 −면 빨강
+  const neg = st.id && CHOICE_BY_ID.has(st.id) ? sum < 0 : Object.values(st.fx ?? {}).some((v) => (v ?? 0) < 0);
+  if (neg || cash < 0) return "bad";
+  if (sum >= 5 || cash >= 100) return "big";
+  return "plain";
 }
 
 export const STATUS_NAME: Record<Status, string> = {
@@ -37,7 +62,7 @@ export const formatMan = won;
 
 export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): LogLine[] {
   const out: LogLine[] = [];
-  const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"]) => out.push({ age: row.age, text, tone, note });
+  const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"]) => out.push({ age: row.age, text, tone, note, mood: lineMood({ tone }) });
   const was = prev?.status ?? "baby";
   const changed = row.status !== was;
 
@@ -71,6 +96,6 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story) { add(st.text, st.tone, st.note); if (st.fx) out[out.length - 1].fx = st.fx; if (st.cash) out[out.length - 1].cash = st.cash; if (st.help) out[out.length - 1].help = st.help; }
+  for (const st of row.story) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; l.mood = lineMood(st); }
   return out;
 }

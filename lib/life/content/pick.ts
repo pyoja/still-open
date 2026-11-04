@@ -114,8 +114,21 @@ export interface StoryState {
   mem: Map<string, number>;
   /** 마지막으로 큰 갈림길이 나온 나이 */
   lastMajor: number;
+  /** 이야기 id → 이번 인생에서 이미 쓴 변주 번호(한 판 안 같은 문장 0) */
+  seenV: Map<string, Set<number>>;
 }
-export const newStoryState = (): StoryState => ({ last: new Map(), used: new Set(), log: [], mem: new Map(), lastMajor: -99 });
+export const newStoryState = (): StoryState => ({ last: new Map(), used: new Set(), log: [], mem: new Map(), lastMajor: -99, seenV: new Map() });
+
+/** 뽑힌 변주가 이미 쓰였으면 다음 안 쓴 변주로 넘긴다(난수는 한 번만 써서 다른 줄기에 영향이 없다). 다 썼으면 그대로 */
+function freshVariant(s: StoryState, id: string, vi: number, n: number): number {
+  let seen = s.seenV.get(id);
+  if (!seen) s.seenV.set(id, (seen = new Set()));
+  for (let k = 0; k < n; k++) {
+    const v = (vi + k) % n;
+    if (!seen.has(v)) { seen.add(v); return v; }
+  }
+  return vi;
+}
 
 const isDomain = (t: string) => DOMAINS.includes(t);
 /** 지난 3년(올해 포함)에 이 태그가 몇 번 나왔나 */
@@ -164,7 +177,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const out: PickedLine[] = [];
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
-    const vi = rs.int(0, d.variants.length - 1);
+    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length);
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
     record(s, d.id, d.tags, c.age, d.sets);
