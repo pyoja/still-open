@@ -33,12 +33,12 @@ export const SHOP_STORIES: StoryDef[] = [
     "오래 같이한 직원이 청첩장을 건넸습니다. 근무표를 며칠 미리 짜 줬습니다.",
   ], { when: S, tone: "plain", fx: { mind: -1, bond: 1 }, cooldown: 4 }),
   story("sc_tax_season", ["돈", "세금"], [22, 70], [
-    "부가세 신고 기간이라 영수증을 한 상자 쏟아 놓았습니다. 밤새 분류하고서야 마음이 놓였습니다.",
+    "부가세 신고 기간이라 영수증을 한 상자 쏟아 놓았습니다. 새벽에야 고무줄로 묶은 뭉치가 줄지어 섰습니다.",
     "종합소득세 신고 전에 세무사를 찾아갔습니다. 몰랐던 공제 항목을 하나 알았습니다.",
     "세금 계산서를 받아 들고서야 올해 번 돈이 생각보다 훨씬 적다는 걸 알았습니다.",
   ], { when: { ...S, yin: [0, 40] }, tone: "plain", fx: { skill: 2, mind: -1 }, cooldown: 4 }),
   story("sc_receipt", ["돈", "장부"], [22, 70], [
-    "손으로 적던 장부를 앱으로 바꿨습니다. 숫자가 그래프로 보이니 마음이 놓였습니다.",
+    "손으로 적던 장부를 앱으로 바꿨습니다. 낡은 장부는 계산대 밑 서랍으로 들어갔습니다.",
     "매출은 있는데 통장에 돈이 없는 이유를 장부로 이해했습니다. 새는 곳을 하나씩 막았습니다.",
     "한 달 손익을 처음 제대로 계산해 봤습니다. 시급으로 따지면 알바보다 적어서 말문이 막혔습니다.",
   ], { when: { ...S, yin: [0, 40] }, tone: "plain", fx: { skill: 2 }, cooldown: 6, note: { id: "store.cafe.operating_profit_rate", text: () => `카페의 영업이익률은 평균 ${num("store.cafe.operating_profit_rate")}%입니다` } }),
@@ -55,7 +55,7 @@ export const SHOP_STORIES: StoryDef[] = [
   ], { when: S, tone: "bad", fx: { health: -2 }, cooldown: 4, w: 1.2 }),
   story("sc_cold", ["건강", "감기"], [22, 70], [
     "열이 나는데도 문을 열었습니다. 하루 쉬면 그만큼 매출이 빠지니 약을 먹고 버텼습니다.",
-    "몸살로 쓰러지기 직전에야 하루를 쉬었습니다. 가게 문에 붙인 휴무 안내를 보며 마음이 무거웠습니다.",
+    "몸살로 쓰러지기 직전에야 하루를 쉬었습니다. 가게 문에는 삐뚤게 쓴 휴무 안내가 붙었습니다.",
     "가게를 닫고 병원에 다녀오는 길에 단골이 쾌유를 빈다고 문자를 보냈습니다. 몸보다 마음이 먼저 나았습니다.",
   ], { when: S, tone: "bad", fx: { health: -2, mind: -1 }, cooldown: 6 }),
   story("sc_flood", ["동네", "날씨"], [22, 70], [
@@ -65,7 +65,7 @@ export const SHOP_STORIES: StoryDef[] = [
     "태풍 예보가 뜨자 간판을 단단히 묶고 일찍 닫았습니다. 큰 피해 없이 지나갔습니다.",
   ], { when: S, tone: "bad", fx: { mind: -1 }, cooldown: 4 }),
   story("sc_neighbors", ["동네", "이웃가게"], [22, 70], [
-    "옆 가게 사장님과 퇴근길에 막걸리를 한잔했습니다. 서로 장사 이야기를 털어놓자 마음이 풀렸습니다.",
+    "옆 가게 사장님과 퇴근길에 막걸리를 한잔했습니다. 장사 이야기를 하다 두 병째를 땄습니다.",
     "{동네} 상인회에서 연말 행사에 참여해 달라고 연락이 왔습니다. 함께 하니 동네가 가깝게 느껴졌습니다.",
     "이웃 가게가 문을 닫았습니다. 오래 알던 얼굴이 하나 줄어든 거리가 낯설었습니다.",
     "골목 가게들끼리 같이 할인 행사를 열었습니다. 혼자였다면 못 했을 일입니다.",
@@ -82,7 +82,7 @@ export const SHOP_STORIES: StoryDef[] = [
     "반말로 주문하는 손님에게 웃으며 응대하는 일이 하루 한두 번은 있습니다. 감정을 가게 문 앞에 두는 법이 늘었습니다.",
   ], { when: S, tone: "bad", fx: { mind: -2 }, cooldown: 4 }),
   story("sc_review_star", ["일", "별점"], [22, 65], [
-    "리뷰 평점이 소수점 한 칸 떨어졌습니다. 하루 종일 마음이 무거웠습니다.",
+    "리뷰 평점이 소수점 한 칸 떨어졌습니다. 그날은 손님이 나갈 때마다 휴대폰을 열어 봤습니다.",
     "오랜만에 별 다섯 개가 연달아 달렸습니다. 기분이 좋아 서비스를 한 접시 더 냈습니다.",
     "모르는 사람의 글 한 줄에 흔들리는 나를 봤습니다. 이 일이 쉽지 않다는 걸 알았습니다.",
   ], { when: S, tone: "plain", fx: { mind: 0 }, cooldown: 5 }),
@@ -270,7 +270,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "광고를 끊는다", line: "광고를 끊고 숨을 돌렸습니다. 주문은 줄었고 현금은 남았습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], 1, { when: { ...S, shop: ["online"] }, p: 0.25, cooldown: 6 }),
   choice("L2", "sx_ai_launch", ["일", "출시"], [22, 60], "앱을 지금 출시할까", "기능은 덜 다듬어졌는데 자금은 줄어듭니다. 출시 시점을 정해야 합니다.", [
-    { label: "서둘러 출시한다", line: "부족한 채로 출시했습니다. 피드백이 바로 쏟아졌고 하루하루 고치며 배웠습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, mem: ["shop_ai_launched"] },
+    { label: "서둘러 출시한다", line: "부족한 채로 출시했습니다. 피드백이 바로 쏟아졌고 책상 위에 고칠 목록이 쌓였습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, mem: ["shop_ai_launched"] },
     { label: "한 달 더 다듬는다", line: "한 달 더 다듬어 출시했습니다. 첫인상이 좋아 후기가 따뜻했습니다.", tone: "good", fx: { mind: 2, skill: -1 }, mem: ["shop_ai_launched"] },
     { label: "소수에게만 베타로 연다", line: "지인에게 베타를 열었습니다. 쓴소리를 먼저 들으니 정식 출시가 덜 두려웠습니다.", tone: "good", fx: { skill: 1, bond: 1, mind: -1 } },
   ], 2, { when: { ...S, shop: ["ai"], yin: [0, 1], noMem: "shop_ai_launched" }, p: 0.45, cooldown: 12 }),
@@ -290,7 +290,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "아무것도 안 한다", line: "욕심내지 않고 지금 그대로 이어 갔습니다. 마음은 편했습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
   ], 1, { when: { ...S, yin: [3, 20], q: [3, 5] }, major: true, p: 0.12, cooldown: 12 }),
   choice("L3", "sx_close_think", ["마음", "폐업고민"], [24, 70], "가게를 접을지 고민됩니다", "몇 달째 적자입니다. 접을지 버틸지 정하기 어렵습니다. 혼자 앓기보다 상담이나 가족에게 먼저 말해 보는 길도 있습니다.", [
-    { label: "한 해 더 버틴다", line: "조금 더 버텨 보기로 했습니다. 허리띠를 졸라매는 한 해였습니다.", tone: "bad", fx: { skill: 2, mind: -1 } },
+    { label: "한 해 더 버틴다", line: "조금 더 버텨 보기로 했습니다. 점심은 가게 뒤에서 컵라면으로 때웠습니다.", tone: "bad", fx: { skill: 2, mind: -1 } },
     { label: "상담을 받아 본다", line: "소상공인 상담을 받고 비용 구조를 다시 봤습니다. 길은 다 안 보여도 방향은 생겼습니다.", tone: "good", fx: { mind: 2, health: -1 }, mem: ["shop_crisis"] },
     { label: "접기로 한다", line: "오래 고민한 끝에 가게를 접기로 했습니다. 정리하는 날들이 길었고 홀가분함도 있었습니다.", tone: "plain", fx: { health: 3, mind: -2 }, mem: ["shop_closed"] },
     { label: "가족에게 먼저 말한다", line: "가족에게 사정을 털어놓았습니다. 혼자가 아니라는 게 가장 큰 힘이 됐습니다.", tone: "good", fx: { bond: 3, mind: -2 }, mem: ["shop_crisis"] },

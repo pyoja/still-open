@@ -3,7 +3,7 @@ import { CHOICES, STORIES } from "./index";
 import { styleReport } from "./style";
 
 // 문체 검사기. 배우자 조건·분위기 방향은 0이어야 하고, 설명 끝맺음은 고칠수록 기준을 낮춘다(늘면 실패).
-const EXPLAIN_MAX = 99;
+const EXPLAIN_MAX = 0;
 
 describe("문체 검사기", () => {
   const r = styleReport(STORIES, CHOICES);

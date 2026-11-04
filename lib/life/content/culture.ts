@@ -167,7 +167,7 @@ const RITUAL_STORIES: StoryDef[] = [
   ], { when: { status: ["job", "selfemp"] }, once: true, tone: "good", fx: { bond: 3 } }),
   story("cu_parent_80", ["가족", "팔순"], [45, 65], [
     "팔순을 맞은 부모님을 모시고 가족 식사를 했습니다. 건강하시니 감사하다는 말이 절로 나왔습니다.",
-    "팔순 사진을 새로 찍어 거실에 걸었습니다. 단정한 모습이 새삼 늙어 보여 마음이 복잡했습니다.",
+    "팔순 사진을 새로 찍어 거실에 걸었습니다. 옛 가족사진은 그 옆으로 한 칸 밀려났습니다.",
     "팔순 잔치에서 손주들이 부르는 축하 노래에 부모님이 눈시울을 붉히셨습니다.",
   ], { once: true, tone: "good", fx: { bond: 3, mind: 1 } }),
   story("cu_funeral_visit", ["사람", "조문"], [25, 65], [
@@ -284,7 +284,7 @@ const RITUAL_STORIES: StoryDef[] = [
   story("cu_parent_meeting", ["가족", "학부모총회"], [30, 50], [
     "학부모 총회에서 낯선 얼굴들 사이에 앉았습니다. 담임 선생님의 인사말이 길게 느껴졌습니다.",
     "학부모 모임에서 반 대표를 맡으라는 권유가 나와 눈을 피했습니다.",
-    "아이 학교에 다녀오는 길에 괜히 한참 걸었습니다. 학교 소식에 마음이 오락가락했습니다.",
+    "아이 학교에 다녀오는 길에 괜히 한참 걸었습니다. 담임 선생님 말을 몇 번이고 되짚었습니다.",
   ], { when: { kid: [7, 17] }, cooldown: 3, fx: { mind: -1 } }),
   // ───── 제도와 생활 ─────
   story("cu_tax_settle", ["돈", "연말정산"], [24, 60], [
@@ -368,7 +368,7 @@ const RITUAL_CHOICES: ChoiceDef[] = [
   choice("L2", "cu_ch_seol_home", ["가족", "설귀향선택"], [24, 55], "이번 설에는 고향에 갈까요?", "귀성길은 막히고 연휴는 짧습니다. 쉬고 싶은 마음과 부모님이 기다리신다는 생각이 부딪칩니다.", [
     { label: "먼 길이지만 다녀온다", line: "고향에 다녀왔습니다. 길에서는 지쳤지만 밥상 앞에서는 오래 웃었습니다.", tone: "good", fx: { bond: 3, health: -2 } },
     { label: "당일치기로 얼굴만 비춘다", line: "하루 만에 다녀왔습니다. 짧았지만 부모님이 문 앞까지 나와 손을 흔드셨습니다.", tone: "plain", fx: { bond: 2, mind: -1 } },
-    { label: "이번엔 쉬고 영상 통화로 대신한다", line: "쉬기로 했습니다. 영상 통화 속 부모님 표정이 쓸쓸해 보여 마음이 걸렸습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
+    { label: "이번엔 쉬고 영상 통화로 대신한다", line: "쉬기로 했습니다. 영상 통화를 끊고 나서도 휴대폰을 한참 내려놓지 못했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 0, { p: 0.22, when: { status: ["job", "selfemp"] }, cooldown: 5, note: n("family.elderly_alone.rate.national", "혼자 사는 고령 가구가 전국적으로 적지 않습니다.") }),
   choice("L2", "cu_ch_wedding_money", ["돈", "축의금선택"], [26, 48], "친구의 청첩장이 왔습니다", "오랜만에 연락이 닿은 친구가 결혼합니다. 얼마나 가까운 사이인지 애매합니다.", [
     { label: "참석하고 넉넉히 축의금을 낸다", line: "참석해서 직접 축하했습니다. 신랑 신부가 환히 웃어 고민이 풀렸습니다.", tone: "good", fx: { bond: 3, skill: -2 } },
@@ -407,7 +407,7 @@ const RITUAL_CHOICES: ChoiceDef[] = [
     { label: "투표는 건너뛰고 쉰다", line: "그냥 쉬었습니다. 저녁 뉴스를 보며 괜히 마음이 조금 무거웠습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 0, { p: 0.12, cooldown: 4 }),
   choice("L2", "cu_ch_first_car", ["돈", "첫차선택"], [25, 40], "첫 차를 어떻게 마련할까요?", "출퇴근과 주말 이동이 불편해 차가 필요해졌습니다. 살 수 있는 방법이 여럿입니다.", [
-    { label: "중고차를 현금으로 산다", line: "무리하지 않는 중고차를 골랐습니다. 큰 빚 없이 시작해 마음이 가벼웠습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
+    { label: "중고차를 현금으로 산다", line: "무리하지 않는 중고차를 골랐습니다. 할부 없이 받은 열쇠를 현관 고리에 걸었습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
     { label: "새 차를 할부로 산다", line: "새 차를 인도받은 날은 두근거렸습니다. 매달 빠져나가는 할부금이 마음에 걸렸습니다.", tone: "plain", fx: { mind: 3, skill: -2 } },
     { label: "차 없이 버텨 본다", line: "대중교통과 택시로 버텼습니다. 불편했지만 통장은 안정적이었습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
   ], 0, { p: 0.15, when: { status: ["job", "selfemp"] }, cooldown: 8, note: n("money.debt.holding_rate.by_age", "연령대별로 부채를 가진 비율이 다릅니다.") }),
