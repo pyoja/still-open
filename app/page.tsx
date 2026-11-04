@@ -73,7 +73,7 @@ export default function Home() {
         </div>
 
         <p className="mt-12 border-t border-rule pt-4 text-xs leading-relaxed text-ink-2">
-          게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
+          게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 선택지의 확률(🎲)은 게임 속 확률이며 통계가 아닙니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
         </p>
       </main>
       <StickyStart />

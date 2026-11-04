@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { createRng } from "../engine/rng";
+import { chancePct, chanceWord, GRIT, type ChanceSpec } from "./chance";
+import { BIGCO_CHANCE, EVENTS } from "./events";
+import { lifeRun, type Life, type StoryLine } from "./simulate";
+
+const S = (v: number) => ({ health: v, mind: v, skill: v, bond: v });
+const spec: ChanceSpec = { base: 65, min: 45, max: 85, bar: "skill", fail: { line: "x", fx: {} } };
+
+describe("게임 속 확률 계산(P1·P2·P3)", () => {
+  it("기본 + (막대−50)×0.3, 5% 단위, 항목 범위 안", () => {
+    expect(chancePct(spec, S(50), 3, false)).toBe(65);
+    expect(chancePct(spec, S(100), 3, false)).toBe(80);
+    expect(chancePct(spec, S(0), 3, false)).toBe(50);
+    expect(chancePct({ ...spec, base: 5, min: 0, max: 100 }, S(0), 3, false)).toBe(10); // 전체 범위 10~90
+  });
+  it("형편 분위는 진로 준비에만 ±6%p", () => {
+    expect(chancePct(BIGCO_CHANCE, S(50), 5, false)).toBe(40);
+    expect(chancePct(BIGCO_CHANCE, S(50), 1, false)).toBe(30);
+    expect(chancePct(spec, S(50), 5, false)).toBe(65);
+  });
+  it(`연속 실패 보정은 +${GRIT}%p이고 90%를 넘지 않는다`, () => {
+    expect(chancePct(BIGCO_CHANCE, S(50), 3, true)).toBe(50);
+    expect(chancePct(spec, S(100), 3, true)).toBe(90);
+  });
+  it("말: 70%↑ 가능성 높음 · 40~65% 반반 · 40%↓ 도전", () => {
+    expect([chanceWord(70), chanceWord(65), chanceWord(40), chanceWord(35)]).toEqual(["가능성 높음", "반반", "반반", "도전"]);
+  });
+  it("1만 번 굴리면 보인 확률과 ±1.5%p 안으로 맞는다", () => {
+    for (const pct of [10, 35, 65, 90]) {
+      const r = createRng(7).fork("chance");
+      let ok = 0;
+      for (let i = 0; i < 10000; i++) if (r.next() * 100 < pct) ok++;
+      expect(Math.abs(ok / 100 - pct)).toBeLessThan(1.5);
+    }
+  });
+});
+
+/** 진로에서 대기업(2)을 고르고, 다시 도전 질문엔 retry, 이직 제안엔 move를 고르는 인생 */
+function drive(seed: number, o: { retry: boolean; move: boolean }) {
+  const run = lifeRun(seed, { interactive: true });
+  const asked: { id: string; pcts: (number | undefined)[] }[] = [];
+  let r = run.next(undefined);
+  while (!r.done) {
+    const v = r.value;
+    if (v.kind === "event") {
+      asked.push({ id: v.event.id, pcts: v.event.options.map((x) => x.pct) });
+      const pick = v.event.id === "track" ? 2 : v.event.id === "bigco_retry" ? (o.retry ? 0 : 1) : v.event.id === "job_offer" ? (o.move ? 0 : 1) : undefined;
+      r = run.next(pick);
+    } else r = run.next(v.kind === "decision" ? v.default : undefined);
+  }
+  return { life: r.value as Life, asked };
+}
+const lines = (l: Life): StoryLine[] => l.rows.flatMap((x) => x.story);
+
+describe("대기업 준비(P6)", () => {
+  const runs = Array.from({ length: 120 }, (_, i) => drive(i + 1, { retry: true, move: false }));
+  it("고를 때 기본 선택에는 확률이 없고 대기업에는 있다", () => {
+    const t = runs[0].asked.find((a) => a.id === "track")!;
+    expect(t.pcts[0]).toBeUndefined();
+    expect(t.pcts[2]).toBeGreaterThanOrEqual(10);
+  });
+  it("합격하면 첫 일자리가 300인 이상, 굴린 줄에는 보인 확률이 남는다", () => {
+    let pass = 0;
+    for (const { life } of runs) {
+      const ls = lines(life);
+      const p = ls.find((x) => x.id === "bigco_pass");
+      if (p) { pass++; expect(life.job?.size).toBe("300인 이상"); expect(p.roll?.ok).toBe(true); }
+      for (const x of ls.filter((y) => y.id === "bigco_fail")) expect(x.roll?.ok).toBe(false);
+      expect(ls.filter((x) => x.id === "bigco_fail").length).toBeLessThanOrEqual(2); // 재도전은 한 번뿐
+    }
+    expect(pass).toBeGreaterThan(20);
+    expect(pass).toBeLessThan(100);
+  });
+  it("첫 도전에 떨어지면 한 번 더 물어보고, 그 선택지에도 확률이 보인다", () => {
+    const r = runs.find((x) => x.asked.some((a) => a.id === "bigco_retry"))!;
+    const q = r.asked.find((a) => a.id === "bigco_retry")!;
+    expect(q.pcts[0]).toBeGreaterThanOrEqual(10);
+    expect(q.pcts[1]).toBeUndefined();
+  });
+});
+
+describe("이직(P6)", () => {
+  it("옮긴다를 고르면 확률을 굴려 성공 줄이나 실패 줄이 남는다", () => {
+    const offer = EVENTS.find((e) => e.id === "job_offer")!;
+    let ok = 0, fail = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      for (const x of lines(drive(seed, { retry: false, move: true }).life).filter((y) => y.id === "job_offer")) {
+        expect(x.roll).toBeDefined();
+        if (x.roll!.ok) { ok++; expect(x.text).toBe(offer.options[0].line); } else { fail++; expect(x.text).toBe(offer.options[0].chance!.fail.line); }
+      }
+    }
+    expect(ok).toBeGreaterThan(fail);
+    expect(fail).toBeGreaterThan(0);
+  });
+});

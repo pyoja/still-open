@@ -327,7 +327,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
+  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined, chance: o.pct, grit: o.grit, assumed: o.pct !== undefined && !!e.note }));
 }
 
 function Info({ k, v }: { k: string; v: string }) {

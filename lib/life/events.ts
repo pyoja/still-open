@@ -3,6 +3,7 @@
 import { dist, num, share } from "../engine/data";
 import type { Marital, Status } from "./simulate";
 import type { Sex } from "./tables";
+import type { ChanceSpec } from "./chance";
 
 export interface States { health: number; mind: number; skill: number; bond: number }
 export const STATE_NAME: Record<keyof States, string> = { health: "건강", mind: "행복", skill: "역량", bond: "관계" };
@@ -18,7 +19,13 @@ export interface Ctx {
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string } }
+export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
+  /** 게임 속 확률이 붙는 선택(chance.ts). 기본 선택에는 붙이지 않는다 */
+  chance?: ChanceSpec;
+  /** 화면에 보일 확률(%)·오기 보정 여부 — 엔진이 물을 때 채운다 */
+  pct?: number;
+  grit?: boolean;
+}
 export interface LifeEvent {
   id: string;
   title: string;
@@ -106,7 +113,7 @@ export const EVENTS: LifeEvent[] = [
     id: "job_offer", title: "이직 제안이 왔습니다", body: "다른 회사에서 연락이 왔습니다.", p: 0.08,
     when: (c) => c.status === "job" && between(c, 27, 50),
     options: [
-      { label: "옮긴다", line: "새 직장으로 옮겼습니다.", tone: "plain", fx: { skill: 4, bond: -3 } },
+      { label: "옮긴다", line: "새 직장으로 옮겼습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, chance: { base: 65, min: 45, max: 85, bar: "skill", fail: { line: "최종 면접까지 갔지만 떨어졌습니다. 다음 날 아무 일 없던 얼굴로 출근했습니다.", fx: { mind: -2 } } } },
       { label: "남는다", line: "지금 직장에 남기로 했습니다.", tone: "plain", fx: { bond: 2, skill: -1 } },
     ], def: 1,
     note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),
@@ -410,6 +417,18 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
   ].map((e) => [e.id, e]),
 );
 
+/** 대기업 준비(P6): 숨은 3배 가중치 대신 보이는 확률로 합격을 굴린다 */
+export const BIGCO_CHANCE: ChanceSpec = { base: 35, min: 15, max: 60, bar: "skill", wealth: true, fail: { line: "대기업 공채 최종 면접에서 떨어졌습니다. 불합격 문자를 받은 밤, 노트북을 덮지 못했습니다.", fx: { mind: -3 } } };
+/** 첫 도전에 떨어졌을 때 한 번 더(흰 체크). 두 번째도 떨어지면 그 길은 닫힌다(빨간 체크) */
+export const BIGCO_RETRY: LifeEvent = {
+  id: "bigco_retry", title: "한 번 더 도전할까요?", body: "대기업 공채에서 떨어졌습니다. 한 해 더 준비하면 한 번 더 지원할 수 있습니다. 두 번째에도 떨어지면 이 길은 여기까지입니다.",
+  p: 0, when: () => true, layer: "L3", major: true,
+  options: [
+    { label: "한 해 더 준비한다", line: "한 해 더 준비하기로 했습니다. 책상 앞에 지난 면접 질문을 붙여 두었습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, chance: BIGCO_CHANCE },
+    { label: "접고 다른 일자리를 구한다", line: "대기업의 꿈을 접고 다른 일자리를 알아보기 시작했습니다.", tone: "plain", fx: { mind: 1 } },
+  ], def: 1,
+};
+
 // ───────── 큰 갈림길(통계상 기본 선택이 0번) ─────────
 const big = (e: Omit<LifeEvent, "p" | "when">): LifeEvent => ({ p: 0, when: () => true, layer: "L3", ...e });
 export const TRACK_EVENT = big({
@@ -417,7 +436,7 @@ export const TRACK_EVENT = big({
   options: [
     { label: "되는 대로 구한다", line: "일자리를 가리지 않고 알아보기 시작했습니다.", tone: "plain", fx: { mind: 1 }, hint: { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" } },
     { label: "대학에 간다", line: "대학에 입학해 공부를 더 하기로 했습니다.", tone: "plain", fx: { skill: 3, mind: -2 } },
-    { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 4, mind: -3 }, out: [{ kind: "wait", years: 1 }] },
+    { label: "대기업을 준비한다", line: "대기업 취업을 목표로 준비를 시작했습니다.", tone: "plain", fx: { skill: 4, mind: -3 }, out: [{ kind: "wait", years: 1 }], chance: BIGCO_CHANCE },
     { label: "공무원·공공 분야를 준비한다", line: "공공 분야 시험을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 3, bond: -2 }, out: [{ kind: "wait", years: 2 }] },
     { label: "전문직·자격증을 준비한다", line: "전문 자격을 준비하기 시작했습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, out: [{ kind: "wait", years: 2 }] },
     { label: "예체능·창작의 길을 간다", line: "하고 싶은 일을 향해 길을 잡았습니다.", tone: "plain", fx: { mind: 3, health: -2 }, out: [{ kind: "income", mult: 0.9, years: 10 }, { kind: "wait", years: 1 }] },

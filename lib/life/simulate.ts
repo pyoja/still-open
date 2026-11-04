@@ -7,10 +7,11 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { applyShown, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { SHOCKS, yearFlow } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { HELP, helpFor } from "./help";
+import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
@@ -58,6 +59,8 @@ export interface StoryLine {
   cash?: number;
   /** 무거운 장면 아래 작은 글씨 도움 줄(help.ts) */
   help?: string;
+  /** 게임 속 확률을 굴린 결과(보인 확률 %, 성공 여부) */
+  roll?: { pct: number; ok: boolean };
 }
 
 /** 0인 항목을 빼고, 비면 undefined */
@@ -241,6 +244,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rv = root.fork("event");
   const rh = root.fork("house");
   const rk = root.fork("shock"); // 큰 충격·행운 전용 줄기
+  const rc = root.fork("chance"); // 게임 속 확률 전용 줄기(직접 고른 선택에서만 쓴다)
   const rs = root.fork("story"); // 이야기 줄 전용 줄기: 통계를 맞춘 줄기에 영향을 주지 않는다
 
   const birth = drawBirth(rb, opts.basis);
@@ -307,6 +311,16 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const sr = (fx: Partial<States> | undefined, mult = 2): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
+  // ── 게임 속 확률(chance.ts) ──
+  let fails = 0; // 연속 실패 수. 2번이면 다음 확률에 오기 +15%p(보이게)
+  const pctOf = (spec: ChanceSpec) => chancePct(spec, st, quintile, fails >= 2);
+  /** 정해 둔 확률로 굴린다(보인 값 = 굴린 값) */
+  const roll = (pct: number) => { const ok = rc.next() * 100 < pct; fails = ok ? 0 : fails + 1; return { pct, ok }; };
+  /** 물을 때 선택지에 지금 확률을 채운다 */
+  const withPct = (e: LifeEvent): LifeEvent => ({ ...e, options: e.options.map((o) => (o.chance ? { ...o, pct: pctOf(o.chance), grit: fails >= 2 } : o)) });
+  let bigTries = 0; // 대기업 준비: 1 첫 도전 대기, 2 마지막 도전 대기
+  let bigPct = 0; // 고를 때 보인 확률(그대로 굴린다)
+  let bigPass = false;
   /** 이동 갈림길: 0번(남는다)이면 아무것도 바뀌지 않는다. 목적지는 별도 난수 줄기(fork)로 뽑는다 */
   function* askMove(phase: "young" | "late", age: number): Generator<Step, void, Answer> {
     const offers = moveOffers(phase, region, birthRegion, (k) => root.fork(`move.${phase}.${k}`));
@@ -395,7 +409,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const dflt = college ? 1 : TRACK_EVENT.def;
       let t = dflt;
       if (interactive) {
-        const v = yield { kind: "event", age, event: TRACK_EVENT, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+        const v = yield { kind: "event", age, event: withPct(TRACK_EVENT), ctx: { age, sex, status: "prep", marital, children, owner, sido } };
         if (typeof v === "number" && TRACK_EVENT.options[v]) t = v;
       }
       college = t === 1;
@@ -403,7 +417,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (t !== dflt) {
         extra.push({ text: TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(TRACK_EVENT.options[t].fx, 3) });
         applyOut(TRACK_EVENT.options[t].out, age);
-        if (t === 2) bias = { size: "300인 이상" };
+        if (t === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); } // 숨은 3배 가중치 대신 보이는 확률(P6)
         if (t === 3) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
         if (t === 4) bias = { industry: "전문 과학 및 기술 서비스업" };
         if (t === 5) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
@@ -413,6 +427,25 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       retireAsks++;
       const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
       if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(RETIRE_EVENT.options[1].fx) }); }
+    }
+
+    // ── 대기업 공채 결과(P6): 준비가 끝나 일자리를 구할 해에 굴린다 ──
+    if (bigTries > 0 && !job && age >= 19 && age < retireAge && milLeft === 0 && studyLeft === 0 && waitLeft === 0) {
+      const r = roll(bigPct);
+      if (r.ok) { bigPass = true; bigTries = 0; extra.push({ text: "대기업 공채에 합격했습니다.", tone: "good", id: "bigco_pass", tags: ["일"], roll: r }); }
+      else {
+        extra.push({ text: BIGCO_CHANCE.fail.line, tone: "bad", id: "bigco_fail", tags: ["일"], fx: sr(BIGCO_CHANCE.fail.fx), roll: r });
+        let again = false;
+        if (bigTries === 1 && interactive) {
+          const ask = withPct(BIGCO_RETRY);
+          const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+          again = v === 0;
+          const o = BIGCO_RETRY.options[again ? 0 : 1];
+          extra.push({ text: o.line, tone: o.tone, id: BIGCO_RETRY.id, tags: ["일"], fx: sr(o.fx, 3) });
+          if (again) bigPct = ask.options[0].pct!;
+        } else if (bigTries === 2) extra.push({ text: "두 번째 도전도 닿지 않았습니다. 대기업 문은 여기까지였습니다.", tone: "bad", id: "bigco_closed", tags: ["일"] });
+        if (again) { bigTries = 2; waitLeft = 1; } else bigTries = 0;
+      }
     }
 
     // ── 일·학업 ──
@@ -576,7 +609,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "job" && !job) {
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
-      const size = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1)));
+      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1)));
+      const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
       job = { industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
       if (interactive) yield { kind: "notice", age, job, income };
@@ -622,18 +656,27 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const hadEvent = ev !== null;
     if (ev) {
       let pick = ev.def;
+      let r: { pct: number; ok: boolean } | undefined;
       if (interactive) {
-        const v = yield { kind: "event", age, event: ev, ctx };
+        const asked = withPct(ev);
+        const v = yield { kind: "event", age, event: asked, ctx };
         if (typeof v === "number" && ev.options[v]) pick = v;
+        const pct = asked.options[pick].pct;
+        if (pct !== undefined) r = roll(pct); // 확률이 붙은 선택: 보인 확률 그대로 굴린다
       }
       const o = ev.options[pick];
-      const evShown = sr(o.fx, ev.major ? 3 : 2);
-      if (o.cash) bank += o.cash;
-      if (pick !== ev.def) applyOut(o.out, age);
-      const next = ev.followUp?.(pick);
-      if (next) arcs.push({ due: age + next.after, id: next.id });
       record(ss, ev.id, ev.tags ?? [], age);
-      story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash });
+      if (r && !r.ok && o.chance) {
+        // 실패: 그 선택의 결과(효과·소득 변화·이어지는 이야기)는 없고 실패 줄만 남는다
+        story.splice(decAt++, 0, { text: o.chance.fail.line, tone: "bad", note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: sr(o.chance.fail.fx, 1), roll: r });
+      } else {
+        const evShown = sr(o.fx, ev.major ? 3 : 2);
+        if (o.cash) bank += o.cash;
+        if (pick !== ev.def) applyOut(o.out, age);
+        const next = ev.followUp?.(pick);
+        if (next) arcs.push({ due: age + next.after, id: next.id });
+        story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash: o.cash, roll: r });
+      }
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 효과는 상태 4개와 기억 태그뿐이라 통계에 영향이 없다
     let cd = pickChoice(rs, sctx, ss, CHOICES);

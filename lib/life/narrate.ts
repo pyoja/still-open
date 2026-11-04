@@ -17,6 +17,8 @@ export interface LogLine {
   cash?: number;
   /** 무거운 장면 아래 작은 글씨 도움 줄 */
   help?: string;
+  /** 게임 속 확률을 굴린 결과 */
+  roll?: { pct: number; ok: boolean };
   /** 글자 색: big 큰 좋은 일(초록 굵게) · bad 나쁜 일(빨강 굵게) · plain 보통 */
   mood?: Mood;
 }
@@ -96,6 +98,6 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; l.mood = lineMood(st); }
+  for (const st of row.story) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; if (st.roll) l.roll = st.roll; l.mood = lineMood(st); }
   return out;
 }

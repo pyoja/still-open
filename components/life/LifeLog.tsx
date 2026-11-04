@@ -7,6 +7,7 @@ import { NoteLine } from "@/components/ui";
 import type { States } from "@/lib/life/events";
 import type { LogLine } from "@/lib/life/narrate";
 import { FxChips } from "./play/FxChips";
+import { RollBar } from "./play/Chance";
 
 export type UiLine = LogLine & { pick?: boolean; fx?: Partial<States> };
 
@@ -66,6 +67,7 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
                     <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{nums[i]}</span>
                     <div className="min-w-0">
                       <p className={`break-words text-[17px] leading-relaxed ${ink}`}>{l.text}</p>
+                      {l.roll && <RollBar pct={l.roll.pct} ok={l.roll.ok} />}
                       <FxChips fx={l.fx} cash={l.cash} className="mt-1" />
                       {l.note && <NoteLine className="mt-1.5" text={l.note.text} id={l.note.id} />}
                       {l.help && <p className="mt-1 text-[13px] text-ink-2">☎ {l.help}</p>}
