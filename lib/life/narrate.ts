@@ -14,6 +14,8 @@ export interface LogLine {
   fx?: Partial<States>;
   /** 통장에 준 변화(만원) */
   cash?: number;
+  /** 무거운 장면 아래 작은 글씨 도움 줄 */
+  help?: string;
 }
 
 export const STATUS_NAME: Record<Status, string> = {
@@ -69,6 +71,6 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story) { add(st.text, st.tone, st.note); if (st.fx) out[out.length - 1].fx = st.fx; if (st.cash) out[out.length - 1].cash = st.cash; }
+  for (const st of row.story) { add(st.text, st.tone, st.note); if (st.fx) out[out.length - 1].fx = st.fx; if (st.cash) out[out.length - 1].cash = st.cash; if (st.help) out[out.length - 1].help = st.help; }
   return out;
 }

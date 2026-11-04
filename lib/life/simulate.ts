@@ -10,6 +10,7 @@ import { shopName } from "../game/play";
 import { applyShown, ARC_EVENTS, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { SHOCKS, yearFlow } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
+import { HELP, helpFor } from "./help";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
@@ -55,6 +56,8 @@ export interface StoryLine {
   fx?: Partial<States>;
   /** 이 줄이 통장에 준 변화(만원). 화면 칩용 */
   cash?: number;
+  /** 무거운 장면 아래 작은 글씨 도움 줄(help.ts) */
+  help?: string;
 }
 
 /** 0인 항목을 빼고, 비면 undefined */
@@ -566,7 +569,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (bank < -P.debtLimit) {
       const relief = -P.debtKeep - bank;
       bank = -P.debtKeep;
-      extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1) });
+      extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt });
     }
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) - loan;
     // ── 첫 일자리 통지서 ──
@@ -606,7 +609,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
     const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
-      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx) });
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -646,7 +649,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const chShown = sr(o.fx, cd.major ? 3 : 2);
       record(ss, cd.id, cd.tags, age, o.mem);
       if (cd.major) ss.lastMajor = age;
-      story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown });
+      story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, help: cd.heavy ? helpFor(cd.tags, age) : undefined });
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });

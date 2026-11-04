@@ -89,7 +89,7 @@ export const SHOP_STORIES: StoryDef[] = [
   story("sc_family_help", ["가족", "도움"], [22, 65], [
     "가족이 바쁜 주말마다 가게에 와서 일손을 보태 줬습니다. 말은 안 했지만 많이 고마웠습니다.",
     "어머니가 반찬을 해서 가게에 들르셨습니다. 끼니를 거른 걸 알아보신 것 같았습니다.",
-    "배우자가 퇴근 후 마감 정리를 거들어 줬습니다. 둘이 하니 훨씬 빨리 끝났습니다.",
+    "가족이 퇴근 후 마감 정리를 거들어 줬습니다. 둘이 하니 훨씬 빨리 끝났습니다.",
   ], { when: S, tone: "good", fx: { bond: 3, mind: 1 }, cooldown: 5 }),
   story("sc_kid_shop", ["가족", "아이와가게"], [28, 60], [
     "방학에 아이가 가게에 와서 계산대 옆에서 숙제를 했습니다. 일하는 모습을 보여 주는 게 부끄럽지 않았습니다.",
@@ -217,7 +217,7 @@ export const SHOP_STORIES: StoryDef[] = [
   ], { when: AFTER, tone: "plain", fx: { mind: -1, skill: 1 }, cooldown: 4, note: { id: "survival.closure.had_debt_share", text: () => `폐업한 사업자의 ${num("survival.closure.had_debt_share")}%가 빚이 있었다고 합니다` } }),
   story("sc_after_family", ["가족", "폐업후"], [22, 70], [
     "가족이 아무것도 묻지 않고 밥상을 차려 줬습니다. 고맙다는 말이 목에 걸려 나오지 않았습니다.",
-    "배우자가 괜찮다고, 그동안 수고했다고 말했습니다. 그 말에 어깨의 짐이 내려갔습니다.",
+    "가족이 괜찮다고, 그동안 수고했다고 말했습니다. 그 말에 어깨의 짐이 내려갔습니다.",
     "부모님이 걱정 말라며 용돈을 쥐여 주셨습니다. 받는 손이 부끄러웠고 눈물이 났습니다.",
   ], { when: AFTER, tone: "good", fx: { bond: 3, mind: 2 }, cooldown: 5 }),
   story("sc_after_newstart", ["일", "재기"], [22, 70], [
