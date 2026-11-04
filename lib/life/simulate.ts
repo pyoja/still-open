@@ -13,6 +13,8 @@ import { buyHome, settleYear } from "./ledger";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
+import { fill } from "./content/pick";
+import type { ChoiceOption } from "./content/types";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
@@ -320,6 +322,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
   // ── 게임 속 확률(chance.ts) ──
+  const laters: ({ due: number; id: string; tags: string[] } & NonNullable<ChoiceOption["later"]>)[] = []; // 선택이 남긴 나중 일
   let fails = 0; // 연속 실패 수. 2번이면 다음 확률에 오기 +15%p(보이게)
   const pctOf = (spec: ChanceSpec) => chancePct(spec, st, quintile, fails >= 2);
   /** 정해 둔 확률로 굴린다(보인 값 = 굴린 값) */
@@ -654,6 +657,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
     }
+    // 몇 해 전 선택이 남긴 나중 일
+    for (let i = laters.length - 1; i >= 0; i--) {
+      const x = laters[i];
+      if (x.due > age) continue;
+      laters.splice(i, 1);
+      if (x.cash) bank += x.cash;
+      story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: x.cash });
+    }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
     const eligible = EVENTS.filter((e) => e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2);
@@ -693,16 +704,29 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (cd && (!hadEvent || cd.at !== undefined)) {
       const ce = compileChoice(cd, sctx);
       let pick = ce.def;
+      let r: { pct: number; ok: boolean } | undefined;
       if (interactive) {
-        const v = yield { kind: "event", age, event: ce, ctx };
+        const asked = withPct(ce);
+        const v = yield { kind: "event", age, event: asked, ctx };
         if (typeof v === "number" && ce.options[v]) pick = v;
+        const pct = asked.options[pick].pct;
+        if (pct !== undefined) r = roll(pct);
       }
       const o = cd.options[pick];
-      const chShown = sr(o.fx, cd.major ? 3 : 2);
-      record(ss, cd.id, cd.tags, age, o.mem);
-      meet(o.line, age);
+      const help = cd.heavy ? helpFor(cd.tags, age) : cd.help ? HELP[cd.help] : undefined;
       if (cd.major) ss.lastMajor = age;
-      story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, help: cd.heavy ? helpFor(cd.tags, age) : undefined });
+      if (r && !r.ok && o.chance) {
+        // 실패: 돈·기억·나중 일 없이 실패 줄만 남는다
+        record(ss, cd.id, cd.tags, age);
+        story.splice(decAt++, 0, { text: fill(o.chance.fail.line, sctx), tone: "bad", note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: sr(o.chance.fail.fx, 1), roll: r, help });
+      } else {
+        const chShown = sr(o.fx, cd.major ? 3 : 2);
+        record(ss, cd.id, cd.tags, age, o.mem);
+        meet(o.line, age);
+        if (o.cash) bank += o.cash;
+        if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags, ...o.later });
+        story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash: o.cash, roll: r, help });
+      }
     }
     if (events.includes("집 장만")) arcs.push({ due: age + 2, id: "home_loan" });
     if (events.some((e) => e === "1째 출생")) arcs.push({ due: age + 6, id: "child_school" });

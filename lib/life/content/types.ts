@@ -4,6 +4,8 @@ import type { Marital, Status } from "../simulate";
 import type { States } from "../events";
 import type { Sex } from "../tables";
 import type { Cast } from "./cast";
+import type { ChanceSpec } from "../chance";
+import type { HELP } from "../help";
 
 export type Area = "metro" | "city" | "rural";
 export type ParentWork = "dual" | "single" | "shop" | "farm" | "shift";
@@ -125,7 +127,15 @@ export interface StoryDef {
   heavy?: boolean;
 }
 
-export interface ChoiceOption { label: string; line: string; tone: Tone; fx: Partial<States>; mem?: string[] }
+export interface ChoiceOption {
+  label: string; line: string; tone: Tone; fx: Partial<States>; mem?: string[];
+  /** 통장 변화(만원, 게임 속 가정). 기본 선택에는 붙이지 않는다 */
+  cash?: number;
+  /** 게임 속 확률. 실패하면 돈·기억·나중 일 없이 실패 줄만 남는다. 기본 선택에는 붙이지 않는다 */
+  chance?: ChanceSpec;
+  /** 몇 해 뒤에 이어지는 한 줄. 기본 선택에는 붙이지 않는다 */
+  later?: { after: number; line: string; tone: Tone; fx?: Partial<States>; cash?: number };
+}
 
 /** L2 작은 선택 · L3 중대 결정 */
 export interface ChoiceDef {
@@ -144,6 +154,8 @@ export interface ChoiceDef {
   body: string;
   note?: NoteDef;
   heavy?: boolean;
+  /** 이 장면 아래 붙일 도움 줄(help.ts의 HELP 키) */
+  help?: keyof typeof HELP;
   options: ChoiceOption[];
   /** 자동으로 고르는 선택 */
   def: number;

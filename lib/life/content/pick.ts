@@ -242,7 +242,7 @@ export function compileChoice(d: ChoiceDef, c: SCtx): LifeEvent {
     body: fill(d.body, c),
     p: 0,
     when: () => true,
-    options: d.options.map((o) => ({ label: fill(o.label, c), line: fill(o.line, c), tone: o.tone, fx: o.fx })),
+    options: d.options.map((o) => ({ label: fill(o.label, c), line: fill(o.line, c), tone: o.tone, fx: o.fx, cash: o.cash, chance: o.chance })),
     def: d.def,
     note: d.note ? () => ({ text: d.note!.text(), id: d.note!.id }) : undefined,
     major: d.major,
