@@ -1,0 +1,35 @@
+// 이름 있는 조연 5종(2026-11-04 결정 S4): 단짝 친구·첫 상사·입사 동기·거래처·반려동물.
+// 이름은 지어낸 것이다. 한 판 시작 때 따로 된 난수 줄기("cast")로 한 번 뽑아 평생 같은 이름으로 부른다.
+import type { Rng } from "../../engine/rng";
+
+export const CAST_ROLES = ["친구", "상사", "동기", "거래처", "반려"] as const;
+export type CastRole = (typeof CAST_ROLES)[number];
+export type Cast = Record<CastRole, string>;
+
+/** 결과 화면 「함께한 사람」 표에 쓰는 이름표 */
+export const CAST_LABEL: Record<CastRole, string> = { 친구: "단짝 친구", 상사: "첫 상사", 동기: "입사 동기", 거래처: "거래처", 반려: "반려동물" };
+
+const FRIEND = ["민재", "수아", "하늘", "준호", "다은", "지훈", "예린", "태윤", "서진", "가온", "도윤", "채원", "현우", "보람", "은호", "나연"];
+const SURNAME = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오"];
+const BOSS_TITLE = ["팀장", "과장", "실장", "부장"];
+const PEER = ["승민", "유진", "동혁", "지수", "재원", "소희", "민혁", "아름", "경태", "혜인"];
+const CLIENT = ["행복상회", "대성식자재", "한빛유통", "새벽청과", "우리포장", "동해수산", "늘봄제과", "제일인쇄"];
+const PET = ["콩이", "보리", "두부", "나비", "까미", "호두", "모카", "탄이", "솜이", "밤이"];
+
+export function drawCast(r: Rng, name: string): Cast {
+  const pick = (xs: string[]) => xs[r.int(0, xs.length - 1)];
+  let friend = pick(FRIEND);
+  if (friend === name) friend = FRIEND[(FRIEND.indexOf(friend) + 1) % FRIEND.length];
+  let peer = pick(PEER);
+  if (peer === name || peer === friend) peer = PEER[(PEER.indexOf(peer) + 1) % PEER.length];
+  return {
+    친구: friend,
+    상사: `${pick(SURNAME)} ${pick(BOSS_TITLE)}`,
+    동기: peer,
+    거래처: `${pick(CLIENT)} ${pick(SURNAME)} 사장님`,
+    반려: pick(PET),
+  };
+}
+
+/** 문장 틀에 나오는 조연 */
+export const castIn = (template: string): CastRole[] => CAST_ROLES.filter((r) => template.includes(`{${r}}`));

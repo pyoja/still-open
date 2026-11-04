@@ -15,6 +15,7 @@ import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
+import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -59,6 +60,8 @@ export interface StoryLine {
   cash?: number;
   /** 무거운 장면 아래 작은 글씨 도움 줄(help.ts) */
   help?: string;
+  /** 되돌아봄 줄의 회색 꼬리말("N세 · 지난 일") */
+  back?: string;
   /** 게임 속 확률을 굴린 결과(보인 확률 %, 성공 여부) */
   roll?: { pct: number; ok: boolean };
 }
@@ -99,6 +102,8 @@ export interface Life {
   moves: { age: number; from: string; to: string }[];
   /** 죽을 때 사는 곳(이동이 없으면 태어난 곳과 같다) */
   finalRegion: string;
+  /** 이름 있는 조연: 처음·마지막으로 나온 나이(나온 사람만) */
+  cast: { role: CastRole; name: string; first: number; last: number }[];
 }
 
 // ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
@@ -261,6 +266,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const moves: Life["moves"] = [];
   const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
   const childName = randomName(seed, sex).slice(1);
+  const cast = drawCast(root.fork("cast"), childName); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
+  const met = new Map<CastRole, [number, number]>();
+  const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
   let prevStatus: Status | null = null;
   let statusSince = 0;
@@ -641,9 +649,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
-    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0 };
+    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
-      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined });
+      meet(l.def.variants[l.v], age);
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -691,6 +700,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const o = cd.options[pick];
       const chShown = sr(o.fx, cd.major ? 3 : 2);
       record(ss, cd.id, cd.tags, age, o.mem);
+      meet(o.line, age);
       if (cd.major) ss.lastMajor = age;
       story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, help: cd.heavy ? helpFor(cd.tags, age) : undefined });
     }
@@ -702,5 +712,5 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })) };
 }

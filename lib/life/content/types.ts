@@ -3,6 +3,7 @@
 import type { Marital, Status } from "../simulate";
 import type { States } from "../events";
 import type { Sex } from "../tables";
+import type { Cast } from "./cast";
 
 export type Area = "metro" | "city" | "rural";
 export type ParentWork = "dual" | "single" | "shop" | "farm" | "shift";
@@ -48,6 +49,8 @@ export interface SCtx {
   kidAge: number | null;
   /** 지금 결혼 생활 몇 해째인가(결혼 중이 아니면 0) */
   mYears: number;
+  /** 이름 있는 조연 5종(평생 같은 이름) */
+  cast: Cast;
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
@@ -114,6 +117,10 @@ export interface StoryDef {
   note?: NoteDef;
   /** 이 줄이 남기는 기억 태그 */
   sets?: string[];
+  /** 변주마다 따로 남기는 기억 태그(변주와 같은 순서). 예: 돌잡이에서 마이크를 쥔 변주만 "dol_mic" */
+  vsets?: (string[] | undefined)[];
+  /** 되돌아봄 줄: when.mem 이 남은 일을 짧게 적는다. 화면에 회색 꼬리말 "N세 · 이 글"로 붙는다 */
+  recall?: string;
   /** 무거운 주제: 장면을 쓰지 않고 모든 변주에 도움받을 곳을 적는다 */
   heavy?: boolean;
 }

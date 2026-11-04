@@ -2,10 +2,11 @@
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
 import type { LifeEvent, States } from "../events";
+import { CAST_ROLES, type CastRole } from "./cast";
 import type { Area, ChoiceDef, Cond, Family, ParentWork, SCtx, StoryDef, Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위"];
+export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", ...CAST_ROLES];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -63,7 +64,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "집": return homeNoun(c.area, c.quintile);
     case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
     case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
-    default: return `{${slot}}`;
+    default: return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
   }
 }
 
@@ -144,7 +145,7 @@ export function record(s: StoryState, id: string, tags: string[], age: number, m
   for (const m of mem ?? []) s.mem.set(m, age);
 }
 
-export interface PickedLine { v: number; id: string; tags: string[]; text: string; tone: Tone; fx?: Partial<States>; def: StoryDef }
+export interface PickedLine { v: number; id: string; tags: string[]; text: string; tone: Tone; fx?: Partial<States>; def: StoryDef; back?: string }
 
 const SPECIFIC: (keyof Cond)[] = ["area", "q", "order", "parent", "younger", "grand", "mem", "sex"];
 
@@ -180,9 +181,10 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length);
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
-    record(s, d.id, d.tags, c.age, d.sets);
+    const memAt = d.recall && d.when?.mem !== undefined ? c.mem.get(d.when.mem) : undefined;
+    record(s, d.id, d.tags, c.age, [...(d.sets ?? []), ...(d.vsets?.[vi] ?? [])]);
     for (const t of d.tags) if (!isDomain(t)) yearTags.add(t);
-    out.push({ v: vi, id: d.id, tags: d.tags, text, tone: d.vtone ? d.vtone[vi] ?? "plain" : d.tone ?? "plain", fx: d.vfx ? d.vfx[vi] : d.fx, def: d });
+    out.push({ v: vi, id: d.id, tags: d.tags, text, tone: d.vtone ? d.vtone[vi] ?? "plain" : d.tone ?? "plain", fx: d.vfx ? d.vfx[vi] : d.fx, def: d, back: memAt !== undefined ? `${memAt}세 · ${fill(d.recall!, c)}` : undefined });
   };
   const ok = (d: StoryDef) => {
     if (c.age < d.ages[0] || c.age > d.ages[1]) return false;

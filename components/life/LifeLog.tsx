@@ -70,6 +70,7 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
                       {l.roll && <RollBar pct={l.roll.pct} ok={l.roll.ok} />}
                       <FxChips fx={l.fx} cash={l.cash} className="mt-1" />
                       {l.note && <NoteLine className="mt-1.5" text={l.note.text} id={l.note.id} />}
+                      {l.back && <p className="mt-0.5 text-[12px] text-ink-2">↩ {l.back}</p>}
                       {l.help && <p className="mt-1 text-[13px] text-ink-2">☎ {l.help}</p>}
                     </div>
                   </li>
