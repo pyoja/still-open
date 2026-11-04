@@ -598,7 +598,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       story.push({ text: text + (led.loanPay > 0 ? ` (대출 상환 ${formatMan(led.loanPay)} 포함)` : ""), tone: led.saved >= 0 ? "plain" : "bad", id: "ledger", tags: [], cash: led.saved });
     }
     const focus = interactive ? opts.focus?.() : undefined;
-    if (focus) story.push({ text: `올해는 ${FOCUS[focus].label}에 마음을 썼습니다.`, tone: "plain", id: "focus", tags: [], fx: sr(FOCUS[focus].fx, 1) });
+    if (focus) story.push({ text: FOCUS[focus].line ?? `올해는 ${FOCUS[focus].label}에 마음을 썼습니다.`, tone: "plain", id: "focus", tags: [], fx: sr(FOCUS[focus].fx, 1) });
     if (age >= 6 && rk.chance(P.shockPerYear)) {
       const pool = SHOCKS.filter((x) => !x.when || x.when({ age, status, marital, children }));
       const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;

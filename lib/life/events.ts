@@ -442,10 +442,14 @@ export const RETIRE_EVENT = big({
 });
 
 // ───────── 올해의 초점: 한 해 동안 어디에 마음을 쓸지(상태 막대에만 영향) ─────────
-export type Focus = "study" | "health" | "people" | "rest";
-export const FOCUS: Record<Focus, { label: string; fx: Partial<States> }> = {
+export type Focus = "study" | "health" | "people" | "rest" | "endure" | "prep" | "coast";
+/** 올해의 초점. endure·prep·coast는 직장 시기의 "태도 3버튼"(2026-11-04 결정). 합은 모두 +1~+2로 맞춘다 */
+export const FOCUS: Record<Focus, { label: string; fx: Partial<States>; line?: string }> = {
   study: { label: "공부·일", fx: { skill: 2, mind: -1 } },
   health: { label: "건강", fx: { health: 2 } },
   people: { label: "사람", fx: { bond: 2 } },
   rest: { label: "쉼", fx: { mind: 2, skill: -1 } },
+  endure: { label: "버티기", fx: { skill: 2, health: -1 }, line: "올해는 묵묵히 버텼습니다. 맡은 일을 다 끝냈고 어깨가 자주 뭉쳤습니다." },
+  prep: { label: "이직 준비", fx: { skill: 2, mind: -1 }, line: "퇴근 뒤에 이력서를 고치고 채용 공고를 훑었습니다." },
+  coast: { label: "딱 월급만큼", fx: { mind: 2, skill: -1 }, line: "정시에 퇴근하고 일은 딱 월급만큼만 했습니다." },
 };

@@ -129,7 +129,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const blockedRef = useRef(false);
   const advance = useCallback(
     (answer?: boolean | number) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, focus: () => focusFor(focusKeyRef.current, rowsRef.current.length) });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, focus: () => focusFor(focusKeyRef.current, rowsRef.current.length, rowsRef.current[rowsRef.current.length - 1]?.status) });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
       if (r.value.kind !== "year") { blockedRef.current = true; setFf(false); setFolded(false); }
@@ -297,7 +297,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} /></div>
           </section>
 
-          <FocusPanel age={age} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
+          <FocusPanel age={age} status={cur?.status} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
         </div>
 
         {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
