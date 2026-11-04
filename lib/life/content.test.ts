@@ -10,6 +10,7 @@ const ctx: SCtx = {
   age: 3, sex: "female", status: "baby", marital: "single", children: 0, owner: false, sido: "경기", region: "경기 화성시", area: "metro", quintile: 3,
   family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(), job: null, shop: null, kidAge: null, mYears: 0,
   cast: { 친구: "민재", 상사: "박 팀장", 동기: "유진", 거래처: "행복상회 최 사장님", 반려: "콩이" },
+  money: { 월급: "250만 원", 통장: "1,200만 원", 밀린돈: "500만 원", 가게: "온기카페" },
 };
 
 describe("콘텐츠 검사기", () => {
@@ -49,5 +50,15 @@ describe("콘텐츠 검사기", () => {
 
   it("모든 이야기 문장이 채워진 뒤에도 슬롯·괄호가 남지 않는다", () => {
     for (const d of STORIES) for (const v of d.variants) expect(fill(v, ctx), d.id).not.toMatch(/[{}]|\([가-힣]+\)/);
+  });
+});
+
+describe("개인 숫자 자리(S3)", () => {
+  it("월급·통장·밀린 돈·가게 자리가 이 사람의 값으로 채워진다", () => {
+    const body = (id: string) => fill(CHOICES.find((c) => c.id === id)!.body, ctx);
+    expect(body("wkc_unpaid_wage")).toContain("밀린 돈이 500만 원이 됐습니다");
+    expect(body("wkc_save")).toContain("월급 250만 원이 들어왔습니다");
+    expect(body("y_c_friend_loan")).toContain("1,200만 원뿐입니다");
+    expect(body("sx_close_think")).toContain("온기카페가 몇 달째");
   });
 });

@@ -652,7 +652,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
-    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast };
+    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });

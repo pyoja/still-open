@@ -3,6 +3,8 @@ import { createRng } from "../engine/rng";
 import { chancePct, chanceWord, GRIT, type ChanceSpec } from "./chance";
 import { BIGCO_CHANCE, EVENTS } from "./events";
 import { lifeRun, type Life, type StoryLine } from "./simulate";
+import { rollSummary } from "./result";
+import { rollTag } from "./shareCards";
 
 const S = (v: number) => ({ health: v, mind: v, skill: v, bond: v });
 const spec: ChanceSpec = { base: 65, min: 45, max: 85, bar: "skill", fail: { line: "x", fx: {} } };
@@ -92,5 +94,20 @@ describe("이직(P6)", () => {
     }
     expect(ok).toBeGreaterThan(fail);
     expect(fail).toBeGreaterThan(0);
+  });
+});
+
+describe("결과·공유에 굴림 반영(확률 5단계)", () => {
+  const life = Array.from({ length: 60 }, (_, i) => drive(i + 1, { retry: true, move: true }).life).find((l) => lines(l).some((x) => x.roll))!;
+  it("결과 가계부에 굴린 횟수와 성공 수가 맞게 잡힌다", () => {
+    const rs = rollSummary(life);
+    const rolled = lines(life).filter((x) => x.roll);
+    expect(rs.n).toBe(rolled.length);
+    expect(rs.ok).toBe(rolled.filter((x) => x.roll!.ok).length);
+  });
+  it("굴린 줄의 꼬리말은 확률과 성패를 적는다", () => {
+    expect(rollTag({ roll: { pct: 55, ok: true } })).toBe("게임 확률 55% · 성공");
+    expect(rollTag({ roll: { pct: 30, ok: false } })).toBe("게임 확률 30% · 실패");
+    expect(rollTag({})).toBe("");
   });
 });

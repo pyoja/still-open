@@ -367,7 +367,7 @@ export const FAMILY_CHOICES: ChoiceDef[] = [
     { label: "월세로 바꾼다", line: "목돈 대신 월세로 바꾸었습니다. 매달 나가는 돈은 늘었지만 대출 걱정은 덜었습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
     { label: "집주인과 조건을 협상한다", line: "집주인과 마주 앉아 오른 금액을 조금 낮추었습니다. 말을 꺼내길 잘했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
   ], 3, { when: { owner: false, kids: true }, p: 0.3, cooldown: 4 }),
-  choice("L3", "fmc_buyhome", ["돈", "집장만선택"], [32, 52], "내 집 마련", "모아 둔 돈과 대출을 합치면 집을 살 수 있습니다. 하지만 빚도 만만치 않습니다.", [
+  choice("L3", "fmc_buyhome", ["돈", "집장만선택"], [32, 52], "내 집 마련", "통장의 {통장}에 대출을 합치면 집을 살 수 있습니다. 하지만 빚도 만만치 않습니다.", [
     { label: "대출을 받아 집을 산다", line: "대출을 받아 내 집을 장만했습니다. 월급의 큰 부분이 상환으로 나가게 됐습니다.", tone: "plain", fx: { mind: 3, health: -2 } },
     { label: "조금 더 모은 뒤 산다", line: "조금 더 모으기로 했습니다. 안정은 늦어지지만 이자 부담은 덜었습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
     { label: "계속 전세로 산다", line: "계속 전세로 살기로 했습니다. 이사 걱정은 남지만 목돈이 묶이지 않았습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },

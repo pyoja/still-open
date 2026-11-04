@@ -5,8 +5,9 @@ import { Chip, Cite, Doc, NoteLine } from "@/components/ui";
 import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, type LogLine } from "@/lib/life/narrate";
-import { assetCurve, compareTable, ledger, lostThings, pickScenes, rankAmong, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome } from "@/lib/life/result";
+import { assetCurve, compareTable, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome } from "@/lib/life/result";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
+import { CAST_LABEL } from "@/lib/life/content/cast";
 import { AssetChart } from "./AssetChart";
 
 const SEX = { male: "남성", female: "여성" } as const;
@@ -69,6 +70,8 @@ export function LedgerDoc({ life }: { life: Life }) {
     { k: "마지막 상태", v: g.lastStatus, note: "" },
     { k: "결혼·이혼·자녀", v: `${life.marriages.length}·${life.divorces.length}·${life.births.length}`, note: "" },
   ];
+  const rs = rollSummary(life);
+  if (rs.n > 0) cells.push({ k: "🎲 게임 속 확률(통계 아님)", v: `${rs.n}번 굴려 ${rs.ok}번 성공`, note: "" });
   const st = g.avgState;
   return (
     <Doc title="평 생 가 계 부">
@@ -163,6 +166,27 @@ export function ScenesDoc({ log }: { log: LogLine[] }) {
           </li>
         ))}
       </ul>
+    </Doc>
+  );
+}
+
+/** 함께한 사람(S4): 이 판에서 만난 이름 있는 조연 */
+export function CastDoc({ life }: { life: Life }) {
+  if (life.cast.length === 0) return null;
+  return (
+    <Doc title="함께한 사람">
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-[11px] text-ink-2"><th className="pb-1 font-normal">사이</th><th className="pb-1 font-normal">이름</th><th className="pb-1 text-right font-normal">함께한 때</th></tr></thead>
+        <tbody>
+          {life.cast.map((c) => (
+            <tr key={c.role} className="border-t border-rule">
+              <td className="py-1.5 text-ink-2">{CAST_LABEL[c.role]}</td>
+              <td className="py-1.5 font-bold">{c.name}</td>
+              <td className="py-1.5 text-right font-mono text-xs">{c.first === c.last ? `${c.first}세` : `${c.first}~${c.last}세`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Doc>
   );
 }

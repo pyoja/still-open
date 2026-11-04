@@ -3,10 +3,10 @@
 import type { Rng } from "../../engine/rng";
 import type { LifeEvent, States } from "../events";
 import { CAST_ROLES, type CastRole } from "./cast";
-import type { Area, ChoiceDef, Cond, Family, ParentWork, SCtx, StoryDef, Tone } from "./types";
+import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", ...CAST_ROLES];
+export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", ...CAST_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -64,6 +64,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "집": return homeNoun(c.area, c.quintile);
     case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
     case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
+    case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
     default: return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
   }
 }

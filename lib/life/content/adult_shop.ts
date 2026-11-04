@@ -228,13 +228,13 @@ export const SHOP_STORIES: StoryDef[] = [
 ];
 
 export const SHOP_CHOICES: ChoiceDef[] = [
-  choice("L2", "sx_rent_hike", ["돈", "임대료"], [22, 70], "임대료를 올리겠다는 통보", "건물주가 갱신을 앞두고 임대료를 올리겠다고 합니다. 자리를 지키고 싶은데 계산이 빠듯합니다.", [
+  choice("L2", "sx_rent_hike", ["돈", "임대료"], [22, 70], "임대료를 올리겠다는 통보", "건물주가 갱신을 앞두고 {가게} 임대료를 올리겠다고 합니다. 자리를 지키고 싶은데 계산이 빠듯합니다.", [
     { label: "올려 주고 그대로 한다", line: "임대료를 올려 주기로 했습니다. 남는 돈은 줄었고 단골과 자리를 지켰습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "협상을 시도한다", line: "건물주와 마주 앉아 사정을 이야기했습니다. 인상 폭이 절반으로 줄었습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
     { label: "다른 자리로 옮긴다", line: "새 자리로 옮겼습니다. 단골 몇이 따라와 줬고 손님을 다시 모으는 데 시간이 걸렸습니다.", tone: "bad", fx: { skill: 3, mind: -2 } },
     { label: "아무것도 안 한다", line: "대응 못 하고 시간이 흘렀습니다. 결국 통보대로 오른 월세를 냅니다.", tone: "bad", fx: { mind: 1 } },
   ], 0, { when: { ...S, yin: [1, 40] }, p: 0.22, cooldown: 6, note: { id: "store.rent.monthly_avg", text: () => `가게 월 임대료는 평균 ${Math.round(num("store.rent.monthly_avg") / 10000)}만 원 안팎입니다` } }),
-  choice("L2", "sx_hire", ["일", "알바"], [22, 65], "일손이 모자랍니다", "주문이 늘어 혼자 감당하기 어렵습니다. 사람을 쓸지, 혼자 버틸지 정해야 합니다.", [
+  choice("L2", "sx_hire", ["일", "알바"], [22, 65], "일손이 모자랍니다", "{가게}에 주문이 늘어 혼자 감당하기 어렵습니다. 사람을 쓸지, 혼자 버틸지 정해야 합니다.", [
     { label: "알바를 뽑는다", line: "알바 한 명을 뽑았습니다. 일은 편해졌고 인건비는 만만치 않았습니다.", tone: "plain", fx: { health: 2, skill: -1 }, mem: ["shop_hired"] },
     { label: "혼자 더 버틴다", line: "더 일찍 열고 더 늦게 닫으며 혼자 해냈습니다. 몸이 먼저 지쳤습니다.", tone: "bad", fx: { skill: 3, health: -2 } },
     { label: "가족에게 부탁한다", line: "가족이 시간을 내 거들었습니다. 얼굴 볼 시간도 피곤도 같이 늘었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
@@ -289,7 +289,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "지금 가게를 다듬는다", line: "지금 가게의 메뉴와 서비스를 다듬는 데 집중했습니다. 안정감이 늘었습니다.", tone: "good", fx: { mind: 2, health: -1 } },
     { label: "아무것도 안 한다", line: "욕심내지 않고 지금 그대로 이어 갔습니다. 마음은 편했습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
   ], 1, { when: { ...S, yin: [3, 20], q: [3, 5] }, major: true, p: 0.12, cooldown: 12 }),
-  choice("L3", "sx_close_think", ["마음", "폐업고민"], [24, 70], "가게를 접을지 고민됩니다", "몇 달째 적자입니다. 접을지 버틸지 정하기 어렵습니다. 혼자 앓기보다 상담이나 가족에게 먼저 말해 보는 길도 있습니다.", [
+  choice("L3", "sx_close_think", ["마음", "폐업고민"], [24, 70], "가게를 접을지 고민됩니다", "{가게}(이)가 몇 달째 적자입니다. 접을지 버틸지 정하기 어렵습니다. 혼자 앓기보다 상담이나 가족에게 먼저 말해 보는 길도 있습니다.", [
     { label: "한 해 더 버틴다", line: "조금 더 버텨 보기로 했습니다. 점심은 가게 뒤에서 컵라면으로 때웠습니다.", tone: "bad", fx: { skill: 2, mind: -1 } },
     { label: "상담을 받아 본다", line: "소상공인 상담을 받고 비용 구조를 다시 봤습니다. 길은 다 안 보여도 방향은 생겼습니다.", tone: "good", fx: { mind: 2, health: -1 }, mem: ["shop_crisis"] },
     { label: "접기로 한다", line: "오래 고민한 끝에 가게를 접기로 했습니다. 정리하는 날들이 길었고 홀가분함도 있었습니다.", tone: "plain", fx: { health: 3, mind: -2 }, mem: ["shop_closed"] },

@@ -123,9 +123,13 @@ const KEYWORDS: [RegExp, number][] = [
   [/입학합니다|됩니다\.?$/, 0.5],
 ];
 
+/** 굴린 줄의 꼬리말: "게임 확률 55% · 성공" */
+export const rollTag = (l: Pick<LogLine, "roll">): string => (l.roll ? `게임 확률 ${l.roll.pct}% · ${l.roll.ok ? "성공" : "실패"}` : "");
+
 export function importance(l: LogLine): number {
   let s = l.tone === "bad" ? 2 : l.tone === "good" ? 1 : 0;
   if (l.note) s += 0.5;
+  if (l.roll) s += 1; // 확률을 굴린 갈림길은 기록에 남길 만하다
   let k = 0;
   for (const [re, w] of KEYWORDS) if (re.test(l.text)) k = Math.max(k, w);
   return s + k;
@@ -312,6 +316,7 @@ function recordCard(inp: ShareInput): Op[] {
     ops.push({ t: "rect", x: M, y, w: CARD_W - 2 * M, h: 148, fill: "#FFFFFF", r: 14 });
     ops.push({ t: "rect", x: M, y, w: 12, h: 148, fill: toneColor[l.tone] });
     ops.push({ t: "text", x: M + 40, y: y + 54, s: `${l.age}세`, size: 40, color: toneColor[l.tone], bold: true });
+    if (l.roll) ops.push({ t: "text", x: M + 40, y: y + 104, s: `🎲 ${l.roll.pct}% ${l.roll.ok ? "성공" : "실패"}`, size: 22, color: INK2 });
     const wrapped = wrapText(l.text, 32, CARD_W - 2 * M - 230, 3);
     const top = y + (148 - wrapped.length * 42) / 2;
     wrapped.forEach((t, j) => ops.push({ t: "text", x: M + 200, y: top + j * 42, s: t, size: 32, color: INK }));
@@ -338,6 +343,6 @@ export function cardAlt(kind: CardKind, inp: ShareInput): string {
     case "peers": return `같은 날 태어난 다섯 사람, 오래 산 순서: ${peerRows(inp).map((r) => `${r.rank}위 ${r.name} ${r.deathAge}세 ${r.title}`).join(", ")}`;
     case "quote": return `${inp.name}, ${lifeSpan(inp.life)}, 인생 제목 ${lt.title}. ${lt.why} ${won(num("region.pop.total"))}명 가운데 단 한 번뿐인 인생이었습니다.`;
     case "happy": { const d = happySeries(inp.life); return `${inp.name}의 행복 그래프. 가장 행복했던 해 ${d.peak.age}세, 가장 힘들었던 해 ${d.low.age}세, 평균 ${d.avg}점. ${HAPPY_DEFINITION}`; }
-    case "record": return `${inp.name}의 인생 기록: ${pickHighlights(inp.log, 6, 1).map((l) => `${l.age}세 ${l.text}`).join(" / ")}`;
+    case "record": return `${inp.name}의 인생 기록: ${pickHighlights(inp.log, 6, 1).map((l) => `${l.age}세 ${l.text}${l.roll ? ` (${rollTag(l)})` : ""}`).join(" / ")}`;
   }
 }

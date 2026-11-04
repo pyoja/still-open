@@ -9,7 +9,7 @@ import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { ShareCards } from "./ShareCards";
 import { BlackEnding } from "./result/BlackEnding";
 import { LeftBehindRoom } from "./result/LeftBehindRoom";
-import { AssetDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
+import { AssetDoc, CastDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
 
 export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDay }: {
   life: Life;
@@ -38,6 +38,7 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
       <LostDoc life={life} />
       <CompareDoc life={life} />
       <ScenesDoc log={log} />
+      <CastDoc life={life} />
       <UnlivedDoc life={life} />
       {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
       <p className="text-xs text-ink-2">이 게임은 실제 통계를 바탕으로 한 시뮬레이션이며 창업·투자 조언이 아닙니다. 숫자의 출처는 <a className="underline" href="/sources">출처 페이지</a>에 있습니다.</p>

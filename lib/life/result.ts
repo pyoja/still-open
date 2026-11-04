@@ -80,18 +80,26 @@ export function turningPoints(l: Life, n = 3): Turning[] {
       (statusChange ? 0.6 : 0) +
       Math.abs(dHealth) / 40 +
       r.events.length * 0.15 +
-      r.story.filter((s) => s.tone !== "plain").length * 0.1;
+      r.story.filter((s) => s.tone !== "plain").length * 0.1 +
+      (r.story.some((s) => s.roll) ? 0.3 : 0);
     if (score <= 0.15) continue;
-    const pick = r.story.find((s) => s.tone === "bad") ?? r.story.find((s) => s.tone === "good") ?? r.story[0];
+    const pick = r.story.find((s) => s.roll) ?? r.story.find((s) => s.tone === "bad") ?? r.story.find((s) => s.tone === "good") ?? r.story[0];
     const text = pick?.text ?? (r.events.length ? r.events.join(" · ") : statusChange ? `${STATUS_NAME[p.status]}에서 ${STATUS_NAME[r.status]}으로 넘어갔습니다.` : "큰 변화가 있었습니다.");
     const chips: string[] = [];
     if (Math.abs(dAsset) >= 500) chips.push(`자산 ${signed(dAsset)}`);
     if (Math.abs(dMonth) >= 10) chips.push(`월소득 ${signed(dMonth)}`);
     if (statusChange) chips.push(`${STATUS_NAME[p.status]} → ${STATUS_NAME[r.status]}`);
     if (Math.abs(dHealth) >= 10) chips.push(`건강 ${dHealth > 0 ? "▲" : "▼"}${Math.round(Math.abs(dHealth))}`);
+    if (pick?.roll) chips.push(`🎲 ${pick.roll.pct}% ${pick.roll.ok ? "성공" : "실패"}`);
     scored.push({ age: r.age, text, chips, score });
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, n).sort((a, b) => a.age - b.age);
+}
+
+/** 게임 속 확률을 굴린 횟수와 성공 수 */
+export function rollSummary(l: Life): { n: number; ok: number } {
+  const rolls = l.rows.flatMap((r) => r.story).filter((s) => s.roll);
+  return { n: rolls.length, ok: rolls.filter((s) => s.roll!.ok).length };
 }
 
 // ───────── 4. 재산 곡선 ─────────

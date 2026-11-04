@@ -7,6 +7,9 @@ import type { Cast } from "./cast";
 import type { ChanceSpec } from "../chance";
 import type { HELP } from "../help";
 
+export const MONEY_SLOTS = ["월급", "통장", "밀린돈", "가게"] as const;
+export type MoneySlot = (typeof MONEY_SLOTS)[number];
+
 export type Area = "metro" | "city" | "rural";
 export type ParentWork = "dual" | "single" | "shop" | "farm" | "shift";
 export type Tone = "good" | "bad" | "plain";
@@ -53,6 +56,8 @@ export interface SCtx {
   mYears: number;
   /** 이름 있는 조연 5종(평생 같은 이름) */
   cast: Cast;
+  /** 개인 숫자 자리(S3): 지금 월급·통장·밀린 돈(월급 두 달 치)·가게 이름. 엔진이 글로 만들어 넣는다 */
+  money: Record<MoneySlot, string>;
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
