@@ -69,7 +69,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
     case "연인": return c.cast.배우자 ?? "사귀는 사람";
     default:
-      if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? "";
+      if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? (slot === "배우자" ? (c.sex === "male" ? "아내" : "남편") : slot);
       return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
   }
 }

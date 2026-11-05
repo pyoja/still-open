@@ -99,8 +99,8 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
     2: { cash: -100 },
   },
   y_c_friend_loan: {
-    0: { cash: -100, later: { after: 1, line: "친구가 빌린 돈을 봉투에 담아 돌려주었습니다. 봉투 안에 커피 쿠폰이 하나 들어 있었습니다.", tone: "good", fx: { bond: 1 }, cash: 100 } },
-    2: { cash: -400, later: { after: 3, line: "빌려준 돈 이야기는 끝내 다시 나오지 않았습니다. 친구의 연락도 뜸해졌습니다.", tone: "bad", fx: { bond: -2 } } },
+    0: { cash: -100, later: { after: 1, line: "{친구}(이)가 빌린 돈을 봉투에 담아 돌려주었습니다. 봉투 안에 커피 쿠폰이 하나 들어 있었습니다.", tone: "good", fx: { bond: 1 }, cash: 100 } },
+    2: { cash: -400, later: { after: 3, line: "빌려준 돈 이야기는 끝내 다시 나오지 않았습니다. {친구}의 연락도 뜸해졌습니다.", tone: "bad", fx: { bond: -2 } } },
   },
   cu_ch_wedding_money: {
     0: { cash: -20 },

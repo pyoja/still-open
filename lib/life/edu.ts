@@ -1,5 +1,5 @@
-// 수능, 대학, 학과, 대학원(2026-11-06 사용자 결정). 숫자는 모두 "통계 확인 전 가정"(D등급)이다.
-// 통계 담당이 data/edu.json을 만들면 그 id로 교체한다. 기본 인생(비대화형)은 소득 배율의 로그 평균이 0이 되게 맞춰 기존 임금 통계를 해치지 않는다.
+// 수능, 대학, 학과, 대학원(2026-11-06 사용자 결정). 통계가 있는 숫자는 data/edu.json의 id를 주석에 적었고, 없는 것은 "가정(D)"이라고 적었다.
+// 기본 인생(비대화형)은 소득 배율의 로그 평균이 0이 되게 맞춰 기존 임금 통계를 해치지 않는다.
 import { QUINTILE_Z } from "./params";
 import type { LifeEvent } from "./events";
 import type { ChanceSpec } from "./chance";
@@ -15,8 +15,10 @@ export const DEGREE_NAME = ["학사", "석사", "박사"] as const;
 
 export interface Edu { tier: Tier; major: Major; degree: Degree }
 
-// ── 수능 점수대: 역량, 가정 형편, 그날의 운으로 만든 z값을 분위로 자른다(가정: SKY 3%, 인서울 15%, 수도권 25%, 지방 36%, 전문대 21%)
-const CUT = [1.88, 0.915, 0.176, -0.806];
+// ── 수능 점수대: 역량, 가정 형편, 그날의 운으로 만든 z값을 분위로 자른다.
+// 학교 유형 비중은 대학 입학자 기준 edu.univ.freshmen_region.dist(2024, C: 서울 23.9%, 경기+인천 17.6%, 비수도권 58.5%), SKY는 edu.univ.sky.share(4%, D, 서울 안에 들어감),
+// 전문대는 edu.univ.enrolled_type.dist(21%, D: 재적 기준 대체). 전체 입학자 중 SKY 3.2%, 인서울 15.7%, 수도권 13.9%, 지방 46.2%, 전문대 21.0%.
+const CUT = [1.858, 0.882, 0.446, -0.806];
 export function bandOf(z: number): Tier {
   return (z >= CUT[0] ? 0 : z >= CUT[1] ? 1 : z >= CUT[2] ? 2 : z >= CUT[3] ? 3 : 4) as Tier;
 }
@@ -77,22 +79,23 @@ export const masterChance = (tier: Tier, major: Major) => (tier === 4 ? 0 : MAST
 export const PHD_CHANCE = 0.12;
 export const studyYears = (tier: Tier, major: Major) => (tier === 4 ? 2 : major === "의약" ? 6 : 4);
 
-// ── 소득 배율과 대기업 가중치(가정). 정규화 상수는 비대화형 1만 판의 로그 평균과 대기업 비율이 0, 통계 그대로가 되게 맞춘 값이다 ──
-const TIER_INC = [1.4, 1.18, 1.03, 0.92, 0.86];
+// ── 소득 배율과 대기업 가중치. 정규화 상수는 비대화형 판의 로그 평균과 대기업 비율이 0, 통계 그대로가 되게 맞춘 값이다 ──
+// 전문대 0.856은 edu.wage.monthly.by_degree(2024, C: 전문대졸 269.3 / 대졸 314.6)의 비율. 4년제 안의 학교 유형별 차이(SKY 1.4 등)는 통계가 없어 가정(D)이다.
+const TIER_INC = [1.4, 1.18, 1.03, 0.92, 0.856];
 const MAJOR_INC: Record<Major, number> = { 인문: 0.94, 사회: 1, 공학: 1.1, 자연: 1, 의약: 1.55, 예체능: 0.88, 교육: 0.98 };
 const NONE_INC = 0.8;
-const DEG_INC = [1, 1.12, 1.22];
-const DEG_INC_TECH = [1, 1.18, 1.35];
+// 학위 배율: 석사 1.33은 edu.wage.index.by_degree(OECD 2023, C: 대졸 132.5 / 대학원졸 176.3)의 비율, 박사는 edu.wage.monthly.by_degree의 박사/석사(653.2/496.2 = 1.32)를 곱한 값. 졸업 직후 취업자 소득이라 의약과 연구직으로 치우친 값이다.
+const DEG_INC = [1, 1.33, 1.75];
 export const EDU_INC_NORM = 1.047;
 export function eduIncome(e: Edu | null): number {
   if (!e) return NONE_INC * EDU_INC_NORM;
-  const tech = e.major === "공학" || e.major === "자연";
-  return TIER_INC[e.tier] * MAJOR_INC[e.major] * (tech ? DEG_INC_TECH : DEG_INC)[e.degree] * EDU_INC_NORM;
+  return TIER_INC[e.tier] * MAJOR_INC[e.major] * DEG_INC[e.degree] * EDU_INC_NORM;
 }
-const TIER_BIG = [4, 2.5, 1.5, 1, 0.7];
+// 학력별 대기업 입사 가중치는 직접 통계가 없어 D 등급 가정이다. 대기업 종사자 학력 구성(edu.bigco.worker_edu_mix: 고졸 18.9, 전문대 12.3, 대졸 54.7, 대학원 12.5)에 맞춰 조정했다.
+const TIER_BIG = [4, 2.5, 1.5, 1, 1.0];
 const NONE_BIG = 0.55;
 const DEG_BIG = [1, 1.4, 1.8];
-export const EDU_BIG_NORM = 0.9;
+export const EDU_BIG_NORM = 0.88;
 export function eduBig(e: Edu | null): number {
   if (!e) return NONE_BIG * EDU_BIG_NORM;
   return TIER_BIG[e.tier] * DEG_BIG[e.degree] * EDU_BIG_NORM;

@@ -29,4 +29,34 @@ describe("인생 기록 모순 없음(1만 명)", () => {
     }
     expect(bad.slice(0, 10)).toEqual([]);
   }, 900000);
+  // 이야기 개편 3단계: 가족 이름이 평생 이어져 불린다
+  it("배우자와 아이 이름이 이어져 불리고, 빈 칸이나 조사 찌꺼기가 문장에 남지 않는다", () => {
+    const bad: string[] = [];
+    const given = (n: string) => (n.length >= 3 ? n.slice(1) : n);
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      let first = "";
+      let last = "";
+      l.rows.forEach((r, i) => {
+        const prev = i ? l.rows[i - 1] : null;
+        const hadJob = l.rows.slice(0, i).some((x) => x.status === "job");
+        if (r.kid) { if (!first) first = given(r.kid.name); last = given(r.kid.name); }
+        const lines = [...narrate(prev, r, hadJob).map((x) => ({ id: "", text: x.text })), ...r.story.map((x) => ({ id: x.id ?? "", text: x.text }))];
+        for (const { id, text: t } of lines) {
+          if (/[{}]|\([이은을과으]\)|^[가을를은는과와]( |$)|\s\s/.test(t)) bad.push(`${s}:${r.age} 빈칸이나 조사 찌꺼기 ${t.slice(0, 30)}`);
+          if (id.startsWith("nf_sp_")) {
+            if (r.marital !== "married") bad.push(`${s}:${r.age} 결혼 아닌데 배우자 줄 ${id}`);
+            else if (!r.spouse || !t.includes(given(r.spouse.name))) bad.push(`${s}:${r.age} 배우자 이름 빠짐 ${id}`);
+          }
+          if (id === "nf_widowed_miss" && r.marital !== "widowed") bad.push(`${s}:${r.age} 사별 아닌데 그리움 줄`);
+          if (/^nf_(kid|first|last)_/.test(id)) {
+            const want = id.startsWith("nf_first_") ? first : last;
+            if (r.children === 0) bad.push(`${s}:${r.age} 아이 없는데 아이 줄 ${id}`);
+            else if (!want || !t.includes(want)) bad.push(`${s}:${r.age} 아이 이름 빠짐 ${id} ${want}`);
+          }
+        }
+      });
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
 });

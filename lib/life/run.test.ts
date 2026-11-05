@@ -113,7 +113,7 @@ describe("한 해씩 굴리는 인생", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
     const base = drive(seed, (_, d) => d).life.rows;
     const dev = drive(seed, (_, d) => d, (id, def) => (id === "promotion" ? 1 : def)).life.rows;
-    const at = base.findIndex((r) => r.story.some((x) => x.text.startsWith("승진")));
+    const at = base.findIndex((r) => r.story.some((x) => x.text.startsWith("새 직함")));
     expect(at).toBeGreaterThan(0);
     const later = base.slice(at + 1, at + 6).filter((r) => r.income > 100);
     expect(later.length).toBeGreaterThan(0);

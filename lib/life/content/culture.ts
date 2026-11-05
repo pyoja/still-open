@@ -368,7 +368,7 @@ const RITUAL_CHOICES: ChoiceDef[] = [
     { label: "당일치기로 얼굴만 비춘다", line: "하루 만에 다녀왔습니다. 짧았지만 부모님이 문 앞까지 나와 손을 흔드셨습니다.", tone: "plain", fx: { bond: 2, mind: -1 } },
     { label: "이번엔 쉬고 영상 통화로 대신한다", line: "쉬기로 했습니다. 영상 통화를 끊고 나서도 휴대폰을 한참 내려놓지 못했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
   ], 0, { p: 0.22, when: { status: ["job", "selfemp"] }, cooldown: 5, note: n("family.elderly_alone.rate.national", "혼자 사는 고령 가구가 전국적으로 적지 않습니다.") }),
-  choice("L2", "cu_ch_wedding_money", ["돈", "축의금선택"], [26, 48], "친구의 청첩장이 왔습니다", "오랜만에 연락이 닿은 친구가 결혼합니다. 얼마나 가까운 사이인지 애매합니다.", [
+  choice("L2", "cu_ch_wedding_money", ["돈", "축의금선택"], [26, 48], "{친구}의 청첩장이 왔습니다", "오랜만에 연락이 닿은 친구가 결혼합니다. 얼마나 가까운 사이인지 애매합니다.", [
     { label: "참석하고 넉넉히 축의금을 낸다", line: "참석해서 직접 축하했습니다. 신랑 신부가 환히 웃어 고민이 풀렸습니다.", tone: "good", fx: { bond: 3, skill: -2 } },
     { label: "참석하고 적당히 낸다", line: "무리하지 않는 선에서 축하했습니다. 식사하며 옛 친구들 소식을 들었습니다.", tone: "plain", fx: { bond: 2, mind: -1 } },
     { label: "마음만 전하고 참석하지 않는다", line: "축하 메시지와 작은 선물만 보냈습니다. 마음 한편이 조금 걸렸습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },

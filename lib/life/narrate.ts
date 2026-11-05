@@ -64,11 +64,23 @@ export const formatMan = won;
 /** 이름 뒤 조사: 받침이 있으면 "이", 없으면 "가" */
 const josaIGa = (name: string) => { const c = name.charCodeAt(name.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이" : "가"; };
 
+const hasJong = (name: string) => { const c = name.charCodeAt(name.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+const givenName = (n: string) => (n.length >= 3 ? n.slice(1) : n);
+/** 큰 사건 문장을 장면 몇 개 중 하나로: 난수 없이 나이와 이름 글자로 정한다(같은 인생은 늘 같은 문장) */
+function scene(opts: string[], key: string): string {
+  let h = 7;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 100003;
+  return opts[h % opts.length];
+}
+
 export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): LogLine[] {
   const out: LogLine[] = [];
   const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"]) => out.push({ age: row.age, text, tone, note, mood: lineMood({ tone }) });
   const was = prev?.status ?? "baby";
   const changed = row.status !== was;
+  const spN = row.spouse?.name ?? prev?.spouse?.name ?? "";
+  const sp = spN ? givenName(spN) : "";
+  const key = `${row.age}${row.company ?? ""}${spN}${row.kid?.name ?? ""}`;
 
   if (row.age === 6) add("초등학교에 입학합니다.");
   if (row.age === 13) add("중학생이 됩니다.");
@@ -90,17 +102,49 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good");
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" });
     else if (row.status === "leave") add("육아휴직에 들어갑니다.");
-    else if (row.status === "retired") add("일에서 물러납니다.", "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" });
+    else if (row.status === "retired") add(scene([
+      "일에서 물러납니다. 마지막 출근길에 사무실 책상을 한 번 더 닦았습니다.",
+      "일에서 물러납니다. 동료들이 건넨 작은 꽃다발을 들고 천천히 걸어 나왔습니다.",
+      "일에서 물러납니다. 아침 알람을 끄고 나니 하루가 낯설게 길어졌습니다.",
+    ], key + "t"), "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" });
   }
 
   for (const e of row.events) {
     if (e === "결혼") {
-      add("결혼했습니다.", "good", { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" });
-    } else if (e === "재혼") add("재혼했습니다.", "good");
-    else if (e === "이혼") add("이혼했습니다.", "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" });
-    else if (e === "사별") add("배우자와 사별했습니다.", "bad");
-    else if (e.endsWith("째 출생")) add(row.kid ? `${["첫째", "둘째", "셋째"][row.kid.order - 1] ?? `${row.kid.order}째`} ${row.kid.sex === "male" ? "아들" : "딸"} ${row.kid.name.slice(1)}${josaIGa(row.kid.name)} 태어났습니다.` : `${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
-    else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
+      add(scene(sp ? [
+        `${sp}${hasJong(sp) ? "과" : "와"} 결혼했습니다. 식이 끝나고 양가 어머니가 먼저 눈시울을 붉혔습니다.`,
+        `${sp}${hasJong(sp) ? "과" : "와"} 결혼식을 올렸습니다. 축의금 봉투를 세던 밤에야 실감이 났습니다.`,
+        `오래 고민한 끝에 ${sp}${hasJong(sp) ? "과" : "와"} 결혼했습니다. 둘이 쓸 첫 살림이 생겼습니다.`,
+      ] : [
+        "결혼했습니다. 식이 끝나고 양가 어머니가 먼저 눈시울을 붉혔습니다.",
+        "결혼식을 올렸습니다. 축의금 봉투를 세던 밤에야 실감이 났습니다.",
+        "오래 고민한 끝에 결혼했습니다. 둘이 쓸 첫 살림이 생겼습니다.",
+      ], key + "m"), "good", { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" });
+    } else if (e === "재혼") add(scene([
+      `${sp ? sp + (hasJong(sp) ? "과" : "와") + " " : ""}재혼했습니다. 작은 식사 자리로 조용히 마쳤습니다.`,
+      `${sp ? sp + (hasJong(sp) ? "과" : "와") + " " : ""}재혼했습니다. 혼자 지낸 집에 다시 두 사람 몫의 숟가락이 놓였습니다.`,
+      `늦게 찾아온 인연과 재혼했습니다. 서로의 지난 이야기를 천천히 들어 주기로 했습니다.`,
+    ], key + "r"), "good");
+    else if (e === "이혼") add(scene([
+      "이혼했습니다. 서류를 내고 나온 구청 앞에서 한참 서 있었습니다.",
+      "이혼했습니다. 짐을 나누고 나니 집이 갑자기 넓어졌습니다.",
+      "이혼했습니다. 오래 미룬 결정이었고, 마음은 한꺼번에 가벼워지지도 무거워지지도 않았습니다.",
+    ], key + "d"), "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" });
+    else if (e === "사별") add(scene(sp ? [
+      `${sp}${josaIGa(sp) === "이" ? "이" : "가"} 세상을 떠났습니다. 사별의 첫 밤, 옷장에 남은 옷을 한참 쓰다듬었습니다.`,
+      `${sp}${hasJong(sp) ? "과" : "와"} 사별했습니다. 장례를 치르는 동안은 정신이 없다가, 집에 돌아와서야 울었습니다.`,
+      `${sp}${hasJong(sp) ? "과" : "와"} 사별했습니다. 같이 쓰던 컵이 아직 개수대에 있었습니다.`,
+    ] : [
+      "배우자와 사별했습니다. 장례를 치르는 동안은 정신이 없다가, 집에 돌아와서야 울었습니다.",
+      "배우자와 사별했습니다. 같이 쓰던 컵이 아직 개수대에 있었습니다.",
+      "배우자와 사별했습니다. 옷장에 남은 옷을 한참 쓰다듬었습니다.",
+    ], key + "s"), "bad");
+    else if (e.endsWith("째 출생")) add(row.kid ? scene((() => { const o = ["첫째", "둘째", "셋째"][row.kid.order - 1] ?? `${row.kid.order}째`; const g = row.kid.sex === "male" ? "아들" : "딸"; const n = row.kid.name.slice(1); return [`${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 작은 손가락이 내 손가락을 꼭 쥐었습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 밤새 잠을 설친 채 아기 얼굴만 들여다보았습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 집에 아기 울음소리가 처음 울렸습니다.`]; })(), key + "k") : `${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
+    else if (e === "집 장만") add(scene([
+      "내 집을 마련했습니다. 이삿날 빈 거실에 앉아 한참 벽을 쳐다보았습니다.",
+      "내 집을 마련했습니다. 계약서에 도장을 찍던 손이 살짝 떨렸습니다.",
+      "내 집을 마련했습니다. 대출이 남았지만 현관 열쇠가 묵직하게 느껴졌습니다.",
+    ], key + "h"), "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
   for (const st of row.story.filter((x) => !PRE(x))) out.push(storyLine(row.age, st));
   return out;

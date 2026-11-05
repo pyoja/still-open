@@ -128,8 +128,8 @@ export interface StoryDef {
   vsets?: (string[] | undefined)[];
   /** 되돌아봄 줄: when.mem 이 남은 일을 짧게 적는다. 화면에 회색 꼬리말 "N세 · 이 글"로 붙는다 */
   recall?: string;
-  /** 무거운 주제: 장면을 쓰지 않고 모든 변주에 도움받을 곳을 적는다 */
-  heavy?: boolean;
+  /** 무거운 주제: 장면을 쓰지 않는다 */
+  heavy?: boolean; // 도움받을 곳은 본문에 적지 않고 장면 아래 접힘 줄(help.ts)이 붙는다
 }
 
 export interface ChoiceOption {
@@ -160,7 +160,7 @@ export interface ChoiceDef {
   title: string;
   body: string;
   note?: NoteDef;
-  heavy?: boolean;
+  heavy?: boolean; // 도움받을 곳은 본문에 적지 않고 장면 아래 접힘 줄(help.ts)이 붙는다
   /** 이 장면 아래 붙일 도움 줄(help.ts의 HELP 키) */
   help?: keyof typeof HELP;
   options: ChoiceOption[];

@@ -4,7 +4,6 @@ import { SLOTS } from "./pick";
 import type { ChoiceDef, NoteDef, StoryDef } from "./types";
 
 const FX_MAX = 10;
-const HELP = /도움|상담|117|1388|109|129|112|국방헬프콜/;
 const SCENE = /피가|피를|때렸|맞았|폭행|칼|자해|목숨|죽이|죽었/;
 
 function checkText(where: string, text: string, probs: string[]) {
@@ -47,7 +46,6 @@ export function validateContent(stories: readonly StoryDef[], choices: readonly 
     d.variants.forEach((v, i) => {
       checkText(`${d.id}#${i}`, v, probs);
       if (d.heavy) {
-        if (!HELP.test(v)) probs.push(`${d.id}#${i}: heavy인데 도움받을 곳이 없음`);
         if (SCENE.test(v)) probs.push(`${d.id}#${i}: heavy인데 장면 표현이 있음`);
       }
     });
@@ -59,7 +57,6 @@ export function validateContent(stories: readonly StoryDef[], choices: readonly 
     if (!d.options[d.def]) probs.push(`${d.id}: def가 선택지 밖`);
     checkText(`${d.id}.title`, d.title, probs);
     checkText(`${d.id}.body`, d.body, probs);
-    if (d.heavy && !HELP.test(d.body)) probs.push(`${d.id}: heavy인데 도움받을 곳이 없음`);
     d.options.forEach((o, i) => {
       checkText(`${d.id}.o${i}.label`, o.label, probs);
       checkText(`${d.id}.o${i}.line`, o.line, probs);

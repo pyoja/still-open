@@ -33,11 +33,11 @@ describe("콘텐츠 검사기", () => {
       story("x3", ["가족"], [0, 1], ["올해 90%가 그렇습니다", "둘", "셋"]), // 숫자
       story("x4", ["가족"], [0, 1], ["하나", "둘", "셋"], { fx: { mind: 50 } }), // 효과 범위
       story("x5", ["가족"], [0, 1], ["하나", "둘", "셋"], { note: { id: "no.such.id", text: () => "문장입니다" } }), // 없는 data id
-      story("x6", ["마음"], [0, 1], ["힘든 일이 있었습니다", "둘", "셋"], { heavy: true }), // heavy인데 도움 없음
+      story("x6", ["마음"], [0, 1], ["힘든 일이 있었습니다", "둘", "셋"], { heavy: true }), // heavy 줄의 도움은 접힘 줄이 맡는다(본문에 안 적는다)
       story("x7", ["마음"], [0, 1], ["도움을 청할 수 있습니다", "피를 흘렸습니다 도움", "도움"], { heavy: true }), // heavy 장면
     ];
     const probs = validateContent(bad, [choice("L2", "y1", ["가족"], [0, 1], "제목", "본문", [{ label: "하나", line: "문장", tone: "plain", fx: {} }], 3)]);
-    for (const k of ["x1: 변주", "{없는슬롯}", "숫자", "효과 범위", "no.such.id", "x6#0: heavy인데 도움받을 곳이 없음", "x7#1: heavy인데 장면", "y1: 선택지", "y1: def"]) expect(probs.some((p) => p.includes(k)), k).toBe(true);
+    for (const k of ["x1: 변주", "{없는슬롯}", "숫자", "효과 범위", "no.such.id", "x7#1: heavy인데 장면", "y1: 선택지", "y1: def"]) expect(probs.some((p) => p.includes(k)), k).toBe(true);
   });
 
   it("슬롯과 조사가 자연스럽게 채워진다", () => {

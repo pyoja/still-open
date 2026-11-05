@@ -245,7 +245,7 @@ export const REGION_STORIES: StoryDef[] = [
     note: n("family.single_household.rate.national", "혼자 사는 가구는 해마다 늘고 있습니다.") }),
   story("cu_metro_home_price", ["돈", "내집꿈"], [30, 50], [
     "집값 얘기만 나오면 대화가 길어졌습니다. 내 집 마련은 언제쯤일지 계산해 보다 접었습니다.",
-    "친구가 대출을 끼고 집을 샀다는 소식에 박수를 치면서도 속으로는 걱정이 앞섰습니다.",
+    "{친구}(이)가 대출을 끼고 집을 샀다는 소식에 박수를 치면서도 속으로는 걱정이 앞섰습니다.",
     "청약 알림이 뜰 때마다 가슴이 두근거렸습니다. 이번에도 결과는 낙첨이었습니다.",
   ], { when: { ...METRO, owner: false, status: ["job", "selfemp"] }, cooldown: 5, tone: "bad", fx: { mind: -2 },
     note: n("money.homeownership.by_age", "연령대별로 자가 보유 비율이 다릅니다.") }),

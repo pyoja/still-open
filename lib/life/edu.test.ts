@@ -24,7 +24,7 @@ describe("수능과 대학", () => {
   it("점수대는 z가 높을수록 위쪽이다", () => {
     expect(bandOf(2.5)).toBe(0);
     expect(bandOf(1)).toBe(1);
-    expect(bandOf(0.3)).toBe(2);
+    expect(bandOf(0.6)).toBe(2);
     expect(bandOf(-0.3)).toBe(3);
     expect(bandOf(-2)).toBe(4);
   });

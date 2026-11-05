@@ -19,7 +19,7 @@ export interface Ctx {
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
+export interface EventOption { label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
   /** 게임 속 확률이 붙는 선택(chance.ts). 기본 선택에는 붙이지 않는다 */
   chance?: ChanceSpec;
   /** 화면에 보일 확률(%)·오기 보정 여부 — 엔진이 물을 때 채운다 */
@@ -121,10 +121,10 @@ export const EVENTS: LifeEvent[] = [
     note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),
   },
   {
-    id: "promotion", title: "승진 제안", body: "책임이 늘고 월급도 늘어납니다.", p: 0.06,
+    id: "promotion", title: "승진 제안", body: "책임이 늘고 월급도 늘어납니다.", p: 0.06, cooldown: 6,
     when: (c) => c.status === "job" && between(c, 30, 55),
     options: [
-      { label: "받는다", line: "승진했습니다.", tone: "good", fx: { skill: 4, health: -2, mind: -1 } },
+      { label: "받는다", line: "새 직함이 적힌 명함 상자가 책상 위에 놓였습니다. 첫 장은 가족에게 보여 주었습니다.", alt: ["인사 발표 날 메신저 알림이 쉴 새 없이 울렸습니다. 퇴근길 편의점에서 평소보다 좋은 맥주를 샀습니다.", "승진 면담을 마치고 새 자리로 짐을 옮겼습니다. 서랍 정리가 가장 오래 걸렸습니다.", "승진했습니다. 월급 명세서의 숫자보다 늘어난 회의 일정이 먼저 눈에 들어왔습니다."], tone: "good", fx: { skill: 4, health: -2, mind: -1 } },
       { label: "사양한다", line: "승진 제안을 사양했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     ], def: 0,
   },
@@ -270,10 +270,10 @@ export const EVENTS: LifeEvent[] = [
     note: () => ({ text: `연간 이혼은 ${num("family.divorce.count").toLocaleString("ko-KR")}건입니다`, id: "family.divorce.count" }),
   },
   {
-    id: "after_widow", title: "배우자를 보낸 해", body: "집이 많이 조용해졌습니다.", p: 0.2,
+    id: "after_widow", title: "배우자를 보낸 해", body: "집이 많이 조용해졌습니다.", p: 0.2, cooldown: 99,
     when: (c) => c.marital === "widowed",
     options: [
-      { label: "가족·이웃과 시간을 보낸다", line: "가족과 이웃 곁에서 슬픔을 나눴습니다.", tone: "good", fx: { bond: 3, mind: -2 } },
+      { label: "가족·이웃과 시간을 보낸다", line: "이웃이 반찬을 들고 찾아왔습니다. 말없이 같이 밥을 먹었습니다.", alt: ["가까운 사람들이 번갈아 집에 들러 빈자리를 채워 주었습니다."], tone: "good", fx: { bond: 3, mind: -2 } },
       { label: "혼자 견딘다", line: "혼자 오래 슬픔을 견뎠습니다.", tone: "bad", fx: { mind: 2, bond: -1 } },
     ], def: 0,
   },
@@ -411,7 +411,7 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "care_end", title: "부모님을 보낸 해", body: "부모님이 세상을 떠났습니다.",
       options: [
-        { label: "가족과 함께 슬픔을 나눈다", line: "가족과 함께 부모님을 떠나보냈습니다.", tone: "good", fx: { bond: 3, mind: -2 } },
+        { label: "가족과 함께 슬픔을 나눈다", line: "부모님 한 분을 떠나보냈습니다. 장례식장에서 친척들과 오랜만에 얼굴을 마주했습니다.", alt: ["남은 한 분의 부모님마저 떠나보냈습니다. 이제 집안의 어른이 제 차례가 되었습니다."], tone: "good", fx: { bond: 3, mind: -2 } },
         { label: "일에 몰두하며 버틴다", line: "일에 몰두하며 슬픔을 눌렀습니다.", tone: "plain", fx: { skill: 3, bond: -2 } },
       ], def: 0,
     }),
@@ -557,6 +557,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
 );
 
 /** 대기업 준비(P6): 숨은 3배 가중치 대신 보이는 확률로 합격을 굴린다 */
+/** 같은 사건이 한 인생에 n번째로 나올 때 쓸 문장 */
+export const optLine = (o: EventOption, n: number): string => (o.alt && n > 0 ? o.alt[(n - 1) % o.alt.length] : o.line);
+
 export const BIGCO_CHANCE: ChanceSpec = { base: 35, min: 15, max: 60, bar: "skill", wealth: true, fail: { line: "대기업 공채 최종 면접에서 떨어졌습니다. 불합격 문자를 받은 밤, 노트북을 덮지 못했습니다.", fx: { mind: -3 } } };
 /** 첫 도전에 떨어졌을 때 한 번 더(흰 체크). 두 번째도 떨어지면 그 길은 닫힌다(빨간 체크) */
 export const BIGCO_RETRY: LifeEvent = {

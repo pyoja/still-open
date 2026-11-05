@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { HELP, helpFor } from "./help";
@@ -372,6 +372,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let leave = 0;
   let owner = false;
   let bank = 0;
+  let lastRelief = -99;
   let loan = 0;
   let loanAnnual = 0;
   let houseValue = 0;
@@ -387,6 +388,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const arcs: { due: number; id: string }[] = [];
   // 줄기는 한 판에 한 번씩만(부모 돌봄 줄기는 부모마다 다시 올 수 있다)
   const arcSeen = new Set<string>();
+  const evN = new Map<string, number>(); // 사건이 이 인생에 몇 번째로 나왔는지(문장 변주용)
   const pushArc = (due: number, id: string) => { if (!id.startsWith("care_") && arcSeen.has(id)) return; arcSeen.add(id); arcs.push({ due, id }); };
   const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
   let trackAsked = false;
@@ -670,6 +672,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (rm.chance(P.divorceHaz[Math.min(4, Math.floor(yrs / 5))])) {
           marital = "divorced";
           divorces.push({ age, years: yrs });
+          delete cast.배우자;
           events.push("이혼");
         }
       }
@@ -691,6 +694,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
         spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
         marriages.push({ age, remarriage: false, spouseName, spouseAge });
+        cast.배우자 = spouseName.slice(1); // 이야기 줄의 {배우자} 슬롯(이름만, 성 빼고)
         events.push("결혼");
       }
     } else {
@@ -703,6 +707,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         spouseAge = Math.max(25, Math.round(sex === "male" ? age - gap : age + gap));
         spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
         marriages.push({ age, remarriage: true, spouseName, spouseAge });
+        cast.배우자 = spouseName.slice(1);
         events.push("재혼");
       }
     }
@@ -719,6 +724,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const kidSex: Sex = rkid.chance(0.512) ? "male" : "female"; // 출생 성비 약 105(게임 연출)
           kid = { name: (sex === "male" ? surname : spouseName.slice(0, 1)) + randomName(Math.floor(rkid.next() * 2_000_000_000) + 1, kidSex).slice(1), sex: kidSex, order: children };
           births.push({ motherAge: wifeAge, order: children, age, name: kid.name, sex: kidSex });
+          if (children === 1) cast.첫째 = kid.name.slice(1);
+          cast.막내 = kid.name.slice(1);
           lastBirthAge = age;
           events.push(`${children}째 출생`);
           if (status === "job" || status === "selfemp") {
@@ -783,7 +790,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (bank < -P.debtLimit) {
       const relief = -P.debtKeep - bank;
       bank = -P.debtKeep;
-      extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt });
+      // 소득 없는 은퇴 구간에서 해마다 같은 줄이 반복되던 것(3000판 중 801명, 1758번): 줄은 5년에 한 번만 보이고 사이에는 조용히 정리한다
+      if (age - lastRelief >= 5) { lastRelief = age; extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt }); }
     }
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan;
     // ── 첫 일자리 통지서 ──
@@ -867,7 +875,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (pick !== ev.def) applyOut(o.out, age);
         const next = ev.followUp?.(pick);
         if (next) pushArc(age + next.after, next.id);
-        story.splice(decAt++, 0, { text: o.line, tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
+        const nth = evN.get(ev.id) ?? 0;
+        evN.set(ev.id, nth + 1);
+        story.splice(decAt++, 0, { text: optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
