@@ -45,7 +45,7 @@ const LATER_STORIES_1: StoryDef[] = [
   ], { when: {}, tone: "bad", fx: { health: -2, mind: -1 }, cooldown: 10 }),
   story("l1_knee_back", ["건강", "관절"], [45, 80], [
     "계단을 오르내릴 때 무릎이 시큰거렸습니다. 정형외과에서 체중을 줄이라는 조언을 들었습니다.",
-    "허리가 뻐근해 오래 앉아 있기 힘들었습니다. 물리치료를 받고 퇴근길에 스트레칭을 챙겼습니다.",
+    "허리가 뻐근해 오래 앉아 있기 힘들었습니다. 물리치료를 받고 집에서도 스트레칭을 챙겼습니다.",
     "어깨 통증으로 팔이 올라가지 않았습니다. 재활 운동으로 한 달 만에 좋아져 안도했습니다.",
   ], { when: {}, tone: "bad", fx: { health: -2 }, cooldown: 8 }),
   story("l1_surgery", ["건강", "수술"], [45, 80], [
@@ -248,7 +248,7 @@ const LATER_STORIES_1: StoryDef[] = [
     "이웃 어르신들 농사를 거들고 받은 수확물이 밥상에 올랐습니다.",
   ], { when: { area: ["rural"], status: ["job", "selfemp", "retired"] }, tone: "plain", fx: { bond: 1 }, cooldown: 6 }),
   story("l1_metro_fifty", ["동네", "도시"], [45, 66], [
-    "출퇴근길 지하철이 해마다 더 붐비는 것 같았습니다. 오늘은 모처럼 자리에 앉아 눈을 붙였습니다.",
+    "지하철이 해마다 더 붐비는 것 같았습니다. 오늘은 모처럼 자리에 앉아 눈을 붙였습니다.",
     "아파트 단지 상가가 하나둘 바뀌었습니다. 오래된 분식집이 문을 닫아 서운했습니다.",
     "도심 근처 공원을 걸으며 계절이 바뀌는 걸 확인했습니다. 작은 숲이 큰 위안이었습니다.",
   ], { when: { area: ["metro"], status: ["job", "selfemp", "retired"] }, tone: "plain", fx: { mind: 1 }, cooldown: 6 }),
@@ -388,7 +388,7 @@ export const LATER_CHOICES: ChoiceDef[] = [
   ], 0, { p: 0.2, cooldown: 20, when: { status: ["retired"] } }),
   choice("L2", "l_will_prepare", ["마음", "정리"], [66, 92], "남은 일들을 미리 정리해 둘까요", "재산과 마지막 부탁을 정리해 두는 일은 마음이 무겁습니다. 법률상담이나 가족과의 대화에서 도움을 받을 수 있습니다.", [
     { label: "법률상담을 받고 가족에게 알린다", line: "상담을 받아 필요한 서류를 정리하고 가족에게 알렸습니다. 서류 봉투는 장롱 맨 위 칸에 두었습니다.", tone: "good", fx: { bond: 3, mind: -2 } },
-    { label: "편지로 마음을 남긴다", line: "자녀들에게 보내는 편지를 써서 봉투에 넣어 두었습니다. 봉투마다 이름을 또박또박 적었습니다.", tone: "good", fx: { mind: 3, health: -2 } },
+    { label: "편지로 마음을 남긴다", line: "가까운 사람들에게 보내는 편지를 써서 봉투에 넣어 두었습니다. 봉투마다 이름을 또박또박 적었습니다.", tone: "good", fx: { mind: 3, health: -2 } },
     { label: "아직은 이르다며 미룬다", line: "아직 이르다며 미뤘습니다. 그래도 서랍은 조금 정리했습니다.", tone: "plain", fx: { health: 1 } },
   ], 1, { p: 0.2, cooldown: 20, heavy: true, when: { status: ["retired"] } }),
   choice("L2", "l_pension_timing", ["돈", "연금시기"], [58, 66], "연금을 언제부터 받을까요", "국민연금 수령 시기를 앞당기면 적게, 미루면 더 많이 받는다고 합니다. 어떻게 하시겠어요?", [

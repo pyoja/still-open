@@ -4,7 +4,10 @@ import type { Rng } from "../../engine/rng";
 
 export const CAST_ROLES = ["친구", "상사", "동기", "거래처", "반려"] as const;
 export type CastRole = (typeof CAST_ROLES)[number];
-export type Cast = Record<CastRole, string>;
+/** 평생 이어 부르는 가족 이름(2026-11-06 이야기 개편 3단계): 엔진이 결혼, 출생 때 채운다. 아직 없으면 비어 있다 */
+export const FAMILY_ROLES = ["배우자", "첫째", "막내"] as const;
+export type FamilyRole = (typeof FAMILY_ROLES)[number];
+export type Cast = Record<CastRole, string> & Partial<Record<FamilyRole, string>>;
 
 /** 결과 화면 「함께한 사람」 표에 쓰는 이름표 */
 export const CAST_LABEL: Record<CastRole, string> = { 친구: "단짝 친구", 상사: "첫 상사", 동기: "입사 동기", 거래처: "거래처", 반려: "반려동물" };

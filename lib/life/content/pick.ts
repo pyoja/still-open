@@ -2,11 +2,11 @@
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
 import type { LifeEvent, States } from "../events";
-import { CAST_ROLES, type CastRole } from "./cast";
+import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", ...CAST_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -65,8 +65,23 @@ export function slotValue(slot: string, c: SCtx): string {
     case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
     case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
     case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
-    default: return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
+    case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
+    case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
+    case "연인": return c.cast.배우자 ?? "사귀는 사람";
+    default:
+      if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? "";
+      return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
   }
+}
+
+const ONES = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉"];
+const TENS = ["", "열", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "아흔"];
+/** 나이를 입말로("일곱 살", "열여섯 살", "스무 살"). 숫자를 문장에 쓰지 못하는 규칙 때문에 글자로 만든다 */
+export function nativeAge(n: number): string {
+  if (n <= 0) return "갓난";
+  if (n === 20) return "스무 살";
+  if (n >= 100) return "백 살";
+  return `${TENS[Math.floor(n / 10)]}${ONES[n % 10]} 살`;
 }
 
 export function fill(text: string, c: SCtx): string {
