@@ -350,6 +350,37 @@ p{margin:0}
 .lgm .bg{color:var(--d-open);font-weight:800}
 .lgm .rd{color:var(--d-seal);font-weight:800}
 details.opt summary{cursor:pointer}
+
+/* 지금 vs 따라 하면 비교(11-05) */
+.vsx{background:var(--d-sheet);border:1px solid var(--d-rule);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.vh small{flex-basis:100%;color:var(--d-ink2);font-size:.78rem}
+.vs{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.vs{grid-template-columns:1fr 1fr}}
+.vcol{min-width:0;display:flex;flex-direction:column;gap:4px}
+.vl{font-family:var(--f-mono);font-size:.72rem;color:var(--d-ink2);letter-spacing:.06em}
+.vl.new{color:var(--d-open);font-weight:800}
+.mp{background:var(--d-paper);border:1px dashed var(--d-rule);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:.82rem;min-width:0}
+.vcol:last-child .mp{border:2px solid var(--d-open)}
+.mp.g2{display:grid;grid-template-columns:1fr 1fr}
+.mr{background:var(--d-sheet2);border-radius:4px;padding:4px 8px;display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.mr.wide{grid-column:span 2}
+.mr i,.fr i,.r5 i{font-style:normal;color:var(--d-ink2);font-size:.74rem}
+.fr{background:var(--d-sheet2);border-radius:4px;padding:4px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+.rel{font-style:normal;font-size:.72rem;border-radius:99px;padding:0 8px;border:1px solid var(--d-rule)}
+.rel.r1{color:var(--d-open);border-color:currentColor}.rel.r2{color:var(--d-ink2)}
+.r5{background:var(--d-sheet2);border-radius:4px;padding:4px 8px;display:grid;grid-template-columns:2.6em 1fr;gap:6px;align-items:baseline}
+.led{background:var(--d-sheet2);border-radius:4px;padding:4px 8px}
+.led summary{cursor:pointer;font-size:.8rem}
+.led table,.dec{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:.76rem;font-variant-numeric:tabular-nums}
+.led td{padding:2px 0;border-bottom:1px solid var(--d-rule)}.led td:last-child,.dec td:not(:first-child),.dec th:not(:first-child){text-align:right}
+.led tr.sum td{font-weight:800;border-bottom:0}
+.dec th,.dec td{padding:3px 4px;border-bottom:1px solid var(--d-rule)}.dec th{color:var(--d-ink2);font-weight:600}
+.up{color:var(--d-open)}.dn{color:var(--d-seal)}
+.vq{color:var(--d-ink2);font-size:.76rem}
+.vt{font-weight:800;font-size:.8rem}
+.spark{width:100%;max-width:100%;height:auto}
+.vn{font-size:.85rem}
 </style>
 
 <div class="wrap">
@@ -460,26 +491,114 @@ details.opt summary{cursor:pointer}
 
     <div class="opt"><span class="tag t-mid">물어볼 것</span><h3>정해 주셔야 할 것</h3>
       <ol class="road">
-        <li class="step now"><span class="dot">1</span><div><h3>집과 대출을 어떻게 보일까</h3><p>두 사이트는 이렇게 해요. <b>80억분의 1</b>: 왼쪽에 "순자산" 한 줄을 두고, 가진 것(집)과 빚(집 대출 포함)을 따로 칸으로 둬요. <b>랜덤입사게임</b>: 왼쪽에 "집" 한 줄과 "통장" 한 줄, 해마다 결산 표를 따로 보여요.</p>
+        <li class="step done"><span class="dot">✓</span><div><h3>집과 대출을 어떻게 보일까 <span class="tag t-ok">A안 반영</span></h3><p>두 사이트는 이렇게 해요. <b>80억분의 1</b>: 왼쪽에 "순자산" 한 줄을 두고, 가진 것(집)과 빚(집 대출 포함)을 따로 칸으로 둬요. <b>랜덤입사게임</b>: 왼쪽에 "집" 한 줄과 "통장" 한 줄, 해마다 결산 표를 따로 보여요.</p>
           <table class="cmp"><thead><tr><th>안</th><th>보이는 모양</th></tr></thead><tbody>
             <tr><td>A (추천)</td><td style="white-space:normal">순자산 3,921만 원 / 집 시세 2억 6,227만 원 / 대출 2억 4,806만 원, 세 줄로 따로 (예: 통장 2,500만 원 + 집 − 대출 = 순자산)</td></tr>
             <tr><td>B</td><td style="white-space:normal">집 2억 6천 (대출 2억 5천), 한 줄로 줄여 쓰기</td></tr>
             <tr><td>C</td><td style="white-space:normal">지금처럼 한 칸, 넓힌 칸에 그대로</td></tr>
           </tbody></table>
           <p>A를 추천하는 이유: "빚이 많은데 부자인가?"를 한눈에 알려면 순자산이 있어야 하고, 줄을 나누면 숫자가 잘리지 않아요.</p></div></li>
-        <li class="step"><span class="dot">2</span><div><h3>일상 줄에 숫자를 다시 붙일까</h3><p>지금(A): 일상 줄에는 숫자가 없어요. 틀린 숫자가 안 보이는 대신 "이 일로 뭐가 변했지?"는 모를 수 있어요. 다른 안(B): 일상 문장 2,677줄을 하나씩 좋음, 나쁨, 애매로 매겨 맞는 숫자를 달아요. 오래 걸리지만 숫자가 살아나요. <b>추천은 A 유지</b>, 나중에 이야기 2단계 때 B를 조금씩.</p></div></li>
+        <li class="step done"><span class="dot">✓</span><div><h3>일상 줄에 숫자를 다시 붙일까 <span class="tag t-ok">A 유지</span></h3><p>지금(A): 일상 줄에는 숫자가 없어요. 틀린 숫자가 안 보이는 대신 "이 일로 뭐가 변했지?"는 모를 수 있어요. 다른 안(B): 일상 문장 2,677줄을 하나씩 좋음, 나쁨, 애매로 매겨 맞는 숫자를 달아요. 오래 걸리지만 숫자가 살아나요. <b>추천은 A 유지</b>, 나중에 이야기 2단계 때 B를 조금씩.</p></div></li>
         <li class="step"><span class="dot">3</span><div><h3>선택 숫자 모양이 생각하신 것과 맞는지</h3><p>지금은 "+3 −2 +1(합 +2)", "+4 −1(합 +3)"처럼 나와요. 합을 +1~+2로 더 좁힐지 한 판 해 보고 알려 주세요.</p></div></li>
-        <li class="step"><span class="dot">4</span><div><h3>부모님이 떠나실 때 이야기 줄을 넣을까</h3><p>지금은 가족 칸에만 "78세에 떠남"이 보이고, 인생 기록에는 따로 줄이 없어요. 넣으면 "어머니가 78세로 세상을 떠나셨습니다" 한 줄과 도움받을 곳 안내(작은 글씨)가 붙어요.</p></div></li>
+        <li class="step now"><span class="dot">4</span><div><h3>부모님이 떠나실 때 이야기 줄을 넣을까 <span class="here">아직 미정</span></h3><p>지금은 가족 칸에만 "78세에 떠남"이 보이고, 인생 기록에는 따로 줄이 없어요. 넣으면 "어머니가 78세로 세상을 떠나셨습니다" 한 줄과 도움받을 곳 안내(작은 글씨)가 붙어요.</p></div></li>
       </ol></div>
 
-    <div class="opt"><span class="tag t-mid">가져올 만한 것</span><h3>다른 사이트에서 배울 점</h3>
-      <table class="cmp"><thead><tr><th>사이트</th><th>무엇</th><th>우리에게</th></tr></thead><tbody>
-        <tr><td>80억분의 1</td><td style="white-space:normal">"지난 1년 순자산 +17만 원"을 누르면 번 돈, 쓴 돈이 펼쳐짐</td><td style="white-space:normal">통장 칸을 누르면 올해 결산이 펼쳐지게. 통장이 왜 줄었는지 바로 알 수 있어요</td></tr>
-        <tr><td>80억분의 1</td><td style="white-space:normal">가족마다 "가까운 사이 / 무난한 사이"</td><td style="white-space:normal">가족 칸에 사이 한 마디. 관계 능력치와 이어 붙일 수 있어요</td></tr>
-        <tr><td>80억분의 1</td><td style="white-space:normal">떠난 가족은 줄 그은 이름과 나이</td><td style="white-space:normal">이번에 같은 방식으로 넣었어요</td></tr>
-        <tr><td>랜덤입사게임</td><td style="white-space:normal">왼쪽에 결혼, 아이, 집, 돈, 태도 다섯 줄</td><td style="white-space:normal">왼쪽 칸을 이 다섯 줄 순서로 정리하면 더 읽기 쉬워요</td></tr>
-        <tr><td>랜덤입사게임</td><td style="white-space:normal">해마다 결산 표(번 돈, 세금, 쓴 돈, 모은 돈, 남은 재산)</td><td style="white-space:normal">결과 화면에 10년 단위 결산 표</td></tr>
-      </tbody></table></div>
+    <div class="opt"><span class="tag t-mid">골라 주세요</span><h3>다른 사이트에서 배울 점: 지금 vs 따라 하면</h3>
+      <p class="muted">왼쪽이 지금 화면, 오른쪽이 따라 했을 때 모습이에요. 숫자는 보기용 예시예요. 마음에 드는 번호만 알려 주세요.</p>
+      <div class="ds">
+
+        <div class="vsx"><div class="vh"><b>⓪ 집과 대출 나눠 보이기</b><span class="tag t-ok">반영함</span><small>추천 A안대로 오늘 넣었어요</small></div>
+          <div class="vs">
+            <div class="vcol"><span class="vl">전</span><div class="mp">
+              <div class="mr wide"><i>집·대출</i><b>2억 6,227만 원, 대출 2억<br>4,806만 원</b></div>
+            </div></div>
+            <div class="vcol"><span class="vl new">지금</span><div class="mp">
+              <div class="mr wide"><i>통장</i><b>2,500만 원</b></div>
+              <div class="mr wide"><i>순자산</i><b>3,921만 원</b></div>
+              <div class="mr wide"><i>집 시세</i><b>2억 6,227만 원</b></div>
+              <div class="mr wide"><i>대출</i><b>2억 4,806만 원</b></div>
+            </div></div>
+          </div></div>
+
+        <div class="vsx"><div class="vh"><b>① 통장 누르면 올해 결산이 펼쳐짐</b><small>배운 곳: 80억분의 1의 "지난 1년 순자산 +17만 원" 펼치기</small></div>
+          <div class="vs">
+            <div class="vcol"><span class="vl">지금</span><div class="mp">
+              <div class="mr wide"><i>통장</i><b>2,500만 원</b></div>
+              <p class="vq">왜 늘었는지, 줄었는지 알 수 없음</p>
+            </div></div>
+            <div class="vcol"><span class="vl new">따라 하면</span><div class="mp">
+              <div class="mr wide"><i>통장</i><b>2,500만 원</b></div>
+              <details class="led" open><summary>지난 1년 <b class="up">+412만 원</b></summary>
+                <table><tbody>
+                  <tr><td>번 돈</td><td class="up">+3,120만</td></tr>
+                  <tr><td>세금, 보험</td><td class="dn">−374만</td></tr>
+                  <tr><td>방값</td><td class="dn">−840만</td></tr>
+                  <tr><td>생활비</td><td class="dn">−1,494만</td></tr>
+                  <tr><td>이자</td><td class="up">+0만</td></tr>
+                  <tr class="sum"><td>남은 돈</td><td class="up">+412만</td></tr>
+                </tbody></table></details>
+            </div></div>
+          </div>
+          <p class="vn">좋은 점: "통장이 왜 마이너스지?"를 바로 알 수 있어요. 숫자는 이미 엔진이 해마다 계산하고 있어서 보여 주기만 하면 돼요. <b>추천</b></p></div>
+
+        <div class="vsx"><div class="vh"><b>② 가족마다 사이 한 마디</b><small>배운 곳: 80억분의 1의 "가까운 사이 / 무난한 사이"</small></div>
+          <div class="vs">
+            <div class="vcol"><span class="vl">지금</span><div class="mp">
+              <div class="fr"><span><i>어머니</i> <b>김정숙</b></span><b>58세</b></div>
+              <div class="fr"><span><i>아버지</i> <b>박영호</b></span><b>61세</b></div>
+              <div class="fr"><span><i>아내</i> <b>이수진</b></span><b>33세, 결혼 3년 차</b></div>
+              <div class="fr"><span><i>첫째 딸</i> <b>박서연</b></span><b>2세</b></div>
+            </div></div>
+            <div class="vcol"><span class="vl new">따라 하면</span><div class="mp">
+              <div class="fr"><span><i>어머니</i> <b>김정숙</b></span><b>58세</b><em class="rel r1">가까운 사이</em></div>
+              <div class="fr"><span><i>아버지</i> <b>박영호</b></span><b>61세</b><em class="rel r2">무난한 사이</em></div>
+              <div class="fr"><span><i>아내</i> <b>이수진</b></span><b>33세</b><em class="rel r1">가까운 사이</em></div>
+              <div class="fr"><span><i>첫째 딸</i> <b>박서연</b></span><b>2세</b><em class="rel r1">가까운 사이</em></div>
+            </div></div>
+          </div>
+          <p class="vn">정하는 법: "관계" 능력치가 높으면 가까운 사이, 보통이면 무난한 사이, 낮으면 서먹한 사이. 이혼한 배우자는 "연락 끊김". 사람마다 따로 계산하진 않아요(한 사람 숫자 하나로 모두). <b>무난한 선택</b></p></div>
+
+        <div class="vsx"><div class="vh"><b>③ 왼쪽 칸을 다섯 줄로 정리</b><small>배운 곳: 랜덤입사게임의 결혼, 아이, 집, 돈, 태도</small></div>
+          <div class="vs">
+            <div class="vcol"><span class="vl">지금</span><div class="mp g2">
+              <div class="mr"><i>지금</i><b>직장인</b></div><div class="mr"><i>혼인</i><b>결혼</b></div>
+              <div class="mr"><i>자녀</i><b>1명</b></div><div class="mr"><i>내 집</i><b>있음</b></div>
+              <div class="mr wide"><i>월 소득</i><b>260만 원</b></div>
+              <div class="mr wide"><i>통장</i><b>2,500만 원</b></div>
+              <div class="mr wide"><i>순자산</i><b>3,921만 원</b></div>
+            </div></div>
+            <div class="vcol"><span class="vl new">따라 하면</span><div class="mp">
+              <div class="r5"><i>일</i><b>직장인, (주)해온유통, 월 260만 원</b></div>
+              <div class="r5"><i>결혼</i><b>결혼 3년 차</b></div>
+              <div class="r5"><i>아이</i><b>딸 1명</b></div>
+              <div class="r5"><i>집</i><b>내 집, 대출 2억 4,806만 원</b></div>
+              <div class="r5"><i>돈</i><b>통장 2,500만, 순자산 3,921만</b></div>
+              <div class="r5"><i>태도</i><b>버티기</b></div>
+            </div></div>
+          </div>
+          <p class="vn">좋은 점: 한 줄 = 한 이야기라 위에서 아래로 읽혀요. 아쉬운 점: 칸이 세로로 길어지고, 가족 칸(②)과 결혼, 아이가 겹쳐요. <b>보류 추천</b> (①만 해도 충분히 읽혀요)</p></div>
+
+        <div class="vsx"><div class="vh"><b>④ 결과 화면에 10년 단위 결산 표</b><small>배운 곳: 랜덤입사게임의 해마다 결산 표</small></div>
+          <div class="vs">
+            <div class="vcol"><span class="vl">지금</span><div class="mp">
+              <p class="vt">남은 재산 곡선</p>
+              <svg viewBox="0 0 200 80" class="spark" aria-hidden="true"><polyline points="5,70 40,62 80,45 120,30 160,22 195,35" fill="none" stroke="var(--d-office)" stroke-width="2.5"/><polyline points="5,72 40,60 80,50 120,40 160,34 195,40" fill="none" stroke="var(--d-ink2)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+              <p class="vq">곡선만 있어서 언제 무엇에 돈이 들었는지 모름</p>
+            </div></div>
+            <div class="vcol"><span class="vl new">따라 하면 (곡선 아래에 추가)</span><div class="mp">
+              <table class="dec"><thead><tr><th>나이</th><th>번 돈</th><th>쓴 돈</th><th>남은 재산</th></tr></thead><tbody>
+                <tr><td>20대</td><td>1억 9천</td><td>1억 6천</td><td>2,100만</td></tr>
+                <tr><td>30대</td><td>4억 1천</td><td>3억 3천</td><td>1억 2천</td></tr>
+                <tr><td>40대</td><td>5억 2천</td><td>4억 1천</td><td>3억 6천</td></tr>
+                <tr><td>50대</td><td>4억 8천</td><td>4억 2천</td><td>4억 4천</td></tr>
+              </tbody></table>
+              <p class="vq">큰 지출 한 줄: 30대 집 장만, 결혼 비용</p>
+            </div></div>
+          </div>
+          <p class="vn">좋은 점: 공유할 때 "내 인생 가계부"처럼 보여요. 해마다 줄은 너무 길어서 10년씩 묶어요. <b>추천</b></p></div>
+
+      </div>
+    </div>
 
     <table class="cmp"><thead><tr><th>위험</th><th>정도</th><th>대응</th></tr></thead><tbody>
       <tr><td style="white-space:normal">일상 줄 숫자를 빼서 능력치가 덜 움직임</td><td><span class="tag t-mid">중간</span></td><td style="white-space:normal">선택과 큰 사건은 그대로 움직여요. 한 판 해 보고 너무 밋밋하면 2번 질문의 B로</td></tr>

@@ -290,7 +290,10 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Info k="내 집" v={cur?.owner ? "있음" : "없음"} />
               <Info wide k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
               <Info wide k="통장" v={cur && cur.age >= 19 ? (cur.bank < 0 ? `−${formatMan(-cur.bank)}` : formatMan(cur.bank)) : "—"} />
-              <Info wide k="집·대출" v={cur?.owner ? `${formatMan(cur.houseValue)} · 대출 ${formatMan(cur.loan)}` : "—"} />
+              {/* 집과 대출은 줄을 나누고 순자산(통장 + 집 + 전세금 − 대출)을 함께 보인다(2026-11-05 사용자: 추천 A안) */}
+              <Info wide k="순자산" v={cur && cur.age >= 19 ? (cur.assets < 0 ? `−${formatMan(-cur.assets)}` : formatMan(cur.assets)) : "—"} />
+              {cur?.owner && <Info wide k="집 시세" v={formatMan(cur.houseValue)} />}
+              {!!cur && cur.loan > 0 && <Info wide k="대출" v={formatMan(cur.loan)} />}
             </dl>
           </Panel>
           {meters && <Panel title="상태">{meters}</Panel>}
