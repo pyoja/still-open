@@ -5,7 +5,7 @@ import { Chip, Cite, Doc, NoteLine } from "@/components/ui";
 import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, type LogLine } from "@/lib/life/narrate";
-import { assetCurve, compareTable, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome } from "@/lib/life/result";
+import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome } from "@/lib/life/result";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { CAST_LABEL } from "@/lib/life/content/cast";
 import { AssetChart } from "./AssetChart";
@@ -55,7 +55,32 @@ export function TurningDoc({ life }: { life: Life }) {
 
 export function AssetDoc({ life }: { life: Life }) {
   const pts = useMemo(() => assetCurve(life), [life]);
-  return <Doc title="남은 재산 곡선"><AssetChart points={pts} /></Doc>;
+  const ds = useMemo(() => decades(life), [life]);
+  const signed = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));
+  return (
+    <Doc title="남은 재산 곡선">
+      <AssetChart points={pts} />
+      {ds.length > 0 && (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[420px] border-collapse text-sm tabular-nums">
+            <thead><tr className="border-b border-rule text-left text-[13px] text-ink-2"><th className="py-1.5 pr-2">나이</th><th className="py-1.5 pr-2 text-right">번 돈</th><th className="py-1.5 pr-2 text-right">쓴 돈</th><th className="py-1.5 pr-2 text-right">남은 재산</th><th className="py-1.5">큰 지출</th></tr></thead>
+            <tbody>
+              {ds.map((d) => (
+                <tr key={d.from} className="border-b border-rule">
+                  <td className="py-1.5 pr-2 font-bold">{d.from < 20 ? "10대" : `${d.from}대`}</td>
+                  <td className="py-1.5 pr-2 text-right">{formatMan(d.earn)}</td>
+                  <td className="py-1.5 pr-2 text-right">{formatMan(d.spent)}</td>
+                  <td className="py-1.5 pr-2 text-right font-bold">{signed(d.assets)}</td>
+                  <td className="py-1.5 text-[13px] text-ink-2">{d.big ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1 text-xs text-ink-2">쓴 돈은 세금과 생활비. 집값, 결혼 비용처럼 한 번에 나간 돈은 큰 지출에 적었어요. 생활비와 세금은 게임 가정이에요.</p>
+        </div>
+      )}
+    </Doc>
+  );
 }
 
 export function LedgerDoc({ life }: { life: Life }) {

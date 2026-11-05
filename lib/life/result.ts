@@ -149,6 +149,25 @@ export function ledger(l: Life): Ledger {
   };
 }
 
+/** 결과 화면 10년 결산 표(2026-11-05 사용자, 랜덤입사게임의 해마다 결산을 10년씩 묶음). 큰 지출은 그 10년에 한 번에 나간 가장 큰 돈 */
+export interface Decade { from: number; earn: number; spent: number; assets: number; big?: string }
+const BIG_NAME: Record<string, string> = { wedding_cost: "결혼 비용", house_buy: "집 장만", jeonse_in: "전세 보증금", shop_open: "가게 창업", divorce_split: "이혼 재산 분할" };
+export function decades(l: Life): Decade[] {
+  const out: Decade[] = [];
+  for (const r of l.rows) {
+    if (!r.money) continue;
+    const from = Math.floor(r.age / 10) * 10;
+    let d = out[out.length - 1];
+    if (!d || d.from !== from) { d = { from, earn: 0, spent: 0, assets: 0 }; out.push(d); }
+    d.earn += r.money.earn;
+    d.spent += r.money.tax + r.money.spend;
+    d.assets = r.assets;
+    const big = r.story.filter((x) => x.id && BIG_NAME[x.id] && (x.cash ?? 0) < 0).map((x) => BIG_NAME[x.id!]);
+    if (big.length) d.big = [...new Set([...(d.big ? d.big.split(", ") : []), ...big])].join(", ");
+  }
+  return out;
+}
+
 // ───────── 6. 같은 날 태어난 사람들과 비교 ─────────
 export interface PeerResult { name: string; title: string; deathAge: number; income: number }
 export interface PeerRank { incomeRank: number; ageRank: number; total: number }

@@ -69,23 +69,27 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   let wedYears = 0;
   for (let i = rows.length - 1; i >= 0 && rows[i].marital === "married"; i--) wedYears++;
   const kids = rows.filter((r) => r.kid).map((r) => ({ ...r.kid!, age: age - r.age }));
-  const items: { who: string; name?: string; v: string; gone?: boolean }[] = [
+  // 사이 한 마디(2026-11-05 사용자: 80억분의 1처럼). 관계 능력치 하나로 정한다
+  const bond = cur?.state.bond ?? 50;
+  const rel = bond >= 60 ? "가까운 사이" : bond >= 35 ? "무난한 사이" : "서먹한 사이";
+  const items: { who: string; name?: string; v: string; gone?: boolean; rel?: string }[] = [
     ...parents.map((p) => {
       const pa = p.ageAtBirth + age;
-      return pa > p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}` };
+      return pa > p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}`, rel };
     }),
-    ...facts.older.map((s) => ({ who: s.term, v: `${s.age + age}세` })),
-    ...(younger ? [{ who: younger.term, v: `${younger.age}세` }] : []),
-    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차` }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
-    ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}` })),
+    ...facts.older.map((s) => ({ who: s.term, v: `${s.age + age}세`, rel })),
+    ...(younger ? [{ who: younger.term, v: `${younger.age}세`, rel }] : []),
+    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
+    ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel })),
   ];
   return (
     <Panel title="가족">
       <ul className="flex flex-col gap-1.5 text-sm">
         {items.map((x, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-2 rounded bg-sheet-2 px-2 py-1.5">
+          <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-2 rounded bg-sheet-2 px-2 py-1.5">
             <span className="min-w-0"><span className="text-[13px] text-ink-2">{x.who}</span>{x.name && <b className={`ml-1.5 ${x.gone ? "text-ink-2 line-through" : ""}`}>{x.name}</b>}</span>
             <span className={`shrink-0 text-[13px] ${x.gone ? "text-ink-2" : "font-bold"}`}>{x.v}</span>
+            {x.rel && age >= 3 && <span className={`basis-full text-[12px] ${x.rel === "가까운 사이" ? "text-open" : "text-ink-2"}`}>{x.rel}</span>}
           </li>
         ))}
       </ul>
@@ -283,17 +287,14 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={64} />
             </div>
             <p className="text-[14px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-2 text-[15px]">
-              <Info k="지금" v={cur ? STATUS_NAME[cur.status] : "—"} />
-              <Info k="혼인" v={cur ? { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital] : "—"} />
-              <Info k="자녀" v={`${cur?.children ?? 0}명`} />
-              <Info k="내 집" v={cur?.owner ? "있음" : "없음"} />
-              <Info wide k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
-              <Info wide k="통장" v={cur && cur.age >= 19 ? (cur.bank < 0 ? `−${formatMan(-cur.bank)}` : formatMan(cur.bank)) : "—"} />
-              {/* 집과 대출은 줄을 나누고 순자산(통장 + 집 + 전세금 − 대출)을 함께 보인다(2026-11-05 사용자: 추천 A안) */}
-              <Info wide k="순자산" v={cur && cur.age >= 19 ? (cur.assets < 0 ? `−${formatMan(-cur.assets)}` : formatMan(cur.assets)) : "—"} />
-              {cur?.owner && <Info wide k="집 시세" v={formatMan(cur.houseValue)} />}
-              {!!cur && cur.loan > 0 && <Info wide k="대출" v={formatMan(cur.loan)} />}
+            {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
+            <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
+              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.income > 0 ? `월 ${formatMan(cur.income)}` : ""].filter(Boolean).join(", ") : "—"} />
+              <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
+              <Row k="아이" v={kidsText(rows)} />
+              <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 19 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
+              <Row k="돈" v={cur && cur.age >= 19 ? `통장 ${signedMan(cur.bank)}` : "—"} sub={cur && cur.age >= 19 ? `순자산 ${signedMan(cur.assets)}` : undefined} />
+              {cur?.money && <MoneyFold m={cur.money} />}
             </dl>
           </Panel>
           {meters && <Panel title="상태">{meters}</Panel>}
@@ -373,8 +374,40 @@ function eventOptions(e: LifeEvent): ChoiceOption[] {
   return e.options.map((o) => ({ label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
-function Info({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
+const signedMan = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));
+/** 지금 결혼이 몇 해째인지(뒤에서부터 결혼 중인 해를 센다) */
+function wedYearsOf(rows: YearRow[]) { let n = 0; for (let i = rows.length - 1; i >= 0 && rows[i].marital === "married"; i--) n++; return n; }
+function kidsText(rows: YearRow[]) {
+  const ks = rows.filter((r) => r.kid).map((r) => r.kid!);
+  if (!ks.length) return "없음";
+  const sons = ks.filter((k) => k.sex === "male").length;
+  return [sons ? `아들 ${sons}명` : "", ks.length - sons ? `딸 ${ks.length - sons}명` : ""].filter(Boolean).join(", ");
+}
+
+function Row({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return (
-    <div className={`rounded bg-sheet-2 px-2 py-1.5 ${wide ? "col-span-2" : ""}`}><dt className="text-[13px] text-ink-2">{k}</dt><dd className="font-bold">{v}</dd></div>
+    <div className="grid grid-cols-[2.6em_1fr] items-baseline gap-2 rounded bg-sheet-2 px-2 py-1.5">
+      <dt className="text-[13px] text-ink-2">{k}</dt>
+      <dd className="min-w-0 break-keep font-bold">{v}{sub && <span className="block text-[13px] font-normal text-ink-2">{sub}</span>}</dd>
+    </div>
   );
 }
+
+/** 통장 칸 아래 "지난 1년" 결산 펼치기(2026-11-05 사용자: 80억분의 1처럼) */
+function MoneyFold({ m }: { m: NonNullable<YearRow["money"]> }) {
+  const items: [string, number][] = [["번 돈", m.earn], ["세금, 보험", -m.tax], ["생활비, 방값", -m.spend], ["이자", m.interest], ["대출 갚음", -m.loanPay], ["한 번에 오간 돈", m.other]];
+  const cls = (v: number) => (v > 0 ? "text-open" : v < 0 ? "text-seal" : "text-ink-2");
+  return (
+    <details className="rounded bg-sheet-2 px-2 py-1.5 text-sm">
+      <summary className="cursor-pointer">지난 1년 <b className={cls(m.change)}>{m.change > 0 ? "+" : ""}{signedMan(m.change)}</b></summary>
+      <table className="mt-1 w-full text-[13px] tabular-nums">
+        <tbody>
+          {items.filter(([, v]) => v !== 0).map(([k, v]) => (
+            <tr key={k} className="border-b border-rule last:border-0"><td className="py-0.5">{k}</td><td className={`py-0.5 text-right ${cls(v)}`}>{v > 0 ? "+" : ""}{signedMan(v)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+

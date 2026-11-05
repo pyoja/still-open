@@ -50,7 +50,11 @@ export interface YearRow {
   kid?: { name: string; sex: Sex; order: number };
   /** 지금 배우자(결혼 중일 때만) */
   spouse?: { name: string; age: number };
+  /** 올해 통장 결산(만 원, 19세부터). other = 결혼, 집, 선택처럼 한 번에 오간 돈 */
+  money?: YearMoney;
 }
+
+export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number }
 
 export interface StoryLine {
   text: string;
@@ -472,6 +476,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     const events: string[] = [];
     let kid: YearRow["kid"];
+    const bank0 = bank; // 올해 통장 결산(통장 칸 펼치기)용
 
     // ── 이동 갈림길(상경·이사 / 귀향·귀촌): 기본 선택이면 아무 일도 없다 ──
     if (interactive && !youngAsked && age >= P.youngMoveAge && milLeft === 0) { youngAsked = true; yield* askMove("young", age); } // 진로 갈림길(19세)과 같은 해에 연달아 뜨지 않게
@@ -700,6 +705,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual });
     bank = led.bank;
     loan = led.loan;
+    const ledSaved = led.saved;
     if (bank < -P.debtLimit) {
       const relief = -P.debtKeep - bank;
       bank = -P.debtKeep;
@@ -831,7 +837,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
-    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined };
+    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
+      money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved, change: bank - bank0 } };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
