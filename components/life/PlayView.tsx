@@ -42,7 +42,7 @@ function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionT
 }
 
 /** 큰 갈림길(사건 id). 모든 선택은 가운데 팝업이고, 큰 갈림길·갈림길 결정·합격 통지서는 자동으로 정해지지 않는다 */
-const MAJOR_EVENTS = new Set(["track", "startup", "retire", "home"]);
+const MAJOR_EVENTS = new Set(["track", "startup", "retire", "home", "csat", "major", "grad"]);
 
 const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "military", job: "work", selfemp: "apron" };
 
@@ -290,6 +290,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
             <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
               <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.income > 0 ? `월 ${formatMan(cur.income)}` : ""].filter(Boolean).join(", ") : "—"} />
+              {cur?.edu && <Row k="학력" v={cur.edu} />}
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
               <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 19 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
