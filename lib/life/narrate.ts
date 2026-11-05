@@ -77,7 +77,11 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
   const PRE = (x: { id?: string }) => !!x.id && x.id.startsWith("bigco_");
   for (const st of row.story.filter(PRE)) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; l.mood = lineMood(st); }
   if (changed && row.age >= 19) {
+<<<<<<< HEAD
     if (row.status === "college") add(was === "military" ? "전역하고 학교로 돌아왔습니다." : "대학에 입학했습니다.", was === "military" ? "good" : "plain");
+=======
+    if (row.status === "college") { if (!row.story.some((x) => x.id === "edu_in")) add("대학에 입학했습니다."); }
+>>>>>>> worktree-agent-a77f9368beb5cfb02
     else if (row.status === "military")
       add("군에 입대했습니다.", "plain", { text: "현역 복무기간: 육군·해병대 18개월, 해군 20개월, 공군 21개월", id: "military.service_months" });
     else if (was === "military") add("전역했습니다.", "good");

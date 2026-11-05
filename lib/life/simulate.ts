@@ -19,6 +19,7 @@ import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
+import { bandOf, csatEvent, csatLine, csatZ, CSAT_CHANCE, eduBig, eduIncome, eduLabel, enterLine, gradEvent, gradLine, majorEvent, majorLine, majorWeights, masterChance, offeredMajors, PHD_CHANCE, studyYears, type Degree, type Edu, type Major, type Tier } from "./edu";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
 export type Status = "baby" | "school" | "college" | "military" | "job" | "selfemp" | "seeking" | "prep" | "leave" | "retired";
@@ -52,6 +53,8 @@ export interface YearRow {
   spouse?: { name: string; age: number };
   /** 올해 통장 결산(만 원, 19세부터). other = 결혼, 집, 선택처럼 한 번에 오간 돈 */
   money?: YearMoney;
+  /** 학력 한 줄(예: "인서울 공학 석사과정"). 대학에 다녔을 때만 */
+  edu?: string;
 }
 
 export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number }
@@ -114,6 +117,8 @@ export interface Life {
   moves: { age: number; from: string; to: string }[];
   /** 죽을 때 사는 곳(이동이 없으면 태어난 곳과 같다) */
   finalRegion: string;
+  /** 최종 학력(대학에 가지 않았으면 null) */
+  edu: Edu | null;
   /** 이름 있는 조연: 처음·마지막으로 나온 나이(나온 사람만) */
   cast: { role: CastRole; name: string; first: number; last: number }[];
 }
@@ -337,6 +342,17 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const wait = rw.pickWeighted(WAIT, WAIT.map((x) => x.w)).range;
   let waitLeft = Math.round(rw.int(wait[0], wait[1]) / 12);
   let retireAge = pickRange(rw, RETIRE);
+  // 수능, 대학, 대학원(별도 난수 줄기 edu: 다른 줄기를 건드리지 않는다). 모두 미리 뽑아 두어 선택 순서가 바뀌어도 같은 값이다
+  const re = root.fork("edu");
+  const csatNoise = re.normal(0, 1);
+  const uMajor = re.next();
+  const uMaster = re.next();
+  const uPhd = re.next();
+  let sat = false;
+  let band: Tier = 2;
+  let eduNow: Edu | null = null;
+  let eduStage = 0;
+  let stageEndAsked = false;
 
   // 해마다 바뀌는 것
   let marital: Marital = "single";
@@ -482,6 +498,28 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive && !youngAsked && age >= P.youngMoveAge && milLeft === 0) { youngAsked = true; yield* askMove("young", age); } // 진로 갈림길(19세)과 같은 해에 연달아 뜨지 않게
     if (interactive && age === P.lateMoveAge) yield* askMove("late", age);
 
+    // ── 수능(18세): 보지 않으면 대학 문이 좁아진다. 기본 선택은 진학률로 굴린 값을 따른다 ──
+    if (age === 18) {
+      band = bandOf(csatZ(st.skill, quintile, csatNoise));
+      let pc = college ? 1 : 2;
+      let shift = 0;
+      let roll1: { pct: number; ok: boolean } | undefined;
+      if (interactive) {
+        const ask = withPct(csatEvent(band, pc));
+        const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "school", marital, children, owner, sido } };
+        if (typeof v === "number" && ask.options[v]) pc = v;
+        if (pc === 0) { roll1 = roll(ask.options[0].pct!); shift = roll1.ok ? -1 : 1; }
+      }
+      sat = pc !== 2;
+      const final = Math.max(0, Math.min(4, band + shift)) as Tier;
+      if (pc === 0 && roll1) {
+        extra.push({ text: roll1.ok ? "소신 지원이 통했습니다. 한 단계 위 학교의 합격 문자를 받았습니다." : CSAT_CHANCE.fail.line, tone: roll1.ok ? "good" : "bad", id: "csat_pick", tags: ["학교"], fx: roll1.ok ? undefined : sr(CSAT_CHANCE.fail.fx), roll: roll1 });
+        if (interactive) yield { kind: "result", age, line: extra[extra.length - 1] };
+      }
+      band = final;
+      extra.push({ text: csatLine(band, sat ? "sat" : "none", seed + age), tone: "plain", id: "csat", tags: ["학교"], fx: sr(shapeFx(csatEvent(band, pc).options[pc].fx)) });
+    }
+
     // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
     if (!trackAsked && age >= 19 && age < retireAge) {
       trackAsked = true;
@@ -493,8 +531,24 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (typeof v === "number" && TRACK_EVENT.options[v]) t = v;
       }
       college = t === 1;
-      if (t === 1) studyLeft = 4;
-      if (t !== dflt) {
+      if (t === 1) {
+        const tier: Tier = sat ? band : 4; // 수능을 안 봤다면 전문대, 학점은행 같은 길
+        const offered = offeredMajors(tier);
+        const w = majorWeights(offered);
+        let acc = 0;
+        let mi = offered.length - 1;
+        for (let i = 0; i < w.length; i++) { acc += w[i]; if (uMajor * w.reduce((a, b) => a + b, 0) < acc) { mi = i; break; } }
+        if (interactive) {
+          const v = yield { kind: "event", age, event: majorEvent(tier, offered, mi), ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+          if (typeof v === "number" && offered[v]) mi = v;
+        }
+        const major: Major = offered[mi];
+        eduNow = { tier, major, degree: 0 };
+        studyLeft = studyYears(tier, major);
+        extra.push({ text: enterLine(tier, seed + age), tone: "plain", id: "edu_in", tags: ["학교"], fx: t !== dflt ? sr(shapeFx(TRACK_EVENT.options[1].fx)) : undefined });
+        extra.push({ text: majorLine(major, seed + age), tone: "plain", id: "edu_major", tags: ["학교"] });
+      }
+      if (t !== dflt && t !== 1) {
         const later = serve && milLeft > 0 && t !== 1;
         extra.push({ text: later ? TRACK_LATER[t] ?? TRACK_EVENT.options[t].line : TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(shapeFx(TRACK_EVENT.options[t].fx)) });
         if (later) pendingTrack = t; else applyOut(TRACK_EVENT.options[t].out, age);
@@ -503,6 +557,26 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (t === 3) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
         if (t === 4) bias = { industry: "전문 과학 및 기술 서비스업" };
         if (t === 5) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
+      }
+    }
+    // ── 졸업: 취업, 대학원, 대기업 준비 ──
+    if (eduNow && !stageEndAsked && studyLeft === 0 && prevStatus === "college" && eduStage < 2 && eduNow.tier !== 4 && age < retireAge) {
+      const plan = eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
+      let g = plan ? 1 : 0;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1, eduNow.major, eduStage === 0), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+        if (typeof v === "number" && v >= 0 && v <= (eduStage === 0 ? 2 : 1)) g = v;
+      }
+      if (g === 1) {
+        eduStage++;
+        studyLeft = eduStage === 1 ? 2 : 4;
+        eduNow = { ...eduNow, degree: eduStage as Degree };
+        stageEndAsked = false;
+        extra.push({ text: gradLine(eduStage === 1 ? "master" : "phd", seed + age), tone: "plain", id: "edu_grad", tags: ["학교"] });
+      } else {
+        stageEndAsked = true;
+        extra.push({ text: gradLine(g === 2 ? "bigco" : "work", seed + age), tone: "plain", id: "edu_grad", tags: ["학교"] });
+        if (g === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); waitLeft += 1; }
       }
     }
     if (interactive && age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
@@ -581,7 +655,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       // 2026-11-05 사용자 플레이: 첫 일자리부터 사람 간 차이를 다 주면 신입 월 300만 원 이상이 32%(통계 8.9%, start.youth.first_job_wage_dist).
       // 처음엔 차이를 좁게 두고 일한 햇수만큼 벌어지게 한다(보정값, D)
       const spread = Math.min(1, P.wageSpreadStart + P.wageSpreadPerYear * (age - firstWorkAge));
-      income = Math.round(med * wageRegion * Math.exp(sigma * zNow * spread) * modMult("income", age));
+      income = Math.round(med * wageRegion * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow));
     }
 
     // ── 결혼·이혼·사별·재혼 ──
@@ -716,7 +790,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "job" && !job) {
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
-      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1)));
+      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
@@ -837,13 +911,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
-    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
+    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved, change: bank - bank0 } };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */
