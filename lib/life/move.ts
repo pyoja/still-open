@@ -78,7 +78,7 @@ export function moveEvent(phase: MovePhase, offers: MoveOffer[], region: string)
   return {
     id: young ? "move_young" : "move_late", major: true, layer: "L3", p: 0, when: () => true, def: 0, options, tags: ["move"],
     title: young ? "어디서 시작할까요?" : "어디서 살아갈까요?",
-    body: young ? "진학과 취업의 때가 왔습니다. 지금 사는 곳에 남을 수도, 일자리와 학교를 따라 떠날 수도 있습니다." : "일터에서 물러날 즈음입니다. 지금 사는 곳에 계속 살 수도, 고향이나 농촌으로 갈 수도 있습니다.",
+    body: young ? "사회에 나설 때가 왔습니다. 지금 사는 곳에 남을 수도, 일자리를 따라 떠날 수도 있습니다." : "일터에서 물러날 즈음입니다. 지금 사는 곳에 계속 살 수도, 고향이나 농촌으로 갈 수도 있습니다.",
     note: () => young
       ? { text: `2025년 20대 순이동(들어온 사람 − 나간 사람): ${sorted[0][0]} ${signed(sorted[0][1])}, ${sorted.at(-1)![0]} ${signed(sorted.at(-1)![1])}`, id: NET20_ID }
       : { text: `지금 사는 ${region}의 인구는 ${POP.find((d) => d.label === region)?.value.toLocaleString("ko-KR") ?? "?"}명입니다`, id: "region.pop.sigungu" },

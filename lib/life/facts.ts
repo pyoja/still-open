@@ -5,6 +5,7 @@ import { P } from "./params";
 import type { Family } from "./content";
 import { peekBirth, peekFamily } from "./simulate";
 import { LE, parseBand, QX, type Sex } from "./tables";
+import { parentName, randomName } from "./names";
 
 export type HomeKind = "basement" | "villa" | "apartment" | "house";
 
@@ -45,6 +46,19 @@ export function areaKind(region: string): AreaKind {
 }
 
 export interface Sibling { age: number; sex: Sex; term: string }
+
+export interface Parent { role: "어머니" | "아버지"; name: string; /** 내가 태어날 때 부모 나이 */ ageAtBirth: number; /** 생명표(life.qx)로 굴린 세상을 떠나는 나이 */ deathAge: number }
+
+/** 가족 칸의 어머니·아버지: 이름은 지어내고(아버지 성 = 내 성), 떠나는 나이는 부모 성별 생명표로 굴린다(씨앗값 하나에서 항상 같은 값) */
+export function parentsOf(seed: number, sex: Sex, motherAge: number, fatherAge: number): Parent[] {
+  const rng = createRng(seed).fork("parents");
+  const die = (s: Sex, from: number) => { let a = from; while (a < 105 && !rng.chance(QX[s][Math.min(a, 100)])) a++; return a; };
+  const surname = randomName(seed, sex).slice(0, 1);
+  return [
+    { role: "어머니", name: parentName(seed * 7 + 1, "female"), ageAtBirth: motherAge, deathAge: die("female", motherAge) },
+    { role: "아버지", name: parentName(seed * 7 + 2, "male", surname), ageAtBirth: fatherAge, deathAge: die("male", fatherAge) },
+  ];
+}
 
 /** 5세가 되기 전에 숨질 확률(%) = 1 − Π(1 − qx[0..4]). 생명표(life.qx.<성별>)의 0~4세 사망확률로 계산 */
 export function under5Death(sex: Sex): number {

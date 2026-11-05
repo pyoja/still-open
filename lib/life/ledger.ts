@@ -41,6 +41,8 @@ export function settleYear(c: LedgerIn): LedgerOut {
     if (c.status === "seeking") spend *= 0.85;
     // 소득이 높으면 씀씀이도 는다(생활비를 넘는 순소득의 일부)
     spend += Math.max(0, (earn - tax - spend) * P.lifestyleShare);
+    // 일하는 해에는 세후 소득의 일정 몫 넘게 쓰지 않는다(월급이 적으면 방값, 씀씀이를 줄여 산다)
+    if (c.status === "job" || c.status === "selfemp") spend = Math.min(spend, (earn - tax) * P.workSpendCap);
   }
   spend = Math.round(spend);
   const interest = Math.round(c.bank >= 0 ? c.bank * P.depositRate : c.bank * P.debtRate);

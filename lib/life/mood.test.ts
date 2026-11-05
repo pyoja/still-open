@@ -5,7 +5,7 @@ import { STORIES } from "./content";
 
 const NV = new Map(STORIES.map((d) => [d.id, d.variants.length]));
 
-// 색 규칙(S1) 비율: 300명 인생 기록에서 초록 굵게 10~15%, 빨강 굵게 30~40%
+// 색 규칙 비율(2026-11-05 사용자: "빨강, 초록 도배하지 마"): 이정표와 큰 사건만 칠해 초록 굵게 6% 이하, 빨강 굵게 8% 이하
 function measure() {
   const n = { big: 0, bad: 0, plain: 0 };
   for (let seed = 1; seed <= 300; seed++) {
@@ -22,8 +22,8 @@ function measure() {
 
 describe("인생 기록 글자 색 비율", () => {
   const m = measure();
-  it(`초록 굵게 10~15% (지금 ${(m.big * 100).toFixed(1)}%)`, () => { expect(m.big).toBeGreaterThanOrEqual(0.1); expect(m.big).toBeLessThanOrEqual(0.15); });
-  it(`빨강 굵게 30~40% (지금 ${(m.bad * 100).toFixed(1)}%)`, () => { expect(m.bad).toBeGreaterThanOrEqual(0.3); expect(m.bad).toBeLessThanOrEqual(0.4); });
+  it(`초록 굵게 6% 이하 (지금 ${(m.big * 100).toFixed(1)}%)`, () => { expect(m.big).toBeGreaterThan(0); expect(m.big).toBeLessThanOrEqual(0.06); });
+  it(`빨강 굵게 8% 이하 (지금 ${(m.bad * 100).toFixed(1)}%)`, () => { expect(m.bad).toBeGreaterThan(0); expect(m.bad).toBeLessThanOrEqual(0.08); });
 });
 
 describe("한 판 안 같은 문장 0", () => {

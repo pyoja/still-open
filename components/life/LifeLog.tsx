@@ -53,13 +53,12 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
         // 한 해 안의 번호는 일어난 순서, 화면에는 최신 줄이 위
         const nums: number[] = [];
         let c = 0;
-        g.lines.forEach((l, i) => { if (!l.pick && !l.quiet) nums[i] = ++c; });
+        g.lines.forEach((l, i) => { if (!l.pick) nums[i] = ++c; });
         return (
           <li key={gi} className={`py-3 ${gi > 0 ? "border-t-2 border-rule" : ""}`}>
             <p className="mb-1 text-[15px] font-bold text-ink-2">{g.age}세{heads?.[g.age] ? ` · ${heads[g.age]}` : ""}</p>
             <ul className="flex flex-col divide-y divide-rule/70">
               {g.lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => {
-                if (l.quiet) return <li key={i} className="reveal flex flex-wrap items-center gap-2 py-1.5 text-[13px] text-ink-2" style={{ animationDuration: "0.25s" }}><span>자라며 달라진 것</span><FxChips fx={l.fx} /></li>;
                 if (l.pick) return <li key={i} className="reveal py-2 text-[15px] font-bold text-ink-2" style={{ animationDuration: "0.25s" }}>{l.text}</li>;
                 const ink = l.mood === "big" ? "font-bold text-open" : l.mood === "bad" ? "font-bold text-seal" : ""; // 색 규칙(S1): 큰 좋은 일 초록 굵게, 나쁜 일 빨강 굵게
                 return (

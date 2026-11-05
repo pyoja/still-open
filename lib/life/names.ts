@@ -8,6 +8,16 @@ const GIVEN: Record<Sex, string[]> = {
   female: ["서연", "서윤", "지우", "하윤", "민서", "지유", "채원", "수아", "지민", "하은", "예은", "유진", "소율", "다은", "은서", "하린", "아윤", "나은"],
 };
 
+/** 부모 세대(1990년대생 안팎)에 흔한 이름 글자. 가족 칸에서 쓴다 */
+const PARENT_GIVEN: Record<Sex, string[]> = {
+  male: ["성민", "재훈", "준호", "동현", "민수", "상우", "현석", "정훈", "영준", "진우", "승민", "태호"],
+  female: ["지영", "수진", "은정", "미영", "혜진", "선영", "지현", "보람", "은영", "민정", "소영", "다혜"],
+};
+export function parentName(seed: number, sex: Sex, surname?: string): string {
+  const r = createRng(seed).fork("parent-name");
+  return (surname ?? r.pickWeighted(SURNAME, SURNAME.map(() => 1))) + r.pickWeighted(PARENT_GIVEN[sex], PARENT_GIVEN[sex].map(() => 1));
+}
+
 export function randomName(seed: number, sex: Sex): string {
   const r = createRng(seed).fork("name");
   return r.pickWeighted(SURNAME, SURNAME.map(() => 1)) + r.pickWeighted(GIVEN[sex], GIVEN[sex].map(() => 1));

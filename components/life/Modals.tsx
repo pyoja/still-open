@@ -1,6 +1,5 @@
 "use client";
 // 선택 창(전부 화면 가운데 팝업), 내려 둔 결정 띠, 첫 일자리 합격 통지서
-import { ChanceChip } from "./play/Chance";
 import { Cite, NoteLine } from "@/components/ui";
 import type { EventOption, States } from "@/lib/life/events";
 import { formatMan } from "@/lib/life/narrate";
@@ -16,7 +15,7 @@ export const fxText = (fx: Partial<States>) =>
 export const outText = (o: EventOption) =>
   (o.out ?? []).filter((x) => x.kind === "income" || x.kind === "wait").map((x) => (x.kind === "wait" ? `일을 시작하기까지 +${x.years}년` : `소득 ${(x.mult ?? 1) > 1 ? "▲" : "▼"} ${x.years}년`)).join(" · ");
 
-export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; /** 통장 변화(만원) */ cash?: number; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string; /** 게임 속 확률(%)·오기 보정·"게임 가정" 표시 */ chance?: number; grit?: boolean; prep?: boolean; assumed?: boolean }
+export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; /** 통장 변화(만원) */ cash?: number; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string }
 
 interface PanelProps {
   kicker: string;
@@ -46,12 +45,11 @@ function ChoicePanel({ kicker, title, body, note, options, defIndex, auto, onPic
       {note && <div className="mt-3 rounded bg-sheet-2 px-3 py-2"><NoteLine text={note.text} id={note.id} /></div>}
       <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-3" {...optionsProps}>
         {options.map((o, i) => (
-          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.fx ? `. ${fxText(o.fx)}` : ""}${o.chance !== undefined ? `. 게임 속 확률 ${o.chance}%` : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-start gap-3 break-words rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-3 text-left shadow-[3px_3px_0_#1a1f26] hover:bg-sheet-2">
+          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.fx ? `. ${fxText(o.fx)}` : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-start gap-3 break-words rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-3 text-left shadow-[3px_3px_0_#1a1f26] hover:bg-sheet-2">
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded border-2 border-[#1a1f26] font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
               {(o.fx || o.cash) && <FxChips fx={o.fx} cash={o.cash} size="md" className="mt-1.5" />}
-              {o.chance !== undefined && <ChanceChip pct={o.chance} grit={o.grit} prep={o.prep} assumed={o.assumed} />}
               {o.out && <span className="mt-1 block text-[14px] font-bold text-ink-2">결과: {o.out}</span>}
               {o.hint && <span className="mt-1.5 flex items-baseline gap-2 text-[13px] text-ink-2"><b className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] text-open">통계</b><span className="min-w-0">{o.hint}</span></span>}
             </span>
@@ -122,20 +120,6 @@ export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; j
           </dl>
           <button type="button" className="sign-btn mt-4" onClick={onOk}>출근한다</button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/** 방금 고른 선택의 결과: 이걸 보고 나서 다음으로 넘어간다 */
-export function ResultModal({ age, text, fx, cash, onOk }: { age: number; text: string; fx?: Partial<States>; cash?: number; onOk: () => void }) {
-  return (
-    <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="선택의 결과">
-      <div className="w-full max-w-lg rounded-[3px] border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
-        <p className="text-sm font-bold text-ink-2">{age}세 · 선택의 결과</p>
-        <p className="mt-2 break-words text-[17px] leading-relaxed">{text}</p>
-        <FxChips fx={fx} cash={cash} size="md" className="mt-3" />
-        <button type="button" className="sign-btn mt-4" onClick={onOk} autoFocus>계속</button>
       </div>
     </div>
   );

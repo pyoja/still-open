@@ -64,14 +64,15 @@ describe("이야기 다양성(2천 인생)", () => {
     expect(same / pairs).toBeLessThanOrEqual(0.05);
   });
 
-  it("0~5세·13~18세는 해마다 이야기 줄이 3줄 이상이다", () => {
-    for (const l of lives) for (const r of l.rows) if (r.age <= 5 || (r.age >= 13 && r.age <= 18)) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
+  // 2026-11-05: "자라며 달라진 것" 흐름 줄을 지워(사용자 요청) 해마다 최소 2줄로 낮췄다
+  it("0~5세·13~18세는 해마다 이야기 줄이 2줄 이상이다", () => {
+    for (const l of lives) for (const r of l.rows) if (r.age <= 5 || (r.age >= 13 && r.age <= 18)) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
   });
 
-  it("6~12세는 해마다 3줄 이상이고, 군 복무 해는 3줄 이상이다", () => {
+  it("6~12세는 해마다 2줄 이상이고, 군 복무 해는 2줄 이상이다", () => {
     for (const l of lives) for (const r of l.rows) {
-      if (r.age >= 6 && r.age <= 12) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
-      if (r.status === "military") expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(3);
+      if (r.age >= 6 && r.age <= 12) expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
+      if (r.status === "military") expect(r.story.length, `seed ${l.seed} age ${r.age}`).toBeGreaterThanOrEqual(2);
     }
   });
 

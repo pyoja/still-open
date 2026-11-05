@@ -44,7 +44,7 @@ describe("이동 결정 — 기본 선택은 인생을 바꾸지 않는다", () 
 });
 
 describe("이동 결정 — 상경·이사", () => {
-  it("19세에 갈림길이 나오고, 수도권 거주자에게는 수도권 선택지가 없다", () => {
+  it("사회에 나설 때 갈림길이 나오고, 수도권 거주자에게는 수도권 선택지가 없다", () => {
     for (const seed of seeds) {
       const young = drive(seed, {}).offered.find((o) => o.id === "move_young");
       expect(young, `seed ${seed}`).toBeDefined();
@@ -69,10 +69,11 @@ describe("이동 결정 — 상경·이사", () => {
       const { life } = drive(seed, { young: 1 });
       moved++;
       expect(life.region).toBe(b.region);
-      expect(life.moves[0]).toMatchObject({ age: 19, from: b.region });
+      expect(life.moves[0]).toMatchObject({ from: b.region });
+      expect(life.moves[0].age).toBeGreaterThanOrEqual(22); // 2026-11-05: 19세 진로 갈림길과 겹치지 않게 22세 이후로
       expect(METRO).toContain(life.moves[0].to.split(" ")[0]);
       expect(areaOf(life.moves[0].to)).toBe("metro");
-      expect(life.rows[19].story.some((l) => l.id === "move_young")).toBe(true);
+      expect(life.rows[life.moves[0].age].story.some((l) => l.id === "move_young")).toBe(true);
       if (life.deathAge >= 22) expect(life.finalRegion).toBe(life.moves.at(-1)!.to);
     }
     expect(moved).toBeGreaterThan(10);

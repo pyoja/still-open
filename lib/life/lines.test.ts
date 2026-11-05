@@ -5,7 +5,8 @@ import { lineFx, simulateLife, type Life } from "./simulate";
 
 const lives: Life[] = Array.from({ length: 600 }, (_, i) => simulateLife(i + 1));
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
-const BANDS: [string, number, number, number][] = [["0~5세", 0, 5, 3], ["6~12세", 6, 12, 3], ["13~18세", 13, 18, 3], ["19~59세", 19, 59, 3], ["60세+", 60, 120, 3]];
+// 2026-11-05: 해마다 붙던 "자라며 달라진 것" 줄을 사용자 요청으로 지워 기준을 한 줄 낮췄다(평균 2.5줄)
+const BANDS: [string, number, number, number][] = [["0~5세", 0, 5, 2.5], ["6~12세", 6, 12, 2.5], ["13~18세", 13, 18, 2.5], ["19~59세", 19, 59, 2.5], ["60세+", 60, 120, 2.5]];
 
 describe("한 해 줄 수", () => {
   it("나이대별 평균 줄 수가 목표 아래로 내려가지 않는다", () => {

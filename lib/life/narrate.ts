@@ -2,7 +2,6 @@
 import { dist, num } from "../engine/data";
 import { bandTable } from "./tables";
 import type { States } from "./events";
-import { CHOICE_BY_ID } from "./content";
 import type { Status, YearRow } from "./simulate";
 
 export interface LogLine {
@@ -21,8 +20,6 @@ export interface LogLine {
   roll?: { pct: number; ok: boolean };
   /** 되돌아봄 줄의 회색 꼬리말("N세 · 지난 일") */
   back?: string;
-  /** 해마다 자라며 바뀐 것(흐름 줄): 번호 없이 작은 회색 칩 줄로 보인다 */
-  quiet?: boolean;
   /** 글자 색: big 큰 좋은 일(초록 굵게) · bad 나쁜 일(빨강 굵게) · plain 보통 */
   mood?: Mood;
 }
@@ -31,22 +28,21 @@ export type Mood = "big" | "bad" | "plain";
 
 /** 이정표(개업·집·배우자)는 칩과 상관없이 큰 좋은 일 */
 const MILESTONE = new Set(["partner", "house_buy", "shop_open"]);
-/** 해마다 오는 결산·흐름 줄은 칩만 보이고 굵게 칠하지 않는다(빚이 날 때만 빨강) */
-const QUIET = new Set(["ledger", "flow", "focus", "wedding_cost"]);
+/** 큰 사건 줄(충격·행운, 가게 정리, 채무 조정)은 말투대로 칠한다 */
+const BIG_EVENT = (id: string) => id.startsWith("shock_") || id === "shop_close" || id === "debt_relief";
 
-/** 색 규칙(S1): 칩 합 +5 이상·통장 +100만 이상·이정표 → 초록 굵게. 일상 줄은 칩 하나라도 −(고른 결과 줄은 칩 합이 −), 통장 −, 무거운 장면 → 빨강 굵게. 나머지는 보통 글씨 */
-export function lineMood(st: { tone: LogLine["tone"]; id?: string; fx?: Partial<States>; cash?: number; help?: string }): Mood {
+/** 색 규칙(2026-11-05 사용자: "도배하지 마, 애매하면 색 넣지 마"). 이정표와 큰 사건, 무거운 장면만 칠한다.
+ *  일상 줄과 고른 결과 줄은 보통 글씨이고, 좋고 나쁨은 칩의 ▲▼가 보인다 */
+export function lineMood(st: { tone: LogLine["tone"]; id?: string; help?: string }): Mood {
   if (st.help) return "bad";
   if (st.id && MILESTONE.has(st.id)) return "big";
-  const sum = Object.values(st.fx ?? {}).reduce((a, b) => a + (b ?? 0), 0);
-  const cash = st.cash ?? 0;
-  if (st.id && QUIET.has(st.id)) return cash < 0 && st.id === "ledger" ? "bad" : "plain";
-  if (!st.fx && !st.cash) return st.tone === "bad" ? "bad" : st.tone === "good" && !st.id ? "big" : "plain"; // 이정표 줄(취직·결혼·출생·집·전역)은 id가 없다. 칩 없는 이야기 줄은 보통 글씨
-  // 고른 결과 줄은 대가가 붙는 게 원칙이라 칩 합으로, 일상 줄은 한 방향이어야 하니 칩 하나라도 −면 빨강
-  const neg = st.id && CHOICE_BY_ID.has(st.id) ? sum < 0 : Object.values(st.fx ?? {}).some((v) => (v ?? 0) < 0);
-  if (neg || cash < 0) return "bad";
-  if (sum >= 5 || cash >= 100) return "big";
+  if (!st.id || BIG_EVENT(st.id)) return st.tone === "good" ? "big" : st.tone === "bad" ? "bad" : "plain"; // 이정표 줄(취직, 결혼, 출생, 집, 전역, 실직, 이혼)은 id가 없다
   return "plain";
+}
+
+/** 엔진의 이야기 줄 하나를 인생 기록 줄로 바꾼다(고른 결과를 바로 보일 때도 쓴다) */
+export function storyLine(age: number, st: YearRow["story"][number]): LogLine {
+  return { age, text: st.text, tone: st.tone, note: st.note, fx: st.fx, cash: st.cash, help: st.help, roll: st.roll, back: st.back, mood: lineMood(st) };
 }
 
 export const STATUS_NAME: Record<Status, string> = {
@@ -65,6 +61,8 @@ export const STATUS_NAME: Record<Status, string> = {
 const OWN = bandTable("money.homeownership.by_age");
 const won = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
 export const formatMan = won;
+/** 이름 뒤 조사: 받침이 있으면 "이", 없으면 "가" */
+const josaIGa = (name: string) => { const c = name.charCodeAt(name.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이" : "가"; };
 
 export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): LogLine[] {
   const out: LogLine[] = [];
@@ -101,9 +99,9 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     } else if (e === "재혼") add("재혼했습니다.", "good");
     else if (e === "이혼") add("이혼했습니다.", "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" });
     else if (e === "사별") add("배우자와 사별했습니다.", "bad");
-    else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
+    else if (e.endsWith("째 출생")) add(row.kid ? `${["첫째", "둘째", "셋째"][row.kid.order - 1] ?? `${row.kid.order}째`} ${row.kid.sex === "male" ? "아들" : "딸"} ${row.kid.name.slice(1)}${josaIGa(row.kid.name)} 태어났습니다.` : `${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story.filter((x) => !PRE(x))) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; if (st.roll) l.roll = st.roll; if (st.back) l.back = st.back; if (st.id === "flow") l.quiet = true; l.mood = lineMood(st); }
+  for (const st of row.story.filter((x) => !PRE(x))) out.push(storyLine(row.age, st));
   return out;
 }

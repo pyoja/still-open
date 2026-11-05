@@ -304,10 +304,14 @@ export function applyFx(s: States, fx: Partial<States>): States {
   return { health: clamp(s.health + (fx.health ?? 0)), mind: clamp(s.mind + (fx.mind ?? 0)), skill: clamp(s.skill + (fx.skill ?? 0)), bond: clamp(s.bond + (fx.bond ?? 0)) };
 }
 
-/** 효과에 배율을 곱한다(2026-11-02 D13: 일상 ±2~6, 큰 갈림길 ×3) */
-export function scaleFx(fx: Partial<States> | undefined, mult: number): Partial<States> {
+/** 선택지 숫자(2026-11-05 사용자: "4·4·2처럼 하지 말고 +3 −2 +1처럼, 합은 +1~+2"). 배수 없이 쓰고, 합이 +2보다 작으면 가장 큰 +를 그만큼(최대 2) 키운다. 대가(−)는 그대로 */
+export function shapeFx(fx: Partial<States> | undefined): Partial<States> {
   const out: Partial<States> = {};
-  for (const k of ["health", "mind", "skill", "bond"] as const) if (fx?.[k]) out[k] = Math.round(fx[k]! * mult);
+  const ks = (["health", "mind", "skill", "bond"] as const).filter((k) => fx?.[k]);
+  for (const k of ks) out[k] = fx![k]!;
+  const net = ks.reduce((a, k) => a + out[k]!, 0);
+  const pos = ks.filter((k) => out[k]! > 0);
+  if (pos.length > 0 && net < 2) { const top = pos.reduce((a, b) => (out[b]! > out[a]! ? b : a)); out[top] = out[top]! + Math.min(2, 2 - net); }
   return out;
 }
 

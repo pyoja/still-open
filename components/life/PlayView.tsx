@@ -4,17 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, dist, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
-import { scaleFx, type Ctx, type LifeEvent } from "@/lib/life/events";
-import { HOME_NAME, survivalCurve, type BirthFacts } from "@/lib/life/facts";
-import { formatMan, narrate, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
+import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
+import { HOME_NAME, parentsOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
+import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
 import { HometownCard } from "./HometownCard";
 import { PixelAvatar } from "./PixelAvatar";
 import { StageScene } from "./StageScene";
 import type { Basis } from "./BirthStages";
-import { FocusPanel, focusFor } from "./FocusPanel";
-import { ChoiceModal, FoldStrip, NoticeModal, ResultModal, outText, type ChoiceOption } from "./Modals";
+import { ChoiceModal, FoldStrip, NoticeModal, outText, type ChoiceOption } from "./Modals";
 import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
@@ -61,6 +60,39 @@ function SceneSlot({ age, cur, facts, seed }: { age: number; cur: YearRow | unde
   );
 }
 
+/** 가족 칸(2026-11-05 사용자: 같은 날 태어난 4명보다 중요): 부모, 형제자매, 배우자, 아이의 이름과 나이 */
+function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[]; facts: BirthFacts; seed: number }) {
+  const parents = useMemo(() => parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge), [seed, facts]);
+  const cur = rows[rows.length - 1];
+  const fam = facts.family;
+  const younger = fam.youngerAt !== null && age >= fam.youngerAt ? { term: fam.youngerSex === "male" ? "남동생" : "여동생", age: age - fam.youngerAt } : null;
+  let wedYears = 0;
+  for (let i = rows.length - 1; i >= 0 && rows[i].marital === "married"; i--) wedYears++;
+  const kids = rows.filter((r) => r.kid).map((r) => ({ ...r.kid!, age: age - r.age }));
+  const items: { who: string; name?: string; v: string; gone?: boolean }[] = [
+    ...parents.map((p) => {
+      const pa = p.ageAtBirth + age;
+      return pa > p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}` };
+    }),
+    ...facts.older.map((s) => ({ who: s.term, v: `${s.age + age}세` })),
+    ...(younger ? [{ who: younger.term, v: `${younger.age}세` }] : []),
+    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차` }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
+    ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}` })),
+  ];
+  return (
+    <Panel title="가족">
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {items.map((x, i) => (
+          <li key={i} className="flex items-baseline justify-between gap-2 rounded bg-sheet-2 px-2 py-1.5">
+            <span className="min-w-0"><span className="text-[13px] text-ink-2">{x.who}</span>{x.name && <b className={`ml-1.5 ${x.gone ? "text-ink-2 line-through" : ""}`}>{x.name}</b>}</span>
+            <span className={`shrink-0 text-[13px] ${x.gone ? "text-ink-2" : "font-bold"}`}>{x.v}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 function LifeMap({ rows }: { rows: YearRow[] }) {
   const cells = Array.from({ length: 100 }, (_, i) => rows[i]);
   return (
@@ -104,7 +136,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [rows, setRows] = useState<YearRow[]>([]);
   const [log, setLog] = useState<UiLine[]>([]);
   const [decision, setDecision] = useState<{ id: DecisionId; age: number; default: boolean } | null>(null);
-  const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | { kind: "result"; age: number; line: YearRow["story"][number] } | null>(null);
+  const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | null>(null);
   const [speed, setSpeed] = useState(1); // 게임을 시작하면 언제나 1배속
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(false);
@@ -117,8 +149,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const nRef = useRef(0); // 이번 해 이야기 줄 수
   const reduced = useReducedMotion();
   const rowsRef = useRef<YearRow[]>([]);
-  const focusKeyRef = useRef<string | undefined>(undefined);
-  const [focusKey, setFocusKey] = useState<string | undefined>(undefined);
+  const resShown = useRef(new Set<string>()); // 고른 직후 기록에 먼저 넣은 결과 줄(한 해가 끝날 때 다시 넣지 않는다)
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const logRef = useRef<UiLine[]>([]);
 
@@ -126,12 +157,22 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const blockedRef = useRef(false);
   const advance = useCallback(
     (answer?: boolean | number) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, focus: () => focusFor(focusKeyRef.current, rowsRef.current.length, rowsRef.current[rowsRef.current.length - 1]?.status) });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
+      if (r.value.kind === "result") {
+        // 고른 결과는 창 없이 인생 기록에 바로 보인다(2026-11-05 사용자)
+        const l = storyLine(r.value.age, r.value.line);
+        resShown.current.add(`${l.age}|${l.text}`);
+        logRef.current = [...logRef.current, l];
+        setLog(logRef.current);
+        baseRef.current = logRef.current.length; nRef.current = 0;
+        setShown(logRef.current.length);
+        advance();
+        return;
+      }
       if (r.value.kind !== "year") { blockedRef.current = true; setFf(false); setFolded(false); }
       if (r.value.kind === "event") { setPending({ kind: "event", age: r.value.age, event: r.value.event, ctx: r.value.ctx }); return; }
-      if (r.value.kind === "result") { setPending({ kind: "result", age: r.value.age, line: r.value.line }); return; }
       if (r.value.kind === "notice") { setIndustry(r.value.job.name ? `${r.value.job.name}(${r.value.job.industry})` : r.value.job.industry); setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
@@ -140,7 +181,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       const hadJob = rowsRef.current.some((x) => x.status === "job" || x.status === "selfemp");
       rowsRef.current = [...rowsRef.current, row];
       setRows(rowsRef.current);
-      const lines = narrate(prev, row, hadJob);
+      const lines = narrate(prev, row, hadJob).filter((l) => !resShown.current.delete(`${l.age}|${l.text}`));
       baseRef.current = logRef.current.length; // 앞 해 이야기는 모두 보여 주고, 이번 해 이야기는 게이지를 따라 나온다
       nRef.current = lines.length;
       setShown((s) => Math.max(s, baseRef.current));
@@ -232,8 +273,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   // 화면은 한 장에 고정: 위아래로 스크롤되는 것은 인생 기록(과 옆 칸 안쪽)뿐이다
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[1100px] flex-col overflow-hidden px-3 py-3 lg:px-4">
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)_250px]">
+    <div className="mx-auto flex h-dvh w-full max-w-[1200px] flex-col overflow-hidden px-3 py-3 lg:px-4">
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[260px_minmax(0,1fr)_280px]">
         {/* 왼쪽: 사람·상태·같은 날 4명 */}
         <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
           <Panel>
@@ -247,9 +288,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Info k="혼인" v={cur ? { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital] : "—"} />
               <Info k="자녀" v={`${cur?.children ?? 0}명`} />
               <Info k="내 집" v={cur?.owner ? "있음" : "없음"} />
-              <Info k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
-              <Info k="통장" v={cur && cur.age >= 19 ? (cur.bank < 0 ? `−${formatMan(-cur.bank)}` : formatMan(cur.bank)) : "—"} />
-              <Info k="집·대출" v={cur?.owner ? `${formatMan(cur.houseValue)} · 대출 ${formatMan(cur.loan)}` : "—"} />
+              <Info wide k="월 소득" v={cur && cur.income > 0 ? formatMan(cur.income) : "—"} />
+              <Info wide k="통장" v={cur && cur.age >= 19 ? (cur.bank < 0 ? `−${formatMan(-cur.bank)}` : formatMan(cur.bank)) : "—"} />
+              <Info wide k="집·대출" v={cur?.owner ? `${formatMan(cur.houseValue)} · 대출 ${formatMan(cur.loan)}` : "—"} />
             </dl>
           </Panel>
           {meters && <Panel title="상태">{meters}</Panel>}
@@ -295,12 +336,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} /></div>
           </section>
 
-          <FocusPanel age={age} status={cur?.status} value={focusKey} onChange={(k) => { focusKeyRef.current = k; setFocusKey(k); }} />
         </div>
 
         {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
         <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
           <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
+          <FamilyPanel age={age} rows={rows} facts={facts} seed={seed} />
           <Panel title="내 동네">
             <details>
               <summary className="cursor-pointer text-sm font-bold">{curRegion}{curRegion !== facts.region ? ` (태어난 곳: ${facts.region})` : ""} · 고향 카드 보기</summary>
@@ -316,7 +357,6 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       {!folded && pending?.kind === "event" && (
         <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? `중대 결정 · ${pending.age}세` : `${pending.age}세의 한 해`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} onPick={resume} onFold={() => setFolded(true)} />
       )}
-      {pending?.kind === "result" && <ResultModal key={`res-${pending.age}-${pending.line.id}`} age={pending.age} text={pending.line.text} fx={pending.line.fx} cash={pending.line.cash} onOk={() => resume()} />}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {decision && dText && !folded && (
         <ChoiceModal key={`${decision.id}-${decision.age}`} kicker={`중대 결정 · ${decision.age}세`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
@@ -326,11 +366,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined, chance: o.pct, grit: o.grit, prep: o.prep, assumed: o.pct !== undefined && !!e.note }));
+  // 게임 속 성공 확률은 보이지 않는다(2026-11-05 사용자)
+  return e.options.map((o) => ({ label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
-function Info({ k, v }: { k: string; v: string }) {
+function Info({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
   return (
-    <div className="rounded bg-sheet-2 px-2 py-1.5"><dt className="text-[13px] text-ink-2">{k}</dt><dd className="font-bold">{v}</dd></div>
+    <div className={`rounded bg-sheet-2 px-2 py-1.5 ${wide ? "col-span-2" : ""}`}><dt className="text-[13px] text-ink-2">{k}</dt><dd className="font-bold">{v}</dd></div>
   );
 }

@@ -7,8 +7,8 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { applyShown, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
-import { SHOCKS, shockText, yearFlow } from "./shocks";
+import { applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
@@ -46,6 +46,10 @@ export interface YearRow {
   story: StoryLine[];
   /** 다니는 회사 이름(지어낸 이름) */
   company?: string;
+  /** 이 해에 태어난 아이(이름·성별) */
+  kid?: { name: string; sex: Sex; order: number };
+  /** 지금 배우자(결혼 중일 때만) */
+  spouse?: { name: string; age: number };
 }
 
 export interface StoryLine {
@@ -94,9 +98,9 @@ export interface Life {
   cause: string;
   rows: YearRow[];
   /** 결혼·이혼·출산 기록(통계 시험용) */
-  marriages: { age: number; remarriage: boolean }[];
+  marriages: { age: number; remarriage: boolean; spouseName: string; spouseAge: number }[];
   divorces: { age: number; years: number }[];
-  births: { motherAge: number; order: number }[];
+  births: { motherAge: number; order: number; age: number; name: string; sex: Sex }[];
   job: Job | null;
   shops: ShopRecord[];
   finalState: States;
@@ -333,11 +337,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // 해마다 바뀌는 것
   let marital: Marital = "single";
   let spouseAge = 0;
+  let spouseName = "";
+  const surname = randomName(seed, sex).slice(0, 1); // 아이는 아버지 성을 따른다
   let marriedAt = 0;
   let lastBirthAge = 0;
   let children = 0;
   let studyLeft = 0;
   let milLeft = serve ? 2 : 0;
+  let youngAsked = false;
   // 입대 나이(2026-11-05 사용자 결정): 대학생은 1~2학년을 마치고 20~21세, 바로 일하는 사람은 20~21세. 별도 난수 줄기라 다른 굴림에 영향 없음(D)
   const milAge = 20 + root.fork("mil").int(0, 1);
   /** 입대 전에 고른 진로 준비는 전역한 해에 시작한다 */
@@ -372,7 +379,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const shops: ShopRecord[] = [];
   const extra: StoryLine[] = [];
   /** 효과를 적용하고 화면에 보일 칩(실제로 바뀐 값)을 돌려준다. 막대는 이 칩만큼만 바뀐다 */
-  const sr = (fx: Partial<States> | undefined, mult = 2): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
+  const sr = (fx: Partial<States> | undefined, mult = 1): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
   // ── 게임 속 확률(chance.ts) ──
@@ -405,7 +412,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
     wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
     aptAdj = Math.pow((APT_SIDO.get(sido) ?? 1) / (APT_SIDO.get(birth.sido) ?? 1), -P.aptOwnW);
-    const mvShown = sr(ev.options[pick].fx);
+    const mvShown = sr(shapeFx(ev.options[pick].fx));
     record(ss, ev.id, ["move"], age, [MEM[o.kind], "이동함"]);
     moves.push({ age, from, to: region });
     extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"], fx: mvShown });
@@ -464,9 +471,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       break;
     }
     const events: string[] = [];
+    let kid: YearRow["kid"];
 
     // ── 이동 갈림길(상경·이사 / 귀향·귀촌): 기본 선택이면 아무 일도 없다 ──
-    if (interactive && age === P.youngMoveAge) yield* askMove("young", age);
+    if (interactive && !youngAsked && age >= P.youngMoveAge && milLeft === 0) { youngAsked = true; yield* askMove("young", age); } // 진로 갈림길(19세)과 같은 해에 연달아 뜨지 않게
     if (interactive && age === P.lateMoveAge) yield* askMove("late", age);
 
     // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
@@ -483,7 +491,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (t === 1) studyLeft = 4;
       if (t !== dflt) {
         const later = serve && milLeft > 0 && t !== 1;
-        extra.push({ text: later ? TRACK_LATER[t] ?? TRACK_EVENT.options[t].line : TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(TRACK_EVENT.options[t].fx, 2) });
+        extra.push({ text: later ? TRACK_LATER[t] ?? TRACK_EVENT.options[t].line : TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(shapeFx(TRACK_EVENT.options[t].fx)) });
         if (later) pendingTrack = t; else applyOut(TRACK_EVENT.options[t].out, age);
         if (interactive) yield { kind: "result", age, line: extra[extra.length - 1] };
         if (t === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); } // 숨은 3배 가중치 대신 보이는 확률(P6)
@@ -495,7 +503,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive && age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-      if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(RETIRE_EVENT.options[1].fx) }); }
+      if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
     }
 
     // ── 대기업 공채 결과(P6): 준비가 끝나 일자리를 구할 해에 굴린다 ──
@@ -510,7 +518,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
           again = v === 0;
           const o = BIGCO_RETRY.options[again ? 0 : 1];
-          extra.push({ text: o.line, tone: o.tone, id: BIGCO_RETRY.id, tags: ["일"], fx: sr(o.fx, 2) });
+          extra.push({ text: o.line, tone: o.tone, id: BIGCO_RETRY.id, tags: ["일"], fx: sr(shapeFx(o.fx)) });
           if (again) bigPct = ask.options[0].pct!;
         } else if (bigTries === 2) extra.push({ text: "두 번째 도전도 닿지 않았습니다. 대기업 문은 여기까지였습니다.", tone: "bad", id: "bigco_closed", tags: ["일"] });
         if (again) { bigTries = 2; waitLeft = 1; } else bigTries = 0;
@@ -602,7 +610,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         marriedAt = age;
         const gap = P.spouseAgeGap + rm.normal(0, P.spouseAgeSd);
         spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
-        marriages.push({ age, remarriage: false });
+        spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+        marriages.push({ age, remarriage: false, spouseName, spouseAge });
         events.push("결혼");
       }
     } else {
@@ -613,7 +622,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         marriedAt = age;
         const gap = P.remarryGap + rm.normal(0, P.spouseAgeSd + 1);
         spouseAge = Math.max(25, Math.round(sex === "male" ? age - gap : age + gap));
-        marriages.push({ age, remarriage: true });
+        spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+        marriages.push({ age, remarriage: true, spouseName, spouseAge });
         events.push("재혼");
       }
     }
@@ -626,7 +636,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const h = (P.birthK * (1 + P.birthLateBoost * Math.max(0, wifeAge - 32)) * f * P.parityMult[Math.min(children, P.parityMult.length - 1)]) / Math.max(0.25, WIFE_MARRIED(wifeAge));
         if (rm.chance(Math.min(0.9, h)) && (yield* ask("child", age, true))) {
           children++;
-          births.push({ motherAge: wifeAge, order: children });
+          const rkid = root.fork("kid" + age); // 아이 이름 전용 줄기: 다른 줄기를 건드리지 않는다
+          const kidSex: Sex = rkid.chance(0.512) ? "male" : "female"; // 출생 성비 약 105(게임 연출)
+          kid = { name: (sex === "male" ? surname : spouseName.slice(0, 1)) + randomName(Math.floor(rkid.next() * 2_000_000_000) + 1, kidSex).slice(1), sex: kidSex, order: children };
+          births.push({ motherAge: wifeAge, order: children, age, name: kid.name, sex: kidSex });
           lastBirthAge = age;
           events.push(`${children}째 출생`);
           if (status === "job" || status === "selfemp") {
@@ -673,7 +686,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const w = events.includes("재혼") ? Math.round(P.weddingCost / 2) : P.weddingCost;
       bank -= w;
       const re = events.includes("재혼");
-      const pName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+      const pName = spouseName;
       const met = re ? MET_AGAIN : MET_FIRST;
       extra.push({ text: `${pName}(${spouseAge}살)${re ? "과 다시 가정을 꾸렸습니다. " : "과 부부가 되었습니다. "}${!re && ss.mem.has("steady") ? `사귄 지 ${Math.max(1, age - ss.mem.get("steady")!)}년 만이었습니다.` : met[(seed + age) % met.length]}`, tone: "good", id: "partner", tags: ["사람"], fx: sr({ bond: 4, mind: 2 }, 1) });
       extra.push({ text: `결혼식과 살림 마련에 ${formatMan(w)}이 들었습니다.`, tone: "plain", id: "wedding_cost", cash: -w });
@@ -709,9 +722,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const story: StoryLine[] = [...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
-    // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 해마다 쌓이고 닳는 것도 줄 하나로 보인다.
-    const flow = yearFlow({ age, status, marital });
-    if (flow) story.push({ text: flow.text, tone: flow.tone, id: "flow", tags: [], fx: sr(flow.fx, 1) });
+    // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 나이만 먹었다고 오르내리는 몫은 없다(2026-11-05 사용자)
     const focus = interactive ? opts.focus?.() : undefined;
     if (focus === "prep") prepAt = age;
     prepOn = age - prepAt <= 1;
@@ -732,7 +743,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
-      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: sr(l.fx), help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
+      story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
       if (l.id === "y_r_breakup" || l.id === "fm_breakup") ss.mem.delete("dating");
     }
     // 몇 해 전 선택이 남긴 나중 일
@@ -770,7 +781,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         story.splice(decAt++, 0, { text: o.chance.fail.line, tone: "bad", note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: sr(o.chance.fail.fx, 1), roll: r });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       } else {
-        const evShown = sr(o.fx, 2); // 2026-11-05 사용자: 큰 선택도 +6·−3처럼 부풀리지 않는다
+        const evShown = sr(shapeFx(o.fx)); // 2026-11-05 사용자: 배수 없이 +3 −2 +1처럼
         const cash = age < 19 ? undefined : o.cash;
         if (cash) bank += cash;
         if (pick !== ev.def) applyOut(o.out, age);
@@ -803,7 +814,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         story.splice(decAt++, 0, { text: fill(o.chance.fail.line, sctx), tone: "bad", note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: sr(o.chance.fail.fx, 1), roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       } else {
-        const chShown = sr(o.fx, 2);
+        const chShown = sr(shapeFx(o.fx));
         record(ss, cd.id, cd.tags, age, o.mem);
         meet(o.line, age);
         const cash = age < 19 ? undefined : o.cash;
@@ -820,7 +831,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
-    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name };
+    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }

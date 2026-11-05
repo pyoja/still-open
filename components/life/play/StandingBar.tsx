@@ -10,7 +10,7 @@ export function StandingBar({ age, standing, income, assets, controls, clock }: 
         <p className="font-sign text-5xl leading-none">{age}<span className="text-3xl">세</span></p>
         <p className="min-w-0 break-words text-lg font-bold">{standing}</p>
       </div>
-      <dl className="flex gap-6">
+      <dl className="flex gap-6 lg:hidden">{/* 넓은 화면은 왼쪽 칸에 같은 숫자가 있다 */}
         <div><dt className="text-[13px] text-ink-2">월 소득</dt><dd className="text-xl font-bold tabular-nums">{income > 0 ? formatMan(income) : "—"}</dd></div>
         <div><dt className="text-[13px] text-ink-2">통장</dt><dd className="text-xl font-bold tabular-nums">{assets === 0 ? "—" : assets < 0 ? `−${formatMan(-assets)}` : formatMan(assets)}</dd></div>
       </dl>
