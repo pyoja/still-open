@@ -26,6 +26,8 @@ function drive(seed: number, answer: (id: DecisionId | "track", def: boolean | n
     } else if (r.value.kind === "notice") {
       notices++;
       r = run.next(undefined);
+    } else if (r.value.kind === "result") {
+      r = run.next(undefined); // 방금 고른 선택의 결과 창
     } else {
       years++;
       r = run.next(undefined);
@@ -105,7 +107,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(Math.abs(mfg - 14.5)).toBeLessThan(5);
     const big = (100 * jobs.filter((j) => j.size === "300인 이상").length) / jobs.length;
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
-  }, 90000);
+  }, 180000); // 선택마다 결과 창 단계가 늘어 전체 실행 때 90초를 넘기기도 한다
 
   it("승진을 사양하면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
@@ -127,7 +129,7 @@ describe("한 해씩 굴리는 인생", () => {
       if (dev < base) earlier++;
     }
     expect(earlier).toBeGreaterThan(0);
-  }, 90000);
+  }, 180000);
 
   it("진로 갈래: 대기업 준비는 대기업에 들어갈 확률을 높이고 일을 늦게 시작한다", () => {
     const first = (pick: number) => {

@@ -61,8 +61,8 @@ export const EVENTS: LifeEvent[] = [
     id: "tutoring", title: "학원을 더 보낼까요?", body: "주변 친구들이 학원을 늘리고 있습니다.", p: 0.12,
     when: (c) => between(c, 8, 17),
     options: [
-      { label: "학원을 늘린다", line: "학원이 하나 늘었습니다.", tone: "plain", fx: { skill: 4, mind: -3 } },
-      { label: "지금 그대로 둔다", line: "학원을 늘리지 않았습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+      { label: "학원을 늘린다", line: "동네 수학 학원에 등록했습니다. 일주일에 세 번, 학교가 끝나면 학원 버스를 탔습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
+      { label: "지금 그대로 둔다", line: "학원을 늘리지 않았습니다. 학교가 끝나면 친구들과 놀이터에서 한 시간씩 더 놀았습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     ], def: 1,
     note: (c) => ({ text: `${schoolLevel(c.age)} 학생의 ${share("school.tutoring.participation", schoolLevel(c.age))}%가 사교육을 받습니다`, id: "school.tutoring.participation" }),
   },

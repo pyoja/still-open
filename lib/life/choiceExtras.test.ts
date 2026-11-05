@@ -61,9 +61,9 @@ describe("선택지 돈·확률·나중 일", () => {
 
   it("돈이 붙은 선택을 고르면 그 줄에 통장 변화가 붙는다", () => {
     let n = 0;
-    for (const { life } of runs) for (const s of lines(life)) {
+    for (const { life } of runs) for (const row of life.rows) for (const s of row.story) {
       const x = CHOICE_EXTRAS[s.id ?? ""];
-      if (!x || s.roll?.ok === false) continue;
+      if (!x || s.roll?.ok === false || row.age < 19) continue; // 19세 전 돈은 문장으로만(2026-11-05 사용자 결정)
       const cash = Object.values(x)[0].cash;
       if (cash !== undefined) { n++; expect(s.cash).toBe(cash); }
     }
@@ -114,6 +114,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
         if (a === undefined) continue;
         const next = l.rows.find((x) => x.age === a + 1);
         if (!next) continue;
+        if (want === "seeking" && next.status === "retired") continue; // 떠난 이듬해가 은퇴 나이면 은퇴가 먼저다
         expect(next.status, `${id} seed ${s} age ${a}`).toBe(want);
         hit++;
       }

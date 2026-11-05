@@ -26,7 +26,7 @@ export const FAMILY_STORIES_2 = [
     "사귀던 사람과 헤어졌습니다. 나쁜 말은 없었지만 한동안 저녁이 길었습니다.",
     "이별 뒤 커플 사진을 정리하다 손을 멈췄습니다. 시간이 약이라는 말을 믿어 보기로 했습니다.",
     "헤어지고 처음 맞는 주말에 친구들이 불러냈습니다. 말없이 앉아 있어도 되는 자리여서 고마웠습니다.",
-  ], { when: SINGLE, tone: "bad", fx: { mind: -4, bond: 1 }, cooldown: 4 }),
+  ], { when: { ...SINGLE, mem: "dating", memAgo: [1, 6], noMem: "steady" }, tone: "bad", fx: { mind: -4, bond: 1 }, cooldown: 4 }),
   story("fm_date_course", ["사람", "데이트"], [22, 38], [
     "주말 데이트로 전시를 보고 골목 식당에서 늦은 점심을 먹었습니다. 돈보다 같이 보낸 시간이 남았습니다.",
     "기념일 식당이 만석이라 근처 분식집으로 갔습니다. 오히려 그날이 오래 기억에 남았습니다.",
@@ -41,7 +41,7 @@ export const FAMILY_STORIES_2 = [
     "같은 층 동료와 몰래 점심을 같이 먹기 시작했습니다. 소문이 날까 봐 퇴근길은 따로 걸었습니다.",
     "회의 중 눈이 마주치면 서로 시선을 피했습니다. 비밀이 된 설렘이 하루를 채웠습니다.",
     "팀이 바뀌면서 연애를 알렸습니다. 축하와 호기심이 한꺼번에 쏟아졌습니다.",
-  ], { when: { ...SINGLE, status: ["job"] }, tone: "good", fx: { mind: 2 }, cooldown: 5 }),
+  ], { when: { ...SINGLE, status: ["job"], noMem: "dating" }, tone: "good", fx: { mind: 2 }, cooldown: 5, sets: ["dating"] }),
   story("fm_rural_matchmaker", ["가족", "중매"], [26, 42], [
     "명절에 동네 어른들이 참한 사람이 있다며 선을 보라고 했습니다. 웃으며 넘기고 일찍 짐을 쌌습니다.",
     "마을회관에서 누구네 아들딸이 결혼했다는 소식을 들었습니다. 또래가 도시로 떠난 동네가 휑했습니다.",

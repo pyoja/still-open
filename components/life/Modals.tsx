@@ -96,10 +96,11 @@ export function FoldStrip({ title, onOpen }: { title: string; onOpen: () => void
 
 export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; job: Job; income: number; onOk: () => void; onFold: () => void }) {
   const rows: { k: string; v: string; pct: string; id: string }[] = [
+    ...(job.name ? [{ k: "회사", v: job.name, pct: "지어낸 회사 이름", id: "" }] : []),
     { k: "업종", v: job.industry, pct: `청년 취업자의 ${job.pct.industry}%`, id: "work.first_job.industry.dist" },
     { k: "일터 규모", v: job.size, pct: `전체 종사자의 ${job.pct.size}%`, id: "work.firm_size.workers.dist" },
     { k: "고용 형태", v: job.type, pct: `근로자의 ${job.pct.type.toFixed(1)}%`, id: job.type === "상용" ? "work.employment_type.dist" : "work.temp_share.by_size" },
-    { k: "첫 월급(세전)", v: formatMan(income), pct: "같은 나이대 일자리의 소득 분포에서 뽑은 값", id: "work.wage.median.by_age" },
+    { k: "첫 월급(세전)", v: formatMan(income), pct: "첫 일자리 월급 분포에 맞춘 값", id: "start.youth.first_job_wage_dist" },
   ];
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="합격 통지서">
@@ -115,12 +116,26 @@ export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; j
             {rows.map((r, i) => (
               <div key={r.k} className="reveal py-2" style={{ animationDelay: `${300 + i * 500}ms` }}>
                 <div className="flex justify-between gap-3"><dt className="shrink-0 text-ink-2">{r.k}</dt><dd className="min-w-0 break-words text-right font-bold">{r.v}</dd></div>
-                <p className="text-[13px] text-ink-2">{r.pct} · <Cite id={r.id} /></p>
+                <p className="text-[13px] text-ink-2">{r.pct}{r.id && <> · <Cite id={r.id} /></>}</p>
               </div>
             ))}
           </dl>
           <button type="button" className="sign-btn mt-4" onClick={onOk}>출근한다</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** 방금 고른 선택의 결과: 이걸 보고 나서 다음으로 넘어간다 */
+export function ResultModal({ age, text, fx, cash, onOk }: { age: number; text: string; fx?: Partial<States>; cash?: number; onOk: () => void }) {
+  return (
+    <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="선택의 결과">
+      <div className="w-full max-w-lg rounded-[3px] border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26]">
+        <p className="text-sm font-bold text-ink-2">{age}세 · 선택의 결과</p>
+        <p className="mt-2 break-words text-[17px] leading-relaxed">{text}</p>
+        <FxChips fx={fx} cash={cash} size="md" className="mt-3" />
+        <button type="button" className="sign-btn mt-4" onClick={onOk} autoFocus>계속</button>
       </div>
     </div>
   );

@@ -21,6 +21,8 @@ export interface LogLine {
   roll?: { pct: number; ok: boolean };
   /** 되돌아봄 줄의 회색 꼬리말("N세 · 지난 일") */
   back?: string;
+  /** 해마다 자라며 바뀐 것(흐름 줄): 번호 없이 작은 회색 칩 줄로 보인다 */
+  quiet?: boolean;
   /** 글자 색: big 큰 좋은 일(초록 굵게) · bad 나쁜 일(빨강 굵게) · plain 보통 */
   mood?: Mood;
 }
@@ -39,7 +41,7 @@ export function lineMood(st: { tone: LogLine["tone"]; id?: string; fx?: Partial<
   const sum = Object.values(st.fx ?? {}).reduce((a, b) => a + (b ?? 0), 0);
   const cash = st.cash ?? 0;
   if (st.id && QUIET.has(st.id)) return cash < 0 && st.id === "ledger" ? "bad" : "plain";
-  if (!st.fx && !st.cash) return st.tone === "good" ? "big" : st.tone === "bad" ? "bad" : "plain"; // 이정표 줄(취직·결혼·출생·집·전역)
+  if (!st.fx && !st.cash) return st.tone === "bad" ? "bad" : st.tone === "good" && !st.id ? "big" : "plain"; // 이정표 줄(취직·결혼·출생·집·전역)은 id가 없다. 칩 없는 이야기 줄은 보통 글씨
   // 고른 결과 줄은 대가가 붙는 게 원칙이라 칩 합으로, 일상 줄은 한 방향이어야 하니 칩 하나라도 −면 빨강
   const neg = st.id && CHOICE_BY_ID.has(st.id) ? sum < 0 : Object.values(st.fx ?? {}).some((v) => (v ?? 0) < 0);
   if (neg || cash < 0) return "bad";
@@ -74,6 +76,8 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
   if (row.age === 13) add("중학생이 됩니다.");
   if (row.age === 16) add("고등학생이 됩니다.");
 
+  const PRE = (x: { id?: string }) => !!x.id && x.id.startsWith("bigco_");
+  for (const st of row.story.filter(PRE)) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; l.mood = lineMood(st); }
   if (changed && row.age >= 19) {
     if (row.status === "college") add("대학에 입학했습니다.");
     else if (row.status === "military")
@@ -81,9 +85,9 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (was === "military") add("전역했습니다.", "good");
     else if (row.status === "seeking" && (was === "college" || was === "school" || was === "prep"))
       add("첫 일자리를 찾고 있습니다.", "plain", { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" });
-    else if (row.status === "prep") add("취업을 준비합니다.");
+    else if (row.status === "prep" && !row.story.some((x) => x.id === "pre_mil")) add("취업을 준비합니다.");
     else if (row.status === "job" && !hadJob)
-      add(`첫 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
+      add(`${row.story.some((x) => x.id === "bigco_fail" || x.id === "bigco_closed") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
     else if (row.status === "selfemp") add("자영업을 시작합니다.");
     else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good");
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" });
@@ -100,6 +104,6 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (e.endsWith("째 출생")) add(`${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
     else if (e === "집 장만") add("내 집을 마련했습니다.", "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
   }
-  for (const st of row.story) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; if (st.roll) l.roll = st.roll; if (st.back) l.back = st.back; l.mood = lineMood(st); }
+  for (const st of row.story.filter((x) => !PRE(x))) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; if (st.cash) l.cash = st.cash; if (st.help) l.help = st.help; if (st.roll) l.roll = st.roll; if (st.back) l.back = st.back; if (st.id === "flow") l.quiet = true; l.mood = lineMood(st); }
   return out;
 }

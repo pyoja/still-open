@@ -51,7 +51,7 @@ export function moveOffers(phase: MovePhase, region: string, birthRegion: string
         kind, region: to,
         label: `${GO_NAME[kind]} 간다(${to})`,
         line: kind === "metro" ? `${to}(으)로 올라갔습니다.` : `${to}(으)로 옮겼습니다.`,
-        hint: n === undefined ? undefined : { text: `${sidoOf(to)}의 20대 순이동은 ${signed(n)}입니다(${n >= 0 ? "들어온 사람이 더 많음" : "나간 사람이 더 많음"})`, id: NET20_ID },
+        hint: n === undefined ? undefined : { text: `${sidoOf(to)}의 20대 순이동은 ${signed(n)}입니다`, id: NET20_ID },
       });
     }
   } else {
@@ -71,7 +71,7 @@ export function moveEvent(phase: MovePhase, offers: MoveOffer[], region: string)
     { label: young ? `지금 사는 곳에 남는다(${region})` : `지금 사는 곳에서 계속 산다(${region})`, line: young ? "살던 곳에 남기로 했습니다." : "지금 사는 곳에서 계속 살기로 했습니다.", tone: "plain", fx: {} },
     ...offers.map((o): EventOption => ({
       label: o.label, line: o.line, tone: "plain", hint: o.hint,
-      fx: young ? { skill: 2, mind: -2, bond: -4 } : { bond: -3, mind: 2 },
+      fx: young ? { skill: 2, bond: -1 } : { mind: 2, bond: -1 }, // 새 곳에서 배우는 것이 늘고, 옛 친구와는 조금 멀어진다
     })),
   ];
   const sorted = [...NET20].sort((a, b) => b[1] - a[1]);

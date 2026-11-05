@@ -14,7 +14,7 @@ import { PixelAvatar } from "./PixelAvatar";
 import { StageScene } from "./StageScene";
 import type { Basis } from "./BirthStages";
 import { FocusPanel, focusFor } from "./FocusPanel";
-import { ChoiceModal, FoldStrip, NoticeModal, outText, type ChoiceOption } from "./Modals";
+import { ChoiceModal, FoldStrip, NoticeModal, ResultModal, outText, type ChoiceOption } from "./Modals";
 import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
@@ -104,7 +104,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [rows, setRows] = useState<YearRow[]>([]);
   const [log, setLog] = useState<UiLine[]>([]);
   const [decision, setDecision] = useState<{ id: DecisionId; age: number; default: boolean } | null>(null);
-  const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | null>(null);
+  const [pending, setPending] = useState<{ kind: "event"; age: number; event: LifeEvent; ctx: Ctx } | { kind: "notice"; age: number; job: Job; income: number } | { kind: "result"; age: number; line: YearRow["story"][number] } | null>(null);
   const [speed, setSpeed] = useState(1); // 게임을 시작하면 언제나 1배속
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(false);
@@ -131,7 +131,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       if (r.done) { onEnd(r.value, logRef.current); return; }
       if (r.value.kind !== "year") { blockedRef.current = true; setFf(false); setFolded(false); }
       if (r.value.kind === "event") { setPending({ kind: "event", age: r.value.age, event: r.value.event, ctx: r.value.ctx }); return; }
-      if (r.value.kind === "notice") { setIndustry(r.value.job.industry); setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
+      if (r.value.kind === "result") { setPending({ kind: "result", age: r.value.age, line: r.value.line }); return; }
+      if (r.value.kind === "notice") { setIndustry(r.value.job.name ? `${r.value.job.name}(${r.value.job.industry})` : r.value.job.industry); setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
       setCurRegion(r.value.life.region);
@@ -315,6 +316,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       {!folded && pending?.kind === "event" && (
         <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? `중대 결정 · ${pending.age}세` : `${pending.age}세의 한 해`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} onPick={resume} onFold={() => setFolded(true)} />
       )}
+      {pending?.kind === "result" && <ResultModal key={`res-${pending.age}-${pending.line.id}`} age={pending.age} text={pending.line.text} fx={pending.line.fx} cash={pending.line.cash} onOk={() => resume()} />}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {decision && dText && !folded && (
         <ChoiceModal key={`${decision.id}-${decision.age}`} kicker={`중대 결정 · ${decision.age}세`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
@@ -324,7 +326,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 }
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
-  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, e.major ? 3 : 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined, chance: o.pct, grit: o.grit, prep: o.prep, assumed: o.pct !== undefined && !!e.note }));
+  return e.options.map((o) => ({ label: o.label, fx: scaleFx(o.fx, 2), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined, chance: o.pct, grit: o.grit, prep: o.prep, assumed: o.pct !== undefined && !!e.note }));
 }
 
 function Info({ k, v }: { k: string; v: string }) {

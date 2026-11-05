@@ -271,8 +271,8 @@ export const YOUTH_COLLEGE_CHOICES = [
     { label: "단기 어학연수로 바꾼다", line: "기간이 짧은 프로그램으로 대신했습니다. 얻은 건 많지 않았지만 낯선 경험은 충분했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
   ], 1, { when: { ...C, yin: [1, 4], q: [2, 5] }, p: 0.2, cooldown: 30 }),
   choice("L3", "y_c_oneroom", ["돈", "독립선택"], [19, 32], "집을 나와 혼자 살까요?", "직장이나 학교가 멀어져 독립을 고민하게 됐습니다. 월세와 생활비가 걱정입니다.", [
-    { label: "원룸을 구해 독립한다", line: "작은 원룸을 구해 독립했습니다. 월세는 부담스러웠지만 처음으로 나만의 공간이 생겼습니다.", tone: "plain", fx: { mind: 3, skill: -2 }, mem: ["y_indep"] },
-    { label: "고시원이나 반지하 같은 싼 방을 택한다", line: "비용을 아끼려 작은 방을 골랐습니다. 불편이 많았지만 돈은 조금씩 모였습니다.", tone: "bad", fx: { skill: 3, mind: -2 }, mem: ["y_indep"] },
+    { label: "원룸을 구해 독립한다", line: "작은 원룸을 구해 독립했습니다. 처음으로 나만의 공간이 생겼지만, 저녁이면 말 걸 사람이 없어 조용했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, mem: ["y_indep"] },
+    { label: "고시원이나 반지하 같은 싼 방을 택한다", line: "비용을 아끼려 창문 없는 고시원 방을 골랐습니다. 답답했지만 아낀 월세로 저녁마다 자격증 학원에 다녔습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, mem: ["y_indep"] },
     { label: "친구와 같이 산다", line: "친구와 방을 나눠 월세를 반으로 줄였습니다. 가끔 다퉜지만 외롭지 않았습니다.", tone: "good", fx: { bond: 2, health: -1 }, mem: ["y_indep", "y_roommate"] },
     { label: "부모님 집에서 계속 산다", line: "본가에서 통근하기로 했습니다. 시간은 더 걸렸지만 모을 수 있는 돈은 더 많았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
   ], 3, { when: { ...ALONE, noMem: "y_indep" }, p: 0.2, major: true, cooldown: 30, note: SAVE }),

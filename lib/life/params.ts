@@ -61,6 +61,10 @@ export const P = {
   helpByQuintile: [0, 0.05, 0.1, 0.15, 0.25], // 집 살 때 가족이 보태는 집값 비율
   incomeRho: 0.9, // 해마다 소득 위치가 이어지는 정도
   classZWeight: 0.35, // 집안 형편이 소득 위치에 미치는 영향
+  // 첫 일자리는 사람 간 차이가 좁고 일한 햇수만큼 벌어진다(대상: 첫 일자리 월급 분포 start.youth.first_job_wage_dist, 300만 원 이상 8.9%)
+  wageSpreadStart: 0.35,
+  wageSpreadPerYear: 0.065,
+  entryWageAge: 22, // 신입 월급은 20~24세 중위 월급에서 시작해 해마다 두 살씩 따라잡는다
   parentalLeaveFatherBoost: 1,
 
   assetRho: 0.5, // 평생 자산 위치가 소득 위치(집안 형편 포함)와 이어지는 정도

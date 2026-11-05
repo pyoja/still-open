@@ -24,7 +24,7 @@ export interface LedgerIn {
 }
 export interface LedgerOut { earn: number; tax: number; spend: number; interest: number; loanPay: number; loan: number; bank: number; saved: number }
 
-const dependent = (c: LedgerIn) => c.age < 30 && c.marital === "single" && !c.owner && c.status !== "job" && c.status !== "selfemp";
+const dependent = (c: LedgerIn) => c.status === "military" || (c.age < 30 && c.marital === "single" && !c.owner && c.status !== "job" && c.status !== "selfemp");
 
 export function settleYear(c: LedgerIn): LedgerOut {
   if (c.age < 19) return { earn: 0, tax: 0, spend: 0, interest: 0, loanPay: 0, loan: c.loan, bank: c.bank, saved: 0 };
@@ -48,7 +48,7 @@ export function settleYear(c: LedgerIn): LedgerOut {
   const loanPay = Math.min(c.loan + loanInterest, c.loanAnnual);
   const loan = Math.max(0, Math.round(c.loan - (loanPay - loanInterest)));
   // 빚이 있으면 번 돈 안에서만 쓴다(최소 생활비는 지킨다)
-  if (c.bank < 0) spend = Math.max(Math.round(P.livingBase * c.region * 0.6), Math.min(spend, earn - tax + interest - Math.round(loanPay)));
+  if (c.bank < 0 && !dependent(c)) spend = Math.max(Math.round(P.livingBase * c.region * 0.6), Math.min(spend, earn - tax + interest - Math.round(loanPay)));
   const saved = earn - tax - spend + interest - Math.round(loanPay);
   return { earn, tax, spend, interest, loanPay: Math.round(loanPay), loan, bank: Math.round(c.bank + saved), saved };
 }

@@ -173,7 +173,7 @@ export const ELEMENTARY_STORIES = [
 
 export const ELEMENTARY_CHOICES = [
   choice("L2", "c8_vacation_plan", ["가족", "방학선택"], [8, 12], "긴 방학을 어떻게 보낼까요?", "{이름}(이)가 방학 계획을 세웁니다. 숙제도 있지만 놀고 싶은 마음도 큽니다.", [
-    { label: "친구들과 실컷 논다", line: "방학 내내 친구들과 놀았습니다. 숙제는 개학 며칠 전에야 몰아서 했습니다.", tone: "plain", fx: { mind: 2, bond: 1, skill: -2 } },
+    { label: "친구들과 실컷 논다", line: "방학 내내 친구들과 놀이터와 개울에서 놀았습니다. 숙제는 개학 며칠 전에야 몰아서 끝냈습니다.", tone: "good", fx: { mind: 1, bond: 1 } },
     { label: "하루 계획을 세워 지킨다", line: "일과표를 만들어 지켰습니다. 방학이 끝났을 때 뿌듯함이 남았습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
     { label: "책을 쌓아 두고 읽는다", line: "도서관에서 빌린 책을 쌓아 두고 읽었습니다. 책 속에 푹 빠져 지낸 방학이었습니다.", tone: "good", fx: { skill: 2, bond: -1 } },
     { label: "아무 계획 없이 지낸다", line: "아무 계획 없이 하루하루를 보냈습니다. 지루함이 오히려 새로운 놀이를 만들어 냈습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },

@@ -127,7 +127,7 @@ export const WORK_GEN_STORIES: StoryDef[] = [
     "다른 팀 동료와 눈이 자주 마주쳤습니다. 엘리베이터에서 괜히 인사말이 길어졌습니다.",
     "사내 연애 소문이 돌아 시선이 따가웠습니다. 둘 다 아무 말 없이 시간이 지나가길 기다렸습니다.",
     "점심시간에 우연히 같은 테이블에 앉았습니다. 그날 이후 점심 메뉴가 자꾸 겹쳤습니다.",
-  ], { when: { ...JOB, marital: ["single"] }, tone: "plain", fx: { mind: 1, bond: 1 }, cooldown: 9 }),
+  ], { when: { ...JOB, marital: ["single"], noMem: "dating" }, tone: "plain", fx: { mind: 1, bond: 1 }, cooldown: 9 }),
   story("wk_cu_conflict", ["사람", "직장갈등"], [24, 56], [
     "팀 안에 서먹한 기류가 한 달째 이어졌습니다. 말이 줄어든 점심시간이 유난히 길었습니다.",
     "회의에서 의견이 엇갈려 목소리가 높아졌습니다. 끝나고 서로 어색하게 커피를 건넸습니다.",

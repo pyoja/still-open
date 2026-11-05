@@ -14,6 +14,7 @@ function fingerprint(): string {
 
 describe("인생 엔진 기준 지문", () => {
   it("씨앗 1~300의 인생이 이전과 같다", () => {
-    expect(fingerprint()).toBe("3b49fc8c");
+    // 2026-11-05 일부러 바꿈: 신입 월급 퍼짐 축소, 입대 20~21세, 군 복무 중 생활비 버그 수정, 큰 선택 배수 ×2(이야기 전면 수정 1단계)
+    expect(fingerprint()).toBe("61edd3ea");
   });
 });
