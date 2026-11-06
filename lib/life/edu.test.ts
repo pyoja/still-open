@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, eduBig, eduIncome, enterLine, csatLine, gradLine, majorLine, MAJORS } from "./edu";
+import { bandOf, eduBig, eduSummary, eduIncome, enterLine, csatLine, gradLine, majorLine, MAJORS } from "./edu";
 import { simulateLife } from "./simulate";
 
 describe("수능과 대학", () => {
@@ -42,5 +42,14 @@ describe("수능과 대학", () => {
       expect(new Set(lines).size).toBeGreaterThanOrEqual(3);
       expect(lines.every((x) => !x.includes("·"))).toBe(true);
     }
+  });
+});
+
+describe("최종 학력 한 줄", () => {
+  it("학력별 표기", () => {
+    expect(eduSummary(null)).toBe("고졸");
+    expect(eduSummary({ tier: 4, major: "사회", degree: 0 })).toBe("전문대 졸업");
+    expect(eduSummary({ tier: 0, major: "공학", degree: 1 })).toBe("SKY 석사");
+    expect(eduSummary({ tier: 2, major: "인문", degree: 0 })).toBe("수도권 학사");
   });
 });

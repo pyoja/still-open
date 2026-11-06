@@ -127,6 +127,7 @@ describe("카드 5종 배치", () => {
     const texts = buildCard("quote", input(4242)).flatMap((o) => (o.t === "text" ? [o.s] : [])).join(" ");
     expect(texts).toContain("51,117,378명 가운데");
     expect(texts).toContain("단 한 번뿐인 인생");
+    expect(texts).toMatch(/최종 학력 (고졸|전문대 졸업|(SKY|인서울|수도권|지방대) (학사|석사|박사))/);
   });
   it("행복 그래프 카드: 정의 한 줄이 있다", () => {
     const texts = buildCard("happy", input(4242)).flatMap((o) => (o.t === "text" ? [o.s] : [])).join(" ");

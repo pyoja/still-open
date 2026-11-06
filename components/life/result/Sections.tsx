@@ -2,6 +2,7 @@
 // 결과 화면의 칸들. 계산은 lib/life/result.ts 에서 하고 여기서는 보여 주기만 한다.
 import { useMemo } from "react";
 import { Chip, Cite, Doc, NoteLine } from "@/components/ui";
+import { eduSummary } from "@/lib/life/edu";
 import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, type LogLine } from "@/lib/life/narrate";
@@ -25,6 +26,7 @@ export function TitleRecord({ life, facts }: { life: Life; facts: BirthFacts }) 
       <p className="mt-3 text-center text-sm text-ink-2">{lt.why}</p>
       <dl className="mt-4 flex flex-col gap-1 text-sm">
         <div className="flex justify-between gap-3"><dt className="text-ink-2">사인</dt><dd className="text-right font-bold">{life.cause}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-ink-2">최종 학력</dt><dd className="text-right font-bold">{eduSummary(life.edu)}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-ink-2">수명</dt><dd className="text-right font-bold">{life.deathAge}세</dd></div>
       </dl>
       <p className="mt-3 text-sm">같은 해 태어난 한국인 중 <b>{longer.toFixed(0)}%</b>가 {life.deathAge}세보다 더 오래 살았습니다. <Cite id={`life.lx.${life.sex}`} /></p>

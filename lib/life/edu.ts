@@ -80,8 +80,8 @@ export const PHD_CHANCE = 0.12;
 export const studyYears = (tier: Tier, major: Major) => (tier === 4 ? 2 : major === "의약" ? 6 : 4);
 
 // ── 소득 배율과 대기업 가중치. 정규화 상수는 비대화형 판의 로그 평균과 대기업 비율이 0, 통계 그대로가 되게 맞춘 값이다 ──
-// 전문대 0.856은 edu.wage.monthly.by_degree(2024, C: 전문대졸 269.3 / 대졸 314.6)의 비율. 4년제 안의 학교 유형별 차이(SKY 1.4 등)는 통계가 없어 가정(D)이다.
-const TIER_INC = [1.4, 1.18, 1.03, 0.92, 0.856];
+// 전문대 0.88은 25~29세 임금 비율(고졸 1.0 / 전문대 1.05 / 대졸 1.19, 전문대/대졸 = 0.88)에 맞춘 값이다. 전 연령 표의 0.856(2024, C: 전문대졸 269.3 / 대졸 314.6)은 전문대 남자가 21~22세에 입대해 취업이 늦어지는 효과가 겹쳐 쓰지 않는다. 4년제 안의 학교 유형별 차이(SKY 1.4 등)는 통계가 없어 가정(D)이다.
+const TIER_INC = [1.4, 1.18, 1.03, 0.92, 0.88];
 const MAJOR_INC: Record<Major, number> = { 인문: 0.94, 사회: 1, 공학: 1.1, 자연: 1, 의약: 1.55, 예체능: 0.88, 교육: 0.98 };
 const NONE_INC = 0.8;
 // 학위 배율: 석사 1.33은 edu.wage.index.by_degree(OECD 2023, C: 대졸 132.5 / 대학원졸 176.3)의 비율, 박사는 edu.wage.monthly.by_degree의 박사/석사(653.2/496.2 = 1.32)를 곱한 값. 졸업 직후 취업자 소득이라 의약과 연구직으로 치우친 값이다.
@@ -92,7 +92,7 @@ export function eduIncome(e: Edu | null): number {
   return TIER_INC[e.tier] * MAJOR_INC[e.major] * DEG_INC[e.degree] * EDU_INC_NORM;
 }
 // 학력별 대기업 입사 가중치는 직접 통계가 없어 D 등급 가정이다. 대기업 종사자 학력 구성(edu.bigco.worker_edu_mix: 고졸 18.9, 전문대 12.3, 대졸 54.7, 대학원 12.5)에 맞춰 조정했다.
-const TIER_BIG = [4, 2.5, 1.5, 1, 1.0];
+const TIER_BIG = [4, 2.5, 1.5, 1, 0.55];
 const NONE_BIG = 0.55;
 const DEG_BIG = [1, 1.4, 1.8];
 export const EDU_BIG_NORM = 0.88;
@@ -100,6 +100,9 @@ export function eduBig(e: Edu | null): number {
   if (!e) return NONE_BIG * EDU_BIG_NORM;
   return TIER_BIG[e.tier] * DEG_BIG[e.degree] * EDU_BIG_NORM;
 }
+
+/** 결과 화면과 공유 카드용 최종 학력 한 줄: 고졸 / 전문대 졸업 / SKY 학사 / 인서울 석사 */
+export const eduSummary = (e: Edu | null): string => (!e ? "고졸" : e.tier === 4 ? "전문대 졸업" : `${TIER_NAME[e.tier]} ${DEGREE_NAME[e.degree]}`);
 
 export const eduLabel = (e: Edu, inSchool: boolean): string => `${TIER_NAME[e.tier]} ${e.major} ${DEGREE_NAME[e.degree]}${inSchool ? "과정" : ""}`;
 

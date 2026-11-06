@@ -7,6 +7,7 @@ import { pickScene, type SceneInput } from "../art/family";
 import type { HomeArt } from "../art/home";
 import { drawStage, STAGE_H, STAGE_W } from "../art/stage";
 import type { Peer } from "./cohort";
+import { eduSummary } from "./edu";
 import { lifeTitle } from "./ending";
 import { BIRTH_YEAR, type BirthFacts } from "./facts";
 import type { LogLine } from "./narrate";
@@ -270,6 +271,7 @@ function quoteCard(inp: ShareInput): Op[] {
   ops.push({ t: "art", x: CARD_W / 2 - 128, y: 222, w: 256, h: 256, art: { k: "face", stage: stageOf(life.deathAge), sex: life.sex, seed: inp.seed } });
   ops.push({ t: "text", x: CARD_W / 2, y: 530, s: name, size: 56, color: INK, bold: true, align: "center" });
   ops.push({ t: "text", x: CARD_W / 2, y: 604, s: `${lifeSpan(life)} · ${facts.region}`, size: 30, color: INK2, align: "center" });
+  ops.push({ t: "text", x: CARD_W / 2, y: 638, s: `최종 학력 ${eduSummary(life.edu)}`, size: 24, color: INK2, align: "center" });
   wrapText(`「${lt.title}」`, 76, CARD_W - 2 * M, 2).forEach((l, i) => ops.push({ t: "text", x: CARD_W / 2, y: 670 + i * 92, s: l, size: 76, color: SIGN, bold: true, align: "center" }));
   const whyY = 670 + (wrapText(`「${lt.title}」`, 76, CARD_W - 2 * M, 2).length) * 92 + 24;
   wrapText(lt.why, 32, CARD_W - 2 * M - 40, 3).forEach((l, i) => ops.push({ t: "text", x: CARD_W / 2, y: whyY + i * 46, s: l, size: 32, color: INK, align: "center" }));
