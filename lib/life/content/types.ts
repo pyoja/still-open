@@ -29,6 +29,8 @@ export interface Family {
 
 /** 이야기를 고를 때 보는 지금의 처지 */
 export interface SCtx {
+  /** 결혼, 출생, 일터가 바뀐 해 같은 큰 사건이 있는 해(풍경 줄을 쉰다) */
+  bigYear?: boolean;
   age: number;
   sex: Sex;
   status: Status;

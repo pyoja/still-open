@@ -9,7 +9,7 @@ import { choice, story } from "./content/define";
 const ctx: SCtx = {
   age: 3, sex: "female", status: "baby", marital: "single", children: 0, owner: false, sido: "경기", region: "경기 화성시", area: "metro", quintile: 3,
   family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(), job: null, shop: null, kidAge: null, mYears: 0,
-  cast: { 친구: "민재", 상사: "박 팀장", 동기: "유진", 거래처: "행복상회 최 사장님", 반려: "콩이" },
+  cast: { 친구: "민재", 상사: "박 팀장", 동기: "유진", 거래처: "행복상회 최 사장님", 반려: "콩이", 선배: "한 선배" },
   money: { 월급: "250만 원", 통장: "1,200만 원", 밀린돈: "500만 원", 가게: "온기카페" },
 };
 

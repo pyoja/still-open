@@ -41,6 +41,8 @@ export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: nu
   };
 }
 
+const SCENERY = ["날씨", "장마", "장마공기", "폭염", "한파", "벚꽃", "단풍", "첫눈", "눈길", "밤하늘"];
+
 // ───────── 문장 채우기 ─────────
 const batchim = (ch: string) => {
   const c = ch.charCodeAt(0) - 0xac00;
@@ -67,7 +69,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
-    case "연인": return c.cast.배우자 ?? "사귀는 사람";
+    case "연인": return c.cast.연인 ?? c.cast.배우자 ?? "사귀는 사람";
     default:
       if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? (slot === "배우자" ? (c.sex === "male" ? "아내" : "남편") : slot);
       return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
@@ -203,6 +205,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const ok = (d: StoryDef) => {
     if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
     if (s.used.has(d.id)) return false;
+    if (c.bigYear && d.tags.some((t) => SCENERY.includes(t))) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     return matches(d.when, c);

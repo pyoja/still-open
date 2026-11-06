@@ -1,5 +1,6 @@
 // 이야기 개편 1단계: 한 인생 안에서 앞뒤가 어긋나는 줄이 없는지 1만 명으로 확인한다.
 import { describe, expect, it } from "vitest";
+import { SENIOR } from "./content/cast";
 import { narrate } from "./narrate";
 import { simulateLife } from "./simulate";
 
@@ -56,6 +57,31 @@ describe("인생 기록 모순 없음(1만 명)", () => {
           }
         }
       });
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+  // 이야기 개편 5단계: 일터 사람 이름이 한 인생 안에서 바뀌지 않는다
+  it("일터 선배와 상사 이름이 한 인생에서 하나로 이어진다", () => {
+    const bad: string[] = [];
+    const seniorRe = new RegExp(`(${SENIOR.join("|")}) 선배`, "g");
+    const bossRe = /[김이박최정강조윤장임한오] (?:팀장|과장|실장|부장)/g;
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      const seniors = new Set<string>();
+      const bosses = new Set<string>();
+      l.rows.forEach((r, i) => {
+        const prev = i ? l.rows[i - 1] : null;
+        const hadJob = l.rows.slice(0, i).some((x) => x.status === "job");
+        const texts = [...narrate(prev, r, hadJob).map((x) => x.text), ...r.story.map((x) => x.text)];
+        for (const t of texts) {
+          const a = t.match(seniorRe) ?? [];
+          const b = t.match(bossRe) ?? [];
+          a.forEach((x) => seniors.add(x));
+          b.forEach((x) => bosses.add(x));
+        }
+      });
+      if (seniors.size > 1) bad.push(`${s} 선배 이름 ${[...seniors].join("/")}`);
+      if (bosses.size > 1) bad.push(`${s} 상사 이름 ${[...bosses].join("/")}`);
     }
     expect(bad.slice(0, 10)).toEqual([]);
   }, 900000);

@@ -114,4 +114,25 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   cu_c_jeonse_renew: {
     1: { cash: -150 },
   },
+  // 이야기 개편 5단계(2026-11-06): 큰 선택 뒤 몇 해 지나 한 줄로 되돌아온다. 자동 선택(기본)쪽에는 붙이지 않는다.
+  fmc_prop: {
+    0: { later: { after: 2, line: "신혼 때 산 수건이 아직 쓸 만합니다. 두 사람 수건이 어느새 같은 색으로 낡아 있었습니다.", tone: "good", fx: { bond: 1 } } },
+    2: { later: { after: 3, line: "서랍을 정리하다 그 사람과 찍은 사진이 나왔습니다. 오래 보지 않고 봉투째 제자리에 넣었습니다.", tone: "plain" } },
+  },
+  fmc_buyhome: {
+    0: { later: { after: 3, line: "대출 이자 고지서가 매달 같은 날 도착합니다. 이제는 열어 보기 전에 숫자가 먼저 떠오릅니다.", tone: "plain", fx: { mind: -1 } } },
+    1: { later: { after: 3, line: "집값 뉴스가 나올 때마다 통장 잔액을 한 번 더 확인합니다. 늦게 사는 대신 잠은 잘 잡니다.", tone: "plain", fx: { mind: 1 } } },
+  },
+  y_c_quit_first: {
+    0: { later: { after: 3, line: "이력서 경력 칸이 한 줄 길어졌습니다. 면접관은 그 한 줄만 물었습니다.", tone: "good", fx: { skill: 1 } } },
+    2: { later: { after: 2, line: "쉬던 몇 달은 이력서에 빈칸으로 남았습니다. 면접에서 그 빈칸이 나올 때마다 외워 둔 답을 했습니다.", tone: "plain", fx: { mind: -1 } } },
+  },
+  fmc_kid_wedding_help: {
+    1: { later: { after: 2, line: "솔직히 말한 뒤로 아이가 명절 용돈 봉투를 먼저 내밀었습니다. 받지 않으려 해도 소용없었습니다.", tone: "good", fx: { bond: 1 } } },
+    2: { later: { after: 3, line: "손수 만든 반찬통이 신혼집 냉장고 첫 칸에 들어가 있었습니다. 통은 돌려받지 않았습니다.", tone: "good", fx: { bond: 1 } } },
+  },
+  fmc_remarry: {
+    0: { later: { after: 2, line: "천천히 만난 지 두 해, 두 사람 칫솔이 한 컵에 꽂히게 됐습니다.", tone: "good", fx: { mind: 1 } } },
+    1: { later: { after: 2, line: "함께 사는 집 현관에 신발이 한 켤레 늘었습니다. 신발장 문이 처음으로 잘 닫히지 않았습니다.", tone: "good", fx: { bond: 1 } } },
+  },
 };

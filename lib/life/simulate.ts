@@ -358,6 +358,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let marital: Marital = "single";
   let spouseAge = 0;
   let spouseName = "";
+  let loverFull = ""; // 결혼 전 사귀는 사람(결혼하면 그대로 배우자 이름이 된다)
   const surname = randomName(seed, sex).slice(0, 1); // 아이는 아버지 성을 따른다
   let marriedAt = 0;
   let lastBirthAge = 0;
@@ -405,7 +406,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let retireAsks = 0;
   let bias: { size?: string; industry?: string } = {};
   // ── 게임 속 확률(chance.ts) ──
-  const laters: ({ due: number; id: string; tags: string[] } & NonNullable<ChoiceOption["later"]>)[] = []; // 선택이 남긴 나중 일
+  const laters: ({ due: number; id: string; tags: string[]; from: string } & NonNullable<ChoiceOption["later"]>)[] = []; // 선택이 남긴 나중 일
   let fails = 0; // 연속 실패 수. 2번이면 다음 확률에 오기 +15%p(보이게)
   let prepAt = -99; // "이직 준비" 태도를 마지막으로 고른 나이. 올해·지난해면 옮기는 선택에 +10%p(보이게)
   let prepOn = false;
@@ -666,6 +667,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const spouseSex: Sex = sex === "male" ? "female" : "male";
       if (rm.chance(Math.min(1, QX[spouseSex][Math.min(spouseAge, 100)]))) {
         marital = "widowed";
+        ss.mem.set("w_loss", age);
         events.push("사별");
       } else {
         const yrs = age - marriedAt;
@@ -692,7 +694,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         marriedAt = age;
         const gap = P.spouseAgeGap + rm.normal(0, P.spouseAgeSd);
         spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
-        spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+        spouseName = loverFull || randomName(seed * 31 + age, sex === "male" ? "female" : "male");
+        loverFull = ""; delete cast.연인;
         marriages.push({ age, remarriage: false, spouseName, spouseAge });
         cast.배우자 = spouseName.slice(1); // 이야기 줄의 {배우자} 슬롯(이름만, 성 빼고)
         events.push("결혼");
@@ -828,7 +831,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
-    const sctx: SCtx = { age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
+    // 사귀는 사람 이름: 사귀는 동안만 따로 부르고, 결혼하면 그 이름이 배우자가 된다(이름은 순수 함수라 다른 난수 줄기를 건드리지 않는다)
+    if (marital === "single" && ss.mem.has("dating")) {
+      if (!loverFull) loverFull = randomName(seed * 53 + age, sex === "male" ? "female" : "male");
+      cast.연인 = loverFull.slice(1);
+    } else if (marital === "single") { loverFull = ""; delete cast.연인; }
+    // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
+    const bigYear = events.length > 0 || (age >= 18 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
+    const sctx: SCtx = { bigYear, age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
@@ -841,7 +851,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       laters.splice(i, 1);
       const xc = age < 19 ? undefined : x.cash;
       if (xc) bank += xc;
-      story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc });
+      story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc, back: x.from });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -910,7 +920,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const cash = age < 19 ? undefined : o.cash;
         if (cash) bank += cash;
         applyOut(o.out, age);
-        if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags, ...o.later });
+        if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags, from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash, roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
