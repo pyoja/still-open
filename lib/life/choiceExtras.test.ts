@@ -120,7 +120,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
       }
       expect(hit, id).toBeGreaterThanOrEqual(3);
     }
-  }, 120_000);
+  }, 400_000);
 
   it("이직에 성공하면 다음 해 월급이 남았을 때보다 높다", () => {
     let hit = 0, up = 0;

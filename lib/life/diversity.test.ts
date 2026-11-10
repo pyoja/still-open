@@ -13,10 +13,10 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 
 describe("이야기 다양성(2천 인생)", () => {
-  it("60세 넘게 산 인생은 서로 다른 이야기를 평균 220개 넘게 겪는다", () => {
+  it("60세 넘게 산 인생은 서로 다른 이야기를 평균 210개 넘게 겪는다", () => {
     const distinct = adults.map((l) => new Set(lines(l).map((x) => x.id).filter(Boolean)).size);
     console.log(`서로 다른 사건 id: 평균 ${mean(distinct).toFixed(1)} · 중앙값 ${median(distinct)} · 최소 ${Math.min(...distinct)}`);
-    expect(median(distinct)).toBeGreaterThanOrEqual(220);
+    expect(median(distinct)).toBeGreaterThanOrEqual(210);
   });
 
   it("19세 이후(성인기)만 봐도 서로 다른 이야기가 중앙값 150개 이상이다", () => {

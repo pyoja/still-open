@@ -54,6 +54,8 @@ export interface SCtx {
   shop: string | null;
   /** 막내 자녀의 나이(자녀가 없으면 null) */
   kidAge: number | null;
+  /** 부모님이 살아 계신가(가족 칸과 같은 값: facts.parentsOf). 없으면(시험용) 가리지 않는다. left: 올해 한 분이 떠났다 */
+  par?: { mother: boolean; father: boolean; left: boolean; /** 올해 떠난 분(어머니, 아버지, 둘이면 부모님) */ who: string };
   /** 지금 결혼 생활 몇 해째인가(결혼 중이 아니면 0) */
   mYears: number;
   /** 이름 있는 조연 5종(평생 같은 이름) */
@@ -82,7 +84,7 @@ export interface Cond {
   owner?: boolean;
   /** 이 기억이 있어야 한다 / 없어야 한다 / 기억이 생긴 지 몇 해 안쪽(포함) */
   mem?: string;
-  noMem?: string;
+  noMem?: string | string[];
   memAgo?: [number, number];
   /** 업종 이름에 이 글자 중 하나가 들어 있다(예: "제조", "정보통신", "숙박", "보건", "교육", "금융", "건설", "도매", "공공") */
   industry?: string[];
@@ -96,6 +98,10 @@ export interface Cond {
   kid?: [number, number];
   /** 결혼 생활 햇수 범위(포함) */
   mYears?: [number, number];
+  /** 살아 계신 부모님 수 범위(포함). 적으면 줄 속 "어머니, 아버지, 부모님" 말에 맞춰 자동으로 거른다 */
+  parents?: [number, number];
+  /** 올해 부모님 한 분이 떠났다 */
+  parLeft?: boolean;
 }
 
 export interface NoteDef { id: string; text: () => string }

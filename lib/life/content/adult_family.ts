@@ -266,7 +266,7 @@ const STORIES_1: StoryDef[] = [
   }),
   story("fm_widowed_routine", ["마음", "일상회복"], [45, 92], [
     "혼자가 된 뒤 아침 산책과 노인정 나들이로 하루를 채웠습니다. 사람 속에 있으니 마음이 한결 가벼웠습니다.",
-    "자녀가 매주 안부 전화를 해 왔습니다. 짧은 통화가 이어지며 힘이 났습니다.",
+    "가까운 사람이 매주 안부 전화를 해 왔습니다. 짧은 통화가 이어지며 힘이 났습니다.",
     "복지관 프로그램에 처음 가 보았습니다. 비슷한 처지의 사람들과 밥을 먹으며 웃었습니다.",
   ], { when: { marital: ["widowed"], yin: [2, 30] }, tone: "good", fx: { mind: 2, bond: 2 }, cooldown: 4 }),
   story("fm_remarry", ["가족", "재혼"], [35, 70], [
@@ -282,16 +282,16 @@ const STORIES_1: StoryDef[] = [
 export const FAMILY_STORIES: StoryDef[] = [...STORIES_1, ...FAMILY_STORIES_2];
 
 export const FAMILY_CHOICES: ChoiceDef[] = [
-  choice("L2", "fmc_blind_date", ["사람", "소개팅선택"], [23, 38], "소개팅 제안", "{친구}(이)가 좋은 사람이 있다며 소개팅을 제안했습니다.", [
-    { label: "한번 나가 본다", line: "소개팅에 나갔습니다. 어색한 웃음 뒤에 다음 약속이 이어졌습니다.", tone: "good", fx: { bond: 2, mind: -1 }, mem: ["fm_met"] },
-    { label: "소개 앱을 깔아 본다", line: "앱으로 사람들을 만나 보기로 했습니다. 대화가 오가는 즐거움이 있었습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
+  choice("L2", "fmc_blind_date", ["사람", "소개팅선택"], [22, 40], "소개팅 제안", "{친구}(이)가 {연인}(을)를 소개해 주겠다고 합니다. {연인정보}(이)라고 합니다.", [
+    { label: "한번 나가 본다", line: "{연인}(과)와 카페에서 마주 앉았습니다. {연인정보}(이)라고 했고, 말수는 적어도 자주 웃는 사람이었습니다. 헤어질 때 다음 약속 이야기가 나왔습니다.", tone: "good", fx: { bond: 2, mind: 1, health: -1 }, mem: ["fm_met"] },
+    { label: "소개 앱에서 먼저 대화해 본다", line: "앱에서 {연인}(과)와 대화가 이어졌습니다. {연인정보}(이)라고 했고 사진과 실제가 크게 다르지 않아 안심했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, mem: ["fm_met"] },
     { label: "아직은 혼자가 좋다", line: "정중히 거절하고 혼자만의 시간에 집중했습니다. 그 주말엔 휴대폰을 무음으로 두었습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
-  ], 1, { when: { marital: ["single"], kids: false }, p: 0.18, cooldown: 3 }),
-  choice("L3", "fmc_prop", ["마음", "결혼결정"], [28, 40], "결혼 이야기", "사귄 지 오래된 사람과 결혼 이야기가 나왔습니다. 집값과 일이 마음에 걸립니다.", [
+  ], 1, { when: { marital: ["single"], kids: false, noMem: ["dating", "fm_met"] }, p: 0.18, cooldown: 4 }),
+  choice("L3", "fmc_prop", ["마음", "결혼결정"], [28, 40], "결혼 이야기", "사귄 지 오래된 {연인}(과)와 결혼 이야기가 나왔습니다. 집값과 일이 마음에 걸립니다.", [
     { label: "결혼하기로 한다", line: "결혼하기로 했습니다. 양가에 인사드릴 날을 잡았습니다.", tone: "good", fx: { bond: 3, mind: -2 }, mem: ["fm_prop"] },
     { label: "조금 더 시간을 갖는다", line: "조금 더 시간을 갖기로 했습니다. 불안과 안도가 함께 왔습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
-    { label: "헤어지기로 한다", line: "서로 다른 길을 가기로 했습니다. 오랜 연애를 담담히 정리했습니다.", tone: "bad", fx: { skill: 3, mind: -2 } },
-  ], 1, { major: true, when: { marital: ["single"], mem: "fm_met", noMem: "fm_prop" }, p: 0.3, cooldown: 4 }),
+    { label: "헤어지기로 한다", line: "{연인}(과)와 서로 다른 길을 가기로 했습니다. 오랜 연애를 담담히 정리했습니다.", tone: "bad", fx: { skill: 3, mind: -2 }, mem: ["fm_end", "fm_after"] },
+  ], 1, { major: true, when: { marital: ["single"], mem: "dating", noMem: "fm_prop" }, p: 0.3, cooldown: 4 }),
   choice("L3", "fmc_wedding", ["돈", "결혼식선택"], [27, 42], "결혼식 규모", "예식장 견적이 예상보다 높게 나왔습니다. 어떻게 올릴지 정해야 합니다.", [
     { label: "하객을 줄인 작은 결혼식", line: "가까운 사람들만 초대해 작은 결혼식을 올렸습니다. 남은 돈으로 신혼집 커튼을 골랐습니다.", tone: "good", fx: { mind: 2, bond: -1 } },
     { label: "양가 뜻대로 보통 결혼식", line: "양가 뜻대로 평범한 결혼식을 올렸습니다. 축하는 풍성했고 비용은 만만치 않았습니다.", tone: "plain", fx: { bond: 2, mind: -1 } },
@@ -356,10 +356,10 @@ export const FAMILY_CHOICES: ChoiceDef[] = [
     { label: "형제와 나눠 부담한다", line: "형제들과 상의해 같이 나누기로 했습니다. 서운한 이야기도 나왔지만 결국 합의했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
     { label: "내 형편이 어렵다고 솔직히 말한다", line: "우리 형편이 지금은 어렵다고 솔직히 말했습니다. 부모님은 이해하며 복지 제도를 같이 알아봐 주셨습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
   ], 0, { when: { status: ["job", "selfemp"], q: [1, 4] }, p: 0.22, cooldown: 6 }),
-  choice("L2", "fmc_pet", ["가족", "반려선택"], [24, 55], "집에 온 작은 생명", "가족을 찾는 강아지와 고양이 이야기를 들었습니다. 들일지 고민입니다.", [
-    { label: "가족으로 맞이한다", line: "새 식구를 받아들였습니다. 집 안이 소란스러워졌고 마음은 따뜻해졌습니다.", tone: "good", fx: { mind: 3, skill: -2 }, mem: ["fm_pet"] },
+  choice("L2", "fmc_pet", ["가족", "반려선택"], [24, 55], "강아지나 고양이를 가족으로 맞을까요?", "가족을 찾는 강아지와 고양이 이야기를 들었습니다. 들일지 고민입니다.", [
+    { label: "가족으로 맞이한다", line: "보호소에서 만난 {반려}(을)를 식구로 데려왔습니다. 집 안이 소란스러워졌고 마음은 따뜻해졌습니다.", tone: "good", fx: { mind: 3, skill: -2 }, mem: ["fm_pet"] },
     { label: "책임질 자신이 없어 미룬다", line: "지금은 돌볼 여유가 없다고 인정하고 보호소에 작은 후원을 했습니다.", tone: "plain", fx: { mind: 1 } },
-    { label: "임시 보호부터 해 본다", line: "임시 보호로 먼저 지내 보았습니다. 짧은 기간에도 정이 들었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, mem: ["fm_pet"] },
+    { label: "임시 보호부터 해 본다", line: "임시 보호로 {반려}(을)를 먼저 맡아 보았습니다. 짧은 기간에도 정이 들었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, mem: ["fm_pet"] },
   ], 1, { when: { noMem: "fm_pet" }, p: 0.18, cooldown: 99 }),
   choice("L3", "fmc_jeonse_move", ["돈", "전세만기선택"], [28, 58], "전세 만기가 다가온다", "집주인이 전세 보증금을 크게 올려 달라고 합니다. 이사할지 올려 줄지 정해야 합니다.", [
     { label: "보증금을 올려 준다", line: "대출을 더 받아 보증금을 올려 주었습니다. 이사 부담은 피했지만 이자가 늘었습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },

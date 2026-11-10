@@ -66,7 +66,7 @@ const LATER_STORIES_1: StoryDef[] = [
   story("l1_quit_smoking", ["건강", "금연"], [40, 65], [
     "담배를 끊기로 하고 보건소 금연 클리닉을 찾았습니다. 상담사 도움으로 첫 한 주를 버텼습니다.",
     "금연 한 달째 입이 심심해 껌을 씹었습니다. 계단을 오를 때 숨이 덜 차서 놀랐습니다.",
-    "금연 석 달 기념으로 가족이 소박한 저녁을 차렸습니다. 아이가 써 준 응원 편지에 눈시울이 붉어졌습니다.",
+    "금연 석 달 기념으로 가족이 소박한 저녁을 차렸습니다. 친구가 써 준 응원 편지에 눈시울이 붉어졌습니다.",
   ], { when: {}, tone: "good", fx: { health: 3, mind: 2 }, cooldown: 20, once: true, w: 0.8 }),
   story("l1_drink_less", ["건강", "음주"], [40, 65], [
     "회식 자리에서 술을 사양하는 법을 배웠습니다. 처음엔 어색했지만 다음 날 아침이 가벼웠습니다.",
@@ -159,7 +159,7 @@ const LATER_STORIES_1: StoryDef[] = [
     "아이들이 떠난 뒤 부부가 오랜만에 영화를 봤습니다. 팝콘을 나눠 먹으며 신혼 때 이야기를 했습니다.",
     "아내와 저녁 산책을 나가 처음으로 보폭을 맞췄습니다. 오래 함께했는데도 새로웠습니다.",
     "남편이 서툰 솜씨로 라면을 끓여 왔습니다. 면은 불었지만 국물까지 다 마셨습니다.",
-  ], { when: { marital: ["married"], mYears: [15, 50], status: ["job", "selfemp", "retired"] }, tone: "good", fx: { bond: 3, mind: 1 }, cooldown: 6 }),
+  ], { when: { marital: ["married"], kids: true, mYears: [15, 50], status: ["job", "selfemp", "retired"] }, tone: "good", fx: { bond: 3, mind: 1 }, cooldown: 6 }),
   story("l1_couple_clash", ["가족", "부부"], [46, 70], [
     "사소한 말다툼이 커져 하루 종일 말을 안 했습니다. 저녁에 먼저 건넨 한마디가 얼음을 녹였습니다.",
     "서로의 생활 습관이 새삼 거슬렸습니다. 따로 쓰던 시간이 줄어든 탓이었습니다.",
@@ -196,16 +196,21 @@ const LATER_STORIES_1: StoryDef[] = [
     "명절에 형제들이 모여 부모님의 앞날을 의논했습니다. 얼굴을 붉히다가도 끝에는 한숨이 겹쳤습니다.",
     "형이 병원비를 선뜻 맡겠다고 했습니다. 서운했던 마음이 눈 녹듯 사라졌습니다.",
   ], { when: { order: [1, 2, 3] }, tone: "plain", fx: { bond: 1, mind: -1 }, cooldown: 7 }),
-  story("l1_parent_farewell", ["가족", "부모님"], [45, 72], [
-    "부모님이 세상을 떠나셨습니다. 장례 내내 친척과 이웃의 위로가 힘이 됐습니다.",
-    "부모님이 떠나신 뒤 빈 집을 정리했습니다. 옷장 속 낡은 옷에 오래 눈길이 머물렀습니다.",
-    "부모님 기일에 가족이 모였습니다. 사진 앞에서 말없이 서 있다가 마음을 나누니 위로가 됐습니다.",
-  ], { when: {}, heavy: true, tone: "bad", fx: { mind: -5, bond: 1 }, once: true, w: 2, cooldown: 30 }),
+  story("l1_parent_farewell_child", ["가족", "부모님"], [1, 7], [
+    "{떠난부모}(이)가 세상을 떠났습니다. 어른들이 검은 옷을 입고 모여 오래 속삭였습니다.",
+    "{떠난부모}(이)가 세상을 떠난 뒤 집이 낯설었습니다. 친척 어른이 말없이 한참 안아 주었습니다.",
+    "{떠난부모}(이)가 떠난 뒤 사진 속 웃는 얼굴만 오래 바라보았습니다. 이유를 다 알지는 못해도 마음이 텅 비었습니다.",
+  ], { when: { parLeft: true }, heavy: true, tone: "bad", fx: { mind: -5, bond: 1 }, w: 60, cooldown: 0 }),
+  story("l1_parent_farewell", ["가족", "부모님"], [8, 100], [
+    "{떠난부모}(이)가 세상을 떠나셨습니다. 장례 내내 친척과 이웃의 위로가 힘이 됐습니다.",
+    "{떠난부모}(이)가 떠나신 뒤 빈 집을 정리했습니다. 옷장 속 낡은 옷에 오래 눈길이 머물렀습니다.",
+    "{떠난부모} 장례를 치르고 가족이 모였습니다. 사진 앞에서 말없이 서 있다가 마음을 나누니 위로가 됐습니다.",
+  ], { when: { parLeft: true }, heavy: true, tone: "bad", fx: { mind: -5, bond: 1 }, w: 60, cooldown: 0 }),
   story("l1_parent_inheritance", ["돈", "상속"], [48, 70], [
     "부모님이 남기신 집을 두고 형제들이 모여 앉았습니다. 서두르지 않고 서로의 사정을 들었습니다.",
     "상속 서류를 챙기러 관공서를 오가는 일이 번거로웠습니다. 법무사 안내로 하나씩 마쳤습니다.",
     "부모님의 낡은 통장과 도장이 서랍에서 나왔습니다. 한 장 한 장 소중히 넘겼습니다.",
-  ], { when: { sex: "male" }, tone: "plain", fx: { mind: -1 }, once: true, w: 1, cooldown: 30 }),
+  ], { when: { sex: "male", parents: [0, 1] }, tone: "plain", fx: { mind: -1 }, once: true, w: 1, cooldown: 30 }),
   story("l1_parent_inlaw", ["가족", "시부모"], [42, 66], [
     "시부모님 댁에 다녀오는 일이 쉽지 않았습니다. 조심스러운 마음으로 반찬을 들고 갔습니다.",
     "시부모님 생신 상 차리기가 해마다 부담이었습니다. 올해는 식당을 예약해 서로 편했습니다.",
@@ -220,7 +225,7 @@ const LATER_STORIES_1: StoryDef[] = [
   story("l1_friend_fund", ["사람", "모임"], [45, 68], [
     "동창 모임에서 올해는 다 같이 여행을 가자는 이야기가 나왔습니다. 날짜 잡느라 단체방이 시끌시끌했습니다.",
     "모임 회비를 두고 사소한 말다툼이 있었습니다. 총무가 장부를 공개해 정리됐습니다.",
-    "동네 계모임에서 서로의 자녀 이야기를 하다 시간이 훌쩍 갔습니다. 서로의 사정을 이해하게 됐습니다.",
+    "동네 계모임에서 서로의 건강 이야기를 하다 시간이 훌쩍 갔습니다. 서로의 사정을 이해하게 됐습니다.",
   ], { when: {}, tone: "plain", fx: { bond: 2 }, cooldown: 6 }),
   story("l1_town_mid", ["동네", "이웃"], [42, 66], [
     "이웃집 부부가 여행 다녀오며 작은 기념품을 건넸습니다. 별것 아닌 선물이 오래 남았습니다.",
@@ -368,7 +373,7 @@ export const LATER_CHOICES: ChoiceDef[] = [
   ], 0, { p: 0.4, cooldown: 12, when: { status: ["retired"] } }),
   choice("L2", "l_loneliness", ["마음", "외로움"], [66, 90], "요즘 마음이 허전합니다", "혼자 보내는 시간이 길어졌습니다.", [
     { label: "복지관 상담과 모임을 찾아간다", line: "달력 화요일 칸마다 동그라미가 생겼습니다.", tone: "good", fx: { bond: 3, mind: -2 }, mem: ["l_center"] },
-    { label: "자녀나 친구에게 먼저 연락한다", line: "자녀와 친구에게 먼저 안부 전화를 걸었습니다. 서로 기다리던 마음이었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+    { label: "가까운 사람에게 먼저 연락한다", line: "친구와 가족에게 먼저 안부 전화를 걸었습니다. 서로 기다리던 마음이었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "그냥 참고 지낸다", line: "그저 참으며 하루하루를 보냈습니다. 마음의 무게가 쉽게 가시지 않았습니다.", tone: "bad", fx: { health: 2, mind: -1 } },
   ], 0, { p: 0.25, cooldown: 10, heavy: true, when: { status: ["retired"], marital: ["single", "divorced", "widowed"] }, note: NOTE_SOCIAL }),
   choice("L2", "l_house_decision", ["돈", "집"], [62, 78], "살던 집을 어떻게 할까요", "관리하기 벅찬 집이 부담입니다. 어떻게 하시겠어요?", [
@@ -377,7 +382,7 @@ export const LATER_CHOICES: ChoiceDef[] = [
     { label: "주택연금을 알아본다", line: "한국주택금융공사 상담에서 주택연금 설명을 들었습니다. 가족과 조건을 꼼꼼히 비교했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
   ], 1, { p: 0.2, cooldown: 20, when: { status: ["retired"], owner: true }, note: NOTE_HOME }),
   choice("L2", "l_travel_long", ["마음", "여행"], [58, 80], "오래 미룬 여행을 떠날까요", "퇴직하면 가자던 여행입니다. 몸이 허락할 때 떠날까요?", [
-    { label: "부부 또는 친구와 길게 다녀온다", line: "열흘 가까이 천천히 여행했습니다. 사진을 정리하는 시간이 한 달은 즐거웠습니다.", tone: "good", fx: { mind: 3, health: -2 } },
+    { label: "가까운 사람과 길게 다녀온다", line: "열흘 가까이 천천히 여행했습니다. 사진을 정리하는 시간이 한 달은 즐거웠습니다.", tone: "good", fx: { mind: 3, health: -2 } },
     { label: "당일치기로 가까운 곳만 다닌다", line: "가까운 곳을 하루씩 다녔습니다. 몸에 부담이 없고 일상이 가벼웠습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "비용이 부담되어 접는다", line: "여행 비용을 따져 보다 접었습니다. 대신 옛 사진을 보며 마음으로 다녀왔습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
   ], 1, { p: 0.3, cooldown: 12, when: { status: ["retired"], q: [2, 5] } }),
@@ -385,7 +390,7 @@ export const LATER_CHOICES: ChoiceDef[] = [
     { label: "공책에 직접 적어 본다", line: "하루 한 쪽씩 살아온 이야기를 적었습니다. 쓰는 동안 오랜 기억이 환하게 되살아났습니다.", tone: "good", fx: { mind: 3, health: -2 }, mem: ["l_memoir"] },
     { label: "자녀에게 말로 들려준다", line: "자녀와 마주 앉아 옛이야기를 들려주었습니다. 자녀가 눈을 반짝이며 귀 기울였습니다.", tone: "good", fx: { bond: 3, mind: -2 }, mem: ["l_memoir"] },
     { label: "다 지난 일이라며 접어 둔다", line: "굳이 꺼낼 일이 아니라며 접어 두었습니다. 가끔 서랍 속 사진첩만 열어 봤습니다.", tone: "plain", fx: { health: 1 } },
-  ], 0, { p: 0.2, cooldown: 20, when: { status: ["retired"] } }),
+  ], 0, { p: 0.2, cooldown: 20, when: { status: ["retired"], kids: true } }),
   choice("L2", "l_will_prepare", ["마음", "정리"], [66, 92], "남은 일들을 미리 정리해 둘까요", "재산과 마지막 부탁을 정리해 두는 일은 마음이 무겁습니다.", [
     { label: "법률상담을 받고 가족에게 알린다", line: "서류 봉투는 장롱 맨 위 칸에 두었습니다.", tone: "good", fx: { bond: 3, mind: -2 } },
     { label: "편지로 마음을 남긴다", line: "가까운 사람들에게 보내는 편지를 써서 봉투에 넣어 두었습니다. 봉투마다 이름을 또박또박 적었습니다.", tone: "good", fx: { mind: 3, health: -2 } },

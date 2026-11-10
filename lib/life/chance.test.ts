@@ -89,7 +89,7 @@ describe("이직(P6)", () => {
     for (let seed = 1; seed <= 150; seed++) {
       for (const x of lines(drive(seed, { retry: false, move: true }).life).filter((y) => y.id === "job_offer")) {
         expect(x.roll).toBeDefined();
-        if (x.roll!.ok) { ok++; expect(x.text).toBe(offer.options[0].line); } else { fail++; expect(x.text).toBe(offer.options[0].chance!.fail.line); }
+        if (x.roll!.ok) { ok++; expect(x.text).toMatch(/^새 직장 .+에 첫 출근을 했습니다\./); } else { fail++; expect(x.text).toBe(offer.options[0].chance!.fail.line); } // 2026-11-06: 어느 회사로 옮겼는지 이름이 보인다
       }
     }
     expect(ok).toBeGreaterThan(fail);

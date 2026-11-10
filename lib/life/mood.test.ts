@@ -3,7 +3,9 @@ import { narrate } from "./narrate";
 import { simulateLife } from "./simulate";
 import { STORIES } from "./content";
 
-const NV = new Map(STORIES.map((d) => [d.id, d.variants.length]));
+// 부모 말이 든 변주는 부모님이 안 계신 해에 걸러지므로, 그 변주를 뺀 개수가 "다 쓰기 전"의 기준이다
+const PAR = /(?<![할시])(어머니|어머님|아버지|아버님)|엄마|아빠|부모님|양가/;
+const NV = new Map(STORIES.map((d) => [d.id, d.variants.some((v) => PAR.test(v)) ? d.variants.filter((v) => !PAR.test(v)).length : d.variants.length]));
 
 // 색 규칙 비율(2026-11-05 사용자: "빨강, 초록 도배하지 마"): 이정표와 큰 사건만 칠해 초록 굵게 6% 이하, 빨강 굵게 8% 이하
 function measure() {

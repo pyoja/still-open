@@ -120,8 +120,7 @@ export const REGION_STORIES: StoryDef[] = [
     "친구들이 지원할 만한 일자리가 시내에 얼마 없다고 한숨을 쉬었습니다. 다들 서울 이야기를 꺼냈습니다.",
     "지역 채용 박람회에 다녀왔습니다. 부스는 많았지만 마음을 끄는 곳은 드물었습니다.",
     "지역 중소기업에 들어간 동창이 오래 다닐 만하다고 했습니다. 조건보다 집 가까운 게 크다고 했습니다.",
-  ], { when: { ...CITY, status: ["seeking", "prep", "job"] }, cooldown: 6, tone: "plain", fx: { mind: -1 },
-    note: n("region.migration.net.age20_29.sido", "20대의 시·도 간 이동은 수도권으로 쏠리는 경향이 있습니다.") }),
+  ], { when: { ...CITY, status: ["seeking", "prep", "job"] }, cooldown: 6, tone: "plain", fx: { mind: -1 } }),
   story("cu_c_mart", ["동네", "마트"], [20, 70], [
     "일요일 대형마트는 휴업이어서 장보기를 평일로 미뤘습니다. 시장 상인들이 반색했습니다.",
     "마트 시식 코너를 돌며 이것저것 맛보았습니다. 장바구니가 계획보다 두둑해졌습니다.",
@@ -204,8 +203,7 @@ export const REGION_STORIES: StoryDef[] = [
     "고향 친구가 대학과 취업으로 서울에 올라갔습니다. 마지막 밤, 말없이 함께 걸었습니다.",
     "친구들 단체방이 갈수록 조용해졌습니다. 떠난 친구는 새 동네 얘기를, 남은 친구는 고향 이야기를 했습니다.",
     "명절에 만난 친구의 말투가 조금 달라져 있었습니다. 서로 어색하게 웃었습니다.",
-  ], { when: { area: ["rural", "city"] }, cooldown: 4, tone: "plain", fx: { bond: -1, mind: -1 },
-    note: n("region.migration.net.age20_29.sido", "20대는 다른 연령보다 시·도 간 이동이 활발합니다.") }),
+  ], { when: { area: ["rural", "city"] }, cooldown: 4, tone: "plain", fx: { bond: -1, mind: -1 } }),
   story("cu_stay_parent", ["가족", "고향부모님"], [28, 55], [
     "고향에 홀로 계신 부모님께 전화를 걸었습니다. 괜찮다는 말 뒤의 긴 정적이 마음에 걸렸습니다.",
     "명절이 지나 혼자 계신 집을 나서려니 마음이 무거웠습니다. 부모님이 현관에서 오래 손을 흔들어 주셨습니다.",
@@ -252,17 +250,6 @@ export const REGION_STORIES: StoryDef[] = [
 ];
 
 export const REGION_CHOICES: ChoiceDef[] = [
-  choice("L3", "cu_c_seoul_or_stay", ["동네", "상경"], [19, 20], "대학과 첫 직장, 어디로 갈까요?", "{동네}에서 자란 {이름}(은)는 이제 어른의 문턱에 섰습니다. 수도권 대학이 손짓하지만 이곳에도 붙잡는 것들이 있습니다.", [
-    { label: "수도권으로 올라간다", line: "수도권으로 올라갔습니다. 낯선 도시의 불빛이 설레고도 막막했습니다.", tone: "plain", fx: { skill: 4, mind: -2, bond: -1 }, mem: ["상경"] },
-    { label: "지역에 남아 진학한다", line: "익숙한 도시에 남아 학교를 다녔습니다. 부모님이 안심하셨고 생활비도 덜 들었습니다.", tone: "plain", fx: { mind: 2, bond: 1, skill: -2 }, mem: ["지역남음"] },
-    { label: "일단 일자리부터 알아본다", line: "고향에서 일부터 구하기로 했습니다. 월급을 받으며 앞날을 더 생각해 보기로 했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
-  ], 1, { major: true, p: 0.3, when: { area: ["rural", "city"], status: ["school", "prep"] }, note: n("region.migration.net.age20_29.sido", "20대의 시·도 간 이동은 수도권으로 쏠리는 경향이 있습니다.") }),
-  choice("L3", "cu_c_return_or_stay", ["동네", "귀향고민"], [30, 45], "계속 남을까요, 내려갈까요?", "수도권에서 지낸 지 여러 해입니다. 고향 부모님은 나이가 드시고 마음은 자꾸 고향으로 기웁니다.", [
-    { label: "수도권에 그대로 남는다", line: "이곳 일자리와 인맥을 놓지 않기로 했습니다. 부모님께는 더 자주 연락하겠다고 약속했습니다.", tone: "plain", fx: { skill: 3, bond: -2 } },
-    { label: "고향으로 내려간다", line: "고향으로 내려갔습니다. 수입은 줄었지만 부모님과 저녁 밥상을 마주하는 날이 늘었습니다.", tone: "good", fx: { mind: 2, bond: 2, skill: -3 }, mem: ["귀향"] },
-    { label: "부모님을 모셔 온다", line: "부모님이 새 도시로 오셨습니다. 낯선 동네를 낯설어하셨지만 손주 얼굴을 매일 볼 수 있어 웃으셨습니다.", tone: "plain", fx: { bond: 2, health: -1 } },
-    { label: "당분간 결정을 미룬다", line: "결정을 한 해 더 미루었습니다. 고민이 쌓이는 만큼 전화 통화도 길어졌습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
-  ], 0, { major: true, p: 0.2, when: { area: ["metro"], status: ["job", "selfemp"] }, note: n("family.elderly_alone.rate.national", "혼자 사는 고령 가구가 전국적으로 적지 않습니다.") }),
   choice("L2", "cu_c_flood_basement", ["동네", "반지하장마"], [20, 55], "장마 예보가 떴습니다", "여러 날 이어지는 비 소식입니다. 집이 낮은 곳이라 물이 찰까 걱정입니다.", [
     { label: "미리 모래주머니와 물막이를 준비한다", line: "물막이판과 배수구 점검으로 한나절을 보냈습니다. 다행히 이번에는 물이 들지 않았습니다.", tone: "good", fx: { mind: 2, health: -1 } },
     { label: "이사를 알아본다", line: "비가 갠 뒤 더 높은 지대의 집을 알아보았습니다. 이사비 걱정에 오래 계산기를 두드렸습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
@@ -280,7 +267,7 @@ export const REGION_CHOICES: ChoiceDef[] = [
   ], 2, { p: 0.15, when: { area: ["rural"] }, cooldown: 6 }),
   choice("L2", "cu_c_bus_missed", ["동네", "막차놓침"], [16, 45], "막차를 놓쳤습니다", "읍내에서 볼일을 보다 돌아가는 막차를 놓쳤습니다. 집까지는 아직 먼 길입니다.", [
     { label: "택시를 부른다", line: "비싼 택시비를 냈습니다. 잠깐 아까웠지만 집에 일찍 들어가 푹 잤습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
-    { label: "가족에게 데리러 와 달라고 한다", line: "아버지가 흔쾌히 트럭을 끌고 나오셨습니다. 돌아오는 길에 오랜만에 긴 이야기를 나누었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+    { label: "가족에게 데리러 와 달라고 한다", line: "가족 한 분이 흔쾌히 트럭을 끌고 나오셨습니다. 돌아오는 길에 오랜만에 긴 이야기를 나누었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "친구 집에서 하룻밤 잔다", line: "읍내 친구 집에서 라면을 끓여 먹고 잤습니다. 막차를 놓친 덕에 좋은 밤을 얻었습니다.", tone: "good", fx: { mind: 2, health: -1 } },
   ], 1, { p: 0.15, when: { area: ["rural", "city"] }, cooldown: 6 }),
 ];

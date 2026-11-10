@@ -6,7 +6,7 @@ import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -63,6 +63,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "이름": return c.name;
     case "동네": return c.region.split(" ").slice(1).join(" ") || c.region;
     case "시도": return c.sido;
+    case "떠난부모": return c.par?.who || "부모님";
     case "집": return homeNoun(c.area, c.quintile);
     case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
     case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
@@ -70,6 +71,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
     case "연인": return c.cast.연인 ?? c.cast.배우자 ?? "사귀는 사람";
+    case "연인정보": return c.cast.연인정보 ?? "비슷한 또래의 직장인";
     default:
       if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? (slot === "배우자" ? (c.sex === "male" ? "아내" : "남편") : slot);
       return (CAST_ROLES as readonly string[]).includes(slot) ? c.cast[slot as CastRole] : `{${slot}}`;
@@ -93,6 +95,18 @@ export function fill(text: string, c: SCtx): string {
 }
 
 // ───────── 조건 ─────────
+const DEATH_WORDS = /떠나|세상을|산소|기일|영정|장례|유품|상속|돌아가셨|부고|제사|추모|떠난/;
+/** 줄 속 "어머니, 아버지, 부모님" 말이 가족 칸(살아 계신지)과 어긋나지 않는지. 떠남을 다루는 줄은 직접 조건(parents, parLeft)을 쓴다 */
+export function parentWordsOk(text: string, c: SCtx): boolean {
+  const p = c.par;
+  if (!p || DEATH_WORDS.test(text)) return true;
+  // 할아버지, 시어머니처럼 앞에 붙은 말은 내 부모가 아니다
+  if (/(?<![할시])(어머니|어머님)|엄마/.test(text) && !p.mother) return false;
+  if (/(?<![할시])(아버지|아버님)|아빠/.test(text) && !p.father) return false;
+  if (/부모님|양가/.test(text) && !p.mother && !p.father) return false;
+  return true;
+}
+const parentExplicit = (w: Cond | undefined) => w?.parents !== undefined || w?.parLeft !== undefined;
 export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (!w) return true;
   const f = c.family;
@@ -115,13 +129,18 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
     if (at === undefined) return false;
     if (w.memAgo && (c.age - at < w.memAgo[0] || c.age - at > w.memAgo[1])) return false;
   }
-  if (w.noMem !== undefined && c.mem.has(w.noMem)) return false;
+  if (w.noMem !== undefined && ([] as string[]).concat(w.noMem).some((m) => c.mem.has(m))) return false;
   if (w.industry && !(c.job && w.industry.some((k) => c.job!.industry.includes(k)))) return false;
   if (w.size && !(c.job && w.size.includes(c.job.size))) return false;
   if (w.jobType && !(c.job && w.jobType.includes(c.job.type))) return false;
   if (w.shop && !(c.shop && w.shop.includes(c.shop))) return false;
   if (w.kid && !(c.kidAge !== null && c.kidAge >= w.kid[0] && c.kidAge <= w.kid[1])) return false;
   if (w.mYears && (c.mYears < w.mYears[0] || c.mYears > w.mYears[1])) return false;
+  if (w.parents && c.par) {
+    const n = (c.par.mother ? 1 : 0) + (c.par.father ? 1 : 0);
+    if (n < w.parents[0] || n > w.parents[1]) return false;
+  }
+  if (w.parLeft && !(c.par && c.par.left)) return false;
   return true;
 }
 
@@ -139,13 +158,14 @@ export interface StoryState {
 export const newStoryState = (): StoryState => ({ last: new Map(), used: new Set(), log: [], mem: new Map(), lastMajor: -99, seenV: new Map() });
 
 /** 뽑힌 변주가 이미 쓰였으면 다음 안 쓴 변주로 넘긴다(난수는 한 번만 써서 다른 줄기에 영향이 없다). 다 썼으면 그대로 */
-function freshVariant(s: StoryState, id: string, vi: number, n: number): number {
+function freshVariant(s: StoryState, id: string, vi: number, n: number, ok: (v: number) => boolean = () => true): number {
   let seen = s.seenV.get(id);
   if (!seen) s.seenV.set(id, (seen = new Set()));
   for (let k = 0; k < n; k++) {
     const v = (vi + k) % n;
-    if (!seen.has(v)) { seen.add(v); return v; }
+    if (!seen.has(v) && ok(v)) { seen.add(v); return v; }
   }
+  for (let k = 0; k < n; k++) if (ok((vi + k) % n)) return (vi + k) % n; // 쓸 만한 변주를 다 썼으면 가족 칸과 맞는 것 중에서 다시 쓴다
   return vi;
 }
 
@@ -194,7 +214,8 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const out: PickedLine[] = [];
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
-    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length);
+    const explicit = parentExplicit(d.when);
+    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => explicit || parentWordsOk(d.variants[v], c));
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
     const memAt = d.recall && d.when?.mem !== undefined ? c.mem.get(d.when.mem) : undefined;
@@ -208,11 +229,11 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     if (c.bigYear && d.tags.some((t) => SCENERY.includes(t))) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c);
+    return matches(d.when, c) && (parentExplicit(d.when) || d.variants.some((v) => parentWordsOk(v, c)));
   };
   const pool = forAge(defs, c.age).filter(ok);
-  for (const d of pool) if (d.at === c.age) take(d);
-  const free = pool.filter((d) => d.at === undefined);
+  for (const d of pool) if (d.at === c.age || d.when?.parLeft) take(d); // 부모님이 떠난 해의 작별 줄은 반드시 낸다
+  const free = pool.filter((d) => d.at === undefined && !d.when?.parLeft);
   target = Math.min(target, out.length + Math.floor(free.length / 3)); // 풀이 얇으면 줄 수를 줄인다: 같은 줄이 곧 되풀이되는 것보다 낫다
   const domainCount = new Map<string, number>();
   for (const o of out) domainCount.set(o.tags[0], (domainCount.get(o.tags[0]) ?? 0) + 1);
@@ -240,7 +261,7 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
     if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c);
+    return matches(d.when, c) && (parentExplicit(d.when) || !("body" in d) || parentWordsOk(d.title + " " + d.body, c));
   };
   const pool = forAge(defs, c.age).filter(ok);
   const must = pool.find((d) => d.at === c.age);

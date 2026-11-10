@@ -126,7 +126,7 @@ export const MILITARY_CHOICES = [
     { label: "그냥 쉰다", line: "자율 시간에는 동기들과 이야기하며 쉬었습니다. 휴게실 텔레비전 채널은 늘 다수결로 정했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], 3, { when: M, p: 0.3, cooldown: 3 }),
   choice("L2", "m_choice_leave", ["가족", "휴가선택"], [18, 40], "휴가를 어떻게 쓸까요?", "정기 휴가가 나왔습니다.", [
-    { label: "가족과 시간을 보낸다", line: "휴가 내내 집에서 가족과 지냈습니다. 어머니가 해 준 밥이 제일 좋았습니다.", tone: "good", fx: { bond: 2, mind: 1, health: -2 } },
+    { label: "가족과 시간을 보낸다", line: "휴가 내내 집에서 가족과 지냈습니다. 집에서 먹는 밥이 제일 좋았습니다.", tone: "good", fx: { bond: 2, mind: 1, health: -2 } },
     { label: "친구들과 만난다", line: "친구들을 만나 밤새 이야기했습니다. 복귀 열차에서 졸음과 싸웠습니다.", tone: "good", fx: { mind: 2, bond: 1, health: -2 } },
     { label: "혼자 여행을 다녀온다", line: "혼자 짧은 여행을 다녀왔습니다. 처음으로 아무에게도 보고하지 않아도 되는 며칠이었습니다.", tone: "plain", fx: { mind: 3, bond: -2 } },
     { label: "하루 종일 잠만 잔다", line: "쌓인 피로를 풀려고 이틀을 내리 잤습니다. 마지막 날에야 밖으로 나갔습니다.", tone: "plain", fx: { health: 2, bond: -1 } },

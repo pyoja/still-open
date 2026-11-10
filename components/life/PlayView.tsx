@@ -75,7 +75,7 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   const items: { who: string; name?: string; v: string; gone?: boolean; rel?: string }[] = [
     ...parents.map((p) => {
       const pa = p.ageAtBirth + age;
-      return pa > p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}`, rel };
+      return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}`, rel };
     }),
     ...facts.older.map((s) => ({ who: s.term, v: `${s.age + age}세`, rel })),
     ...(younger ? [{ who: younger.term, v: `${younger.age}세`, rel }] : []),

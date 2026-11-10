@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { SENIOR } from "./content/cast";
 import { narrate } from "./narrate";
+import { CHOICES } from "./content";
+import { EVENTS } from "./events";
 import { simulateLife } from "./simulate";
 
 const N = 10000;
@@ -82,6 +84,125 @@ describe("인생 기록 모순 없음(1만 명)", () => {
       });
       if (seniors.size > 1) bad.push(`${s} 선배 이름 ${[...seniors].join("/")}`);
       if (bosses.size > 1) bad.push(`${s} 상사 이름 ${[...bosses].join("/")}`);
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+});
+
+// 2026-11-06 사용자 플레이 피드백: 선택이 연달아 나옴, 술자리 반복, 지원 안 했는데 면접 탈락, 졸업 갈림길 없이 취업
+describe("선택 간격과 인과(1만 명)", () => {
+  const ASK = new Set<string>([...EVENTS.map((e) => e.id), ...CHOICES.filter((c) => c.at === undefined).map((c) => c.id)]);
+  it("선택 카드는 3해 이상 띄워 나오고 같은 카드는 2번까지, 면접 탈락은 구직 중에만, 졸업 뒤엔 갈림길이 먼저다", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      let lastAsk = -99;
+      const cnt = new Map<string, number>();
+      let lastCollege = -1;
+      l.rows.forEach((r, i) => {
+        const asked = r.story.map((x) => x.id).filter((id): id is string => !!id && ASK.has(id));
+        if (asked.length > 0) {
+          if (r.age - lastAsk < 3) bad.push(`${s}:${r.age} 선택 간격 ${r.age - lastAsk}해`);
+          lastAsk = r.age;
+          for (const id of new Set(asked)) cnt.set(id, (cnt.get(id) ?? 0) + 1);
+        }
+        for (const x of r.story) if (x.text.includes("최종 면접에서 떨어졌습니다") && x.id === "shock_fail" && r.status !== "seeking" && r.status !== "prep") bad.push(`${s}:${r.age} 지원 없는 면접 탈락(${r.status})`);
+        if (r.status === "college") lastCollege = i;
+      });
+      for (const [id, c] of cnt) if (c > 2) bad.push(`${s} ${id} ${c}번`);
+      // 졸업(마지막 대학 해 다음 해)에 졸업 갈림길 줄이 있어야 한다. 박사 졸업과 학교 중 사망은 제외
+      if (lastCollege >= 0 && lastCollege + 1 < l.rows.length && l.edu && l.edu.degree < 2) {
+        const nx = l.rows[lastCollege + 1];
+        if (nx.status !== "college" && !nx.story.some((x) => x.id === "edu_grad") && nx.status !== "military") bad.push(`${s}:${nx.age} 졸업 갈림길 없음(${nx.status})`);
+      }
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+});
+
+// 가족 줄 조건 감사: 자식·배우자·부모 말은 그 사람이 있을 때만, 가족 칸(facts)과 이야기가 어긋나지 않는다
+import { familyOf, parentsOf } from "./facts";
+describe("가족 줄 조건(1만 명)", () => {
+  const DEATH = /떠나|세상을|산소|기일|영정|장례|유품|상속|돌아가|부고|제사|추모|떠난/;
+  it("자식 말은 자녀가 있을 때만, 배우자 말은 혼인 이력이 있을 때만, 어머니와 아버지 말은 살아 계실 때만 나온다", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      const fo = familyOf(s, l.sex, l.family);
+      const leave = parentsOf(s, l.sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth);
+      let married = false;
+      for (const r of l.rows) {
+        if (r.marital !== "single") married = true;
+        const hadKids = r.children > 0;
+        for (const x of r.story) {
+          const t = x.text;
+          if (!hadKids && /손주|자식|자녀/.test(t) && !/친구|동료|이웃|하시던|[가-힣][이가] (손주|자식)|사장님|손주 세대/.test(t)) bad.push(`${s}:${r.age} 자녀없음 ${t.slice(0, 40)}`);
+          if (!married && r.marital === "single" && /남편|아내|배우자/.test(t) && !/만나|소개|이상형|결혼/.test(t)) bad.push(`${s}:${r.age} 배우자없음 ${t.slice(0, 40)}`);
+          if (!DEATH.test(t)) {
+            if (/(?<![할시])(어머니|어머님)/.test(t) && r.age >= leave[0]) bad.push(`${s}:${r.age} 어머니 별세 뒤 ${t.slice(0, 40)}`);
+            if (/(?<![할시])(아버지|아버님)/.test(t) && r.age >= leave[1]) bad.push(`${s}:${r.age} 아버지 별세 뒤 ${t.slice(0, 40)}`);
+          }
+        }
+        if (leave.some((d) => d === r.age) && !r.story.some((x) => x.id === "l1_parent_farewell" || x.id === "l1_parent_farewell_child") && r.age >= 1) bad.push(`${s}:${r.age} 부모 별세 해에 작별 줄 없음`);
+      }
+    }
+    expect(bad.slice(0, 15)).toEqual([]);
+  }, 900000);
+
+  it("형제자매 나이와 어머니 출산 나이가 맞는다(맏이는 어머니 20세 이후에 태어남, 위 형제가 있으면 첫째가 아님)", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      const fo = familyOf(s, l.sex, l.family);
+      const oldest = fo.older.length ? fo.older[fo.older.length - 1].age : 0;
+      if (fo.motherAge - oldest < 20) bad.push(`${s} 어머니 ${fo.motherAge}세, 맏이와 ${oldest}살 차`);
+      if (fo.order !== fo.older.length + 1 && fo.order < 4) bad.push(`${s} 순서 ${fo.order}와 위 형제 ${fo.older.length}명`);
+      if (fo.fatherAge < fo.motherAge - 5) bad.push(`${s} 아버지 ${fo.fatherAge}세가 어머니 ${fo.motherAge}세보다 많이 어림`);
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+
+  // 2026-11-06 사용자 결정: 지역 이동(이사) 장치를 없앤다. 출생지는 그대로다
+  it("인생 중간에 이사 줄과 이동 선택이 없다(지방 거점, 상경, 귀향)", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      if (l.moves.length > 0) bad.push(`${s} 이동 기록`);
+      l.rows.forEach((r, i) => {
+        const prev = i ? l.rows[i - 1] : null;
+        const hadJob = l.rows.slice(0, i).some((x) => x.status === "job");
+        for (const t of [...narrate(prev, r, hadJob).map((x) => x.text), ...r.story.map((x) => x.text)]) {
+          if (/\(으\)로 (옮겼|올라갔)|순이동|시·도 간 이동/.test(t)) bad.push(`${s}:${r.age} ${t.slice(0, 30)}`);
+        }
+        if (r.story.some((x) => x.id === "move_young" || x.id === "move_late" || x.id === "cu_c_seoul_or_stay" || x.id === "cu_c_return_or_stay")) bad.push(`${s}:${r.age} 이동 카드`);
+      });
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+});
+
+// 연애 줄기(2026-11-06): 사귐이나 만남이 먼저 있어야 이별 줄이 나오고, 사귀는 중에는 새 소개팅 선택이 나오지 않는다
+import { STORIES } from "./content";
+describe("연애 줄기(1만 명)", () => {
+  const isStart = (d: { sets?: string[]; vsets?: (string[] | undefined)[] }) => [...(d.sets ?? []), ...(d.vsets ?? []).flatMap((v) => v ?? [])].some((t) => t === "fm_met" || t === "dating");
+  // 이야기로 시작이 드러나는 줄(사귐 시작 이야기, 엔진의 date_start)과 선택 카드(시작 선택지가 있는 카드)
+  const START = new Set<string>(["date_start", ...STORIES.filter(isStart).map((d) => d.id), ...CHOICES.filter((c) => c.options.some((o) => (o.mem ?? []).some((t) => t === "fm_met" || t === "dating"))).map((c) => c.id)]);
+  // 이야기 줄만으로 사귐이 확실한 경우(엔진 date_start, 이야기로 시작하는 줄)
+  const SURE = new Set<string>(["date_start", ...STORIES.filter(isStart).map((d) => d.id)]);
+  it("이별 줄은 사귐이나 만남이 앞에 있을 때만, 소개팅 선택은 사귀는 동안 나오지 않는다", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      let started = false, sure = false, sureAt = 0;
+      for (const r of l.rows) {
+        const ids = r.story.map((x) => x.id);
+        if (sure && r.age - sureAt > 3) sure = false; // 이별 줄 없이 3년이 지나면 사귀는 중으로 보지 않는다
+        if (ids.includes("fmc_blind_date") && sure) bad.push(`${s}:${r.age} 사귀는 중 새 소개팅`);
+        if (ids.some((id) => id && START.has(id))) started = true;
+        if (ids.some((id) => id && SURE.has(id))) { sure = true; sureAt = r.age; }
+        if (ids.includes("fm_breakup") && !started) bad.push(`${s}:${r.age} 시작 없는 이별`);
+        if (ids.some((id) => id === "fm_breakup" || id === "fm_lapse" || id === "partner")) { started = false; sure = false; }
+      }
     }
     expect(bad.slice(0, 10)).toEqual([]);
   }, 900000);

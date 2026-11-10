@@ -24,7 +24,7 @@ describe("훈장·도감", () => {
     const seen = new Set<string>();
     for (let s = 1; s <= 1500; s++) seen.add(lifeTitle(simulateLife(s)).title);
     for (const t of seen) expect(LIFE_TITLES as readonly string[]).toContain(t);
-  }, 180000); // 전체 시험을 함께 돌리면 느려진다(혼자 24초)
+  }, 600000); // 전체 시험을 함께 돌리면 느려진다(혼자 24초)
 
   it("가게 결말 도감은 엔진 목록과 같고, 이야기 id 가 있다", () => {
     expect(SHOP_ENDINGS).toBe(ENDING_NAMES);

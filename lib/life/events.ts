@@ -16,6 +16,8 @@ export interface Ctx {
   children: number;
   owner: boolean;
   sido: string;
+  /** 살아 계신 부모님 수(없으면 가리지 않는다) */
+  parents?: number;
 }
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
@@ -67,7 +69,7 @@ export const EVENTS: LifeEvent[] = [
     note: (c) => ({ text: `${schoolLevel(c.age)} 학생의 ${share("school.tutoring.participation", schoolLevel(c.age))}%가 사교육을 받습니다`, id: "school.tutoring.participation" }),
   },
   {
-    id: "school_hard", title: "학교생활이 힘든 해", body: "친구 관계가 어려운 한 해였습니다. 구체적인 장면은 보여 드리지 않습니다. 힘들면 117(학교폭력 신고)이나 1388(청소년 상담)에 전화할 수 있습니다.", p: 0.05,
+    id: "school_hard", title: "학교생활이 힘든 해", body: "친구 관계가 어려운 한 해였습니다. 학교폭력으로 힘들면 117(학교폭력 신고)로, 마음이 힘들면 1388(청소년 상담)로 연락해야 합니다.", p: 0.05,
     when: (c) => between(c, 9, 17),
     options: [
       { label: "믿을 만한 어른에게 말한다", line: "어른에게 어렵게 이야기를 꺼냈습니다.", tone: "good", fx: { bond: 3, mind: -1 } },
@@ -165,7 +167,7 @@ export const EVENTS: LifeEvent[] = [
   },
   {
     id: "care_parents", title: "부모님 돌봄", body: "부모님의 건강이 나빠졌습니다.", p: 0.08,
-    when: (c) => between(c, 48, 65),
+    when: (c) => between(c, 48, 65) && (c.parents ?? 2) >= 1,
     options: [
       { label: "형제와 나눠 맡는다", line: "형제와 부모님 돌봄을 나눴습니다.", tone: "good", fx: { bond: 3, health: -2 } },
       { label: "요양 서비스를 알아본다", line: "요양 서비스를 알아보고 도움을 받았습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
@@ -199,12 +201,13 @@ export const EVENTS: LifeEvent[] = [
     ], def: 0,
   },
   {
-    id: "hobby", title: "취미를 시작할까요?", body: "시간이 조금 생겼습니다.", p: 0.08,
+    id: "hobby", title: "어떤 취미를 시작할까요?", body: "시간이 조금 생겼습니다. 주말 아침 동네 게시판에 등산 모임, 사진 수업, 풋살팀 모집 글이 나란히 붙어 있습니다.", p: 0.08,
     when: (c) => between(c, 20, 70),
     options: [
-      { label: "시작한다", line: "새 취미를 시작했습니다.", tone: "good", fx: { mind: 3, skill: -2 } },
+      { label: "등산 모임에 나간다", line: "동네 등산 모임에 나갔습니다. 첫 산행에서 선두 어르신을 따라가다 숨이 턱까지 찼습니다.", tone: "good", fx: { mind: 3, skill: -2 } },
+      { label: "사진 수업에 등록한다", line: "문화센터 사진 수업에 등록했습니다. 첫 과제는 퇴근길 골목을 찍어 오는 것이었습니다.", tone: "good", fx: { mind: 3, skill: -2 } },
+      { label: "풋살팀에 들어간다", line: "동네 풋살팀에 들어갔습니다. 첫 경기에서 신발 끈이 풀려 웃음거리가 됐습니다.", tone: "good", fx: { mind: 3, skill: -2 } },
       { label: "바빠서 못 한다", line: "취미 없이 바쁘게 지냈습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
-      { label: "일단 구경만 해 본다", line: "취미 모임을 구경만 하고 돌아왔습니다. 마음에 담아 두었습니다.", tone: "plain", fx: { mind: 1 } },
     ], def: 0,
   },
   {
@@ -215,16 +218,6 @@ export const EVENTS: LifeEvent[] = [
       { label: "다음으로 미룬다", line: "약속을 미루다 연락이 뜸해졌습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
       { label: "안부 문자만 남긴다", line: "만나지는 못하고 안부 문자만 남겼습니다. 다음을 기약했습니다.", tone: "plain", fx: { bond: 1 } },
     ], def: 0,
-  },
-  {
-    id: "blind_date", title: "소개팅 제안", body: "지인이 소개해 주고 싶은 사람이 있다고 합니다.", p: 0.1,
-    when: (c) => c.marital === "single" && between(c, 22, 38),
-    options: [
-      { label: "나가 본다", line: "소개팅에 나갔습니다.", tone: "plain", fx: { bond: 2, skill: -1 } },
-      { label: "거절한다", line: "소개팅을 정중히 거절했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
-      { label: "생각해 보겠다고 답한다", line: "생각해 보겠다고 답하고 시간을 보냈습니다. 결국 자연스럽게 흐지부지됐습니다.", tone: "plain", fx: { mind: 1 } },
-    ], def: 0,
-    note: () => ({ text: `전체 가구의 ${num("family.single_household.rate.national")}%가 1인 가구입니다`, id: "family.single_household.rate.national" }),
   },
   {
     id: "drinking", title: "술자리가 잦은 해", body: "회식과 모임이 이어집니다.", p: 0.06,
@@ -357,7 +350,7 @@ const EV_TAGS: Record<string, string[]> = {
   tutoring: ["학업", "학원"], school_hard: ["마음", "학교생활"], part_time: ["돈", "알바"], exam_prep: ["일", "시험준비"], first_pay: ["돈", "월급"],
   overtime: ["일", "야근"], job_offer: ["일", "이직"], promotion: ["일", "승진"], checkup: ["건강", "검진"], burnout: ["마음", "번아웃"],
   rent_renewal: ["돈", "전월세"], child_care: ["가족", "육아"], care_parents: ["가족", "간병"], loneliness: ["마음", "외로움"], senior_job: ["일", "노년일"],
-  grandchild: ["가족", "손주"], hobby: ["마음", "취미"], friends: ["사람", "친구"], blind_date: ["사람", "소개팅"], drinking: ["건강", "술"],
+  grandchild: ["가족", "손주"], hobby: ["마음", "취미"], friends: ["사람", "친구"], drinking: ["건강", "술"],
   exercise: ["건강", "운동"], military_year: ["일", "군복무"], long_search: ["일", "구직"], after_divorce: ["마음", "이혼후"], after_widow: ["마음", "사별후"],
   shop_slump: ["일", "가게"], voluntary_exit: ["일", "희망퇴직"],
 };
@@ -373,9 +366,8 @@ const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | n
   job_offer: (p) => (p === 0 ? { id: "new_job_check", after: 1 } : null),
   promotion: (p) => (p === 0 ? { id: "lead_weight", after: 2 } : null),
   burnout: (p) => (p === 0 ? { id: "back_from_rest", after: 1 } : { id: "burnout_body", after: 2 }),
-  blind_date: (p) => (p === 0 ? { id: "second_date", after: 1 } : null),
   loneliness: (p) => (p === 0 ? { id: "club_regular", after: 2 } : null),
-  hobby: (p) => (p === 0 ? { id: "hobby_deep", after: 3 } : null),
+  hobby: (p) => (p === 0 ? { id: "hobby_deep_hike", after: 3 } : p === 1 ? { id: "hobby_deep_photo", after: 3 } : p === 2 ? { id: "hobby_deep_futsal", after: 3 } : null),
   checkup: (p) => (p === 1 ? { id: "checkup_again", after: 3 } : null),
   friends: (p) => (p === 0 ? { id: "friend_favor", after: 2 } : null),
   part_time: (p) => (p === 0 ? { id: "part_time_offer", after: 1 } : null),
@@ -409,10 +401,10 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0, followUp: () => ({ id: "care_end", after: 2 }),
     }),
     arc({
-      id: "care_end", title: "부모님을 보낸 해", body: "부모님이 세상을 떠났습니다.",
+      id: "care_end", title: "돌봄이 자리 잡은 해", body: "부모님 돌봄이 한 고비를 넘겼습니다.",
       options: [
-        { label: "가족과 함께 슬픔을 나눈다", line: "부모님 한 분을 떠나보냈습니다. 장례식장에서 친척들과 오랜만에 얼굴을 마주했습니다.", alt: ["남은 한 분의 부모님마저 떠나보냈습니다. 이제 집안의 어른이 제 차례가 되었습니다."], tone: "good", fx: { bond: 3, mind: -2 } },
-        { label: "일에 몰두하며 버틴다", line: "일에 몰두하며 슬픔을 눌렀습니다.", tone: "plain", fx: { skill: 3, bond: -2 } },
+        { label: "가족과 함께 돌봄을 정리한다", line: "형제와 돌봄 일정을 다시 짜고 요양 시설 면회 순번을 정했습니다. 한시름 놓았습니다.", alt: ["돌봄 비용과 면회 일정을 가족과 다시 맞췄습니다. 주말 오후가 그 시간이 되었습니다."], tone: "good", fx: { bond: 3, mind: -2 } },
+        { label: "일에 몰두하며 버틴다", line: "일에 몰두하며 걱정을 눌렀습니다.", tone: "plain", fx: { skill: 3, bond: -2 } },
       ], def: 0,
     }),
     arc({
@@ -477,13 +469,6 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0,
     }),
     arc({
-      id: "second_date", title: "두 번째 만남", body: "소개팅에서 만난 사람에게서 다시 연락이 왔습니다.",
-      options: [
-        { label: "한 번 더 만난다", line: "같은 카페에서 다시 만났습니다. 이번엔 서로 메뉴를 먼저 골라 주었습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
-        { label: "정중하게 거절한다", line: "고마웠다는 답장을 보내고 휴대폰을 엎어 두었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
-      ], def: 0,
-    }),
-    arc({
       id: "club_regular", title: "모임의 단골", body: "모임에 나간 지 두 해, 이제 모임 날을 다들 내게 묻습니다.",
       options: [
         { label: "꾸준히 나간다", line: "모임 날마다 같은 자리에 앉았습니다. 빠지는 날엔 안부 문자가 왔습니다.", tone: "good", fx: { bond: 2, health: -1 } },
@@ -492,10 +477,24 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       note: () => ({ text: `어려울 때 의지할 사람이 있다고 답한 비율은 ${num("health.social_support.korea")}%입니다`, id: "health.social_support.korea" }),
     }),
     arc({
-      id: "hobby_deep", title: "취미가 깊어졌습니다", body: "취미를 시작한 지 세 해, 장비가 하나둘 늘었습니다.",
+      id: "hobby_deep_hike", title: "등산이 깊어졌습니다", body: "등산 모임을 나간 지 세 해, 등산화가 어느새 두 켤레째가 됐습니다.",
       options: [
-        { label: "지금처럼 즐긴다", line: "주말마다 시간을 내어 즐겼습니다. 장비는 베란다 한쪽에 모아 두었습니다.", tone: "good", fx: { mind: 1, skill: -1 } },
-        { label: "대회나 전시에 나가 본다", line: "처음으로 작은 대회에 이름을 올렸습니다. 결과보다 번호표를 오래 간직했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
+        { label: "지금처럼 즐긴다", line: "주말마다 가까운 산을 올랐습니다. 정상에서 먹는 컵라면이 한 주를 버티게 했습니다.", tone: "good", fx: { mind: 1, skill: -1 } },
+        { label: "1박 2일 종주에 따라나선다", line: "처음으로 산악회 종주에 따라나섰습니다. 결과보다 정상 인증 사진을 오래 간직했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "hobby_deep_photo", title: "사진이 깊어졌습니다", body: "사진 수업을 들은 지 세 해, 렌즈가 하나둘 늘었습니다.",
+      options: [
+        { label: "지금처럼 즐긴다", line: "주말마다 카메라를 메고 골목을 걸었습니다. 렌즈는 책장 한쪽에 모아 두었습니다.", tone: "good", fx: { mind: 1, skill: -1 } },
+        { label: "수강생 전시회에 사진을 내 본다", line: "처음으로 수강생 전시회에 사진 한 장을 걸었습니다. 결과보다 이름표를 오래 간직했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
+      ], def: 0,
+    }),
+    arc({
+      id: "hobby_deep_futsal", title: "풋살이 깊어졌습니다", body: "풋살팀에 들어간 지 세 해, 축구화가 닳아 새로 샀습니다.",
+      options: [
+        { label: "지금처럼 즐긴다", line: "주말마다 팀원들과 공을 찼습니다. 경기가 끝나면 편의점 앞에서 음료를 나눠 마셨습니다.", tone: "good", fx: { mind: 1, skill: -1 } },
+        { label: "동네 리그에 나가 본다", line: "처음으로 동네 리그에 이름을 올렸습니다. 결과보다 유니폼 등번호를 오래 간직했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
       ], def: 0,
     }),
     arc({

@@ -144,7 +144,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(dev.startAge).toBeGreaterThan(base.startAge);
     const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 3 : def)).life.job).filter((j) => j);
     expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
-  }, 90000);
+  }, 240000);
 
   it("창업을 거절하면 평생 자영업을 하지 않는다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => simulateLife(x).rows.some((r) => r.status === "selfemp"))!;

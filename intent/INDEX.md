@@ -18,3 +18,4 @@
 | [life-voice.md](life-voice.md) | 인생 기록 말투·중복 제거(80억분의 1 비교) | 기획 |
 | [play-ready-expansion.md](play-ready-expansion.md) | 플레이 전 확장: 집 매매·전세·월세, 노년·직무별 이야기, 줄기 20, 가게 업종, R16 통계 | 끝(가게 업종 보류) |
 | [story-overhaul.md](story-overhaul.md) | 이야기 전면 수정: 문장과 숫자 일치, 처지 순서 줄기, 선택 숫자, 돈 현실화 | 1단계 끝 |
+- [story-empathy](story-empathy.md) — 이야기 공감 개편(포크 1~4)

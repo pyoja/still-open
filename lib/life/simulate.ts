@@ -14,9 +14,10 @@ import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { fill } from "./content/pick";
+import { loverInfo } from "./content/lover";
 import type { ChoiceOption } from "./content/types";
-import { MEM, moveEvent, moveOffers } from "./move";
 import { randomName } from "./names";
+import { familyOf, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
 import { bandOf, csatEvent, csatLine, csatZ, CSAT_CHANCE, eduBig, eduIncome, eduLabel, enterLine, gradEvent, gradLine, majorEvent, majorLine, majorWeights, masterChance, offeredMajors, PHD_CHANCE, studyYears, type Degree, type Edu, type Major, type Tier } from "./edu";
@@ -324,6 +325,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let area = areaOf(region);
   const moves: Life["moves"] = [];
   const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
+  // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
+  const parLeave = (() => { const fo = familyOf(seed, sex, family); return parentsOf(seed, sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth); })();
   const childName = randomName(seed, sex).slice(1);
   const cast = drawCast(root.fork("cast"), childName); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
   const met = new Map<CastRole, [number, number]>();
@@ -365,7 +368,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let children = 0;
   let studyLeft = 0;
   let milLeft = serve ? 2 : 0;
-  let youngAsked = false;
   // 입대 나이(2026-11-05 사용자 결정): 대학생은 1~2학년을 마치고 20~21세, 바로 일하는 사람은 20~21세. 별도 난수 줄기라 다른 굴림에 영향 없음(D)
   const milAge = 20 + root.fork("mil").int(0, 1);
   /** 입대 전에 고른 진로 준비는 전역한 해에 시작한다 */
@@ -390,6 +392,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // 줄기는 한 판에 한 번씩만(부모 돌봄 줄기는 부모마다 다시 올 수 있다)
   const arcSeen = new Set<string>();
   const evN = new Map<string, number>(); // 사건이 이 인생에 몇 번째로 나왔는지(문장 변주용)
+  // 2026-11-06 사용자 플레이: 선택 카드가 3해 연속 나오고 같은 선택(술자리)이 자꾸 반복됐다. 선택 카드 사이는 3해 이상 띄우고, 같은 카드는 한 인생에 2번까지만 낸다(정해진 나이의 갈림길과 이어지는 이야기는 예외)
+  let lastAsk = -99;
+  const askN = new Map<string, number>();
+  const ASK_GAP = 3;
+  const ASK_MAX = 2;
   const pushArc = (due: number, id: string) => { if (!id.startsWith("care_") && arcSeen.has(id)) return; arcSeen.add(id); arcs.push({ due, id }); };
   const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
   let trackAsked = false;
@@ -418,28 +425,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let bigTries = 0; // 대기업 준비: 1 첫 도전 대기, 2 마지막 도전 대기
   let bigPct = 0; // 고를 때 보인 확률(그대로 굴린다)
   let bigPass = false;
-  /** 이동 갈림길: 0번(남는다)이면 아무것도 바뀌지 않는다. 목적지는 별도 난수 줄기(fork)로 뽑는다 */
-  function* askMove(phase: "young" | "late", age: number): Generator<Step, void, Answer> {
-    const offers = moveOffers(phase, region, birthRegion, (k) => root.fork(`move.${phase}.${k}`));
-    if (offers.length === 0) return;
-    const ev = moveEvent(phase, offers, region);
-    const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
-    const pick = typeof v === "number" && ev.options[v] ? v : 0;
-    if (pick === 0) return;
-    const o = offers[pick - 1];
-    const from = region;
-    region = o.region;
-    sido = region.split(" ")[0];
-    area = areaOf(region);
-    tfr = TFR_REGION.get(region)!;
-    mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
-    wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
-    aptAdj = Math.pow((APT_SIDO.get(sido) ?? 1) / (APT_SIDO.get(birth.sido) ?? 1), -P.aptOwnW);
-    const mvShown = sr(shapeFx(ev.options[pick].fx));
-    record(ss, ev.id, ["move"], age, [MEM[o.kind], "이동함"]);
-    moves.push({ age, from, to: region });
-    extra.push({ text: o.line, tone: "plain", note: o.hint, id: ev.id, tags: ["move"], fx: mvShown });
-  }
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
@@ -497,9 +482,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     let kid: YearRow["kid"];
     const bank0 = bank; // 올해 통장 결산(통장 칸 펼치기)용
 
-    // ── 이동 갈림길(상경·이사 / 귀향·귀촌): 기본 선택이면 아무 일도 없다 ──
-    if (interactive && !youngAsked && age >= P.youngMoveAge && milLeft === 0) { youngAsked = true; yield* askMove("young", age); } // 진로 갈림길(19세)과 같은 해에 연달아 뜨지 않게
-    if (interactive && age === P.lateMoveAge) yield* askMove("late", age);
 
     // ── 수능(18세): 보지 않으면 대학 문이 좁아진다. 기본 선택은 진학률로 굴린 값을 따른다 ──
     if (age === 18) {
@@ -563,12 +545,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
     }
     // ── 졸업: 취업, 대학원, 대기업 준비 ──
-    if (eduNow && !stageEndAsked && studyLeft === 0 && prevStatus === "college" && eduStage < 2 && eduNow.tier !== 4 && age < retireAge) {
-      const plan = eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
+    if (eduNow && !stageEndAsked && studyLeft === 0 && prevStatus === "college" && eduStage < 2 && age < retireAge) {
+      const junior = eduNow.tier === 4; // 전문대: 대학원 없이 취업과 공채 준비만 고른다
+      const plan = junior ? false : eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
       let g = plan ? 1 : 0;
       if (interactive) {
-        const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1, eduNow.major, eduStage === 0), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
-        if (typeof v === "number" && v >= 0 && v <= (eduStage === 0 ? 2 : 1)) g = v;
+        const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1, eduNow.major, eduStage === 0, junior), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+        if (typeof v === "number" && v >= 0 && v <= (junior ? 1 : eduStage === 0 ? 2 : 1)) g = junior && v === 1 ? 2 : v;
       }
       if (g === 1) {
         eduStage++;
@@ -681,7 +664,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     } else if (marital === "single") {
       if (age === marryAge - 2 || (age === marryAge - 1 && !ss.mem.has("steady"))) {
         const known = ss.mem.has("dating");
-        extra.push({ text: known ? "사귀던 사람과 함께하는 미래를 진지하게 이야기하기 시작했습니다. 주말마다 같이 살 동네를 걸어 보았습니다." : DATE_START[(seed + age) % DATE_START.length], tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
+        // 이름 없이 사귀기 시작하지 않는다: 만난 때의 이름을 이어 쓴다(결혼하면 그대로 배우자 이름)
+        if (!loverFull) loverFull = randomName(seed * 53 + Math.min(ss.mem.get("fm_met") ?? age, ss.mem.get("dating") ?? age), sex === "male" ? "female" : "male");
+        const who = `상대는 ${loverFull.slice(1)}, ${loverInfo(loverFull, age)}입니다. `;
+        extra.push({ text: who + (known ? "사귀던 사람과 함께하는 미래를 진지하게 이야기하기 시작했습니다. 주말마다 같이 살 동네를 걸어 보았습니다." : DATE_START[(seed + age) % DATE_START.length]), tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
         ss.mem.set("dating", age); ss.mem.set("steady", age);
       } else if (age === marryAge - 1) {
         extra.push({ text: "사귄 지 일 년이 넘어 서로의 가족에게 처음 인사를 갔습니다. 돌아오는 길에 결혼 이야기가 나왔습니다.", tone: "good", id: "date_family", tags: ["가족"], fx: sr({ bond: 2 }, 1) });
@@ -809,7 +795,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
 
     // ── 상태 4개와 해마다 오는 사건 ──
-    const ctx: Ctx = { age, sex, status, marital, children, owner, sido };
+    const ctx: Ctx = { age, sex, status, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length };
     const story: StoryLine[] = [...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
@@ -824,25 +810,27 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;
       if (sh) {
         story.push({ text: shockText(sh, sc), tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) });
-        if (sh.id === "love") ss.mem.set("dating", age);
-        if (sh.id === "breakup") ss.mem.delete("dating");
       }
     }
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
     // 사귀는 사람 이름: 사귀는 동안만 따로 부르고, 결혼하면 그 이름이 배우자가 된다(이름은 순수 함수라 다른 난수 줄기를 건드리지 않는다)
-    if (marital === "single" && ss.mem.has("dating")) {
-      if (!loverFull) loverFull = randomName(seed * 53 + age, sex === "male" ? "female" : "male");
-      cast.연인 = loverFull.slice(1);
-    } else if (marital === "single") { loverFull = ""; delete cast.연인; }
+    // 사귀는 사람이 없는 해에도 "올해 만날 사람"의 이름을 미리 정해 둔다. 소개팅 선택 줄이 그 이름으로 상대를 소개하고, 그 선택으로 만남이 시작되면 같은 이름이 이어진다
+    if (marital === "single") {
+      const metAt = Math.min(ss.mem.get("fm_met") ?? 999, ss.mem.get("dating") ?? 999);
+      const oppo = sex === "male" ? "female" : "male";
+      if (metAt < 999) { if (!loverFull) loverFull = randomName(seed * 53 + metAt, oppo); } else loverFull = "";
+      const shown = loverFull || randomName(seed * 53 + age, oppo);
+      cast.연인 = shown.slice(1);
+      cast.연인정보 = loverInfo(shown, age);
+    }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 18 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
-    const sctx: SCtx = { bigYear, age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
+    const sctx: SCtx = { bigYear, age, sex, status, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" } };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
-      if (l.id === "y_r_breakup" || l.id === "fm_breakup") ss.mem.delete("dating");
     }
     // 몇 해 전 선택이 남긴 나중 일
     for (let i = laters.length - 1; i >= 0; i--) {
@@ -855,7 +843,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
-    const eligible = EVENTS.filter((e) => e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2);
+    const eligible = EVENTS.filter((e) => age - lastAsk >= ASK_GAP && (askN.get(e.id) ?? 0) < ASK_MAX && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2);
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
     // 이어지는 이야기가 올 때가 되면 그 해의 사건을 대신한다(난수는 위에서 이미 썼으므로 다른 해에 영향 없음)
@@ -863,11 +851,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
     const hadEvent = ev !== null;
     if (ev) {
+      lastAsk = age;
+      askN.set(ev.id, (askN.get(ev.id) ?? 0) + 1);
       let pick = ev.def;
       let r: { pct: number; ok: boolean } | undefined;
+      let offer: { job: Job; body: string } | undefined; // 이직 제안이 온 회사(직접 고른 판에서만)
       if (interactive) {
         const asked = withPct(ev);
-        const v = yield { kind: "event", age, event: age < 19 ? noCash(asked) : asked, ctx };
+        if (ev.id === "job_offer" && job) offer = makeJobOffer(root.fork(`joboffer${age}`), seed, job);
+        const v = yield { kind: "event", age, event: age < 19 ? noCash(asked) : offer ? { ...asked, body: offer.body } : asked, ctx };
         if (typeof v === "number" && ev.options[v]) pick = v;
         const pct = asked.options[pick].pct;
         if (pct !== undefined) r = roll(pct); // 확률이 붙은 선택: 보인 확률 그대로 굴린다
@@ -887,14 +879,19 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (next) pushArc(age + next.after, next.id);
         const nth = evN.get(ev.id) ?? 0;
         evN.set(ev.id, nth + 1);
-        story.splice(decAt++, 0, { text: optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
+        const moved = offer && pick === 0 ? offer.job : undefined;
+        if (moved) job = moved; // 새 직장으로 옮기면 상단 회사 이름도 바뀐다
+        story.splice(decAt++, 0, { text: moved ? `새 직장 ${moved.name}에 첫 출근을 했습니다. ${moved.industry}, ${moved.size} 규모의 일터입니다.` : optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     let cd = pickChoice(rs, sctx, ss, CHOICES);
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
+    if (cd && cd.at === undefined && (age - lastAsk < ASK_GAP || (askN.get(cd.id) ?? 0) >= ASK_MAX)) cd = null;
     if (cd && (!hadEvent || cd.at !== undefined)) {
+      lastAsk = age;
+      askN.set(cd.id, (askN.get(cd.id) ?? 0) + 1);
       const ce = compileChoice(cd, sctx);
       let pick = ce.def;
       let r: { pct: number; ok: boolean } | undefined;
@@ -925,6 +922,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
+    // 헤어지거나 정리한 해(fm_end), 또는 만난 지 세 해가 되도록 사귀지 않은 해에는 만남과 연애 기억을 모두 지운다. 다음 소개팅은 새 사람이다
+    if (ss.mem.has("fm_end") || (ss.mem.has("fm_met") && !ss.mem.has("dating") && age - (ss.mem.get("fm_met") ?? age) >= 3)) { for (const t of ["fm_end", "dating", "fm_met", "fm_prop", "fm_live"]) ss.mem.delete(t); loverFull = ""; }
     if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
     if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
     if (events.includes("결혼")) pushArc(age + 1, "wedding_house");
@@ -961,6 +960,22 @@ function companyName(seed: number, industry: string, size: string): string {
   const head = CO_HEAD[(seed * 7 + industry.length) % CO_HEAD.length];
   const tail = CO_TAIL[industry] ?? "상사";
   return size === "300인 이상" ? `${head}${tail}` : `(주)${head}${tail}`;
+}
+
+/** 이직 제안(2026-11-06): 어떤 회사에서 왔는지 지어낸다. 월급 5%는 선택의 결과(events.ts OUT.job_offer)와 같은 값이다. 전용 줄기라 다른 줄기에 영향이 없다 */
+function makeJobOffer(r: Rng, seed: number, cur: Job): { job: Job; body: string } {
+  const ind = r.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
+  const size = r.pickWeighted(SIZE, SIZE.map((d) => d.value));
+  let name = companyName(seed + 31, ind.label, size.label);
+  for (let k = 1; name === cur.name && k < 12; k++) name = companyName(seed + 31 + k, ind.label, size.label);
+  const up = SIZE.findIndex((d) => d.label === size.label) - SIZE.findIndex((d) => d.label === cur.size);
+  const pts = up > 0
+    ? ["회사가 지금보다 커서 복지와 안정성이 낫다고 합니다. 대신 일이 정해진 틀대로 돈다는 말도 있습니다.", "규모가 더 큰 회사라 교육과 복지가 탄탄하다고 합니다. 대신 내 몫이 작아질 수 있습니다.", "더 큰 회사라 경력에 이름이 남는다고 합니다. 대신 경쟁이 센 곳입니다."]
+    : up < 0
+      ? ["회사는 더 작지만 맡는 일이 넓고 결정이 빠르다고 합니다. 대신 복지는 지금보다 얇습니다.", "작은 회사라 처음부터 끝까지 내가 맡는 일이 많다고 합니다. 대신 쉬는 날이 불규칙합니다.", "규모는 작아도 분위기가 가족 같다고 합니다. 대신 회사가 흔들릴 수도 있습니다."]
+      : ["하는 일은 비슷하고 출퇴근이 짧아진다고 합니다. 대신 새 사람들과 처음부터 다시 맞춰야 합니다.", "규모는 비슷하지만 일하는 방식이 더 자유롭다고 합니다. 대신 지금 쌓은 신뢰는 내려놓아야 합니다.", "규모는 비슷하고 팀 분위기가 좋다고 합니다. 대신 지금 동료들과는 멀어집니다."];
+  const body = `${name}(${ind.label}, ${size.label} 규모)에서 연락이 왔습니다. 월급은 지금보다 약 5% 높게 제안한다고 합니다. ${pts[r.int(0, 2)]}`;
+  return { job: { name, industry: ind.label, size: size.label, type: "상용", pct: { industry: ind.value, size: size.value, type: 100 - (TEMP.get(size.label) ?? 14.6) } }, body };
 }
 
 /** 결혼 두 해 전, 아직 사귀는 사람이 없을 때 만남 장면 */
