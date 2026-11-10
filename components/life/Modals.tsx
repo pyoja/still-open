@@ -94,7 +94,7 @@ export function FoldStrip({ title, onOpen }: { title: string; onOpen: () => void
 
 export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; job: Job; income: number; onOk: () => void; onFold: () => void }) {
   const rows: { k: string; v: string; pct: string; id: string }[] = [
-    ...(job.name ? [{ k: "회사", v: job.name, pct: "지어낸 회사 이름", id: "" }] : []),
+    ...(job.name ? [{ k: "회사", v: job.name, pct: "", id: "" }] : []),
     { k: "업종", v: job.industry, pct: `청년 취업자의 ${job.pct.industry}%`, id: "work.first_job.industry.dist" },
     { k: "일터 규모", v: job.size, pct: `전체 종사자의 ${job.pct.size}%`, id: "work.firm_size.workers.dist" },
     { k: "고용 형태", v: job.type, pct: `근로자의 ${job.pct.type.toFixed(1)}%`, id: job.type === "상용" ? "work.employment_type.dist" : "work.temp_share.by_size" },
@@ -114,7 +114,7 @@ export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; j
             {rows.map((r, i) => (
               <div key={r.k} className="reveal py-2" style={{ animationDelay: `${300 + i * 500}ms` }}>
                 <div className="flex justify-between gap-3"><dt className="shrink-0 text-ink-2">{r.k}</dt><dd className="min-w-0 break-words text-right font-bold">{r.v}</dd></div>
-                <p className="text-[13px] text-ink-2">{r.pct}{r.id && <> · <Cite id={r.id} /></>}</p>
+                {(r.pct || r.id) && <p className="text-[13px] text-ink-2">{r.pct}{r.id && <> · <Cite id={r.id} /></>}</p>}
               </div>
             ))}
           </dl>

@@ -560,14 +560,15 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
 export const optLine = (o: EventOption, n: number): string => (o.alt && n > 0 ? o.alt[(n - 1) % o.alt.length] : o.line);
 
 export const BIGCO_CHANCE: ChanceSpec = { base: 35, min: 15, max: 60, bar: "skill", wealth: true, fail: { line: "대기업 공채 최종 면접에서 떨어졌습니다. 불합격 문자를 받은 밤, 노트북을 덮지 못했습니다.", fx: { mind: -3 } } };
-/** 첫 도전에 떨어졌을 때 한 번 더(흰 체크). 두 번째도 떨어지면 그 길은 닫힌다(빨간 체크) */
+/** 불합격 뒤 해마다 한 번 묻는다(2026-11-10). 입사는 이 선택의 결과로만 일어난다. 한 해 더를 고르면 재도전마다 합격 확률이 오른다(params.bigRetryBoost, D 등급 가정) */
 export const BIGCO_RETRY: LifeEvent = {
-  id: "bigco_retry", title: "한 번 더 도전할까요?", body: "대기업 공채에서 떨어졌습니다. 한 해 더 준비하면 한 번 더 지원할 수 있습니다. 두 번째에도 떨어지면 이 길은 여기까지입니다.",
+  id: "bigco_retry", title: "다음 길을 정할 때입니다", body: "대기업 공채에서 떨어졌습니다. 한 해 더 준비해 다시 지원할 수도, 눈높이를 낮춰 지원할 수도, 다른 길을 찾을 수도 있습니다.",
   p: 0, when: () => true, layer: "L3", major: true,
   options: [
     { label: "한 해 더 준비한다", line: "한 해 더 준비하기로 했습니다. 책상 앞에 지난 면접 질문을 붙여 두었습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, chance: BIGCO_CHANCE },
-    { label: "접고 다른 일자리를 구한다", line: "대기업의 꿈을 접고 다른 일자리를 알아보기 시작했습니다.", tone: "plain", fx: { mind: 1 } },
-  ], def: 1,
+    { label: "눈높이를 낮춰 지원한다", line: "대기업 대신 중견과 중소 기업 공고까지 넓혀 지원서를 냈습니다. 자기소개서 첫 줄을 새로 썼습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+    { label: "대기업은 접고 다른 길을 찾는다", line: "대기업의 꿈을 접고 다른 일자리를 알아보기 시작했습니다.", tone: "plain", fx: { mind: 1 } },
+  ], def: 2,
 };
 
 // ───────── 큰 갈림길(통계상 기본 선택이 0번) ─────────
@@ -587,8 +588,9 @@ export const TRACK_EVENT = big({
 export const STARTUP_EVENT = big({
   id: "startup", major: true, title: "내 가게를 열어 볼까요?", body: "직접 일을 꾸려 볼 기회가 왔습니다. 성공하면 내 일이 되지만, 새로 연 사업체 가운데 5년 뒤에도 남는 곳은 3곳 중 1곳입니다.",
   options: [
-    { label: "창업한다", line: "자기 일을 시작했습니다.", tone: "plain", fx: { skill: 3, health: -2 } },
-    { label: "직장에 남는다", line: "창업 대신 월급을 택했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+    { label: "대출로 연다", line: "자기 일을 시작했습니다.", tone: "plain", fx: { skill: 3, health: -2 } },
+    { label: "규모를 줄여 연다", line: "처음 생각보다 작게 시작하기로 했습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
+    { label: "이번엔 접는다", line: "창업 대신 월급을 택했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], def: 0,
   note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
 });

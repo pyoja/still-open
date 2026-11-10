@@ -185,6 +185,9 @@ export function record(s: StoryState, id: string, tags: string[], age: number, m
 
 export interface PickedLine { v: number; id: string; tags: string[]; text: string; tone: Tone; fx?: Partial<States>; def: StoryDef; back?: string }
 
+/** 군 복무 중에는 when.status에 military가 든 줄과 선택, 부모님이 떠난 해의 작별 같은 예외만 후보가 된다(2026-11-10) */
+export const militaryOk = (d: { when?: Cond }, c: SCtx) => c.status !== "military" || !!d.when?.status?.includes("military") || !!d.when?.parLeft;
+
 const SPECIFIC: (keyof Cond)[] = ["area", "q", "order", "parent", "younger", "grand", "mem", "sex"];
 
 /** 이 나이·처지에서 한 해에 몇 줄을 흘릴지 */
@@ -227,6 +230,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
     if (s.used.has(d.id)) return false;
     if (c.bigYear && d.tags.some((t) => SCENERY.includes(t))) return false;
+    if (!militaryOk(d, c)) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     return matches(d.when, c) && (parentExplicit(d.when) || d.variants.some((v) => parentWordsOk(v, c)));
@@ -257,14 +261,16 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
 
 // ───────── 작은 선택·중대 결정 ─────────
 export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly ChoiceDef[]): ChoiceDef | null {
-  const ok = (d: StoryDef | ChoiceDef) => {
-    if (c.age < d.ages[0] || c.age > d.ages[1]) return false;
+  const okWhen = (d: ChoiceDef) => {
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c) && (parentExplicit(d.when) || !("body" in d) || parentWordsOk(d.title + " " + d.body, c));
+    if (!militaryOk(d, c)) return false;
+    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c));
   };
+  const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);
-  const must = pool.find((d) => d.at === c.age);
+  // 정해진 나이의 선택은 그 해에 못 물었으면(간격 규칙으로 밀림) 두 해까지 다음 해로 미룬다
+  const must = pool.find((d) => d.at === c.age) ?? defs.find((d) => d.at !== undefined && d.at < c.age && c.age <= d.at + 2 && !s.last.has(d.id) && okWhen(d));
   if (must) return must;
   const cand = pool.filter((d) => d.at === undefined && !(d.major && c.age - s.lastMajor < 3) && !d.tags.some((t) => !isDomain(t) && tagCount(s, t, c.age) >= 1));
   if (cand.length === 0) return null;

@@ -387,7 +387,7 @@ const RITUAL_CHOICES: ChoiceDef[] = [
     { label: "한 해 더 준비한다", line: "한 해를 더 쓰기로 했습니다. {친구}에게 연락을 줄이겠다고 말하자 \"끝나고 보자\"는 답이 왔습니다.", tone: "plain", fx: { skill: 3, mind: -2, bond: -1 } },
     { label: "이 점수로 갈 수 있는 길을 찾는다", line: "이번 결과에 맞는 길을 찾기로 했습니다. 마음이 한결 가벼워졌습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "잠시 쉬며 일을 해 본다", line: "아르바이트부터 시작했습니다. 첫 월급을 받던 날 {친구}에게 밥을 샀습니다.", tone: "good", fx: { mind: 1, bond: 1, health: -1 } },
-  ], 1, { p: 0.4, when: { status: ["prep"] }, cooldown: 4 }),
+  ], 1, { p: 0.4, when: { status: ["prep"], noMem: "prep_on" }, cooldown: 4 }),
   choice("L2", "cu_ch_license", ["일", "면허선택"], [19, 30], "운전면허를 따러 갈까요?", "친구들은 하나둘 면허를 땄습니다. 시간도 돈도 들지만 있으면 편하다고 합니다.", [
     { label: "방학 동안 집중해서 딴다", line: "방학 한 달 동안 학원을 다녀 면허를 땄습니다. 도로 위의 자유가 새롭게 다가왔습니다.", tone: "good", fx: { skill: 2, health: -1 } },
     { label: "당분간 필요 없다고 미룬다", line: "대중교통으로 충분하다고 생각해 면허를 미뤘습니다. 대신 그 돈을 모았습니다.", tone: "plain", fx: { mind: 1 } },

@@ -294,9 +294,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const own = Math.min(Math.max(bank, 0), deposit);
       bank -= own;
       jeonse = deposit;
-      loan = deposit - own;
-      loanAnnual = Math.round(loan * P.loanAnnualShare);
-      extra.push({ text: `전세 보증금 ${formatMan(deposit)}을 냈습니다. 모은 돈 ${formatMan(own)}${loan > 0 ? `, 전세 대출 ${formatMan(loan)}` : ""}. 이제 월세가 나가지 않습니다.`, tone: "plain", id: "jeonse_in", cash: -own });
+      const jl = deposit - own;
+      loan += jl; // 창업 대출이 있어도 지워지지 않게 더한다
+      loanAnnual += Math.round(jl * P.loanAnnualShare);
+      extra.push({ text: `전세 보증금 ${formatMan(deposit)}을 냈습니다. 모은 돈 ${formatMan(own)}${jl > 0 ? `, 전세 대출 ${formatMan(jl)}` : ""}. 이제 월세가 나가지 않습니다.`, tone: "plain", id: "jeonse_in", cash: -own });
     }
     return pick;
   }
@@ -393,10 +394,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const arcSeen = new Set<string>();
   const evN = new Map<string, number>(); // 사건이 이 인생에 몇 번째로 나왔는지(문장 변주용)
   // 2026-11-06 사용자 플레이: 선택 카드가 3해 연속 나오고 같은 선택(술자리)이 자꾸 반복됐다. 선택 카드 사이는 3해 이상 띄우고, 같은 카드는 한 인생에 2번까지만 낸다(정해진 나이의 갈림길과 이어지는 이야기는 예외)
+  // 2026-11-10 개편: 모든 질문(진로 갈림길, 졸업, 대기업 불합격 뒤, 은퇴, 창업, 해마다 오는 사건, 이어지는 이야기, 정해진 나이의 선택, 작은 선택)이 askAllowed와 markAsk를 거친다.
+  // 한 해에 선택은 한 장, 선택 다음 한 해는 쉬고(큰 갈림길은 두 해), 밀린 선택(이어지는 이야기, 정해진 나이의 선택)은 버리지 않고 다음 해로 미룬다.
+  // 진로, 졸업, 은퇴, 창업, 불합격 뒤 선택은 반드시 나와야 하는 구조 선택이라 간격에 막히지 않고, 물은 해를 기록해 뒤따르는 선택을 막는다.
   let lastAsk = -99;
+  let askGap = 2;
   const askN = new Map<string, number>();
-  const ASK_GAP = 3;
   const ASK_MAX = 2;
+  const askAllowed = (age: number) => age - lastAsk >= askGap;
+  const markAsk = (age: number, major?: boolean) => { lastAsk = age; askGap = major ? 3 : 2; };
   const pushArc = (due: number, id: string) => { if (!id.startsWith("care_") && arcSeen.has(id)) return; arcSeen.add(id); arcs.push({ due, id }); };
   const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
   let trackAsked = false;
@@ -425,6 +431,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let bigTries = 0; // 대기업 준비: 1 첫 도전 대기, 2 마지막 도전 대기
   let bigPct = 0; // 고를 때 보인 확률(그대로 굴린다)
   let bigPass = false;
+  let lowerHire = false; // "눈높이를 낮춰 지원"을 고르면 첫 일자리 통지서에서 300인 이상 대기업이 빠진다
+  let lastStartup = -99; // 가게를 연 해(창업 뒤 몇 해는 채무 조정이 나오지 않는다)
+  /** 진로 준비 줄기가 켜졌다(대기업, 공공, 자격증, 하고 싶은 일): 준비 기간 이야기가 나오고, 쉬며 일해 보는 선택은 나오지 않는다 */
+  const startPrep = (age: number) => { ss.mem.set("prep_on", age); };
   const applyOut = (outs: Out[] | undefined, age: number) => {
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
@@ -433,22 +443,36 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
     }
   };
-  const openShop = (age: number) => {
+  /** 올해 열 가게를 미리 굴린다(창업 카드에 필요한 돈을 보이려고). scale이 1보다 작으면 규모를 줄인 가게(비용과 매출이 같은 비율로 준다, 통계 없음 D) */
+  const planShop = (age: number, scale = 1) => {
     const rs = root.fork("shop" + age);
     const shopSeed = Math.floor(rs.next() * 2_000_000_000) + 1;
     const path = rs.pickWeighted(PATHS, PATHS.map(() => 1));
     // 가게마다 운이 갈린다(2026-11-02 사용자 결정: 창업이 늘 힘들면 안 된다). 대박 20%·안정 30%·나머지는 통계 그대로. 통계에서 벗어난 가정이다.
     const luck = rs.next();
     const base = pathParams(path);
-    const params = luck < 0.2 ? { rev0: base.rev0 * 2, margin: base.margin + 0.06, drag: base.drag * 0.5 } : luck < 0.5 ? { rev0: base.rev0 * 1.4, margin: base.margin + 0.03 } : undefined;
-    const res = simulateShop(shopSeed, path, { params });
+    const lucky = luck < 0.2 ? { rev0: base.rev0 * 2, margin: base.margin + 0.06, drag: base.drag * 0.5 } : luck < 0.5 ? { rev0: base.rev0 * 1.4, margin: base.margin + 0.03 } : undefined;
+    const params = scale === 1 ? lucky : { ...lucky, rev0: (lucky?.rev0 ?? base.rev0) * scale, startupCost: base.startupCost * scale };
+    return { shopSeed, path, res: simulateShop(shopSeed, path, { params }) };
+  };
+  /** 가게 비용 중 통장으로 낼 몫과 대출로 잡을 몫(만원) */
+  const costSplit = (res: { startupCost: number }) => {
+    const cost = Math.round(res.startupCost / 10000);
+    const own = Math.min(Math.max(Math.round(bank), 0), cost);
+    return { cost, own, borrow: cost - own };
+  };
+  const openShop = (age: number, plan: ReturnType<typeof planShop>) => {
+    const { shopSeed, path, res } = plan;
     const years = Math.max(1, Math.min(res.closedYear ?? retireAge - age, retireAge - age)); // 20년을 넘긴 가게는 은퇴 때까지 이어진다
     const name = shopName(shopSeed, path);
     shop = { age, name, path, years, closed: res.closedYear !== null && years === res.closedYear, ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
     shopLeft = years;
-    const costMan = Math.round(res.startupCost / 10000);
-    bank -= costMan;
-    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}.`, tone: "plain", id: "shop_open", cash: -costMan, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+    // 통장으로 못 내는 몫은 대출로 잡는다(2026-11-10): 통장이 곧바로 빚 한도를 넘어 채무 조정으로 이어지던 모순을 없앤다
+    const { own, borrow } = costSplit(res);
+    bank -= own;
+    if (borrow > 0) { loan += borrow; loanAnnual += Math.round(borrow * P.loanAnnualShare); }
+    lastStartup = age;
+    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
   const endShop = (atAge: number) => {
     if (!shop) return;
@@ -508,6 +532,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // ── 일을 찾을 때의 갈림길과 은퇴 연장(기본 선택이면 아무 일도 없다) ──
     if (!trackAsked && age >= 19 && age < retireAge) {
       trackAsked = true;
+      markAsk(age, true);
       // 답이 없으면(자동·비대화형) 진학률로 굴린 값이 기본 선택이다. 직접 고르면 그 선택을 따른다.
       const dflt = college ? 1 : TRACK_EVENT.def;
       let t = dflt;
@@ -536,9 +561,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (t !== dflt && t !== 1) {
         const later = serve && milLeft > 0 && t !== 1;
         extra.push({ text: later ? TRACK_LATER[t] ?? TRACK_EVENT.options[t].line : TRACK_EVENT.options[t].line, tone: "plain", id: "track", tags: ["일"], fx: sr(shapeFx(TRACK_EVENT.options[t].fx)) });
-        if (later) pendingTrack = t; else applyOut(TRACK_EVENT.options[t].out, age);
+        if (later) pendingTrack = t; else { applyOut(TRACK_EVENT.options[t].out, age); if (t >= 2) startPrep(age); }
         if (interactive) yield { kind: "result", age, line: extra[extra.length - 1] };
-        if (t === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); } // 숨은 3배 가중치 대신 보이는 확률(P6)
+        if (t === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); ss.mem.set("prep_big", age); } // 숨은 3배 가중치 대신 보이는 확률(P6)
         if (t === 3) bias = { industry: "공공 행정 국방 및 사회보장 행정" };
         if (t === 4) bias = { industry: "전문 과학 및 기술 서비스업" };
         if (t === 5) bias = { industry: "예술 스포츠 및 여가관련 서비스업" };
@@ -549,6 +574,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const junior = eduNow.tier === 4; // 전문대: 대학원 없이 취업과 공채 준비만 고른다
       const plan = junior ? false : eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
       let g = plan ? 1 : 0;
+      markAsk(age, true);
       if (interactive) {
         const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1, eduNow.major, eduStage === 0, junior), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
         if (typeof v === "number" && v >= 0 && v <= (junior ? 1 : eduStage === 0 ? 2 : 1)) g = junior && v === 1 ? 2 : v;
@@ -562,31 +588,37 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       } else {
         stageEndAsked = true;
         extra.push({ text: gradLine(g === 2 ? "bigco" : "work", seed + age), tone: "plain", id: "edu_grad", tags: ["학교"] });
-        if (g === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); waitLeft += 1; }
+        if (g === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); waitLeft += 1; startPrep(age); ss.mem.set("prep_big", age); }
       }
     }
-    if (interactive && age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
+    if (age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
-      const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-      if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
+      markAsk(age, true);
+      if (interactive) {
+        const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+        if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
+      }
     }
 
     // ── 대기업 공채 결과(P6): 준비가 끝나 일자리를 구할 해에 굴린다 ──
     if (bigTries > 0 && !job && age >= 19 && age < retireAge && milLeft === 0 && studyLeft === 0 && waitLeft === 0) {
       const r = roll(bigPct);
-      if (r.ok) { bigPass = true; bigTries = 0; extra.push({ text: "대기업 공채에 합격했습니다.", tone: "good", id: "bigco_pass", tags: ["일"], roll: r }); }
+      if (r.ok) { bigPass = true; bigTries = 0; ss.mem.delete("prep_big"); extra.push({ text: "대기업 공채에 합격했습니다.", tone: "good", id: "bigco_pass", tags: ["일"], roll: r }); }
       else {
         extra.push({ text: BIGCO_CHANCE.fail.line, tone: "bad", id: "bigco_fail", tags: ["일"], fx: sr(BIGCO_CHANCE.fail.fx), roll: r });
-        let again = false;
-        if (bigTries === 1 && interactive) {
-          const ask = withPct(BIGCO_RETRY);
+        // 불합격 뒤 입사는 선택의 결과로만 일어난다(2026-11-10). 해마다 한 번 묻고, 한 해 더를 고르면 재도전마다 합격 확률이 오른다(보정은 가정값 D)
+        markAsk(age, true);
+        const ask = withPct(BIGCO_RETRY);
+        ask.options[0].pct = Math.min(90, ask.options[0].pct! + P.bigRetryBoost * Math.min(bigTries, P.bigRetryBoostMax));
+        let pick = BIGCO_RETRY.def;
+        if (interactive) {
           const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
-          again = v === 0;
-          const o = BIGCO_RETRY.options[again ? 0 : 1];
-          extra.push({ text: o.line, tone: o.tone, id: BIGCO_RETRY.id, tags: ["일"], fx: sr(shapeFx(o.fx)) });
-          if (again) bigPct = ask.options[0].pct!;
-        } else if (bigTries === 2) extra.push({ text: "두 번째 도전도 닿지 않았습니다. 대기업 문은 여기까지였습니다.", tone: "bad", id: "bigco_closed", tags: ["일"] });
-        if (again) { bigTries = 2; waitLeft = 1; } else bigTries = 0;
+          if (typeof v === "number" && BIGCO_RETRY.options[v]) pick = v;
+        }
+        const o = BIGCO_RETRY.options[pick];
+        extra.push({ text: o.line, tone: o.tone, id: BIGCO_RETRY.id, tags: ["일"], fx: sr(shapeFx(o.fx)) });
+        if (pick === 0) { bigTries++; bigPct = ask.options[0].pct!; waitLeft = 1; }
+        else { bigTries = 0; ss.mem.delete("prep_big"); lowerHire = pick === 1; }
       }
     }
 
@@ -606,17 +638,27 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else {
       let enter = forceShop || rw.chance(P.shopEntry);
       if (enter && noStartup && !forceShop) enter = false;
+      let plan = enter ? planShop(age) : null;
       if (enter && !startupAsked && !forceShop) {
         startupAsked = true;
+        markAsk(age, true);
         if (interactive) {
+          // 필요한 돈, 통장, 모자란 돈을 카드에 보인다(2026-11-10). 모자란 돈은 대출로 잡는다
+          const small = planShop(age, P.startupSmallScale);
+          const big = costSplit(plan!.res);
+          const sm = costSplit(small.res);
+          const have = Math.max(Math.round(bank), 0);
           const trig = STARTUP_TRIGGER[(seed + age) % STARTUP_TRIGGER.length](job?.industry ?? "일터");
-          const v = yield { kind: "event", age, event: { ...STARTUP_EVENT, body: `${trig} ${STARTUP_EVENT.body}` }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-          if (v === 1) { enter = false; noStartup = true; }
+          const body = `${trig} ${STARTUP_EVENT.body} 창업에 필요한 돈은 ${formatMan(big.cost)}, 지금 통장에는 ${formatMan(have)}이 있어 ${big.borrow > 0 ? `${formatMan(big.borrow)}이 모자랍니다. 모자란 돈은 대출로 채웁니다.` : "모자라지 않습니다."} 규모를 줄이면 ${formatMan(sm.cost)}이 듭니다${sm.borrow > 0 ? `(대출 ${formatMan(sm.borrow)})` : ""}.`;
+          const opts = STARTUP_EVENT.options.map((o, i) => (i === 0 ? { ...o, label: big.borrow > 0 ? "대출로 연다" : "내 돈으로 연다", cash: -big.own } : i === 1 ? { ...o, cash: -sm.own } : o));
+          const v = yield { kind: "event", age, event: { ...STARTUP_EVENT, body, options: opts }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+          if (v === 2) { enter = false; noStartup = true; }
+          else if (v === 1) plan = small;
         }
       }
       forceShop = false;
       if (enter) {
-        openShop(age);
+        openShop(age, plan!);
         status = "selfemp";
         shopLeft--;
         if (shopLeft === 0) endShop(age);
@@ -625,6 +667,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     if (pendingTrack >= 0 && milLeft === 0 && status !== "military" && prevStatus === "military") {
       applyOut(TRACK_EVENT.options[pendingTrack].out, age);
+      startPrep(age);
       extra.push({ text: `전역하고 ${TRACK_EVENT.options[pendingTrack].line}`, tone: "plain", id: "track_start", tags: ["일"] });
       pendingTrack = -1;
     }
@@ -749,8 +792,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const h = buyHome(bank, fullPrice, hh, help);
           bank -= h.down;
           houseValue = h.price;
-          loan = h.loan;
-          loanAnnual = Math.round(h.loan * P.loanAnnualShare);
+          loan += h.loan; // 창업 대출이 있어도 지워지지 않게 더한다
+          loanAnnual += Math.round(h.loan * P.loanAnnualShare);
           extra.push({ text: `${formatMan(h.price)}짜리 집을 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
         }
       }
@@ -776,21 +819,25 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     bank = led.bank;
     loan = led.loan;
     const ledSaved = led.saved;
-    if (bank < -P.debtLimit) {
+    // 창업한 해부터 3년은 채무 조정이 나오지 않는다(2026-11-10): 막 낸 창업 대출이 바로 지워지는 모순을 막는다
+    if (bank < -P.debtLimit && age - lastStartup >= P.debtGraceAfterStartup) {
       const relief = -P.debtKeep - bank;
       bank = -P.debtKeep;
       // 소득 없는 은퇴 구간에서 해마다 같은 줄이 반복되던 것(3000판 중 801명, 1758번): 줄은 5년에 한 번만 보이고 사이에는 조용히 정리한다
-      if (age - lastRelief >= 5) { lastRelief = age; extra.push({ text: `빚이 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt }); }
+      // 무슨 빚인지 한 구절 덧붙인다: 가게를 연 지 10년 안이면 가게 빚, 집 대출이 있으면 집 빚, 아니면 생활비를 메운 빚
+      const debtKind = lastStartup >= 0 && age - lastStartup <= 10 ? "가게를 열며 진 빚과 운영비가" : owner && loan > 0 ? "집 대출 이자와 생활비가" : "생활비를 메우려 진 빚이";
+      if (age - lastRelief >= 5) { lastRelief = age; extra.push({ text: `${debtKind} 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt }); }
     }
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan;
     // ── 첫 일자리 통지서 ──
     if (status === "job" && !job) {
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
-      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) : 1)));
+      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
+      lowerHire = false;
       if (interactive) yield { kind: "notice", age, job, income };
     }
 
@@ -815,6 +862,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
     if (status !== prevStatus) { statusSince = age; prevStatus = status; }
+    if (status === "job" || status === "selfemp" || status === "retired") { ss.mem.delete("prep_on"); ss.mem.delete("prep_big"); }
     // 사귀는 사람 이름: 사귀는 동안만 따로 부르고, 결혼하면 그 이름이 배우자가 된다(이름은 순수 함수라 다른 난수 줄기를 건드리지 않는다)
     // 사귀는 사람이 없는 해에도 "올해 만날 사람"의 이름을 미리 정해 둔다. 소개팅 선택 줄이 그 이름으로 상대를 소개하고, 그 선택으로 만남이 시작되면 같은 이름이 이어진다
     if (marital === "single") {
@@ -835,7 +883,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 몇 해 전 선택이 남긴 나중 일
     for (let i = laters.length - 1; i >= 0; i--) {
       const x = laters[i];
-      if (x.due > age) continue;
+      if (x.due > age || status === "military") continue;
       laters.splice(i, 1);
       const xc = age < 19 ? undefined : x.cash;
       if (xc) bank += xc;
@@ -843,17 +891,30 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
-    const eligible = EVENTS.filter((e) => age - lastAsk >= ASK_GAP && (askN.get(e.id) ?? 0) < ASK_MAX && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2);
+    // 다음 해에 반드시 나올 구조 선택(졸업, 은퇴, 대기업 결과)이 있으면 이번 해의 선택은 쉰다(두 해 연속 선택 방지)
+    const soon: boolean =
+      (eduNow && !stageEndAsked && studyLeft === 0 && status === "college" && eduStage < 2 && age + 1 < retireAge) ||
+      (age + 1 === retireAge && retireAsks < 2) ||
+      (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
+    const canAsk: boolean = askAllowed(age) && !soon;
+    const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < ASK_MAX && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
-    // 이어지는 이야기가 올 때가 되면 그 해의 사건을 대신한다(난수는 위에서 이미 썼으므로 다른 해에 영향 없음)
-    const due = arcs.findIndex((x) => x.due <= age);
-    if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
-    const hadEvent = ev !== null;
+    // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
+    let cd = canAsk ? pickChoice(rs, sctx, ss, CHOICES) : null;
+    if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
+    if (cd && cd.at === undefined && (askN.get(cd.id) ?? 0) >= ASK_MAX) cd = null;
+    // 한 해 한 장: 정해진 나이의 선택 > 이어지는 이야기 > 해마다 오는 사건 > 작은 선택. 밀린 것은 다음 해로(이어지는 이야기는 남겨 두고, 정해진 나이의 선택은 pickChoice가 2해까지 미룬다)
+    const useCd = cd !== null && (cd.at !== undefined || !(ev || arcs.some((x) => x.due <= age)));
+    if (!useCd) cd = null;
+    if (cd === null) {
+      const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
+      if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
+    } else ev = null;
     if (ev) {
-      lastAsk = age;
+      markAsk(age, ev.major);
       askN.set(ev.id, (askN.get(ev.id) ?? 0) + 1);
-      let pick = ev.def;
+      let pick: number = ev.def;
       let r: { pct: number; ok: boolean } | undefined;
       let offer: { job: Job; body: string } | undefined; // 이직 제안이 온 회사(직접 고른 판에서만)
       if (interactive) {
@@ -879,18 +940,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (next) pushArc(age + next.after, next.id);
         const nth = evN.get(ev.id) ?? 0;
         evN.set(ev.id, nth + 1);
-        const moved = offer && pick === 0 ? offer.job : undefined;
+        const moved: Job | undefined = offer && pick === 0 ? offer.job : undefined;
         if (moved) job = moved; // 새 직장으로 옮기면 상단 회사 이름도 바뀐다
         story.splice(decAt++, 0, { text: moved ? `새 직장 ${moved.name}에 첫 출근을 했습니다. ${moved.industry}, ${moved.size} 규모의 일터입니다.` : optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
-    // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
-    let cd = pickChoice(rs, sctx, ss, CHOICES);
-    if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
-    if (cd && cd.at === undefined && (age - lastAsk < ASK_GAP || (askN.get(cd.id) ?? 0) >= ASK_MAX)) cd = null;
-    if (cd && (!hadEvent || cd.at !== undefined)) {
-      lastAsk = age;
+    if (cd) {
+      markAsk(age, cd.major);
       askN.set(cd.id, (askN.get(cd.id) ?? 0) + 1);
       const ce = compileChoice(cd, sctx);
       let pick = ce.def;

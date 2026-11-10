@@ -97,7 +97,7 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
       add("첫 일자리를 찾고 있습니다.", "plain", { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" });
     else if (row.status === "prep" && !row.story.some((x) => x.id === "pre_mil")) add("취업을 준비합니다.");
     else if (row.status === "job" && !hadJob)
-      add(`${row.story.some((x) => x.id === "bigco_fail" || x.id === "bigco_closed") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
+      add(`${row.story.some((x) => x.id === "bigco_fail") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
     else if (row.status === "selfemp") add("자영업을 시작합니다.");
     else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good");
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" });

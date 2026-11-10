@@ -38,16 +38,17 @@ describe("게임 속 확률 계산(P1·P2·P3)", () => {
   });
 });
 
-/** 진로에서 대기업(2)을 고르고, 다시 도전 질문엔 retry, 이직 제안엔 move를 고르는 인생 */
+/** 진로에서 대기업(2)을 고르고, 다시 도전 질문엔 한 번만 retry(그다음엔 다른 길), 이직 제안엔 move를 고르는 인생 */
 function drive(seed: number, o: { retry: boolean; move: boolean }) {
   const run = lifeRun(seed, { interactive: true });
   const asked: { id: string; pcts: (number | undefined)[] }[] = [];
   let r = run.next(undefined);
+  let retried = 0;
   while (!r.done) {
     const v = r.value;
     if (v.kind === "event") {
       asked.push({ id: v.event.id, pcts: v.event.options.map((x) => x.pct) });
-      const pick = v.event.id === "track" ? 2 : v.event.id === "bigco_retry" ? (o.retry ? 0 : 1) : v.event.id === "job_offer" ? (o.move ? 0 : 1) : undefined;
+      const pick = v.event.id === "track" ? 2 : v.event.id === "bigco_retry" ? (o.retry && retried++ < 1 ? 0 : 2) : v.event.id === "job_offer" ? (o.move ? 0 : 1) : undefined;
       r = run.next(pick);
     } else r = run.next(v.kind === "decision" ? v.default : undefined);
   }
@@ -69,7 +70,8 @@ describe("대기업 준비(P6)", () => {
       const p = ls.find((x) => x.id === "bigco_pass");
       if (p) { pass++; expect(life.job?.size).toBe("300인 이상"); expect(p.roll?.ok).toBe(true); }
       for (const x of ls.filter((y) => y.id === "bigco_fail")) expect(x.roll?.ok).toBe(false);
-      expect(ls.filter((x) => x.id === "bigco_fail").length).toBeLessThanOrEqual(2); // 재도전은 한 번뿐
+      // 2026-11-10: 불합격 뒤 해마다 선택하는 구조라 횟수 상한은 없다. 대신 불합격마다 같은 해에 선택 줄이 있어야 한다(선택 없는 입사 방지)
+      for (const x of life.rows.filter((r) => r.story.some((y) => y.id === "bigco_fail"))) expect(x.story.some((y) => y.id === "bigco_retry")).toBe(true);
     }
     expect(pass).toBeGreaterThan(20);
     expect(pass).toBeLessThan(100);

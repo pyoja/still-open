@@ -148,7 +148,7 @@ describe("한 해씩 굴리는 인생", () => {
 
   it("창업을 거절하면 평생 자영업을 하지 않는다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => simulateLife(x).rows.some((r) => r.status === "selfemp"))!;
-    const run = drive(seed, (_, d) => d, (id, def) => (id === "startup" ? 1 : def));
+    const run = drive(seed, (_, d) => d, (id, def) => (id === "startup" ? 2 : def));
     expect(run.life.rows.some((r) => r.status === "selfemp")).toBe(false);
   });
 
@@ -201,7 +201,8 @@ describe("한 해씩 굴리는 인생", () => {
     expect(run.life.rows[at + 1].income).toBe(0);
     if (run.life.deathAge > at + 4) {
       expect(run.events).toContain("reemploy");
-      expect(run.life.shops.length).toBeGreaterThan(0);
+      // 2026-11-10: shops는 문 닫은 가게만 담는다. 은퇴까지 이어지는 가게는 사망 때까지 열려 있어 열었는지는 열었다는 줄로 확인한다
+      expect(run.life.rows.some((r) => r.story.some((x) => x.id === "shop_open"))).toBe(true);
     }
   });
 

@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SENIOR } from "./content/cast";
 import { narrate } from "./narrate";
 import { CHOICES } from "./content";
-import { EVENTS } from "./events";
-import { simulateLife } from "./simulate";
+import { militaryOk } from "./content/pick";
+import { ARC_EVENTS, EVENTS } from "./events";
+import { lifeRun, simulateLife } from "./simulate";
 
 const N = 10000;
 describe("인생 기록 모순 없음(1만 명)", () => {
@@ -91,8 +92,10 @@ describe("인생 기록 모순 없음(1만 명)", () => {
 
 // 2026-11-06 사용자 플레이 피드백: 선택이 연달아 나옴, 술자리 반복, 지원 안 했는데 면접 탈락, 졸업 갈림길 없이 취업
 describe("선택 간격과 인과(1만 명)", () => {
-  const ASK = new Set<string>([...EVENTS.map((e) => e.id), ...CHOICES.filter((c) => c.at === undefined).map((c) => c.id)]);
-  it("선택 카드는 3해 이상 띄워 나오고 같은 카드는 2번까지, 면접 탈락은 구직 중에만, 졸업 뒤엔 갈림길이 먼저다", () => {
+  // 2026-11-10: 정해진 나이의 선택과 이어지는 이야기도 같은 간격 규칙을 받는다. 진로, 졸업, 은퇴, 창업, 불합격 뒤 선택은 구조 선택이라 이 집합에 넣지 않는다.
+  const ASK = new Set<string>([...EVENTS.map((e) => e.id), ...Object.values(ARC_EVENTS).map((e) => e.id), ...CHOICES.map((c) => c.id)]);
+  const REPEAT = new Set<string>([...EVENTS.map((e) => e.id), ...CHOICES.filter((c) => c.at === undefined).map((c) => c.id)]);
+  it("선택 카드는 한 해 한 장, 연속 해에 나오지 않고 같은 카드는 2번까지, 면접 탈락은 구직 중에만, 졸업 뒤엔 갈림길이 먼저다", () => {
     const bad: string[] = [];
     for (let s = 1; s <= N; s++) {
       const l = simulateLife(s);
@@ -102,9 +105,10 @@ describe("선택 간격과 인과(1만 명)", () => {
       l.rows.forEach((r, i) => {
         const asked = r.story.map((x) => x.id).filter((id): id is string => !!id && ASK.has(id));
         if (asked.length > 0) {
-          if (r.age - lastAsk < 3) bad.push(`${s}:${r.age} 선택 간격 ${r.age - lastAsk}해`);
+          if (r.age - lastAsk < 2) bad.push(`${s}:${r.age} 선택 간격 ${r.age - lastAsk}해`);
+          if (new Set(asked).size > 1) bad.push(`${s}:${r.age} 한 해 선택 ${[...new Set(asked)].join("/")}`);
           lastAsk = r.age;
-          for (const id of new Set(asked)) cnt.set(id, (cnt.get(id) ?? 0) + 1);
+          for (const id of new Set(asked)) if (REPEAT.has(id)) cnt.set(id, (cnt.get(id) ?? 0) + 1);
         }
         for (const x of r.story) if (x.text.includes("최종 면접에서 떨어졌습니다") && x.id === "shock_fail" && r.status !== "seeking" && r.status !== "prep") bad.push(`${s}:${r.age} 지원 없는 면접 탈락(${r.status})`);
         if (r.status === "college") lastCollege = i;
@@ -114,6 +118,72 @@ describe("선택 간격과 인과(1만 명)", () => {
       if (lastCollege >= 0 && lastCollege + 1 < l.rows.length && l.edu && l.edu.degree < 2) {
         const nx = l.rows[lastCollege + 1];
         if (nx.status !== "college" && !nx.story.some((x) => x.id === "edu_grad") && nx.status !== "military") bad.push(`${s}:${nx.age} 졸업 갈림길 없음(${nx.status})`);
+      }
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+});
+
+// 2026-11-10 이야기 흐름 고치기: 준비 줄기, 군 복무 풀, 불합격 뒤 선택, 창업 대출과 채무 조정
+describe("처지와 인과(1만 명)", () => {
+  const byId = new Map<string, { when?: import("./content/types").Cond }>([...STORIES, ...CHOICES].map((d) => [d.id, d]));
+  const evIds = new Set<string>([...EVENTS.map((e) => e.id), ...Object.values(ARC_EVENTS).map((e) => e.id)]);
+  it("군 복무 중에는 군 풀과 예외 목록 밖의 이야기와 선택이 없다", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      for (const r of simulateLife(s).rows) {
+        if (r.status !== "military") continue;
+        for (const x of r.story) {
+          const d = x.id ? byId.get(x.id) : undefined;
+          if (d && !militaryOk(d, { status: "military" } as never)) bad.push(`${s}:${r.age} 군 복무 중 ${x.id}`);
+          if (x.id && evIds.has(x.id) && x.id !== "military_year") bad.push(`${s}:${r.age} 군 복무 중 사건 ${x.id}`);
+        }
+      }
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+
+  it("대기업 불합격 뒤에는 같은 해에 선택 줄이 있고, 선택 없이 입사하지 않으며, 창업 뒤 3년 안에 채무 조정이 없다", () => {
+    const bad: string[] = [];
+    for (let s = 1; s <= N; s++) {
+      const l = simulateLife(s);
+      let startup = -99;
+      l.rows.forEach((r) => {
+        const ids = r.story.map((x) => x.id);
+        if (ids.includes("bigco_fail") && !ids.includes("bigco_retry")) bad.push(`${s}:${r.age} 불합격 뒤 선택 없음`);
+        if (ids.includes("shop_open")) startup = r.age;
+        if (ids.includes("debt_relief") && r.age - startup < 3) bad.push(`${s}:${r.age} 창업 뒤 ${r.age - startup}해 채무 조정`);
+      });
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+
+  it("직접 고른 판(대기업 준비, 재도전)에서도 준비 중에는 재수 선택이 없고, 선택은 한 해 한 장이며 연속 해에 나오지 않는다", () => {
+    const bad: string[] = [];
+    const ASK = new Set<string>([...EVENTS.map((e) => e.id), ...Object.values(ARC_EVENTS).map((e) => e.id), ...CHOICES.map((c) => c.id)]);
+    for (let s = 1; s <= 1500; s++) {
+      const run = lifeRun(s, { interactive: true });
+      let r = run.next(undefined);
+      while (!r.done) {
+        const v = r.value;
+        if (v.kind === "event") r = run.next(v.event.id === "track" ? 2 : v.event.id === "bigco_retry" ? 0 : undefined);
+        else if (v.kind === "decision") r = run.next(v.default);
+        else r = run.next(undefined);
+      }
+      const rows = r.value.rows;
+      let prep = false;
+      let lastAsk = -99;
+      for (const row of rows) {
+        const ids = row.story.map((x) => x.id);
+        if (ids.includes("track") && ids.length > 0 && row.status !== "college") prep = true;
+        if (row.status === "job" || row.status === "selfemp" || row.status === "retired") prep = false;
+        if (prep && ids.includes("cu_ch_retake")) bad.push(`${s}:${row.age} 준비 중 재수 선택`);
+        const asked = [...new Set(ids.filter((id): id is string => !!id && ASK.has(id)))];
+        if (asked.length > 1) bad.push(`${s}:${row.age} 한 해 선택 ${asked.join("/")}`);
+        if (asked.length > 0) {
+          if (row.age - lastAsk < 2) bad.push(`${s}:${row.age} 선택 연속`);
+          lastAsk = row.age;
+        }
       }
     }
     expect(bad.slice(0, 10)).toEqual([]);

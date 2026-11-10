@@ -55,6 +55,10 @@ export const P = {
   homeArea: 60, // 사는 집 크기(㎡)
   debtLimit: 10000, // 통장이 이 금액보다 더 마이너스가 되면 채무 조정
   debtKeep: 3000, // 조정 뒤 남는 빚
+  debtGraceAfterStartup: 3, // 창업한 해부터 이 햇수 동안은 채무 조정이 나오지 않는다(창업 대출이 막 생긴 빚을 바로 지우는 모순 방지, 2026-11-10 게임 가정, D 등급)
+  startupSmallScale: 0.6, // "규모를 줄여 연다"의 창업 비용과 매출 배율(통계 없음, D 등급 가정)
+  bigRetryBoost: 5, // 대기업 공채에 재도전할 때마다 합격 확률에 더하는 %p(통계 없음, D 등급 가정)
+  bigRetryBoostMax: 4, // 위 보정이 쌓이는 최대 횟수
   weddingCost: 2500,
   helpByQuintile: [0, 0.05, 0.1, 0.15, 0.25], // 집 살 때 가족이 보태는 집값 비율
   incomeRho: 0.9, // 해마다 소득 위치가 이어지는 정도
