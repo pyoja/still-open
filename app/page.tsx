@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
 import { BirthHero } from "@/components/landing/BirthPanel";
 import { About } from "@/components/landing/About";
+import { LifeLineHero } from "@/components/landing/LifeLineHero";
 import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { TodayCounters } from "@/components/landing/TodayCounters";
@@ -47,9 +48,12 @@ export default function Home() {
             <TodayCounters />
             <Updates />
             <AgeRuler />
+            <MyVsReal />
+            <BadgeShelf />
           </div>
 
           <div className="flex flex-col gap-5">
+            <LifeLineHero />
             <BirthHero>
               <details aria-label="지금 태어나는 아기가 많은 동네">
                 <summary className="cursor-pointer text-sm font-bold">지금 태어나는 아기가 가장 많은 동네 TOP10</summary>
@@ -67,8 +71,6 @@ export default function Home() {
               </details>
             </BirthHero>
             <LifeSummary />
-            <MyVsReal />
-            <BadgeShelf />
           </div>
         </div>
 
