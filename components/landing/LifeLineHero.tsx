@@ -30,9 +30,6 @@ export function LifeLineHero() {
           </li>
         ))}
       </ol>
-      <figcaption className="border-t border-dashed border-rule px-4 py-2 text-xs text-ink-2">
-        한 사람이 태어나서 끝까지 살아요. 아래 출생신고서가 그 첫 장이에요.
-      </figcaption>
     </figure>
   );
 }
