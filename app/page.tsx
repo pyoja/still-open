@@ -30,7 +30,7 @@ export default function Home() {
         <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div className="hero-ledger flex flex-col gap-6">
             <h1>
-              <span className="sign-glow relative inline-block rounded-md border-4 border-[#1a1f26] bg-sign px-6 py-3 font-sign text-[2.75rem] leading-[1.1] text-[#1a1f26] shadow-[6px_6px_0_#1a1f26] sm:px-8 sm:py-4 sm:text-[5.5rem]">
+              <span className="sign-glow relative block rounded-md text-center border-4 border-[#1a1f26] bg-sign px-6 py-3 font-sign text-[2.75rem] leading-[1.1] text-[#1a1f26] shadow-[6px_6px_0_#1a1f26] sm:px-8 sm:py-4 sm:text-[5.5rem]">
                 <i aria-hidden className="absolute left-2 top-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
                 <i aria-hidden className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
                 <i aria-hidden className="absolute bottom-2 left-2 h-2 w-2 rounded-full bg-[#1a1f26]" />
