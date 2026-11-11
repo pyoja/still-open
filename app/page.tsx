@@ -7,7 +7,7 @@ import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landin
 import { StartCta } from "@/components/landing/StartBar";
 import { TodayCounters } from "@/components/landing/TodayCounters";
 import { Updates } from "@/components/landing/Updates";
-import { topRegions } from "@/lib/life/facts";
+import { regionCount, topRegions } from "@/lib/life/facts";
 import { gradeCounts } from "@/lib/landing/info";
 
 export default function Home() {
@@ -39,9 +39,10 @@ export default function Home() {
                 <span className="text-seal">한국</span>
               </span>
             </h1>
-            <p className="text-balance text-xl font-extrabold leading-snug">어디서 태어날지는 고를 수 없습니다.</p>
-            <p className="max-w-[34rem] text-balance text-base leading-relaxed text-ink-2">
-              추첨으로 정해진 동네에서 태어나, 끝까지 살아 봅니다.
+            <p className="flex flex-col gap-0.5 rounded-[3px] border border-rule border-t-[6px] border-t-office bg-sheet px-4 py-3">
+              <b className="font-sign text-[2.2rem] font-normal leading-tight text-office sm:text-[2.8rem]">{regionCount()}곳 중 한 곳</b>
+              <span className="text-base leading-snug">당신이 태어날 동네는 추첨이에요. 사는 사람이 많은 동네일수록 더 자주 뽑혀요.</span>
+              <small className="text-[11px] text-ink-2">전국 시·군·구 {regionCount()}곳 · 국가데이터처 · 2025</small>
             </p>
             <StartCta />
             <p className="text-sm">통계 <b>{total}개</b> · 숫자마다 출처와 연도</p>

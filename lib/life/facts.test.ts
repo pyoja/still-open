@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dist } from "../engine/data";
-import { areaKind, birthFacts, familyOf, under5Death } from "./facts";
+import { areaKind, birthFacts, familyOf, regionCount, under5Death } from "./facts";
 import { P } from "./params";
 import { QX } from "./tables";
 
@@ -76,5 +76,11 @@ describe("출생 신고서 계산", () => {
       expect(f.sexRatio.mine).toBeGreaterThan(90);
       expect(f.orderShare.pct).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("태어날 동네 수", () => {
+  it("첫 화면 큰 숫자가 쓰는 시·군·구 수는 252곳", () => {
+    expect(regionCount()).toBe(252);
   });
 });
