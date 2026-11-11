@@ -18,6 +18,17 @@ export function parentName(seed: number, sex: Sex, surname?: string): string {
   return (surname ?? r.pickWeighted(SURNAME, SURNAME.map(() => 1))) + r.pickWeighted(PARENT_GIVEN[sex], PARENT_GIVEN[sex].map(() => 1));
 }
 
+/** 형제자매의 이름(성 뺀 이름). 씨앗값과 자리 표시(tag)가 같으면 항상 같고, avoid에 든 이름(나, 다른 형제)과는 겹치지 않는다. 난수 줄기는 따로 써서 다른 굴림에 영향이 없다 */
+export function siblingName(seed: number, sex: Sex, tag: string, avoid: string[]): string {
+  const pool = GIVEN[sex];
+  const start = pool.indexOf(createRng(seed).fork("sib-" + tag).pickWeighted(pool, pool.map(() => 1)));
+  for (let k = 0; k < pool.length; k++) {
+    const n = pool[(start + k) % pool.length];
+    if (!avoid.includes(n)) return n;
+  }
+  return pool[start];
+}
+
 export function randomName(seed: number, sex: Sex): string {
   const r = createRng(seed).fork("name");
   return r.pickWeighted(SURNAME, SURNAME.map(() => 1)) + r.pickWeighted(GIVEN[sex], GIVEN[sex].map(() => 1));

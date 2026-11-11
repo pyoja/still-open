@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, dist, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
+import { LE } from "@/lib/life/tables";
 import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
-import { HOME_NAME, parentsOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
+import { BIRTH_YEAR, HOME_NAME, parentsOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
@@ -22,7 +23,7 @@ import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, visibleCou
 
 const SPEEDS = [1, 2, 4]; // 1×·2×·4× 세 칸 중 고른다
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
-const YEAR_MS = 16000; // 1배속에서 1년 ≈ 16초
+const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
 
 export const STATUS_COLOR: Record<Status, string> = {
   baby: "#CFE3F2", school: "#9FC4DE", college: "#7A5AA6", military: "#4A6B3B", job: "#24406B",
@@ -65,7 +66,7 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   const parents = useMemo(() => parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge), [seed, facts]);
   const cur = rows[rows.length - 1];
   const fam = facts.family;
-  const younger = fam.youngerAt !== null && age >= fam.youngerAt ? { term: fam.youngerSex === "male" ? "남동생" : "여동생", age: age - fam.youngerAt } : null;
+  const younger = fam.youngerAt !== null && age >= fam.youngerAt ? { term: fam.youngerSex === "male" ? "남동생" : "여동생", name: fam.youngerName, age: age - fam.youngerAt } : null;
   let wedYears = 0;
   for (let i = rows.length - 1; i >= 0 && rows[i].marital === "married"; i--) wedYears++;
   const kids = rows.filter((r) => r.kid).map((r) => ({ ...r.kid!, age: age - r.age }));
@@ -77,8 +78,8 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
       const pa = p.ageAtBirth + age;
       return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}`, rel };
     }),
-    ...facts.older.map((s) => ({ who: s.term, v: `${s.age + age}세`, rel })),
-    ...(younger ? [{ who: younger.term, v: `${younger.age}세`, rel }] : []),
+    ...facts.older.map((s) => ({ who: s.term, name: s.name, v: `${s.age + age}세`, rel })),
+    ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel }] : []),
     ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
     ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel })),
   ];
@@ -97,20 +98,26 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   );
 }
 
-function LifeMap({ rows }: { rows: YearRow[] }) {
-  const cells = Array.from({ length: 100 }, (_, i) => rows[i]);
+/** 처지가 바뀌는 해에 칸 안에 쓰는 한 글자 */
+const STATUS_CHAR: Partial<Record<Status, string>> = { school: "학", college: "대", military: "군", job: "직", selfemp: "자", seeking: "구", retired: "은" };
+/** 칸 글자가 흰색이어야 읽히는 진한 배경 */
+const DARK_CELL = new Set<Status>(["college", "military", "job", "seeking"]);
+
+function LifeMap({ rows, total }: { rows: YearRow[]; total: number }) {
+  const n = Math.max(total, rows.length);
+  const cells = Array.from({ length: n }, (_, i) => rows[i]);
   return (
-    <div>
-      <div className="grid max-w-[140px] grid-cols-10 gap-[2px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
-        {cells.map((r, i) => (
-          <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className="aspect-square rounded-[2px]" style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: "1px solid var(--rule)" }} />
-        ))}
-      </div>
-      <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-ink-2">
-        {(["school", "college", "military", "job", "selfemp", "seeking", "retired"] as Status[]).map((s) => (
-          <li key={s} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: STATUS_COLOR[s] }} />{STATUS_NAME[s]}</li>
-        ))}
-      </ul>
+    <div className="grid grid-cols-10 gap-[3px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
+      {cells.map((r, i) => {
+        const changed = r && STATUS_CHAR[r.status] && (i === 0 || rows[i - 1].status !== r.status);
+        const now = i === rows.length - 1;
+        return (
+          <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className={`grid aspect-square place-items-center rounded-[3px] text-[12px] font-bold leading-none ${r && DARK_CELL.has(r.status) ? "text-white" : "text-[#1a1f26]"}`}
+            style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: now ? "2px solid var(--ink)" : "1px solid var(--rule)" }}>
+            {changed ? STATUS_CHAR[r!.status] : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -353,18 +360,18 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <div className="mt-2"><HometownCard region={curRegion} birthRegion={facts.region} /></div>
             </details>
           </Panel>
-          <Panel title="인생 지도"><LifeMap rows={rows} /></Panel>
+          <Panel title="인생 지도"><LifeMap rows={rows} total={Math.round(LE[facts.sex])} /></Panel>
           <Panel title="생존 곡선"><SurvivalChart sex={facts.sex} age={age} /></Panel>
         </div>
       </div>
 
       {isModal && folded && <FoldStrip title={modalTitle} onOpen={() => setFolded(false)} />}
       {!folded && pending?.kind === "event" && (
-        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? `중대 결정 · ${pending.age}세` : `${pending.age}세의 한 해`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} onPick={resume} onFold={() => setFolded(true)} />
+        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {decision && dText && !folded && (
-        <ChoiceModal key={`${decision.id}-${decision.age}`} kicker={`중대 결정 · ${decision.age}세`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
+        <ChoiceModal key={`${decision.id}-${decision.age}`} kicker="중대 결정" when={`${decision.age}세 · ${BIRTH_YEAR + decision.age}년`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
       )}
     </div>
   );

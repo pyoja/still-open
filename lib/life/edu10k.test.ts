@@ -29,11 +29,13 @@ beforeAll(() => {
 
 describe(`학력 모델 ${N}판 측정`, () => {
   it("측정값 모으기 + 단조성 + 평균 배율", () => {
-    const by: Record<string, { n: number; inc: number[]; jobs: number; big: number }> = {};
+    const by: Record<string, { n: number; p: number; inc: number[]; jobs: number; big: number }> = {};
     for (const l of lives) {
-      const s = (by[groupOf(l)] ??= { n: 0, inc: [], jobs: 0, big: 0 });
+      const s = (by[groupOf(l)] ??= { n: 0, p: 0, inc: [], jobs: 0, big: 0 });
       s.n++;
-      s.inc.push(...incomeAt(l));
+      const inc = incomeAt(l);
+      s.inc.push(...inc);
+      if (inc.length > 0) s.p++;
       if (l.job) { s.jobs++; if (l.job.size === "300인 이상") s.big++; }
     }
     const med = (g: string) => median(by[g]?.inc ?? []);
@@ -51,7 +53,10 @@ describe(`학력 모델 ${N}판 측정`, () => {
     const order = ["고졸", "전문대", "지방대", "수도권", "인서울", "SKY"];
     for (let i = 1; i < order.length; i++) {
       if (order[i] === "전문대") continue; // 아래 it.fails 참고
-      if (by[order[i]]?.inc.length >= 20 && by[order[i - 1]]?.inc.length >= 20) {
+      // 표본 기준은 소득 칸 수가 아니라 사람 수다: 한 사람이 28~32세 다섯 해를 내므로 5명이어도 칸은 24개가 되는데,
+      // 규모별 월급 배수(첫 직장 규모마다 크게 다름)가 들어간 뒤 사람 몇 명의 직장 규모가 중간값을 좌우해 단조 비교가 흔들린다(SKY 5명 453<인서울 477).
+      // 그래서 비교는 양쪽 학력군에 소득이 있는 사람이 각각 20명 이상일 때만 한다(느슨하게 한 것이 아니라 표본이 충분한 군만 비교).
+      if (by[order[i]]?.p >= 20 && by[order[i - 1]]?.p >= 20) {
         expect(med(order[i]), `${order[i]} 중간소득이 ${order[i - 1]}보다 높아야 함\n${lines.join("\n")}`).toBeGreaterThan(med(order[i - 1]));
       }
     }

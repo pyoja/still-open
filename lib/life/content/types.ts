@@ -23,6 +23,9 @@ export interface Family {
   youngerAt: number | null;
   youngerSex: Sex;
   elderSex: Sex;
+  /** 바로 위 형제자매와 아래 동생의 이름(성 뺀 이름, 씨앗값으로 정함) */
+  elderName: string;
+  youngerName: string;
   /** 가까이 사는 조부모가 아이를 돌봐 줄 수 있는가 */
   grand: boolean;
 }

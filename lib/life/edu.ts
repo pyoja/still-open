@@ -34,7 +34,7 @@ export function csatEvent(band: Tier, def: number): LifeEvent {
   const near = ["최상위권", "상위권", "중상위권", "중위권", "하위권"][band];
   return {
     id: "csat", major: true, title: "수능을 볼까요?", p: 0, when: () => true, layer: "L3",
-    body: `고등학교 마지막 해, 수능이 다가옵니다. 모의고사 성적은 ${near}(${TIER_NAME[band]} 안팎)입니다. 보지 않고 일자리를 알아볼 수도 있습니다.`,
+    body: `고등학교 마지막 해를 앞두고 있습니다. 이듬해 수능을 볼지 정할 때입니다. 모의고사 성적은 ${near}(${TIER_NAME[band]} 안팎)입니다. 보지 않고 일자리를 알아볼 수도 있습니다.`,
     options: [
       { label: "수능을 본다: 한 단계 위 대학에 소신 지원한다", line: "수능을 보고 한 단계 위 대학에 소신 지원하기로 했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, chance: CSAT_CHANCE },
       { label: "수능을 본다: 점수에 맞춰 안정 지원한다", line: "수능을 보고 점수에 맞춰 안정적으로 지원하기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },

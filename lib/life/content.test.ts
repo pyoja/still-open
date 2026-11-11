@@ -8,8 +8,8 @@ import { choice, story } from "./content/define";
 
 const ctx: SCtx = {
   age: 3, sex: "female", status: "baby", marital: "single", children: 0, owner: false, sido: "경기", region: "경기 화성시", area: "metro", quintile: 3,
-  family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", grand: true }, yin: 0, name: "서연", mem: new Map(), job: null, shop: null, kidAge: null, mYears: 0,
-  cast: { 친구: "민재", 상사: "박 팀장", 동기: "유진", 거래처: "행복상회 최 사장님", 반려: "콩이", 선배: "한 선배" },
+  family: { order: 2, parent: "dual", youngerAt: 4, youngerSex: "male", elderSex: "male", elderName: "도윤", youngerName: "민준", grand: true }, yin: 0, name: "서연", mem: new Map(), job: null, shop: null, kidAge: null, mYears: 0,
+  cast: { 친구: "민재", 상사: "박 팀장", 동기: "유진", 거래처: "행복상회 최 사장님", 반려: "콩이", 선배: "한 선배", 전우: "재혁" },
   money: { 월급: "250만 원", 통장: "1,200만 원", 밀린돈: "500만 원", 가게: "온기카페" },
 };
 
@@ -21,7 +21,7 @@ describe("콘텐츠 검사기", () => {
   it("분량: 0~12세 줄 풀, 군대 풀, 선택이 약속한 만큼 있다", () => {
     const inRange = (lo: number, hi: number) => STORIES.filter((d) => d.ages[0] >= lo && d.ages[1] <= hi && d.tags[0] !== undefined);
     expect(inRange(0, 12).length).toBeGreaterThanOrEqual(75);
-    expect(STORIES.filter((d) => d.when?.status?.includes("military")).length).toBeGreaterThanOrEqual(15);
+    expect(STORIES.filter((d) => d.when?.status?.includes("military")).length).toBeGreaterThanOrEqual(12); // 군대 개편(2026-11-11): 비슷한 줄을 줄여 21줄에서 13줄로
     expect(CHOICES.filter((d) => d.when?.status?.includes("military")).length).toBeGreaterThanOrEqual(3);
     expect(CHOICES.some((d) => d.major && d.at === 2)).toBe(true);
   });
@@ -41,8 +41,8 @@ describe("콘텐츠 검사기", () => {
   });
 
   it("슬롯과 조사가 자연스럽게 채워진다", () => {
-    expect(fill("{이름}(이)가 {동네}에서 {동생}(을)를 만났습니다.", ctx)).toBe("서연이 화성시에서 남동생을 만났습니다.");
-    expect(fill("{이름}(은)는 {손위}(과)와 {집}(으)로 갔습니다.", { ...ctx, name: "시우" })).toBe("시우는 오빠와 아파트로 갔습니다.");
+    expect(fill("{이름}(이)가 {동네}에서 {동생}(을)를 만났습니다.", ctx)).toBe("서연이 화성시에서 남동생 민준을 만났습니다.");
+    expect(fill("{이름}(은)는 {손위}(과)와 {집}(으)로 갔습니다.", { ...ctx, name: "시우" })).toBe("시우는 오빠 도윤과 아파트로 갔습니다.");
     expect(areaOf("전남 신안군")).toBe("rural");
     expect(areaOf("서울 강남구")).toBe("metro");
     expect(areaOf("부산 해운대구")).toBe("city");

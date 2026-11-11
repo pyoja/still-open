@@ -2,7 +2,7 @@
 // 이름은 지어낸 것이다. 한 판 시작 때 따로 된 난수 줄기("cast")로 한 번 뽑아 평생 같은 이름으로 부른다.
 import type { Rng } from "../../engine/rng";
 
-export const CAST_ROLES = ["친구", "상사", "동기", "거래처", "반려", "선배"] as const;
+export const CAST_ROLES = ["친구", "상사", "동기", "거래처", "반려", "선배", "전우"] as const;
 export type CastRole = (typeof CAST_ROLES)[number];
 /** 평생 이어 부르는 가족 이름(2026-11-06 이야기 개편 3단계): 엔진이 결혼, 출생 때 채운다. 아직 없으면 비어 있다 */
 export const FAMILY_ROLES = ["배우자", "첫째", "막내"] as const;
@@ -10,7 +10,7 @@ export type FamilyRole = (typeof FAMILY_ROLES)[number];
 export type Cast = Record<CastRole, string> & Partial<Record<FamilyRole | "연인" | "연인정보", string>>;
 
 /** 결과 화면 「함께한 사람」 표에 쓰는 이름표 */
-export const CAST_LABEL: Record<CastRole, string> = { 친구: "단짝 친구", 상사: "첫 상사", 동기: "입사 동기", 거래처: "거래처", 반려: "반려동물", 선배: "일터 선배" };
+export const CAST_LABEL: Record<CastRole, string> = { 친구: "단짝 친구", 상사: "첫 상사", 동기: "입사 동기", 거래처: "거래처", 반려: "반려동물", 선배: "일터 선배", 전우: "군대 동기" };
 
 const FRIEND = ["민재", "수아", "하늘", "준호", "다은", "지훈", "예린", "태윤", "서진", "가온", "도윤", "채원", "현우", "보람", "은호", "나연"];
 const SURNAME = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오"];
@@ -19,14 +19,16 @@ const PEER = ["승민", "유진", "동혁", "지수", "재원", "소희", "민�
 const CLIENT = ["행복상회", "대성식자재", "한빛유통", "새벽청과", "우리포장", "동해수산", "늘봄제과", "제일인쇄"];
 /** 일터 선배(사수, 반장 자리의 사람, 2026-11-06 이야기 개편 5단계): 이름 뒤에 선배를 붙여 부른다 */
 export const SENIOR = ["영식", "민석", "정훈", "상우", "성철", "은경", "미란", "현주"];
+/** 군대 동기(2026-11-11): 군 복무 중 만난 생활관 동기 한 명. 이름만 불리고 계급은 붙이지 않는다 */
+const COMRADE = ["재혁", "상민", "용준", "대현", "성호", "찬영", "동건", "우진"];
 const PET = ["콩이", "보리", "두부", "나비", "까미", "호두", "모카", "탄이", "솜이", "밤이"];
 
-export function drawCast(r: Rng, name: string): Cast {
+export function drawCast(r: Rng, name: string, avoid: string[] = []): Cast {
   const pick = (xs: string[]) => xs[r.int(0, xs.length - 1)];
   let friend = pick(FRIEND);
-  if (friend === name) friend = FRIEND[(FRIEND.indexOf(friend) + 1) % FRIEND.length];
+  if (friend === name || avoid.includes(friend)) friend = FRIEND[(FRIEND.indexOf(friend) + 1) % FRIEND.length];
   let peer = pick(PEER);
-  if (peer === name || peer === friend) peer = PEER[(PEER.indexOf(peer) + 1) % PEER.length];
+  if (peer === name || peer === friend || avoid.includes(peer)) peer = PEER[(PEER.indexOf(peer) + 1) % PEER.length];
   return {
     친구: friend,
     상사: `${pick(SURNAME)} ${pick(BOSS_TITLE)}`,
@@ -34,6 +36,7 @@ export function drawCast(r: Rng, name: string): Cast {
     거래처: `${pick(CLIENT)} ${pick(SURNAME)} 사장님`,
     반려: pick(PET),
     선배: `${pick(SENIOR)} 선배`, // 새 역할은 맨 끝에서 뽑아 기존 이름이 바뀌지 않게 한다
+    전우: pick(COMRADE),
   };
 }
 

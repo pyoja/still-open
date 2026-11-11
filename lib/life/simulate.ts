@@ -17,7 +17,8 @@ import { fill } from "./content/pick";
 import { loverInfo } from "./content/lover";
 import type { ChoiceOption } from "./content/types";
 import { randomName } from "./names";
-import { familyOf, parentsOf } from "./facts";
+import { bigCompanyName } from "./companies";
+import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
 import { bandOf, csatEvent, csatLine, csatZ, CSAT_CHANCE, eduBig, eduIncome, eduLabel, enterLine, gradEvent, gradLine, majorEvent, majorLine, majorWeights, masterChance, offeredMajors, PHD_CHANCE, studyYears, type Degree, type Edu, type Major, type Tier } from "./edu";
@@ -189,6 +190,11 @@ const PARENTAL_FATHER = dist("family.parental_leave.rate.by_parent").find((d) =>
 
 const INDUSTRY = dist("work.first_job.industry.dist");
 const SIZE = dist("work.firm_size.workers.dist");
+// 일터 규모별 임금 배수(2026-11-11): 25~29세 규모별 월임금 ÷ 규모 비중대로 섞은 평균. 평균으로 나눠 사람들을 규모 비중대로 섞으면 평균 배수가 1이라 기존 소득 수준(중위 임금표)은 그대로고, 규모에 따른 차이만 얹힌다.
+// 표는 신규 입사자 초임이 아니라 25~29세 근로자 전체의 값이다(data note 참고)
+const SIZE_WAGE = new Map(dist("work.wage.by_size.25_29").map((d) => [d.label, d.value]));
+const SIZE_WAGE_MEAN = SIZE.reduce((s, d) => s + d.value * (SIZE_WAGE.get(d.label) ?? 0), 0) / SIZE.reduce((s, d) => s + d.value, 0);
+const sizeWageMult = (size: string) => (SIZE_WAGE.get(size) ?? SIZE_WAGE_MEAN) / SIZE_WAGE_MEAN;
 const TEMP = new Map(dist("work.temp_share.by_size").map((d) => [d.label, d.value]));
 const WAIT = dist("work.first_job.wait.dist").map((d) => {
   const m: Record<string, [number, number]> = { "3개월 미만": [0, 3], "3~6개월 미만": [3, 6], "6개월~1년 미만": [6, 12], "1~2년 미만": [12, 24], "2~3년 미만": [24, 36], "3년 이상": [36, 60] };
@@ -238,7 +244,7 @@ export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
 export function peekFamily(seed: number, basis: "births" | "pop" = "births"): Family {
   const b = peekBirth(seed, basis);
   const rs = createRng(seed).fork("story"); // lifeRun 안에서 이 줄기의 첫 사용이 drawFamily다
-  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
+  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, b.sex);
 }
 
 export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
@@ -325,11 +331,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let aptAdj = 1;
   let area = areaOf(region);
   const moves: Life["moves"] = [];
-  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")]);
+  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex);
   // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
-  const parLeave = (() => { const fo = familyOf(seed, sex, family); return parentsOf(seed, sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth); })();
+  const fo = familyOf(seed, sex, family);
+  const parLeave = parentsOf(seed, sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth);
   const childName = randomName(seed, sex).slice(1);
-  const cast = drawCast(root.fork("cast"), childName); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
+  const cast = drawCast(root.fork("cast"), childName, [family.elderName, family.youngerName]); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
   const met = new Map<CastRole, [number, number]>();
   const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
@@ -354,6 +361,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const uPhd = re.next();
   let sat = false;
   let band: Tier = 2;
+  let csatAsk: { pc: number; pct: number; band: Tier } | null = null; // 17세에 고른 수능 선택
   let eduNow: Edu | null = null;
   let eduStage = 0;
   let stageEndAsked = false;
@@ -387,6 +395,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rt = root.fork("startstat"); // 시작 능력치 전용 줄기: 다른 줄기를 건드리지 않는다
   let st: States = { health: 50 + rt.int(-15, 15), mind: 50 + rt.int(-15, 15), skill: 50 + rt.int(-15, 15), bond: 50 + rt.int(-15, 15) };
   let job: Job | null = null;
+  let wageSize = 1; // 첫 일자리 규모의 임금 배수. 이직해도 그대로 둔다: 이직 제안의 "월급 약 5% 높게"가 소득과 어긋나지 않게(규모 차이는 협상된 월급에 이미 들어 있다고 본다)
   // 기본이 아닌 선택이 남기는 결과(기본 선택은 아무것도 남기지 않아 통계 그대로다)
   const mods: { kind: "income" | "mort"; mult: number; until: number }[] = [];
   const arcs: { due: number; id: string }[] = [];
@@ -507,18 +516,22 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const bank0 = bank; // 올해 통장 결산(통장 칸 펼치기)용
 
 
-    // ── 수능(18세): 보지 않으면 대학 문이 좁아진다. 기본 선택은 진학률로 굴린 값을 따른다 ──
+    // ── 수능: 선택은 17세에 묻고(2026-11-11: 다음 해 진로 갈림길과 연달아 나오지 않게 한 해 쉰다), 결과는 18세에 낸다. 보지 않으면 대학 문이 좁아진다. 기본 선택은 진학률로 굴린 값을 따른다 ──
+    if (age === 17) {
+      markAsk(age, true);
+      if (interactive) {
+        const bandAsk = bandOf(csatZ(st.skill, quintile, csatNoise));
+        const ask = withPct(csatEvent(bandAsk, college ? 1 : 2));
+        const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "school", marital, children, owner, sido } };
+        csatAsk = { pc: typeof v === "number" && ask.options[v] ? v : college ? 1 : 2, pct: ask.options[0].pct!, band: bandAsk };
+      }
+    }
     if (age === 18) {
-      band = bandOf(csatZ(st.skill, quintile, csatNoise));
-      let pc = college ? 1 : 2;
+      band = csatAsk ? csatAsk.band : bandOf(csatZ(st.skill, quintile, csatNoise));
+      const pc = csatAsk ? csatAsk.pc : college ? 1 : 2;
       let shift = 0;
       let roll1: { pct: number; ok: boolean } | undefined;
-      if (interactive) {
-        const ask = withPct(csatEvent(band, pc));
-        const v = yield { kind: "event", age, event: ask, ctx: { age, sex, status: "school", marital, children, owner, sido } };
-        if (typeof v === "number" && ask.options[v]) pc = v;
-        if (pc === 0) { roll1 = roll(ask.options[0].pct!); shift = roll1.ok ? -1 : 1; }
-      }
+      if (csatAsk && pc === 0) { roll1 = roll(csatAsk.pct); shift = roll1.ok ? -1 : 1; }
       sat = pc !== 2;
       const final = Math.max(0, Math.min(4, band + shift)) as Tier;
       if (pc === 0 && roll1) {
@@ -673,6 +686,19 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     if (status === "prep" && milLeft > 0) extra.push({ text: PRE_MIL[(seed + age) % PRE_MIL.length], tone: "plain", id: "pre_mil", tags: ["일"] });
 
+    // ── 첫 일자리(소득이 규모를 쓰므로 소득보다 먼저 정한다) ──
+    let newJob = false;
+    if (status === "job" && !job) {
+      newJob = true;
+      const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
+      const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
+      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
+      const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
+      const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
+      job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
+      lowerHire = false;
+      wageSize = sizeWageMult(job.size);
+    }
     // ── 소득 ──
     zNow = P.incomeRho * zNow + Math.sqrt(1 - P.incomeRho ** 2) * rw.normal(0, 1) + (1 - P.incomeRho) * zPerson;
     let income = 0;
@@ -684,7 +710,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       // 2026-11-05 사용자 플레이: 첫 일자리부터 사람 간 차이를 다 주면 신입 월 300만 원 이상이 32%(통계 8.9%, start.youth.first_job_wage_dist).
       // 처음엔 차이를 좁게 두고 일한 햇수만큼 벌어지게 한다(보정값, D)
       const spread = Math.min(1, P.wageSpreadStart + P.wageSpreadPerYear * (age - firstWorkAge));
-      income = Math.round(med * wageRegion * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow));
+      income = Math.round(med * wageRegion * (status === "job" ? wageSize : 1) * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow));
     }
 
     // ── 결혼·이혼·사별·재혼 ──
@@ -829,21 +855,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (age - lastRelief >= 5) { lastRelief = age; extra.push({ text: `${debtKind} 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt }); }
     }
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan;
-    // ── 첫 일자리 통지서 ──
-    if (status === "job" && !job) {
-      const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
-      const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
-      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
-      const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
-      const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
-      job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
-      lowerHire = false;
+    // ── 첫 일자리 통지서(월급 계산은 소득 부분에서 일터 규모를 쓰므로 일자리는 앞에서 정하고, 통지서는 여기서 띄운다) ──
+    if (newJob && job) {
       if (interactive) yield { kind: "notice", age, job, income };
     }
 
     // ── 상태 4개와 해마다 오는 사건 ──
     const ctx: Ctx = { age, sex, status, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length };
-    const story: StoryLine[] = [...extra];
+    // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
+    const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 나이만 먹었다고 오르내리는 몫은 없다(2026-11-05 사용자)
@@ -905,7 +925,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
     if (cd && cd.at === undefined && (askN.get(cd.id) ?? 0) >= ASK_MAX) cd = null;
     // 한 해 한 장: 정해진 나이의 선택 > 이어지는 이야기 > 해마다 오는 사건 > 작은 선택. 밀린 것은 다음 해로(이어지는 이야기는 남겨 두고, 정해진 나이의 선택은 pickChoice가 2해까지 미룬다)
-    const useCd = cd !== null && (cd.at !== undefined || !(ev || arcs.some((x) => x.due <= age)));
+    const useCd = cd !== null && (cd.at !== undefined || !((ev && !(status === "military" && ev.id === "military_year")) || arcs.some((x) => x.due <= age))); // 군 복무 중에는 군대 선택이 일반 군 생활 사건(military_year)보다 먼저다(2026-11-11)
     if (!useCd) cd = null;
     if (cd === null) {
       const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
@@ -1016,6 +1036,7 @@ const CO_TAIL: Record<string, string> = { "제조업": "산업", "도매 및 소
 function companyName(seed: number, industry: string, size: string): string {
   const head = CO_HEAD[(seed * 7 + industry.length) % CO_HEAD.length];
   const tail = CO_TAIL[industry] ?? "상사";
+  if (size === "300인 이상") { const big = bigCompanyName(seed, industry); if (big) return big; }
   return size === "300인 이상" ? `${head}${tail}` : `(주)${head}${tail}`;
 }
 

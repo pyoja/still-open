@@ -77,13 +77,13 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
   const o = (i: number) => step > i;
   const sexName = f.sex === "male" ? "남자" : "여자";
   const apt = f.compare.find((c) => c.k === "아파트 1㎡ 가격")!;
-  const terms = [...new Set(f.older.map((s) => s.term))];
+  const terms = f.older.map((s) => `${s.age}세 ${s.term} ${s.name}`);
   const orderName = ORDER_NAME[Math.min(f.order, 4) - 1];
   const share = f.sidoShare;
   const shareLine = f.basis === "births"
     ? `지금 태어나는 아기 중 ${share.pct.toFixed(1)}%가 ${f.sido}에서 태어납니다.`
     : `지금 한국에 사는 사람 중 ${share.pct.toFixed(1)}%가 ${f.sido}에 삽니다.`;
-  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.${f.older.length ? ` 위로 ${terms.join("·")}${terms[terms.length - 1] === "형" ? "이" : "가"} 있습니다.` : " 첫째입니다."}`;
+  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.${f.older.length ? ` 위로 ${terms.join(", ")}${(() => { const c = terms[terms.length - 1].charCodeAt(terms[terms.length - 1].length - 1) - 0xac00; return c % 28 !== 0 ? "이" : "가"; })()} 있습니다.` : " 첫째입니다."}`;
 
   const sourceIds = [...new Set([
     f.sidoShare.id, f.sexRatio.id, f.householdIncome.id, f.motherAge.id, "early.parents.dual_income.by_youngest_age",
@@ -110,7 +110,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
             <Cell open={o(2)} k="가정 형편" v={dots(f.quintile)} roll={ROLL.dots} tick={tick} cap={`전국 가구 중 ${QUINTILE_NAME[f.quintile - 1]}`} />
             <Cell open={o(3)} k="부모 나이" v={`어머니 ${f.parents.motherAge}세 · 아버지 ${f.parents.fatherAge}세`} roll={ROLL.parents} tick={tick} cap={`이 시·도 어머니 평균 출산 나이 ${f.motherAge.mine.toFixed(1)}세`} />
             <Cell open={o(4)} k="부모님 일" tag="설정" v={PARENT_WORK[f.family.parent]} roll={ROLL.work} tick={tick} cap={`막내 6세 이하 부부 가구의 ${f.early.dualIncome}%가 맞벌이`} />
-            <Cell open={o(5)} k="형제" v={`${orderName}${terms.length ? ` · 위로 ${terms.join("·")}` : ""}`} roll={ROLL.order} tick={tick} cap={`${orderName}로 태어나는 아기 ${f.orderShare.pct}%`} />
+            <Cell open={o(5)} k="형제" v={`${orderName}${terms.length ? ` · 위로 ${terms.join(", ")}` : ""}`} roll={ROLL.order} tick={tick} cap={`${orderName}로 태어나는 아기 ${f.orderShare.pct}%`} />
             <Cell open={o(6)} k="사는 집" tag="설정" v={HOME_NAME[f.home]} roll={ROLL.home} tick={tick} cap={`이 시·도 아파트 ㎡당 가격은 전국의 ${(apt.mine / apt.national).toFixed(1)}배`} />
             <Cell open={o(7)} k="기대수명" v={`${f.lifeExpectancy.mine.toFixed(1)}세`} roll={ROLL.life} tick={tick} cap={`5세 전 사망 확률 ${f.under5.pct.toFixed(2)}%`} />
           </div>

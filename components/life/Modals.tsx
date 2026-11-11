@@ -1,10 +1,10 @@
 "use client";
 // 선택 창(전부 화면 가운데 팝업), 내려 둔 결정 띠, 첫 일자리 합격 통지서
-import { Cite, NoteLine } from "@/components/ui";
+import { Cite } from "@/components/ui";
+import { cite } from "@/lib/engine/data";
 import type { EventOption, States } from "@/lib/life/events";
 import { formatMan } from "@/lib/life/narrate";
 import type { Job } from "@/lib/life/simulate";
-import { FxChips } from "./play/FxChips";
 import { AUTO_PICK_MS, STATE_LABEL } from "./play/pure";
 import { useAutoPick } from "./useAutoPick";
 
@@ -18,7 +18,10 @@ export const outText = (o: EventOption) =>
 export interface ChoiceOption { label: string; /** 상태 효과(체력·마음·역량·관계) */ fx?: Partial<States>; /** 통장 변화(만원) */ cash?: number; out?: string; /** 선택지 아래에 붙는 통계 한 줄(통계 문장 + 기관·연도) */ hint?: string }
 
 interface PanelProps {
+  /** 맨 위 라벨: "중대 결정" 또는 "N세의 한 해" */
   kicker: string;
+  /** "나이 · 연도" */
+  when: string;
   title: string;
   body: string;
   note?: { text: string; id: string };
@@ -28,34 +31,39 @@ interface PanelProps {
   auto: boolean;
   onPick: (i: number) => void;
   onFold?: () => void;
+  /** "이제부터 결정을 자동으로 맡기기". 일반 사건 창에서만 넘긴다 */
+  onAutoAll?: () => void;
 }
 
-function ChoicePanel({ kicker, title, body, note, options, defIndex, auto, onPick, onFold }: PanelProps) {
+function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto, onPick, onFold, onAutoAll }: PanelProps) {
   const { left, stopped, panelProps, optionsProps } = useAutoPick(auto, AUTO_PICK_MS, () => onPick(defIndex));
+  const c = note ? cite(note.id) : null;
   return (
     <div {...panelProps} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26] sm:p-7">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-bold text-ink-2">{kicker}</p>
+        <p className="min-w-0 text-sm font-bold text-ink-2"><span className="tracking-[0.15em] text-ink">{kicker}</span> <span className="mx-1">|</span> {when}</p>
         {onFold && (
           <button type="button" onClick={onFold} aria-label="결정 창을 잠깐 내려 두기. 시간은 계속 흘러요" className="min-h-11 shrink-0 rounded border border-rule px-3 py-0.5 text-sm font-bold text-ink-2 hover:bg-sheet-2 lg:min-h-0 lg:px-2">잠깐 내려 두기</button>
         )}
       </div>
-      <h2 className="mt-1 font-sign text-[26px] leading-tight sm:text-[30px]">{title}</h2>
+      <h2 className="mt-2 font-sign text-[26px] leading-tight sm:text-[30px]">{title}</h2>
       <p className="mt-3 text-base leading-relaxed sm:text-[17px]">{body}</p>
-      {note && <div className="mt-3 rounded bg-sheet-2 px-3 py-2"><NoteLine text={note.text} id={note.id} /></div>}
+      {note && c && (
+        <div className="mt-3 border-l-4 border-[#2a9d8f] bg-[#2a9d8f]/10 px-3 py-2 text-[14px] leading-snug">
+          <b className="mr-2">자료</b>{note.text} <span className="font-mono text-[13px] text-ink-2">({c.source.split("·")[0].trim()}, {c.year})</span>
+        </div>
+      )}
       <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-3" {...optionsProps}>
         {options.map((o, i) => (
-          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.fx ? `. ${fxText(o.fx)}` : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-start gap-3 break-words rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-3 text-left shadow-[3px_3px_0_#1a1f26] hover:bg-sheet-2">
+          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-center gap-3 break-words rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-3 text-left shadow-[3px_3px_0_#1a1f26] hover:bg-sheet-2">
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded border-2 border-[#1a1f26] font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
-              {(o.fx || o.cash) && <FxChips fx={o.fx} cash={o.cash} size="md" className="mt-1.5" />}
-              {o.out && <span className="mt-1 block text-[14px] font-bold text-ink-2">결과: {o.out}</span>}
-              {o.hint && <span className="mt-1.5 flex items-baseline gap-2 text-[13px] text-ink-2"><b className="shrink-0 rounded-sm bg-open/15 px-1.5 text-[13px] text-open">통계</b><span className="min-w-0">{o.hint}</span></span>}
-            </span>
+            <span className="min-w-0 flex-1 text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
           </button>
         ))}
       </div>
+      {onAutoAll && (
+        <button type="button" onClick={onAutoAll} className="mt-4 min-h-11 w-full rounded-md border border-rule px-3 py-2 text-sm font-bold text-ink-2 hover:bg-sheet-2 lg:min-h-0">이제부터 결정을 자동으로 맡기기</button>
+      )}
       {auto && (
         <div className="mt-4">
           <div className="h-2.5 overflow-hidden rounded-full border border-[#1a1f26]/40 bg-rule" role="progressbar" aria-label="자동 결정까지 남은 시간" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}>
@@ -98,7 +106,7 @@ export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; j
     { k: "업종", v: job.industry, pct: `청년 취업자의 ${job.pct.industry}%`, id: "work.first_job.industry.dist" },
     { k: "일터 규모", v: job.size, pct: `전체 종사자의 ${job.pct.size}%`, id: "work.firm_size.workers.dist" },
     { k: "고용 형태", v: job.type, pct: `근로자의 ${job.pct.type.toFixed(1)}%`, id: job.type === "상용" ? "work.employment_type.dist" : "work.temp_share.by_size" },
-    { k: "첫 월급(세전)", v: formatMan(income), pct: "첫 일자리 월급 분포에 맞춘 값", id: "start.youth.first_job_wage_dist" },
+    { k: "첫 월급(세전)", v: formatMan(income), pct: "일터 규모별 25~29세 월급 통계에 맞춘 값", id: "work.wage.by_size.25_29" },
   ];
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="합격 통지서">

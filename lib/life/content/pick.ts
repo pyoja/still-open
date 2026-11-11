@@ -1,6 +1,8 @@
 // 이야기 줄과 작은 선택을 "고르는 규칙". 별도 난수 줄기(root.fork("story"))만 쓴다 — 통계를 맞춘 줄기에 영향이 없다.
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
+import { randomName, siblingName } from "../names";
+import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
 import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
@@ -19,7 +21,7 @@ export function homeNoun(area: Area, quintile: number): string {
 }
 
 /** 출생 때 한 번 정하는 집안 설정. 형제 순서는 출생 순위 통계 비중(birth.order.dist)대로, 나머지는 허구 */
-export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: number[]): Family {
+export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: number[], seed: number, sex: Sex): Family {
   const order = rs.pickWeighted([1, 2, 3] as const, orderShare);
   const wParent: [ParentWork, number][] = [
     ["dual", 0.42 + 0.03 * quintile],
@@ -31,14 +33,14 @@ export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: nu
   const parent = rs.pickWeighted(wParent.map((x) => x[0]), wParent.map((x) => x[1]));
   const hasYounger = rs.chance(order === 3 ? 0.2 : 0.4);
   const youngerAt = hasYounger ? rs.int(2, 6) : null;
-  return {
-    order,
-    parent,
-    youngerAt,
-    youngerSex: rs.chance(0.5) ? "male" : "female",
-    elderSex: rs.chance(0.5) ? "male" : "female",
-    grand: rs.chance(area === "rural" ? 0.6 : 0.4),
-  };
+  const youngerSex: Sex = rs.chance(0.5) ? "male" : "female";
+  const elderSex: Sex = rs.chance(0.5) ? "male" : "female";
+  const grand = rs.chance(area === "rural" ? 0.6 : 0.4);
+  // 형제 이름은 난수 줄기(rs)를 쓰지 않고 씨앗값에서 따로 뽑는다(다른 굴림이 그대로)
+  const me = randomName(seed, sex).slice(1);
+  const elderName = siblingName(seed, elderSex, "elder", [me]);
+  const youngerName = siblingName(seed, youngerSex, "younger", [me, elderName]);
+  return { order, parent, youngerAt, youngerSex, elderSex, elderName, youngerName, grand };
 }
 
 const SCENERY = ["날씨", "장마", "장마공기", "폭염", "한파", "벚꽃", "단풍", "첫눈", "눈길", "밤하늘"];
@@ -65,8 +67,8 @@ export function slotValue(slot: string, c: SCtx): string {
     case "시도": return c.sido;
     case "떠난부모": return c.par?.who || "부모님";
     case "집": return homeNoun(c.area, c.quintile);
-    case "동생": return c.family.youngerAt === null ? "동생" : c.family.youngerSex === "male" ? "남동생" : "여동생";
-    case "손위": return c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니";
+    case "동생": return c.family.youngerAt === null ? "동생" : `${c.family.youngerSex === "male" ? "남동생" : "여동생"} ${c.family.youngerName}`;
+    case "손위": return `${c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니"} ${c.family.elderName}`;
     case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";

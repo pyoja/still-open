@@ -1,13 +1,18 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 410개: A 원표·원문 339개 · B 보도자료·공식 안내 11개 · C 기사·정리 글 54개 · D 대체값(추정) 6개.
+> 총 451개: A 원표·원문 345개 · B 보도자료·공식 안내 14개 · C 기사·정리 글 81개 · D 대체값(추정) 11개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
-## D 대체값(추정) (6개)
+## D 대체값(추정) (11개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
+| edu.csat.grade3_ratio | 67.1 | %(수능 원서접수자 중 재학생 비중. 고3 학생수 대비 응시율이 아님) | 2025 | 교육부·한국교육과정평가원 발표, 뉴시스 보도(2025-09-08) | [열기](https://www.newsis.com/view/NISX20250908_0003319735) |
+| edu.univ.enrolled_type.dist | 3칸 분포 | % | 2026 | 한국교육개발원 교육기본통계 분석, 파이낸셜뉴스 보도(2026-10-05) | [열기](https://www.fnnews.com/news/202610051046475956) |
+| edu.univ.sky.share | 4 | %(SKY 신입생 / 전국 4년제 일반대 입학자) | 2025 | 대학알리미(KNN 2026-01-23)와 교육통계서비스(위키트리 2025-01-06) 합성 | [열기](https://news.knn.co.kr/news/article_sns/867) |
+| edu.grad_school.advance_rate | 6.9 | %(고등교육기관 졸업자 전체 진학률. 대학원 진학률이 아님) | 2024 | 교육부·한국교육개발원 2024년도 고등교육기관 졸업자 취업통계, 파이낸셜뉴스 보도(2025-12-30) | [열기](https://www.fnnews.com/news/202512301015072365) |
+| work.wage.by_size.25_29 | 4칸 분포 | 천원/월 | 2025 | 고용노동부 고용형태별근로실태조사 · 규모, 학력, 연령계층, 성별 임금 및 근로조건 (25~29세, 전학력, 월임금총액) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
 | online.sales.dist | 211,258,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) — 분포 대신 평균(대체값) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
 | store.chicken.food_ratio | 63.3 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (치킨 전문점) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
 | store.delivery.order_share | 37 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (치킨 전문점) 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023) |
@@ -15,7 +20,7 @@
 | store.delivery.order_share_cafe | 9.5 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 1일 평균 방문 및 배달/테이크아웃 고객 수 (비알코올 음료점업(카페 포함)) 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_023) |
 | store.cost.food_ratio | 57.2 | % | 2025 | 농림축산식품부 외식업체경영실태조사 · 수익성·생산성 분석 (외식업 전체) − 서비스업조사 인건비 비율 (계산) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_029) |
 
-## C 기사·정리 글 (54개)
+## C 기사·정리 글 (81개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -25,7 +30,34 @@
 | ai.genai.usage_rate_msit | 44.5 | % | 2025 | 과학기술정보통신부 2025 인터넷이용실태조사 (뉴스서울 기사 인용) | [열기](https://newsseoul.co.kr/news/view/1065588010791034) |
 | ai.app.median_under50_monthly | 50 | 달러/월 | 2024 | RevenueCat 2024 구독 앱 보고서 (TechCrunch·iMore 등 보도 인용) | [열기](https://techcrunch.com/2024/03/12/most-subscription-mobile-apps-dont-make-money-new-report-shows/) |
 | birth.religion.dist | 5칸 분포 | % | 2015 | 국가데이터처(구 통계청) 2015 인구주택총조사 종교 조사 — 코리아타임스 2017-01-10 보도(확인일 2026-10-30) | [열기](https://www.koreatimes.co.kr/amp/lifestyle/others/20170110/more-koreans-now-non-believers-census-shows) |
+| edu.csat.applicants | 554,174 | 명(2026학년도 수능 원서접수 지원자) | 2025 | 교육부·한국교육과정평가원 발표, 뉴시스 보도(2025-09-08) | [열기](https://www.newsis.com/view/NISX20250908_0003319735) |
+| edu.csat.applicants.by_status | 3칸 분포 | % | 2025 | 교육부·한국교육과정평가원 발표, 뉴시스 보도(2025-09-08) | [열기](https://www.newsis.com/view/NISX20250908_0003319735) |
+| edu.csat.takers.first_period | 497,080 | 명(2026학년도 수능 1교시 국어 실제 응시자) | 2025 | 교육부 발표, 국민일보 보도(2025-11-13) | [열기](https://www.kukinews.com/article/view/kuk202511130169) |
+| edu.csat.absent_rate | 9.4 | %(2026학년도 수능 1교시 결시율) | 2025 | 교육부 발표, 국민일보 보도(2025-11-13) | [열기](https://www.kukinews.com/article/view/kuk202511130169) |
+| edu.vocational.employment_rate | 55.2 | %(직업계고 졸업자 중 진학·입대·제외인정자 뺀 취업률) | 2025 | 교육부·한국교육개발원 2025년 직업계고 졸업자 취업통계, 뉴시스 보도(2025-11-25) | [열기](https://www.newsis.com/view/NISX20251125_0003415817) |
+| edu.vocational.college_rate | 49.2 | %(직업계고 졸업자 진학률) | 2025 | 교육부·한국교육개발원 2025년 직업계고 졸업자 취업통계, 뉴시스 보도(2025-11-25) | [열기](https://www.newsis.com/view/NISX20251125_0003415817) |
+| edu.vocational.bigco_share | 36.3 | %(직업계고 취업자 중 300인 이상 사업장 비중) | 2025 | 교육부·한국교육개발원 2025년 직업계고 졸업자 취업통계, 뉴시스 보도(2025-11-25) | [열기](https://www.newsis.com/view/NISX20251125_0003415817) |
+| edu.univ.freshmen_region.dist | 4칸 분포 | % | 2024 | 종로학원이 교육통계서비스 '대학 입학자 통계'를 분석, 위키트리 보도(2025-01-06) | [열기](https://www.wikitree.co.kr/articles/1015643) |
+| edu.univ.sky.freshmen | 13,475 | 명(서울대+연세대+고려대 신입생 합계) | 2025 | 대학알리미 공시, KNN 보도(2026-01-23) | [열기](https://news.knn.co.kr/news/article_sns/867) |
+| edu.univ.junior_college.capacity | 169,940 | 명(전문대학 입학정원, 130개교) | 2026 | 한국전문대학교육협의회 발표, 대학저널 보도 | [열기](https://dhnews.co.kr/news/view/1065578412035881) |
+| edu.wage.monthly.by_degree | 4칸 분포 | 만원/월(졸업자 중 취업자 월평균 소득) | 2024 | 교육부·한국교육개발원 2024년도 고등교육기관 졸업자 취업통계, 파이낸셜뉴스 보도(2025-12-30) | [열기](https://www.fnnews.com/news/202512301015072365) |
+| edu.wage.index.by_degree | 4칸 분포 | 지수(고졸=100) | 2023 | OECD 교육지표(Education at a Glance 2025), 뉴시스 보도(2025-09-09) | [열기](https://mobile.newsis.com/view/NISX20250909_0003321852) |
+| edu.grad.employment_rate_by_type | 4칸 분포 | %(졸업자 취업률, 학교 유형별) | 2024 | 교육부·한국교육개발원 2024년도 고등교육기관 졸업자 취업통계, 파이낸셜뉴스 보도(2025-12-30) | [열기](https://www.fnnews.com/news/202512301015072365) |
+| edu.bigco.worker_edu_mix | 6칸 분포 | %(300인 이상 사업체 임금근로자의 학력 구성) | 2023 | 통계청 KOSIS 자료 분석, 아시아경제 보도(2024-04-24) | [열기](https://www.asiae.co.kr/en/article/2024042410043477677) |
+| edu.csat.grade3_apply_ratio | 83.8 | %(2026학년도 수능 재학생 원서접수자 / 2025년 고3 학생수) | 2025 | 교육부·한국교육과정평가원 발표(뉴시스 2025-09-08)의 재학생 접수 371,897명 ÷ 한국교육개발원 고3 학생수 443,546명 | [열기](https://www.newsis.com/view/NISX20250908_0003319735) |
+| edu.hs.general.college_rate | 79 | %(2025학년도 전국 일반고 1,684개교 졸업생의 대학 진학률 평균, 4년제와 전문대 합산) | 2025 | 한국경제 생글생글 일반고 대학진학률 분석(2026-01-05) | [열기](https://sgsg.hankyung.com/article/2026010163031) |
+| edu.hs.general.college4_rate | 63.5 | %(2025학년도 전국 일반고 졸업생의 4년제 대학 진학률 평균) | 2025 | 한국경제 생글생글 일반고 대학진학률 분석(2026-01-05) | [열기](https://sgsg.hankyung.com/article/2026010163031) |
+| edu.univ.sky.share.2025 | 3.9 | %(2025학년도 서울대+연세대+고려대 신입생 13,475명 / 전국 대학교 입학자 347,163명) | 2025 | 대학알리미 공시 분석 보도(KNN 2026-01-23)의 SKY 신입생 합계 ÷ 한국교육개발원 교육통계 대학교 입학자수 | [열기](https://news.knn.co.kr/news/article_sns/867) |
+| edu.univ.seoul.share.2025 | 26.1 | %(2025학년도 서울 소재 42개 대학 신입생 90,572명 / 전국 대학교 입학자 347,163명) | 2025 | 산에듀 입시리포트(2025-07-17, 대학알리미 신입생의 출신 고등학교 유형별 현황 분석) ÷ 한국교육개발원 교육통계 | [열기](https://sanedu.com/?p=31324) |
+| edu.grad.univ4.advance_rate | 8.1 | %(2025년 전국 4년제 대학 졸업자 중 대학원 등 진학자 비율, 졸업자 314,622명 중 25,456명) | 2025 | 대학알리미 졸업생의 진로 현황을 1318대학진학연구소가 분석한 산에듀 입시리포트(2026-01-22) | [열기](https://sanedu.com/?p=34121) |
+| edu.bigco.local_univ_hire_share.2011 | 42.3 | %(2011년 전경련 조사 대기업 20곳 대졸 신규채용 25,751명 중 지방대 출신 10,885명) | 2011 | 전국경제인연합회 대학 소재별 채용 조사, 서울신문 보도(2013-05-21) | [열기](https://m.go.seoul.co.kr/news/2013/05/21/20130521003007) |
 | events.wage.minimum_2027 | 10,700 | 원/시간 | 2026 | 최저임금위원회·고용노동부 결정 (언론 보도 인용) | [열기](https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4905) |
+| health.dementia.central_center | 2칸 분포 | %(유병률) | 2025 | 중앙치매센터 · 대한민국 치매현황(2025 기준), 검색 요약 인용 | [열기](https://weekly.khan.co.kr/article/202503121436001) |
+| life.pension.avg | 3칸 분포 | 원/월 | 2025 | 국민연금공단 공표통계(2025년 말 기준), 한경Business 2026-05-03 보도 및 쿠키뉴스 인용 | [열기](https://magazine.hankyung.com/business/article/202605032406b) |
+| life.care.cost | 2칸 분포 | 원 | 2026 | 요양원 수가: 민간 사이트 다수(복지부 고시 원문 미확인); 요양병원 간병비: 머니투데이 2026-07-28 보도(장석용 연세대 교수, 227개 요양병원 7,167명 조사, 복지부 공청회 2026-07-28) | [열기](https://www.mt.co.kr/thebio/2026/07/28/2026072811274013149) |
+| money.tenure.groups | 3칸 분포 | %(자가점유율) | 2024 | 국토교통부 2024년도 주거실태조사 결과 보도(한국세정신문, 뉴시스 인용) | [열기](https://www.taxtimes.co.kr/news/article.html?no=272423) |
+| money.subscription.competition | 2칸 분포 | 대 1 | 2025 | KB주택시장 리뷰 2026년 2월호(주택 분양), 자료: 한국부동산원 | [열기](https://kbthink.com/realestate/insights/research/260213-6.html) |
+| money.kospi.year_end | 16칸 분포 | 포인트(연말 종가) | 2025 | 한국어 위키백과 '코스피' 역대 지수 표(마감종가). 2025 4,214.17, 2021 2,977.65, 2024 2,399.49는 아시아경제 보도와 일치 | [열기](https://ko.wikipedia.org/wiki/코스피) |
 | online.sidejob.count | 540,000 | 명 | 2023 | 부업 직장인 수 (이투데이 기사 인용) | [열기](https://www.etoday.co.kr/news/view/2215395) |
 | online.fee.rate | 1.77 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
 | online.fee.payment_small1 | 2.33 | % | 2025 | 네이버 스마트스토어 수수료 안내 (블로그·언론 정리 인용, 부가세 별도) | [열기](https://glasswallet.com/calculate/smartstore-fee/payment-fees) |
@@ -74,7 +106,7 @@
 | survival.closure.had_debt_share | 68.5 | % | 2026 | 중소벤처기업부 폐업 소상공인 실태조사 (매일일보 기사 인용) | [열기](https://www.m-i.kr/news/articleView.html?idxno=1418601) |
 | survival.closure.prefer_job_share | 59.3 | % | 2025 | 중소기업중앙회 2025 폐업 소상공인 실태조사 (뉴시스 등 보도 인용) | [열기](https://www.newsis.com/view/NISX20250319_0003104135) |
 
-## B 보도자료·공식 안내 (11개)
+## B 보도자료·공식 안내 (14개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -86,11 +118,14 @@
 | ai.app.year1_bottom25_revenue | 19 | 달러 | 2025 | RevenueCat State of Subscription Apps 2025 (약 75,000개 구독 앱, iOS·Android) | [열기](https://www.revenuecat.com/state-of-subscription-apps-2025/) |
 | events.wage.minimum | 10,320 | 원/시간 | 2026 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05 고시) | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
 | events.wage.minimum_2025 | 10,030 | 원/시간 | 2025 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05)에서 역산 | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
+| events.health.total_deaths | 362,968 | 명 | 2025 | 국가데이터처 2025년 사망원인통계(2026-09-22 발표 보도자료, KDI 게재본) | [열기](https://eiec.kdi.re.kr/policy/materialView.do?num=287300) |
 | health.social_support.korea | 79.8 | %(비율) | 2025 | 국가데이터처 삶의 질 지표 · 사회적 지원 (대한민국) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2KAC003) |
+| health.dementia.by_age | 6칸 분포 | %(유병률) | 2023 | 보건복지부 · 2023년 치매역학조사 및 실태조사 결과 발표(2025-03-13 보도자료) | [열기](https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1484959&tag=&nPage=1) |
+| school.college_rate | 8칸 분포 | %(당해 고교 졸업자 중 진학자, 재수생 제외) | 2024 | 한국교육개발원·교육부 유·초·중등교육통계 (청소년정책분석평가센터 재게시표) | [열기](https://www.ypec.re.kr/mps/youthStat/education/collegeEmployRate?menuId=MENU00757) |
 | support.yellow_umbrella | 6,000,000 | 원/년 | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 소득공제 한도 | [열기](https://www.8899.or.kr) |
 | support.yellow_umbrella.rate_example | 3.4 | % | 2026 | 중소기업중앙회 노란우산 공식 사이트 (8899.or.kr) · 계산기 예시 이율 | [열기](https://www.8899.or.kr) |
 
-## A 원표·원문 (339개)
+## A 원표·원문 (345개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -127,6 +162,9 @@
 | region.migration.net.age20_29.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
 | region.migration.net.age30_39.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
 | region.migration.net.age0_4.sido | 17칸 분포 | 명(순이동 = 전입 − 전출) | 2025 | 국가데이터처 국내인구이동통계 · 시도/성/연령(5세)별 이동자수 중 순이동 (성별 계, 시도 간 이동 포함 총전입−총전출) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A04) |
+| edu.hs.grade3.students | 443,546 | 명(2025년 고등학교 3학년 학생수, 4월 1일 기준 교육기본통계) | 2025 | 한국교육개발원 교육통계서비스 · 고등학교 개황 (KOSIS) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=334&tblId=DT_1963003_004) |
+| edu.wage.total.by_degree.2025 | 4칸 분포 | 천원/월(월임금총액, 5인 이상 사업체 전체 규모) | 2025 | 고용노동부 고용형태별근로실태조사 · 규모, 학력, 연령계층, 성별 임금 및 근로조건 (KOSIS) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| edu.wage.total.by_degree.25_29 | 3칸 분포 | 천원/월(월임금총액, 25~29세, 5인 이상 사업체 전체 규모) | 2025 | 고용노동부 고용형태별근로실태조사 · 규모, 학력, 연령계층, 성별 임금 및 근로조건 (KOSIS) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
 | events.compare.median_wage | 2,882,830 | 원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
 | events.first_job.months | 11.2 | 개월 | 2026 | 국가데이터처 청년층 경제활동인구 부가조사 · 첫 취업 소요기간 (15~29세 졸업·중퇴 후 취업 유경험자) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE9058S) |
 | events.health.cancer_share | 24.9 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인/성/연령별 사망자수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
@@ -235,6 +273,9 @@
 | money.deposit_rate.annual | 11칸 분포 | 연리% | 2025 | 한국은행 예금은행 수신금리(신규취급액 기준) · 정기예금 연 평균 (KOSIS 제공) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=301&tblId=DT_121Y002) |
 | money.inflation.annual | 10칸 분포 | %(상승률) | 2025 | 국가데이터처 소비자물가지수(2020=100) 전국 연 평균 — 전년 대비 상승률은 지수에서 계산 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22003) |
 | money.cpi.2020base | 14칸 분포 | 지수(2020=100) | 2025 | 국가데이터처 소비자물가지수(2020=100) 전국 연 평균 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22003) |
+| money.jeonse_ratio.sido | 18칸 분포 | %(매매가격 대비 전세가격) | 2026 | 한국부동산원 전국주택가격동향조사 · 유형별 매매가격 대비 전세가격 비율, 아파트 (KOSIS DT_30404_N0006_R1) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_30404_N0006_R1) |
+| money.tenure.detail_2019 | 6칸 분포 | %(일반가구) | 2019 | 국토교통부 주거실태조사 · (일반가구)행정구역별 점유형태 (KOSIS DT_MLTM_5402) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=116&tblId=DT_MLTM_5402) |
+| money.apt_index.year_end | 5칸 분포 | 지수(전국 아파트 매매가격지수, 표마다 기준 다름) | 2026 | 한국부동산원 전국주택가격동향조사 · 유형별 매매가격지수 (KOSIS DT_40803_N0001 구판 2003.11~2025.03, DT_30404_C012 신판 2021.06~2026.09) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=408&tblId=DT_30404_C012) |
 | online.firms.count | 324,637 | 개 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
 | online.sales.avg_annual | 211,258,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |
 | online.sales.net_income_avg | 21,604,000 | 원/년 | 2024 | 중소벤처기업부 1인창조기업실태조사 (전자상거래업) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_2024_A043) |

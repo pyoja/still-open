@@ -190,6 +190,57 @@ describe("처지와 인과(1만 명)", () => {
   }, 900000);
 });
 
+// 2026-11-11 수능 갈림길과 진로 갈림길, 군대 이야기 연결
+describe("수능과 진로 갈림길 간격, 군대 연결", () => {
+  it("직접 고른 판에서 수능(17세 질문)과 진로 갈림길 사이에 한 해 이상 쉬고, 진로 갈림길은 사라지지 않는다", () => {
+    const bad: string[] = [];
+    let asked = 0;
+    for (let s = 1; s <= 1500; s++) {
+      const run = lifeRun(s, { interactive: true });
+      const ev: [string, number][] = [];
+      let r = run.next(undefined);
+      while (!r.done) {
+        const v = r.value;
+        if (v.kind === "event") { ev.push([v.event.id, v.age]); r = run.next(undefined); }
+        else r = run.next(v.kind === "decision" ? v.default : undefined);
+      }
+      const c = ev.find((e) => e[0] === "csat");
+      const t = ev.find((e) => e[0] === "track");
+      if (!c) continue;
+      asked++;
+      if (c[1] !== 17) bad.push(`${s}: 수능 질문 ${c[1]}세`);
+      if (!t) bad.push(`${s}: 진로 갈림길 사라짐`);
+      else if (t[1] - c[1] < 2) bad.push(`${s}: 수능 ${c[1]}세, 진로 ${t[1]}세 연속`);
+    }
+    expect(asked).toBeGreaterThan(1000);
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 900000);
+
+  it("군대 동기는 이름이 두 줄 이상에서 불리고, 군대 선택의 메모는 전역 뒤 줄로 이어진다(3000명)", () => {
+    let met = 0, back = 0;
+    const asked: Record<string, [number, number]> = {};
+    for (let s = 1; s <= 3000; s++) {
+      const l = simulateLife(s);
+      const name = l.cast.find((c) => c.role === "전우")?.name;
+      const rows = l.rows;
+      if (name) {
+        met++;
+        if (rows.reduce((a, r) => a + r.story.filter((x) => x.text.includes(name)).length, 0) >= 2) back++;
+      }
+      const ids = rows.flatMap((r) => r.story.map((x) => x.id));
+      for (const k of ["m_choice_first_leave", "m_choice_after_hours", "m_choice_before_discharge"]) {
+        if (!ids.includes(k)) continue;
+        const a = (asked[k] ??= [0, 0]);
+        a[0]++;
+        if (ids.some((i) => i?.startsWith("m_after_"))) a[1]++;
+      }
+    }
+    console.log(`[군대] 동기 ${met}명 중 이름 두 줄 이상 ${back}명, 선택 뒤 이어짐 ${JSON.stringify(asked)}`);
+    expect(back / met).toBeGreaterThan(0.85);
+    for (const [k, [n, hit]] of Object.entries(asked)) expect(n >= 20 ? hit / n : 1, k).toBeGreaterThan(0.5);
+  }, 900000);
+});
+
 // 가족 줄 조건 감사: 자식·배우자·부모 말은 그 사람이 있을 때만, 가족 칸(facts)과 이야기가 어긋나지 않는다
 import { familyOf, parentsOf } from "./facts";
 describe("가족 줄 조건(1만 명)", () => {

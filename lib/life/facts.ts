@@ -5,7 +5,7 @@ import { P } from "./params";
 import type { Family } from "./content";
 import { peekBirth, peekFamily } from "./simulate";
 import { LE, parseBand, QX, type Sex } from "./tables";
-import { parentName, randomName } from "./names";
+import { parentName, randomName, siblingName } from "./names";
 
 export type HomeKind = "basement" | "villa" | "apartment" | "house";
 
@@ -45,7 +45,7 @@ export function areaKind(region: string): AreaKind {
   return BIG_CITY.includes(region.split(" ")[0]) ? "대도시" : "중소도시";
 }
 
-export interface Sibling { age: number; sex: Sex; term: string }
+export interface Sibling { age: number; sex: Sex; term: string; /** 성 뺀 이름. 바로 위 형제자매는 가족 설정(elderName)과 같다 */ name: string }
 
 export interface Parent { role: "어머니" | "아버지"; name: string; /** 내가 태어날 때 부모 나이 */ ageAtBirth: number; /** 생명표(life.qx)로 굴린 세상을 떠나는 나이 */ deathAge: number }
 
@@ -84,14 +84,31 @@ export function familyOf(seed: number, sex: Sex, fam?: Family): { order: number;
   }
   motherAge = Math.max(motherAge, 20 + gapSum);
   let age = 0;
-  const older: Sibling[] = gaps.map((g) => {
+  const me = randomName(seed, sex).slice(1);
+  const taken: string[] = [me, ...(fam ? [fam.youngerName] : [])];
+  const older: Sibling[] = gaps.map((g, i) => {
     age += g;
     const drawn: Sex = rng.chance(0.5) ? "male" : "female";
     const sibSex: Sex = fam && age === g ? fam.elderSex : drawn; // 바로 위 형제자매의 성별은 엔진 가족과 같게
     const term = sex === "male" ? (sibSex === "male" ? "형" : "누나") : sibSex === "male" ? "오빠" : "언니";
-    return { age, sex: sibSex, term };
+    const name = i === 0 && fam ? fam.elderName : siblingName(seed, sibSex, i === 0 ? "elder" : "older" + i, taken);
+    taken.push(name);
+    return { age, sex: sibSex, term, name };
   });
   return { order, older, motherAge, fatherAge: Math.round(motherAge + P.spouseAgeGap), month: rng.int(1, 12) };
+}
+
+const hasFinal = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+
+/** 0세 첫 소개 줄(인생 기록 맨 처음). 출생 신고서와 같은 값(태어난 달, 동네, 형편, 성별, 위 형제자매)으로 만든다 */
+export function introText(f: { month: number; region: string; quintile: number; sex: Sex; older: Sibling[] }): string {
+  const head = `${BIRTH_YEAR}년 ${f.month}월, ${f.region} ${QUINTILE_NAME[f.quintile - 1]} 가정에서 ${f.sex === "male" ? "남자" : "여자"}아이로 태어났습니다.`;
+  if (f.older.length === 0) return head;
+  const items = [...f.older].sort((a, b) => b.age - a.age).map((o) => `${o.age}세 ${o.term} ${o.name}`);
+  const last = items[items.length - 1];
+  const front = items.slice(0, -1).join(", ");
+  const lst = `${last}${hasFinal(last) ? "이" : "가"} 있습니다.`;
+  return `${head} 위로 ${front ? `${front}${hasFinal(front) ? "과" : "와"} ` : ""}${lst}`;
 }
 
 export interface CompareRow { k: string; mine: number; national: number; unit: string; digits: number; id: string }

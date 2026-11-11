@@ -153,6 +153,7 @@ export const REQUIRED: Required[] = [
     "work.first_job.industry.dist",
     "work.firm_size.workers.dist",
     "work.employment_type.dist",
+    "work.wage.by_size.25_29",
   ]),
   ...r("R15", [
     "health.cancer.prevalence_5y.male.by_age",
