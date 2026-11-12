@@ -21,3 +21,4 @@
 - [story-empathy](story-empathy.md) — 이야기 공감 개편(포크 1~4)
 - [story-flow-rework](story-flow-rework.md) — 선택 간격, 처지 줄기, 취업과 창업 인과, 군대 이야기(기획, 결정 대기)
 | [play-ui-names](play-ui-names.md) | 이름 있는 가족, 첫 소개, 간결한 문장, 속도, 결정창, 기록 색, 인생 지도 | 끝 |
+| [choice-payoff-share-rare](choice-payoff-share-rare.md) | 고른 것이 보이게, 공유 카드 후크, 희귀 성장 결말 | 끝 |

@@ -6,7 +6,7 @@ import { eduSummary } from "@/lib/life/edu";
 import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, type LogLine } from "@/lib/life/narrate";
-import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome } from "@/lib/life/result";
+import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome, NETWORTH_ID, shareHook } from "@/lib/life/result";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { CAST_LABEL } from "@/lib/life/content/cast";
 import { AssetChart } from "./AssetChart";
@@ -24,6 +24,7 @@ export function TitleRecord({ life, facts }: { life: Life; facts: BirthFacts }) 
         {chips.map((c) => <li key={c} className="rounded-full border border-rule px-2.5 py-0.5 text-xs font-bold text-ink-2">{c}</li>)}
       </ul>
       <p className="mt-3 text-center text-sm text-ink-2">{lt.why}</p>
+      <HookLine life={life} title={lt.title} />
       <dl className="mt-4 flex flex-col gap-1 text-sm">
         <div className="flex justify-between gap-3"><dt className="text-ink-2">사인</dt><dd className="text-right font-bold">{life.cause}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-ink-2">최종 학력</dt><dd className="text-right font-bold">{eduSummary(life.edu)}</dd></div>
@@ -32,6 +33,19 @@ export function TitleRecord({ life, facts }: { life: Life; facts: BirthFacts }) 
       <p className="mt-3 text-sm">같은 해 태어난 한국인 중 <b>{longer.toFixed(0)}%</b>가 {life.deathAge}세보다 더 오래 살았습니다. <Cite id={`life.lx.${life.sex}`} /></p>
       <p className="mt-1 text-xs text-ink-2">{facts.region}에서 태어난 {SEX[life.sex]}의 기대수명은 {facts.lifeExpectancy.mine}세였습니다. <Cite id={facts.lifeExpectancy.id} /></p>
     </Doc>
+  );
+}
+
+/** 출발선 → 도착선 → 희귀도 한 줄. 좁은 화면에서는 화살표 앞에서 줄이 바뀐다 */
+function HookLine({ life, title }: { life: Life; title: string }) {
+  const h = shareHook(life, title);
+  return (
+    <div className="mt-3 rounded-md border border-rule px-3 py-2 text-center text-sm">
+      <p className="font-bold">
+        <span className="inline-block">{h.start}</span> <span className="inline-block">→ {h.end}</span> <span className="inline-block text-office">→ {h.rare}</span>
+      </p>
+      <p className="mt-1 text-xs text-ink-2">자산 분위는 전 가구 순자산 5분위 평균에 견준 어림입니다. <Cite id={NETWORTH_ID} /> 결말 비율은 자동으로 1만 판을 살아 본 게임 속 비율이며 실제 통계가 아닙니다.</p>
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 // 결과 화면 v2에 쓰는 계산. 화면과 분리한 순수 함수 — 통계 숫자는 data에서만 읽는다(id 와 함께 돌려줘 화면이 출처를 붙인다).
 import { dist, num } from "../engine/data";
 import { sameDay } from "./cohort";
+import { QUINTILE_NAME } from "./facts";
 import { formatMan, STATUS_NAME, type LogLine } from "./narrate";
 import type { BirthOptions, Life, YearRow } from "./simulate";
 import { bandTable, LE } from "./tables";
@@ -226,6 +227,41 @@ export function compareTable(l: Life): CompareLine[] {
     { k: "마지막 해 집", mine: last?.owner ? "자기 집" : "자기 집 없음", national: `가구의 ${own}%가 자가`, id: "money.tenure.dist" },
     { k: "마지막 가구 자산", mine: formatMan(last?.assets ?? 0), national: `같은 나이대 중앙값 ${formatMan(MEDIAN_ASSET(l.deathAge))}`, id: "money.asset.median.by_age" },
   ];
+}
+
+// ───────── 공유 후크: 출발선 → 도착선 → 희귀도 ─────────
+/** 마지막 순자산을 전 가구 순자산 5분위에 견준다. 표에는 분위별 평균만 있고 경계값이 없어서,
+ *  이웃한 두 분위 평균의 기하평균을 경계로 어림한다(어림 방식은 게임 가정, 평균값은 출처 있는 통계) */
+export const NETWORTH_ID = "start.household.networth_dist";
+const NETWORTH_CUTS = (() => {
+  const m = dist(NETWORTH_ID).map((d) => d.value / 10000); // 원 → 만 원
+  return m.slice(1).map((v, i) => Math.sqrt(Math.max(1, m[i]) * v));
+})();
+/** 1(하위 20%) ~ 5(상위 20%) */
+export const assetQuintile = (assets: number) => 1 + NETWORTH_CUTS.filter((c) => assets >= c).length;
+
+/** 결말(인생 제목)별 비율(%). 자동 선택으로 1만 판(씨앗 1~10000)을 굴려 잰 게임 안 비율이다. 실제 통계가 아니다.
+ *  결말 규칙이 바뀌면 result.test.ts 의 측정 시험이 어긋남을 알려 준다. 표에 없는 결말은 1% 미만으로 본다 */
+export const ENDING_RATE: Record<string, number> = {
+  "혼자서도 충분했던 삶": 25.2, "한 번 문을 닫은 사람": 12.3, "두 번째 봄": 9.7, "혼자 다시 선 부모": 9.5, "내 가게의 주인": 9.1,
+  "평생 세입자": 7.8, "내 집에서 오래 산 사람": 6.9, "평범해서 특별한 한 사람": 5.8, "사람 곁의 인생": 4.1, "백세를 바라본 사람": 3.8,
+  "일찍 저문 해": 2.6, "북적이던 집": 2.3, "마음이 편안했던 사람": 0.6, "너무 이른 작별": 0.4,
+}; // 2026-11-12 측정
+
+export interface Hook { start: string; end: string; rare: string; text: string }
+
+export function endingRarity(title: string): string {
+  const n = Math.round(ENDING_RATE[title] ?? 0);
+  return n >= 1 ? `이 결말은 게임 속 100판 중 ${n}판` : "이 결말은 게임 속 100판 중 1판도 안 됨";
+}
+
+export function shareHook(l: Life, title: string): Hook {
+  const place = l.region.split(" ").slice(1).join(" ") || l.region;
+  const start = `${place} ${QUINTILE_NAME[l.quintile - 1]} 집에서 태어나`;
+  const last = lastRow(l);
+  const end = l.deathAge < 20 || !last ? `${l.deathAge}세에 떠남` : `${last.owner ? "내 집에서 " : ""}자산 ${QUINTILE_NAME[assetQuintile(last.assets) - 1]}로 마침`;
+  const rare = endingRarity(title);
+  return { start, end, rare, text: `${start} → ${end} → ${rare}` };
 }
 
 // ───────── 9. 떠오른 장면 ─────────

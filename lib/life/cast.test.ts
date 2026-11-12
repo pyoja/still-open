@@ -35,7 +35,7 @@ describe("되돌아봄 줄", () => {
     for (const l of lives) for (const r of l.rows) for (const s of r.story) {
       if (!s.back) continue;
       n++;
-      const m = /^(\d+)세 · /.exec(s.back);
+      const m = /^(\d+)세( · |에 )/.exec(s.back);
       expect(m).not.toBeNull();
       expect(Number(m![1])).toBeLessThan(r.age);
       expect(s.back).not.toMatch(/[{}]/);

@@ -123,6 +123,21 @@ describe("카드 5종 배치", () => {
       expect(cardAlt(kind, inp).length).toBeGreaterThan(10);
     }
   });
+  it.each(SEEDS)("씨앗 %i: 모든 카드에 출발선 → 도착선 → 희귀도 줄이 있고 다른 글자와 겹치지 않는다", (seed) => {
+    const inp = input(seed);
+    for (const kind of CARD_KINDS) {
+      const ops = buildCard(kind, inp);
+      const hook = ops.filter((o) => o.t === "text" && (o.y === 1172 || o.y === 1202));
+      expect(hook, kind).toHaveLength(2);
+      expect(hook.map((o) => (o as { s: string }).s).join(" "), kind).toMatch(/집에서 태어나 → .+ → 이 결말은 게임 속 100판 중/);
+      for (const o of ops) {
+        if (hook.includes(o) || ((o.t === "rect" || o.t === "art") && o.w >= CARD_W)) continue;
+        const top = o.t === "text" ? o.y : o.t === "rect" || o.t === "art" ? o.y : o.t === "dot" ? o.y - o.r : Math.min(...o.pts.map((p) => p[1]));
+        const bottom = o.t === "text" ? o.y + o.size : o.t === "rect" || o.t === "art" ? o.y + o.h : o.t === "dot" ? o.y + o.r : Math.max(...o.pts.map((p) => p[1]));
+        expect(bottom <= 1166 || top >= 1232, `${kind}: ${JSON.stringify(o).slice(0, 80)}`).toBe(true);
+      }
+    }
+  });
   it("한마디 카드: 총인구와 인생 제목이 들어간다", () => {
     const texts = buildCard("quote", input(4242)).flatMap((o) => (o.t === "text" ? [o.s] : [])).join(" ");
     expect(texts).toContain("51,117,378명 가운데");

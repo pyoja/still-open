@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lifeTitle } from "./ending";
-import { assetCurve, compareTable, funeralLine, ledger, lifetimeIncome, lostThings, pickScenes, rankAmong, traitChips, turningPoints, unlivedLives } from "./result";
+import { assetCurve, assetQuintile, compareTable, ENDING_RATE, endingRarity, funeralLine, ledger, lifetimeIncome, lostThings, pickScenes, rankAmong, shareHook, traitChips, turningPoints, unlivedLives } from "./result";
 import { simulateLife } from "./simulate";
 import { narrate, type LogLine } from "./narrate";
 
@@ -56,6 +56,50 @@ describe("결과 화면 계산 (1천 판)", () => {
       const s = pickScenes(logOf(lives[i]));
       expect(s.length).toBeLessThanOrEqual(10);
       for (let j = 1; j < s.length; j++) expect(s[j].age).toBeGreaterThanOrEqual(s[j - 1].age);
+    }
+  });
+});
+
+describe("공유 후크: 출발선 → 도착선 → 희귀도", () => {
+  it("결말 비율 표가 실제로 굴린 1천 판과 크게 어긋나지 않는다(게임 안 비율)", () => {
+    const count = new Map<string, number>();
+    for (const l of lives) { const t = lifeTitle(l).title; count.set(t, (count.get(t) ?? 0) + 1); }
+    const sum = Object.values(ENDING_RATE).reduce((a, b) => a + b, 0);
+    expect(sum).toBeGreaterThan(97);
+    expect(sum).toBeLessThanOrEqual(100.5);
+    for (const t of new Set([...count.keys(), ...Object.keys(ENDING_RATE)])) {
+      const p = ENDING_RATE[t] ?? 0;
+      const got = ((count.get(t) ?? 0) / N) * 100;
+      // 표본 오차의 4배(최소 3%p) 안. 표에 없는 결말은 1천 판에서 2% 이하여야 한다(1% 미만으로 표시하므로)
+      const tol = Math.max(3, 4 * 100 * Math.sqrt(((p / 100) * (1 - p / 100)) / N));
+      if (t in ENDING_RATE) expect(Math.abs(got - p), t).toBeLessThanOrEqual(tol);
+      else expect(got, `표에 없는 결말 ${t}`).toBeLessThanOrEqual(2);
+    }
+  });
+  it("표에 없는 결말과 1% 미만은 안전하게 표시한다", () => {
+    expect(endingRarity("아직 없는 결말")).toBe("이 결말은 게임 속 100판 중 1판도 안 됨");
+    expect(endingRarity("아직 없는 결말")).not.toMatch(/NaN|undefined/);
+    for (const t of Object.keys(ENDING_RATE)) expect(endingRarity(t)).toMatch(/^이 결말은 게임 속 100판 중 (\d+판|1판도 안 됨)$/);
+  });
+  it("자산 분위는 1~5, 자산이 많을수록 낮아지지 않는다", () => {
+    let prev = 0;
+    for (const a of [-50000, 0, 1000, 5000, 20000, 40000, 90000, 500000]) {
+      const q = assetQuintile(a);
+      expect(q).toBeGreaterThanOrEqual(Math.max(1, prev));
+      expect(q).toBeLessThanOrEqual(5);
+      prev = q;
+    }
+    expect(assetQuintile(-1)).toBe(1);
+    expect(assetQuintile(1e7)).toBe(5);
+  });
+  it("한 줄은 출발, 도착, 희귀도 순이고 짧다", () => {
+    for (const l of lives.slice(0, 300)) {
+      const h = shareHook(l, lifeTitle(l).title);
+      expect(h.text).toBe(`${h.start} → ${h.end} → ${h.rare}`);
+      expect(h.start).toContain("집에서 태어나");
+      expect(h.end).toMatch(l.deathAge < 20 ? /세에 떠남$/ : /^(내 집에서 )?자산 .+로 마침$/);
+      expect(h.text).not.toMatch(/NaN|undefined/);
+      expect(h.text.length).toBeLessThanOrEqual(80);
     }
   });
 });

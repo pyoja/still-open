@@ -57,6 +57,13 @@ export const P = {
   debtKeep: 3000, // 조정 뒤 남는 빚
   debtGraceAfterStartup: 3, // 창업한 해부터 이 햇수 동안은 채무 조정이 나오지 않는다(창업 대출이 막 생긴 빚을 바로 지우는 모순 방지, 2026-11-10 게임 가정, D 등급)
   startupSmallScale: 0.6, // "규모를 줄여 연다"의 창업 비용과 매출 배율(통계 없음, D 등급 가정)
+  // 희귀 성장 줄기(가게가 직원을 둔 회사로 큼, 2026-11-12). D 등급 게임 가정: 자영업이 중견기업으로 크는 비율 통계가 없어,
+  // 1만 판 기준 성장 결말이 1% 미만(0% 초과)이 되게 맞춘 값이다. 실제 성장 확률이 아니다(growth10k.test.ts가 잰다)
+  shopGrowChance: 0.05, // 문 닫지 않고 shopGrowMinYears 넘게 갈 가게가 회사로 클 확률
+  shopGrowMinYears: 10,
+  shopGrowAfter: 3, // 연 지 몇 해 뒤에 첫 직원이 오는가(그 뒤 2년마다 다음 단계: 책상이 모자람, 법인 전환)
+  shopGrowIncome: [1.3, 1.7, 2.3], // 첫 직원, 책상이 모자람, 법인 전환 뒤 사장 소득 배율
+  shopGrowSaleMan: 30000, // 은퇴 때 회사를 넘기며 받는 지분 값(만원)
   bigRetryBoost: 5, // 대기업 공채에 재도전할 때마다 합격 확률에 더하는 %p(통계 없음, D 등급 가정)
   bigRetryBoostMax: 4, // 위 보정이 쌓이는 최대 횟수
   weddingCost: 2500,

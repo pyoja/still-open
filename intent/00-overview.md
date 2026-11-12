@@ -30,7 +30,7 @@
 결제·광고·후원·제휴 링크 없음(실업급여 2027-05-17까지) · 통계에 출처·연도 · API 키는 `.env.local`만 · "게임이며 조언 아님" 표기 · 폐업·빚 장면은 존중하는 말투 · 가상의 이름만 · 익명 후기에 개인정보 금지 · 로그인 없음.
 
 ## 열린 결정(사용자 몫)
-- 「오늘의 인생」 버튼, 19세 갈림길 통합, 1배속 약 8초 → [start-flow-and-play-ui.md](start-flow-and-play-ui.md)
+- 희귀 성장 결말, 공유 카드 후크, 선택 메아리(2026-11-12) → [choice-payoff-share-rare.md](choice-payoff-share-rare.md)
 - Supabase 계정(익명 한 줄 후기, M4), 상표 확인, 도메인·공개 승인
 
 - 여러 게임 모음(놀이공원) 방향 → [game-hub.md](game-hub.md): 2호 착수 시점, 판타지 구역 포함

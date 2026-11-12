@@ -9,6 +9,7 @@ import { drawStage, STAGE_H, STAGE_W } from "../art/stage";
 import type { Peer } from "./cohort";
 import { eduSummary } from "./edu";
 import { lifeTitle } from "./ending";
+import { shareHook } from "./result";
 import { BIRTH_YEAR, type BirthFacts } from "./facts";
 import type { LogLine } from "./narrate";
 import type { Life, YearRow } from "./simulate";
@@ -225,6 +226,12 @@ function frame(inp: ShareInput, kind: CardKind, title: string, sub?: string): Op
     { t: "text", x: M, y: 88, s: title, size: 44, color: "#FFFFFF", bold: true },
   ];
   if (sub) ops.push({ t: "text", x: M, y: 172, s: sub, size: 26, color: INK2 });
+  // 출발선 → 도착선 → 희귀도(모든 카드 바닥글 위, 1172~1226)
+  const h = shareHook(inp.life, lifeTitle(inp.life).title);
+  ops.push(
+    { t: "text", x: M, y: 1172, s: wrapText(`${h.start} → ${h.end}`, 24, CARD_W - 2 * M, 1)[0], size: 24, color: INK, bold: true },
+    { t: "text", x: M, y: 1202, s: `→ ${h.rare}`, size: 24, color: SIGN, bold: true },
+  );
   // 바닥글
   ops.push(
     { t: "rect", x: M, y: 1236, w: CARD_W - 2 * M, h: 2, fill: RULE },
@@ -251,7 +258,7 @@ function peersCard(inp: ShareInput): Op[] {
   const rows = peerRows(inp);
   const ops = frame(inp, "peers", "같은 날 태어난 다섯 사람", `오래 산 순서 · 나는 ${rows.find((r) => r.me)!.rank}위 · 나머지 넷은 게임이 자동으로 살아 본 가상 인생`);
   rows.forEach((r, i) => {
-    const y = 230 + i * 192, h = 172;
+    const y = 230 + i * 186, h = 168;
     ops.push({ t: "rect", x: M, y, w: CARD_W - 2 * M, h, fill: r.me ? "#FFF3C9" : "#FFFFFF", r: 14 });
     ops.push({ t: "text", x: M + 24, y: y + 56, s: String(r.rank), size: 60, color: r.rank === 1 ? SIGN : INK2, bold: true });
     ops.push({ t: "art", x: M + 110, y: y + 22, w: 128, h: 128, art: { k: "face", stage: stageOf(r.deathAge), sex: r.sex, seed: r.seed } });
@@ -276,9 +283,9 @@ function quoteCard(inp: ShareInput): Op[] {
   const whyY = 670 + (wrapText(`「${lt.title}」`, 76, CARD_W - 2 * M, 2).length) * 92 + 24;
   wrapText(lt.why, 32, CARD_W - 2 * M - 40, 3).forEach((l, i) => ops.push({ t: "text", x: CARD_W / 2, y: whyY + i * 46, s: l, size: 32, color: INK, align: "center" }));
   const pop = won(num("region.pop.total"));
-  ops.push({ t: "rect", x: M, y: 1060, w: CARD_W - 2 * M, h: 138, fill: DARK, r: 14 });
-  ops.push({ t: "text", x: CARD_W / 2, y: 1086, s: `${pop}명 가운데,`, size: 38, color: "#F2B630", bold: true, align: "center" });
-  ops.push({ t: "text", x: CARD_W / 2, y: 1138, s: "단 한 번뿐인 인생이었습니다.", size: 38, color: "#FFFFFF", bold: true, align: "center" });
+  ops.push({ t: "rect", x: M, y: 1058, w: CARD_W - 2 * M, h: 100, fill: DARK, r: 14 });
+  ops.push({ t: "text", x: CARD_W / 2, y: 1068, s: `${pop}명 가운데,`, size: 34, color: "#F2B630", bold: true, align: "center" });
+  ops.push({ t: "text", x: CARD_W / 2, y: 1112, s: "단 한 번뿐인 인생이었습니다.", size: 34, color: "#FFFFFF", bold: true, align: "center" });
   return ops;
 }
 
@@ -302,10 +309,10 @@ function happyCard(inp: ShareInput): Op[] {
   const [lx, ly] = graphPoint(d.low.age, d.low.v, maxAge, box);
   ops.push({ t: "dot", x: px, y: py, r: 14, color: GOOD }, { t: "dot", x: lx, y: ly, r: 14, color: INK });
   // 설명 글
-  ops.push({ t: "text", x: M + 20, y: 950, s: `가장 행복했던 해 ${d.peak.age}세 (${d.peak.v}점)`, size: 36, color: GOOD, bold: true });
-  ops.push({ t: "text", x: M + 20, y: 1006, s: `가장 힘들었던 해 ${d.low.age}세 (${d.low.v}점)`, size: 36, color: INK, bold: true });
-  ops.push({ t: "text", x: M + 20, y: 1062, s: `평생 평균 ${d.avg}점`, size: 36, color: INK2, bold: true });
-  ops.push({ t: "text", x: M + 20, y: 1130, s: `${lifeSpan(inp.life)} · ${lifeTitle(inp.life).title}`, size: 28, color: INK2 });
+  ops.push({ t: "text", x: M + 20, y: 940, s: `가장 행복했던 해 ${d.peak.age}세 (${d.peak.v}점)`, size: 36, color: GOOD, bold: true });
+  ops.push({ t: "text", x: M + 20, y: 990, s: `가장 힘들었던 해 ${d.low.age}세 (${d.low.v}점)`, size: 36, color: INK, bold: true });
+  ops.push({ t: "text", x: M + 20, y: 1040, s: `평생 평균 ${d.avg}점`, size: 36, color: INK2, bold: true });
+  ops.push({ t: "text", x: M + 20, y: 1100, s: `${lifeSpan(inp.life)} · ${lifeTitle(inp.life).title}`, size: 28, color: INK2 });
   return ops;
 }
 
@@ -314,13 +321,13 @@ function recordCard(inp: ShareInput): Op[] {
   const ops = frame(inp, "record", `${inp.name}의 인생 기록`, `${lifeSpan(inp.life)} · 가장 중요한 순간 ${lines.length}개`);
   const toneColor = { good: GOOD, bad: BAD, plain: INK2 };
   lines.forEach((l, i) => {
-    const y = 230 + i * 165;
-    ops.push({ t: "rect", x: M, y, w: CARD_W - 2 * M, h: 148, fill: "#FFFFFF", r: 14 });
-    ops.push({ t: "rect", x: M, y, w: 12, h: 148, fill: toneColor[l.tone] });
+    const y = 226 + i * 154;
+    ops.push({ t: "rect", x: M, y, w: CARD_W - 2 * M, h: 140, fill: "#FFFFFF", r: 14 });
+    ops.push({ t: "rect", x: M, y, w: 12, h: 140, fill: toneColor[l.tone] });
     ops.push({ t: "text", x: M + 40, y: y + 54, s: `${l.age}세`, size: 40, color: toneColor[l.tone], bold: true });
     if (l.roll) ops.push({ t: "text", x: M + 40, y: y + 104, s: `🎲 ${l.roll.pct}% ${l.roll.ok ? "성공" : "실패"}`, size: 22, color: INK2 });
     const wrapped = wrapText(l.text, 32, CARD_W - 2 * M - 230, 3);
-    const top = y + (148 - wrapped.length * 42) / 2;
+    const top = y + (140 - wrapped.length * 42) / 2;
     wrapped.forEach((t, j) => ops.push({ t: "text", x: M + 200, y: top + j * 42, s: t, size: 32, color: INK }));
   });
   if (lines.length === 0) ops.push({ t: "text", x: M, y: 260, s: "남은 기록이 없습니다.", size: 32, color: INK2 });
@@ -340,6 +347,10 @@ export function buildCard(kind: CardKind, inp: ShareInput): Op[] {
 /** 그림을 못 보는 사람을 위한 설명(미리보기 canvas 의 aria-label) */
 export function cardAlt(kind: CardKind, inp: ShareInput): string {
   const lt = lifeTitle(inp.life);
+  return `${cardAltBody(kind, inp, lt)} ${shareHook(inp.life, lt.title).text}.`;
+}
+
+function cardAltBody(kind: CardKind, inp: ShareInput, lt: ReturnType<typeof lifeTitle>): string {
   switch (kind) {
     case "four": return `${inp.name}의 네 컷: ${fourScenes(inp).map((s) => `${s.age}세 ${s.caption}`).join(" / ")}`;
     case "peers": return `같은 날 태어난 다섯 사람, 오래 산 순서: ${peerRows(inp).map((r) => `${r.rank}위 ${r.name} ${r.deathAge}세 ${r.title}`).join(", ")}`;

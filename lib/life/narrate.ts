@@ -27,7 +27,7 @@ export interface LogLine {
 export type Mood = "big" | "bad" | "plain";
 
 /** 이정표(개업·집·배우자)는 칩과 상관없이 큰 좋은 일 */
-const MILESTONE = new Set(["partner", "house_buy", "shop_open"]);
+const MILESTONE = new Set(["partner", "house_buy", "shop_open", "shop_grow_corp", "shop_grow_end"]);
 /** 큰 사건 줄(충격·행운, 가게 정리, 채무 조정)은 말투대로 칠한다 */
 const BIG_EVENT = (id: string) => id.startsWith("shock_") || id === "shop_close" || id === "debt_relief";
 

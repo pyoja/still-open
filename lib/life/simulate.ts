@@ -13,7 +13,8 @@ import { buyHome, settleYear } from "./ledger";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
-import { fill } from "./content/pick";
+import { DOMAINS, fill } from "./content/pick";
+import { growHandover } from "./content/shop_growth";
 import { loverInfo } from "./content/lover";
 import type { ChoiceOption } from "./content/types";
 import { randomName } from "./names";
@@ -95,7 +96,7 @@ export function lineFx(fx: Partial<States> | undefined): Partial<States> | undef
 export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number }; /** 지어낸 회사 이름 */ name?: string }
 
 /** 인생 안의 창업 줄기: 가게 엔진이 굴린 결과를 자영업 구간으로 쓴다 */
-export interface ShopRecord { age: number; name: string; path: Path; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number }
+export interface ShopRecord { age: number; name: string; path: Path; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number; /** 회사로 큰 가게: 법인으로 바꾼 나이(희귀 성장 줄기, 게임 가정) */ grownAt?: number }
 
 export interface Life {
   seed: number;
@@ -123,6 +124,8 @@ export interface Life {
   edu: Edu | null;
   /** 이름 있는 조연: 처음·마지막으로 나온 나이(나온 사람만) */
   cast: { role: CastRole; name: string; first: number; last: number }[];
+  /** 희귀 성장 줄기: 가게가 법인 회사가 된 경우만(게임 가정값 P.shopGrowChance, D등급) */
+  grown?: { name: string; openAge: number; corpAge: number };
 }
 
 // ───────── 데이터 표 (모듈 로드 때 한 번) ─────────
@@ -422,6 +425,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let shopLeft = 0;
   let shop: ShopRecord | null = null;
   const shops: ShopRecord[] = [];
+  // 희귀 성장 줄기(2026-11-12, D등급 가정): 문 닫지 않고 오래 갈 가게만 아주 드물게 회사로 큰다. 따로 떼어 낸 난수 줄기라 다른 인생은 그대로다
+  let grow: { start: number; name: string; openAge: number } | null = null;
+  let grown: Life["grown"];
   const extra: StoryLine[] = [];
   /** 효과를 적용하고 화면에 보일 칩(실제로 바뀐 값)을 돌려준다. 막대는 이 칩만큼만 바뀐다 */
   const sr = (fx: Partial<States> | undefined, mult = 1): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
@@ -476,6 +482,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const name = shopName(shopSeed, path);
     shop = { age, name, path, years, closed: res.closedYear !== null && years === res.closedYear, ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
     shopLeft = years;
+    grow = !shop.closed && years >= P.shopGrowMinYears && root.fork("grow" + age).chance(P.shopGrowChance) ? { start: age + P.shopGrowAfter, name, openAge: age } : null;
     // 통장으로 못 내는 몫은 대출로 잡는다(2026-11-10): 통장이 곧바로 빚 한도를 넘어 채무 조정으로 이어지던 모순을 없앤다
     const { own, borrow } = costSplit(res);
     bank -= own;
@@ -487,7 +494,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (!shop) return;
     const settleMan = Math.round(shop.netWorth / 10000);
     bank += settleMan;
-    extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    if (shop.grownAt !== undefined) {
+      bank += P.shopGrowSaleMan;
+      extra.push({ cash: settleMan + P.shopGrowSaleMan, id: "shop_grow_end", text: growHandover(formatMan(P.shopGrowSaleMan)), tone: "good" });
+    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
     // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
@@ -645,7 +655,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (age >= retireAge) status = "retired";
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
     else if (leave > 0) { status = "leave"; leave--; }
-    else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; }
+    else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
     else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) status = "seeking";
     else {
@@ -699,6 +709,23 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       lowerHire = false;
       wageSize = sizeWageMult(job.size);
     }
+    // ── 회사로 크는 가게: 첫 직원 → 책상이 모자람(2년 뒤) → 법인 전환(4년 뒤). 단계마다 사장 소득이 오른다(P.shopGrowIncome, 게임 가정) ──
+    let growMult = 1;
+    const g = grow as { start: number; name: string; openAge: number } | null; // 클로저(openShop)가 바꾸는 값이라 좁히기를 푼다
+    if (status === "selfemp" && g && age >= g.start) {
+      const k = age - g.start;
+      const stage = k >= 4 ? 2 : k >= 2 ? 1 : 0;
+      growMult = P.shopGrowIncome[stage];
+      // 육아휴직 같은 해에 걸려 단계를 건너뛰지 않게, 가게로 돌아온 첫해에 그 단계 기억을 남긴다
+      if (!ss.mem.has("grow_hire")) ss.mem.set("grow_hire", age);
+      if (stage >= 1 && !ss.mem.has("grow_desk")) ss.mem.set("grow_desk", age);
+      if (stage >= 2 && !grown) {
+        ss.mem.set("grow_corp", age);
+        grown = { name: g.name, openAge: g.openAge, corpAge: age };
+        if (shop) (shop as ShopRecord).grownAt = age;
+        else { const last = shops[shops.length - 1]; if (last && last.name === g.name) last.grownAt = age; }
+      }
+    }
     // ── 소득 ──
     zNow = P.incomeRho * zNow + Math.sqrt(1 - P.incomeRho ** 2) * rw.normal(0, 1) + (1 - P.incomeRho) * zPerson;
     let income = 0;
@@ -710,7 +737,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       // 2026-11-05 사용자 플레이: 첫 일자리부터 사람 간 차이를 다 주면 신입 월 300만 원 이상이 32%(통계 8.9%, start.youth.first_job_wage_dist).
       // 처음엔 차이를 좁게 두고 일한 햇수만큼 벌어지게 한다(보정값, D)
       const spread = Math.min(1, P.wageSpreadStart + P.wageSpreadPerYear * (age - firstWorkAge));
-      income = Math.round(med * wageRegion * (status === "job" ? wageSize : 1) * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow));
+      income = Math.round(med * wageRegion * (status === "job" ? wageSize : 1) * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow) * growMult);
     }
 
     // ── 결혼·이혼·사별·재혼 ──
@@ -907,7 +934,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       laters.splice(i, 1);
       const xc = age < 19 ? undefined : x.cash;
       if (xc) bank += xc;
-      story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc, back: x.from });
+      story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc, back: fill(x.from, sctx) });
     }
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
@@ -994,7 +1021,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const cash = age < 19 ? undefined : o.cash;
         if (cash) bank += cash;
         applyOut(o.out, age);
-        if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags, from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
+        if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags.filter((t) => DOMAINS.includes(t)), from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash, roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
@@ -1013,7 +1040,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (interactive) yield { kind: "year", row, life: { region, sex } };
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

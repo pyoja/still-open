@@ -16,6 +16,8 @@ export function lifeTitle(l: Life): LifeTitle {
   const avgBond = l.rows.reduce((s, r) => s + r.state.bond, 0) / l.rows.length;
 
   if (l.deathAge < 20) return { title: "너무 이른 작별", why: `${l.deathAge}세에 떠났습니다. 그 나이의 죽음은 드물지만 분명히 있습니다.` };
+  // 희귀 성장 결말: 작은 가게가 회사가 된 사람(게임 가정값, 1만 판 기준 1% 미만이 되게 맞춤 — params.ts shopGrowChance)
+  if (l.grown) return { title: "작은 가게가 회사가 된 사람", why: `${l.grown.openAge}세에 연 작은 가게 ${l.grown.name}이(가) ${l.grown.corpAge}세에 직원을 둔 회사가 되었습니다. 드문 결말(게임 가정값)입니다.` };
   if (l.deathAge < 50) return { title: "일찍 저문 해", why: `${l.deathAge}세에 떠났습니다. 같은 해 태어난 한국인 대부분이 훨씬 더 오래 삽니다.` };
   if (worked === 0) return { title: "일하지 않은 인생", why: "한 번도 일터에 나가지 않은 채 한 평생을 보냈습니다." };
   if (shop >= 15) return { title: "내 가게의 주인", why: `자영업으로 ${shop}년을 보냈습니다.` };
