@@ -206,7 +206,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const onYear = useCallback(() => { if (!blockedRef.current) advance(); }, [advance]);
 
   const addPick = (age: number, label: string) => {
-    logRef.current = [...logRef.current, { age, text: `▸ 선택: ${label}`, tone: "plain", pick: true }];
+    logRef.current = [...logRef.current, { age, text: `결정: ${label}`, tone: "plain", pick: true }];
     setLog(logRef.current);
     baseRef.current = logRef.current.length; nRef.current = 0;
     setShown(logRef.current.length);
@@ -296,7 +296,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             <p className="text-[14px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
             {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
             <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
-              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.income > 0 ? `월 ${formatMan(cur.income)}` : ""].filter(Boolean).join(", ") : "—"} />
+              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.rank, cur.income > 0 ? `월 ${formatMan(cur.income)} (연봉 약 ${formatMan(cur.annual ?? cur.income * 12)})` : ""].filter(Boolean).join(", ") : "—"} />
               {cur?.edu && <Row k="학력" v={cur.edu} />}
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
@@ -379,7 +379,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
 function eventOptions(e: LifeEvent): ChoiceOption[] {
   // 게임 속 성공 확률은 보이지 않는다(2026-11-05 사용자)
-  return e.options.map((o) => ({ label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: outText(o) || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
+  return e.options.map((o) => ({ label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: o.desc ?? (outText(o) || undefined), hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
 }
 
 const signedMan = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));

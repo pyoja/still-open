@@ -1,6 +1,7 @@
-// 0~2세. 한 해에 3~4줄. 기질 결정은 2세의 첫 중대 결정이다.
+// 0~2세. 한 해에 3~4줄. 첫 중대 결정은 early_pool.ts의 풀에서 하나가 나온다.
 import { num, share } from "../../engine/data";
-import { choice, story } from "./define";
+import { story } from "./define";
+import type { ChoiceDef } from "./types";
 
 export const INFANT_STORIES = [
   // ── 0세: 태어남 ──
@@ -217,11 +218,5 @@ export const INFANT_STORIES = [
   ], { tone: "good", fx: { bond: 1 } }),
 ];
 
-export const INFANT_CHOICES = [
-  choice("L3", "temperament", ["마음", "기질"], [2, 2], "{이름}의 첫 기질", "{이름}(은)는 어떤 아이로 자라고 있을까요? 좋고 나쁨 없이 성향의 차이입니다.", [
-    { label: "겁이 없는 개구쟁이", line: "{이름}(은)는 겁 없는 개구쟁이로 아무 데나 올라가고 뛰어내려 부모님의 시선이 늘 따라다녔습니다.", tone: "plain", fx: { health: 2, bond: -1 }, mem: ["개구쟁이"] },
-    { label: "낯가림이 많은 조심성 많은 아이", line: "{이름}(은)는 낯을 가리고 조심스러웠지만, 한번 마음을 연 사람에게는 정이 깊었습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, mem: ["조심성"] },
-    { label: "호기심 많은 탐험가", line: "{이름}(은)는 궁금한 건 꼭 만져 보고 뜯어 보는 아이여서 서랍 속 모든 것이 연구 대상이었습니다.", tone: "plain", fx: { skill: 2, health: -1 }, mem: ["호기심"] },
-    { label: "순하고 잘 웃는 아이", line: "{이름}(은)는 순하고 잘 웃는 아이여서 어른들이 한 번씩 안아 보려고 줄을 섰습니다.", tone: "good", fx: { bond: 2 }, mem: ["순함"] },
-  ], 3, { at: 2, major: true }),
-];
+// 첫 중대 결정(첫 기질 포함)은 early_pool.ts의 풀에서 씨앗에 따라 하나가 나온다(2026-11-13).
+export const INFANT_CHOICES: ChoiceDef[] = [];

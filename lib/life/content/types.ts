@@ -65,6 +65,8 @@ export interface SCtx {
   cast: Cast;
   /** 개인 숫자 자리(S3): 지금 월급·통장·밀린 돈(월급 두 달 치)·가게 이름. 엔진이 글로 만들어 넣는다 */
   money: Record<MoneySlot, string>;
+  /** 지금 연봉(만원, 월급 x 12). 연봉 슬롯과 선택지 설명에 쓴다. 시험용 상황에는 없을 수 있다 */
+  annual?: number;
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
@@ -105,6 +107,8 @@ export interface Cond {
   parents?: [number, number];
   /** 올해 부모님 한 분이 떠났다 */
   parLeft?: boolean;
+  /** 첫 중대 결정 풀(early_pool.ts)에서 이 사람이 받는 번호(0부터). 씨앗에서 정해져 한 판에는 한 가지만 맞는다 */
+  early?: number;
 }
 
 export interface NoteDef { id: string; text: () => string }
@@ -153,6 +157,10 @@ export interface ChoiceOption {
   later?: { after: number; line: string; tone: Tone; fx?: Partial<States>; cash?: number };
   /** 처지를 바꾸는 효과(소득 배율·구직·창업). 성공했을 때만 걸린다. 기본 선택에는 붙이지 않는다 */
   out?: Out[];
+  /** 선택지 아래에 보이는 설명 한 줄(연봉 변화 같은 것을 칩 대신 문장으로). 슬롯 {연봉} {연봉올림} 등을 쓸 수 있다 */
+  desc?: string;
+  /** 통장 변화를 지금 월급의 몇 달 치로(위로금 등). cash와 더해진다 */
+  cashMonths?: number;
 }
 
 /** L2 작은 선택 · L3 중대 결정 */

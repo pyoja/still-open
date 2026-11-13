@@ -19,9 +19,15 @@ export interface Ctx {
   /** 살아 계신 부모님 수(없으면 가리지 않는다) */
   parents?: number;
 }
+/** 한 인생에 이 사건이 나오는 최대 횟수(기본 2). 같은 일이 되풀이돼 지겹다는 사용자 플레이(2026-11-13)로, 술자리 같은 생활 습관 사건은 한 번만 묻는다 */
+export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1 };
+/** 같은 주제의 사건·선택 묶음: 묶음 안에서 한 인생에 max번, 한 번 물은 뒤 gap해는 다른 것도 묻지 않는다. 건강 검사류(checkup)는 묶지 않아 나이가 들수록 반복된다 */
+export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
+  { ids: ["drinking", "wkc_hoesik", "y_c_dinner_second"], max: 1, gap: 10 },
+];
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
+export interface EventOption { label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 연봉 변화 등을 칩 대신 문장으로 */ desc?: string; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
   /** 게임 속 확률이 붙는 선택(chance.ts). 기본 선택에는 붙이지 않는다 */
   chance?: ChanceSpec;
   /** 화면에 보일 확률(%)·오기 보정 여부 — 엔진이 물을 때 채운다 */
@@ -131,13 +137,24 @@ export const EVENTS: LifeEvent[] = [
     ], def: 0,
   },
   {
-    id: "checkup", title: "건강검진에서 이상 소견", body: "정밀검사를 받아 보라는 안내가 나왔습니다.", p: 0.08,
-    when: (c) => between(c, 40, 75),
+    id: "checkup", title: "건강검진에서 이상 소견", body: "검진 결과표에 정밀검사를 받아 보라는 안내가 나왔습니다. 검사는 하루면 끝나지만 결과에 따라 치료가 길어지고 치료비가 들 수 있습니다.", p: 0.08,
+    when: (c) => between(c, 40, 69),
     options: [
-      { label: "바로 정밀검사를 받는다", line: "정밀검사를 받았고 다행히 큰 문제는 아니었습니다.", tone: "good", fx: { health: 3, mind: -2 } },
-      { label: "바빠서 미룬다", line: "검사를 미뤘습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
+      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+      { label: "일이 바빠서 미룬다", line: "일정이 빡빡하다는 이유로 검사 안내문을 냉장고 문에 붙여 두었습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
     ], def: 0,
-    note: () => ({ text: `사망자 중 ${num("events.health.cancer_share")}%가 암으로 숨집니다`, id: "events.health.cancer_share" }),
+    note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
+  },
+  {
+    id: "checkup_old", title: "검진 결과표에 표시가 늘었습니다", body: "나이가 들면서 검진 결과표에 주의 표시가 늘었습니다. 정밀검사를 권하는 안내가 또 나왔고, 이 나이에는 검사와 치료의 부담도 가볍지 않습니다.", p: 0.1,
+    when: (c) => between(c, 70, 88),
+    options: [
+      { label: "정밀검사를 받는다", line: "누구에게도 알리지 않고 혼자 병원에 가서 정밀검사를 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "경로당에서 들은 건강식품을 챙겨 먹기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+      { label: "이 나이에 굳이 받지 않는다", line: "이 나이에 검사를 받아 무엇하겠느냐며 안내문을 접어 두었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+    ], def: 0,
+    note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
   },
   {
     id: "burnout", title: "번아웃", body: "아침에 일어나기가 힘듭니다.", p: 0.04,
@@ -325,9 +342,8 @@ export function applyShown(s: States, fx: Partial<States> | undefined, mult = 1)
 // ───────── 선택이 결과에 미치는 영향(게임 가정) ─────────
 const OUT: Record<string, Out[][]> = {
   overtime: [[{ kind: "income", mult: 1.04, years: 5 }, { kind: "mort", mult: 1.03, years: 5 }], []],
-  job_offer: [[{ kind: "income", mult: 1.05, years: 8 }], []],
+  job_offer: [[{ kind: "income", mult: 1.05, years: 40 }], []],
   promotion: [[], [{ kind: "income", mult: 0.97, years: 10 }]],
-  checkup: [[], [{ kind: "mort", mult: 1.12, years: 8 }]],
   burnout: [[], [{ kind: "mort", mult: 1.05, years: 3 }]],
   exercise: [[], [{ kind: "mort", mult: 1.04, years: 10 }]],
   drinking: [[{ kind: "mort", mult: 0.97, years: 10 }], []],
@@ -341,20 +357,20 @@ for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; })
 // 선택이 통장에 미치는 돈(만원, 허구 가정)
 const CASH: Record<string, (number | undefined)[]> = {
   tutoring: [-600], part_time: [400], exam_prep: [-300], first_pay: [400, -300], overtime: [250], job_offer: [300], promotion: [400],
-  checkup: [-40], burnout: [-200], rent_renewal: [-300, -200], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
+  checkup: [-15, -80], checkup_old: [-10, -60], burnout: [-200], rent_renewal: [-300, -200], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.cash = CASH[e.id]?.[i]; });
 
 // 반복 방지용 태그(첫 태그는 영역)와 쿨다운(년)
 const EV_TAGS: Record<string, string[]> = {
   tutoring: ["학업", "학원"], school_hard: ["마음", "학교생활"], part_time: ["돈", "알바"], exam_prep: ["일", "시험준비"], first_pay: ["돈", "월급"],
-  overtime: ["일", "야근"], job_offer: ["일", "이직"], promotion: ["일", "승진"], checkup: ["건강", "검진"], burnout: ["마음", "번아웃"],
+  overtime: ["일", "야근"], job_offer: ["일", "이직"], promotion: ["일", "승진"], checkup: ["건강", "검진"], checkup_old: ["건강", "검진"], burnout: ["마음", "번아웃"],
   rent_renewal: ["돈", "전월세"], child_care: ["가족", "육아"], care_parents: ["가족", "간병"], loneliness: ["마음", "외로움"], senior_job: ["일", "노년일"],
   grandchild: ["가족", "손주"], hobby: ["마음", "취미"], friends: ["사람", "친구"], drinking: ["건강", "술"],
   exercise: ["건강", "운동"], military_year: ["일", "군복무"], long_search: ["일", "구직"], after_divorce: ["마음", "이혼후"], after_widow: ["마음", "사별후"],
   shop_slump: ["일", "가게"], voluntary_exit: ["일", "희망퇴직"],
 };
-const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 10, exercise: 10, overtime: 6, loneliness: 6, burnout: 6, checkup: 8, military_year: 2 };
+const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 10, exercise: 10, overtime: 6, loneliness: 6, burnout: 6, checkup: 8, checkup_old: 6, military_year: 2 };
 for (const e of EVENTS) { e.tags = EV_TAGS[e.id]; e.cooldown = EV_COOLDOWN[e.id] ?? 3; e.layer = "L2"; }
 
 // 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
@@ -368,7 +384,8 @@ const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | n
   burnout: (p) => (p === 0 ? { id: "back_from_rest", after: 1 } : { id: "burnout_body", after: 2 }),
   loneliness: (p) => (p === 0 ? { id: "club_regular", after: 2 } : null),
   hobby: (p) => (p === 0 ? { id: "hobby_deep_hike", after: 3 } : p === 1 ? { id: "hobby_deep_photo", after: 3 } : p === 2 ? { id: "hobby_deep_futsal", after: 3 } : null),
-  checkup: (p) => (p === 1 ? { id: "checkup_again", after: 3 } : null),
+  checkup: (p) => (p !== 0 ? { id: "checkup_again", after: 2 } : null),
+  checkup_old: (p) => (p !== 0 ? { id: "checkup_again", after: 2 } : null),
   friends: (p) => (p === 0 ? { id: "friend_favor", after: 2 } : null),
   part_time: (p) => (p === 0 ? { id: "part_time_offer", after: 1 } : null),
 };
@@ -498,12 +515,20 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0,
     }),
     arc({
-      id: "checkup_again", title: "미뤄 둔 검사", body: "미뤄 둔 정밀검사 안내문이 다시 왔습니다.",
+      id: "checkup_again", title: "미뤄 둔 검사", body: "미뤄 둔 정밀검사 안내문이 다시 왔습니다. 그사이 몸에 달라진 데는 없는 것 같지만 검사를 받아 보기 전에는 알 수 없습니다.",
       options: [
+        { label: "이번엔 받는다", line: "휴가를 하루 내 검사를 받고 결과지를 받는 날까지 잠을 설쳤습니다.", tone: "plain", fx: { health: 1, mind: -1 }, cash: -15 },
         { label: "또 미룬다", line: "안내문을 냉장고에 붙여 두기만 했습니다.", tone: "bad", fx: { skill: 1, health: -1 } },
-        { label: "이번엔 받는다", line: "휴가를 하루 내 검사를 받고 결과지를 받는 날까지 잠을 설쳤습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      ], def: 0, followUp: (p) => (p !== 0 ? { id: "checkup_last", after: 2 } : null),
+      note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
+    }),
+    arc({
+      id: "checkup_last", title: "마지막 검사 안내", body: "병원에서 전화가 왔습니다. 두 번 미룬 정밀검사를 이번에는 꼭 받아 보라는 마지막 안내입니다.",
+      options: [
+        { label: "이번엔 받는다", line: "전화를 끊고 곧바로 예약을 잡아 다음 주에 검사를 받았습니다.", tone: "plain", fx: { health: 1, mind: -1 }, cash: -15 },
+        { label: "끝내 받지 않는다", line: "전화를 받고도 예약은 잡지 않았습니다.", tone: "bad", fx: { skill: 1, health: -1 } },
       ], def: 0,
-      note: () => ({ text: `사망자 중 ${num("events.health.cancer_share")}%가 암으로 숨집니다`, id: "events.health.cancer_share" }),
+      note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
     }),
     arc({
       id: "friend_favor", title: "친구의 부탁", body: "다시 자주 만나던 친구가 어렵게 말을 꺼내며 대출 보증을 서 달라고 합니다.",

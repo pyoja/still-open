@@ -3,7 +3,7 @@
 // 돈(만원)과 확률은 게임 속 가정이며 통계가 아니다. 확률은 화면에 "게임 속 확률"로 보이고, 실패하면 돈·나중 일 없이 실패 줄만 남는다.
 import type { ChoiceOption } from "./types";
 
-type Extra = Pick<ChoiceOption, "cash" | "chance" | "later" | "out">;
+type Extra = Pick<ChoiceOption, "cash" | "chance" | "later" | "out" | "desc" | "cashMonths">;
 
 export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   m_choice_pay: {
@@ -13,13 +13,14 @@ export const CHOICE_EXTRAS: Record<string, Record<number, Extra>> = {
   wkc_change_job: {
     0: {
       chance: { base: 55, min: 30, max: 80, bar: "skill", move: true, fail: { line: "마지막 면접에서 다른 사람이 뽑히자 써 둔 사직서를 서랍에 다시 넣었습니다.", fx: { mind: -2 } } },
-      out: [{ kind: "income", mult: 1.1, years: 5 }],
+      out: [{ kind: "income", mult: 1.1, years: 40 }],
+      desc: "통하면 연봉이 {연봉}에서 {연봉이직}쯤으로 오르고 새 직장에서 다시 시작합니다.",
       later: { after: 2, line: "새 회사 사원증 사진이 이제야 얼굴에 익어 목걸이 줄을 새것으로 바꿨습니다.", tone: "good", fx: { skill: 1 } },
     },
-    2: { chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "연봉 이야기를 꺼냈지만 인사팀이 내년에 보자고 해서, 회의실을 나와 식은 커피를 마셨습니다.", fx: { mind: -1 } } }, out: [{ kind: "income", mult: 1.05, years: 3 }] },
+    2: { chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "연봉 이야기를 꺼냈지만 인사팀이 내년에 보자고 해서, 회의실을 나와 식은 커피를 마셨습니다.", fx: { mind: -1 } } }, out: [{ kind: "income", mult: 1.05, years: 40 }], desc: "통하면 연봉이 {연봉}에서 {연봉조금}으로 오릅니다. 안 통하면 마음만 상합니다." },
   },
   wkc_early_retire: {
-    0: { out: [{ kind: "seek", years: 1 }], later: { after: 3, line: "가계부 맨 윗줄에 위로금 통장 잔액을 옮겨 적었는데, 해마다 그 줄이 조금씩 짧아졌습니다.", tone: "plain" } },
+    0: { out: [{ kind: "seek", years: 1 }], cashMonths: 24, desc: "위로금으로 월급 두 해 치({위로금})쯤 받지만 월급은 끊깁니다.", later: { after: 3, line: "가계부 맨 윗줄에 위로금 통장 잔액을 옮겨 적었는데, 해마다 그 줄이 조금씩 짧아졌습니다.", tone: "plain" } },
     2: { chance: { base: 45, min: 20, max: 70, bar: "skill", move: true, fail: { line: "마감 날까지 연락 온 곳이 없었지만 다음 날도 같은 책상에 가방을 내려놓았습니다.", fx: { mind: -2 } } } },
   },
   wkc_save: {

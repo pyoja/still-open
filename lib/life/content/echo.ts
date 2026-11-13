@@ -1,6 +1,7 @@
 // 이야기 개편 5단계(2026-11-06): 일터 선배. 첫 상사(cast_lines.ts)와 별개로, 일을 가르쳐 주는 사람 한 명을 이름으로 부른다.
 // 처음 만나는 줄이 기억(c_senior)을 남기고, 그 뒤 줄이 같은 이름으로 다시 부른다. 일터 줄은 건조하게, 사건과 이름은 모두 지어낸 것이다.
 import { story } from "./define";
+import { EARLY_ECHO } from "./early_pool";
 import type { ChoiceOption, StoryDef, Tone } from "./types";
 
 const JOB = ["job"] as ("job")[];
@@ -36,6 +37,7 @@ type Echo = NonNullable<ChoiceOption["later"]>;
 const e = (after: number, line: string, tone: Tone = "plain"): Echo => ({ after, line, tone });
 
 export const ECHO_LATERS: Record<string, Record<number, Echo>> = {
+  ...EARLY_ECHO,
   temperament: {
     0: e(1, "놀이터 미끄럼틀을 거꾸로 오르다 다친 무릎에 반창고가 한 달 내내 바뀌기만 했습니다."),
     1: e(1, "어린이집 첫 주 내내 선생님 옷자락만 잡던 {이름}(이)가 넷째 주에 짝꿍 손을 잡았습니다.", "good"),
@@ -137,6 +139,24 @@ export const ECHO_LATERS: Record<string, Record<number, Echo>> = {
     0: e(1, "쉬던 날 걸었던 산책길을 그 뒤로도 힘든 주말마다 다시 걸었습니다.", "good"),
     1: e(1, "그때 속을 털어놓은 동료와는 서로 생일 케이크를 챙기는 사이가 됐습니다.", "good"),
     2: e(1, "버틴 몇 달 뒤 병원 접수표에 위염이라는 글자가 처음 적혔습니다.", "bad"),
+  },
+  sal_negotiate: {
+    0: e(1, "올해 연봉 통지서 숫자를 작년 것과 나란히 놓고 보다가 서랍에 접어 넣었습니다."),
+    1: e(1, "인상된 숫자가 찍힌 첫 급여 명세서를 휴대폰 카메라로 한 장 남겼습니다.", "good"),
+    2: e(1, "새 연봉 계약서 사본을 파일철 맨 앞에 끼워 두고 한동안 꺼내 보지 않았습니다.", "good"),
+  },
+  sal_bonus: {
+    0: e(1, "통장 잔액 숫자가 그대로인 것을 확인하고 앱을 닫았습니다."),
+    2: e(1, "그때 찍은 가족사진이 냉장고 문 한가운데 자석으로 붙어 있었습니다.", "good"),
+  },
+  sal_focus: {
+    0: e(1, "책상 위 달력의 심사 날짜에 그어 둔 동그라미가 해가 바뀌도록 남아 있었습니다."),
+    1: e(1, "새 직함이 박힌 명함 한 통이 서랍에서 아직 뜯기지 않은 채 놓여 있었습니다.", "good"),
+    2: e(1, "정시에 나오는 길에 사 온 간식 봉지가 식탁 위에서 가장 먼저 비었습니다.", "good"),
+  },
+  sal_peak: {
+    0: e(1, "달라진 월급 명세서를 가계부 옆에 두고 지출 칸부터 다시 적었습니다."),
+    2: e(1, "새로 고친 이력서 파일 이름 끝에 최종이라는 글자가 몇 번이나 붙었습니다."),
   },
   wkc_change_job: {
     1: e(1, "남기로 한 회사에서 받은 근속 기념 상패가 모니터 옆에 놓였습니다."),

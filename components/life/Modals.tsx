@@ -24,7 +24,7 @@ interface PanelProps {
   when: string;
   title: string;
   body: string;
-  note?: { text: string; id: string };
+  note?: { text: string; id: string; /** 통계가 왜 여기 나왔는지 한 줄 설명(있을 때만) */ why?: string };
   options: ChoiceOption[];
   defIndex: number;
   /** 자동 결정 막대를 보일지. 큰 갈림길은 항상 false */
@@ -39,25 +39,31 @@ function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto,
   const { left, stopped, panelProps, optionsProps } = useAutoPick(auto, AUTO_PICK_MS, () => onPick(defIndex));
   const c = note ? cite(note.id) : null;
   return (
-    <div {...panelProps} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-md border-2 border-[#1a1f26] bg-sheet p-5 shadow-[4px_4px_0_#1a1f26] sm:p-7">
+    <div {...panelProps} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[3px] border border-rule border-t-[6px] border-t-office bg-sheet p-5 shadow-[0_8px_28px_rgba(0,0,0,0.28)] sm:p-7">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 text-sm font-bold text-ink-2"><span className="tracking-[0.15em] text-ink">{kicker}</span> <span className="mx-1">|</span> {when}</p>
+        <p className="min-w-0 text-sm font-bold text-ink-2"><span className="rounded-sm bg-office px-2 py-0.5 tracking-[0.15em] text-white dark:text-[#0d0f13]">{kicker}</span> <span className="ml-1.5 font-mono font-medium">{when}</span></p>
         {onFold && (
           <button type="button" onClick={onFold} aria-label="결정 창을 잠깐 내려 두기. 시간은 계속 흘러요" className="min-h-11 shrink-0 rounded border border-rule px-3 py-0.5 text-sm font-bold text-ink-2 hover:bg-sheet-2 lg:min-h-0 lg:px-2">잠깐 내려 두기</button>
         )}
       </div>
-      <h2 className="mt-2 font-sign text-[26px] leading-tight sm:text-[30px]">{title}</h2>
+      <h2 className="mt-3 font-sign text-[28px] leading-tight sm:text-[32px]">{title}</h2>
       <p className="mt-3 text-base leading-relaxed sm:text-[17px]">{body}</p>
       {note && c && (
-        <div className="mt-3 border-l-4 border-[#2a9d8f] bg-[#2a9d8f]/10 px-3 py-2 text-[14px] leading-snug">
-          <b className="mr-2">자료</b>{note.text} <span className="font-mono text-[13px] text-ink-2">({c.source.split("·")[0].trim()}, {c.year})</span>
+        <div className="mt-4 rounded-[3px] border border-rule border-l-4 border-l-[#2a9d8f] bg-[#2a9d8f]/10 px-4 py-3 text-[14px] leading-snug">
+          <p className="text-[12px] font-bold tracking-[0.2em] text-[#1f8a7e] dark:text-[#5fd0c0]">자료</p>
+          <p className="mt-1 text-[15px]">{note.text}</p>
+          {note.why && <p className="mt-1 text-ink-2">{note.why}</p>}
+          <p className="mt-1 font-mono text-[13px] text-ink-2">({c.source.split("·")[0].trim()}, {c.year})</p>
         </div>
       )}
-      <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-3" {...optionsProps}>
+      <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-2.5" {...optionsProps}>
         {options.map((o, i) => (
-          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-center gap-3 break-words rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-3 text-left shadow-[3px_3px_0_#1a1f26] hover:bg-sheet-2">
-            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded border-2 border-[#1a1f26] font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
-            <span className="min-w-0 flex-1 text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
+          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-center gap-3 break-words rounded-[3px] border border-rule bg-sheet px-3 py-3 text-left hover:border-office hover:bg-sheet-2">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink-2 font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
+              {(o.out || o.hint || (o.cash ?? 0) < 0) && <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{[(o.cash ?? 0) < 0 ? `통장 −${Math.abs(o.cash as number).toLocaleString("ko-KR")}만 원` : undefined, o.out, o.hint].filter(Boolean).join(" · ")}</span>}
+            </span>
           </button>
         ))}
       </div>

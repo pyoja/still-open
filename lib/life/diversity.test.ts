@@ -7,7 +7,7 @@ import { simulateLife, type Life, type StoryLine } from "./simulate";
 const N = 2000;
 const lives: Life[] = Array.from({ length: N }, (_, i) => simulateLife(i + 1));
 const adults = lives.filter((l) => l.deathAge >= 60);
-const isSys = (x: StoryLine) => x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$)/.test(x.id ?? "") || !!x.id?.startsWith("shock_"); // 해마다 오는 흐름 줄·충격은 이야기 반복 통계에서 뺀다
+const isSys = (x: StoryLine) => x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$|checkup|sal_)/.test(x.id ?? "") || !!x.id?.startsWith("shock_"); // 해마다 오는 흐름 줄·충격은 이야기 반복 통계에서 뺀다
 const lines = (l: Life): StoryLine[] => l.rows.flatMap((r) => r.story).filter((x) => !isSys(x));
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
@@ -93,7 +93,7 @@ describe("이야기 다양성(2천 인생)", () => {
     for (const l of lives) {
       const last = new Map<string, number>();
       for (const r of l.rows) for (const x of r.story) {
-        if (!x.id || x.variant !== undefined || x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$)/.test(x.id ?? "") || x.id.startsWith("shock_")) continue; // 변주가 없는 줄 = 사건·선택(해마다 오는 흐름 줄·충격은 뺀다)
+        if (!x.id || x.variant !== undefined || x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$|checkup|sal_)/.test(x.id ?? "") || x.id.startsWith("shock_")) continue; // 변주가 없는 줄 = 사건·선택(해마다 오는 흐름 줄·충격은 뺀다. 검진은 결과 줄이 다음 해에 같은 id로 이어지고, 연봉 줄(sal_)은 해마다 나오는 흐름 줄이다)
         if (last.has(x.id) && r.age - last.get(x.id)! < 2) close++;
         last.set(x.id, r.age);
       }

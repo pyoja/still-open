@@ -23,3 +23,4 @@
 | [play-ui-names](play-ui-names.md) | 이름 있는 가족, 첫 소개, 간결한 문장, 속도, 결정창, 기록 색, 인생 지도 | 끝 |
 | [choice-payoff-share-rare](choice-payoff-share-rare.md) | 고른 것이 보이게, 공유 카드 후크, 희귀 성장 결말 | 끝 |
 | [shop-pet-tone](shop-pet-tone.md) | 자영업 속 보이기, 반려동물 줄기, 말투 마무리 | 끝 |
+| [realism-popup-salary](realism-popup-salary.md) | 월급 현실화와 연봉 표기, 중대 결정창 개편, 첫 결정 다양화, 색과 칩 절제, 자영업과 건강 정합성 | 구현 끝 |

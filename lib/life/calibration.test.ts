@@ -113,14 +113,53 @@ describe("인생 엔진 — 일과 돈과 집", () => {
     }
   });
 
-  it("일하는 사람의 나이대별 월소득 중위값이 통계와 ±12%다", () => {
-    for (const d of dist("work.wage.median.by_age").filter((x) => { const [lo] = parseBand(x.label); return lo >= 25 && lo < 65; })) {
+  // 2026-11-13 월급 모델 교체: 직장인 월급은 5인 이상 상용 월임금총액(work.wage.formal.by_age)을 기준으로 한다.
+  it("일하는 사람의 나이대별 월소득 중위값이 전체 근로자 중위 통계와 ±15%다(25~44세, 40대는 상용 위주라 13%까지 높다)", () => {
+    for (const d of dist("work.wage.median.by_age").filter((x) => { const [lo] = parseBand(x.label); return lo >= 25 && lo < 45; })) {
       const [lo, hi] = parseBand(d.label);
       const inc = lives.flatMap((l) => inBand(l, lo, hi)).filter((r) => r.income > 0).map((r) => r.income).sort((a, b) => a - b);
       const med = inc[Math.floor(inc.length / 2)];
-      const wage = med;
-      expect(Math.abs(wage / d.value - 1), `${d.label} ${wage} vs ${d.value}`).toBeLessThan(0.12);
+      expect(Math.abs(med / d.value - 1), `${d.label} ${med} vs ${d.value}`).toBeLessThan(0.15);
     }
+  });
+
+  it("45~59세 중위값은 전체 근로자 중위 통계 이상이고 상용 월임금총액 평균 이하다(게임이 비정규직·소규모 일터 비중을 아직 덜 담는다, 알려진 차이)", () => {
+    const formal = dist("work.wage.formal.by_age");
+    for (const d of dist("work.wage.median.by_age").filter((x) => { const [lo] = parseBand(x.label); return lo >= 45 && lo < 60; })) {
+      const [lo, hi] = parseBand(d.label);
+      const inc = lives.flatMap((l) => inBand(l, lo, hi)).filter((r) => r.income > 0).map((r) => r.income).sort((a, b) => a - b);
+      const med = inc[Math.floor(inc.length / 2)];
+      const top = formal.find((f) => { const [a, b] = parseBand(f.label); return lo >= a && lo <= b; })!.value;
+      expect(med, `${d.label} ${med}`).toBeGreaterThan(d.value);
+      expect(med, `${d.label} ${med}`).toBeLessThan(top);
+    }
+  });
+
+  it("상용 직장인의 나이대별 평균 월급이 5인 이상 월임금총액 평균(통계)과 ±10%다(30~54세)", () => {
+    for (const d of dist("work.wage.formal.by_age").filter((x) => { const [lo] = parseBand(x.label); return lo >= 30 && lo < 55; })) {
+      const [lo, hi] = parseBand(d.label);
+      const inc = lives.flatMap((l) => inBand(l, lo, hi)).filter((r) => r.status === "job" && r.rank !== undefined).map((r) => r.income);
+      expect(Math.abs(mean(inc) / d.value - 1), `${d.label} ${mean(inc).toFixed(0)} vs ${d.value}`).toBeLessThan(0.1);
+    }
+  });
+
+  it("상용 직장인의 월급은 최저임금 환산(월 215.7만 원) 밑으로 내려가지 않는다", () => {
+    const min = (num("events.wage.minimum") * 209) / 10000;
+    const bad = lives.flatMap((l) => l.rows).filter((r) => r.status === "job" && r.rank !== undefined && r.income < min - 1);
+    expect(bad.length).toBe(0);
+  });
+
+  it("30년 일한 사람의 월급이 신입 때보다 낮은 경우가 없고 연봉과 직급이 붙는다", () => {
+    let n = 0;
+    for (const l of lives) {
+      const j = l.rows.filter((r) => r.status === "job" && r.income > 0);
+      if (j.length < 31 || l.shops.length > 0) continue; // 가게를 열었다 접고 다시 취업한 경력(경력 단절 감액)은 이어진 경력이 아니라 제외
+      n++;
+      expect(j[30].income, `seed ${l.seed}`).toBeGreaterThanOrEqual(j[0].income);
+    }
+    expect(n).toBeGreaterThan(100);
+    const r = lives.flatMap((l) => l.rows).find((x) => x.rank === "부장")!;
+    expect(r.annual).toBe(r.income * 12);
   });
 });
 

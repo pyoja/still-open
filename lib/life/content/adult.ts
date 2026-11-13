@@ -14,7 +14,7 @@ export const ADULT_STORIES = [
     "점심을 같이 먹는 동료가 생겨 상사 흉도 같이 보는 사이가 되었습니다.",
     "옆자리 동료가 쪽지를 남기고 퇴사해 그 책상은 한동안 비어 있었습니다.",
     "새 후배에게 일을 가르치다 처음으로 사수 소리를 들었습니다.",
-  ], { when: JOB, tone: "good", fx: { bond: 2 }, cooldown: 8 }),
+  ], { when: JOB, tone: "good", vtone: ["good", "plain", "good"], fx: { bond: 2 }, cooldown: 8 }),
   story("a_job_dinner", ["사람", "회식"], [23, 55], [
     "회식에서 상사의 이야기가 길어져 막차를 놓칠 뻔했습니다.",
     "팀 회식에서 {상사}의 속사정을 듣고 다음 날부터 조금 덜 어려웠습니다.",

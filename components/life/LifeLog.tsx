@@ -1,20 +1,20 @@
 "use client";
 // 인생 기록: 랜덤입사식 채팅창. 연도 머리줄("21세 · 사원 · 1년 차") 아래 번호 줄(1, 2, 3…).
-// 색(80억분의 1식): 좋은 일(tone good)은 청록, 나쁜 일(bad)은 빨강, 내 선택은 굵은 검정, 평범한 줄은 기본색. 줄 끝에 작은 회색 + − 점. 줄 아래 효과 칩. 근거는 "자료" 줄.
+// 색(80억분의 1식): 특별한 날(결혼, 출산, 사별, 창업, 폐업, 큰 돈, 사망 등)만 청록(좋음)/빨강(나쁨), 나머지는 기본색. 규칙은 play/logColor.ts.
+// 내 선택은 굵은 "결정: ..." 줄. 효과 칩과 +, − 기호는 보이지 않는다. 근거는 "자료" 줄.
 // 최근이 아래, 새 줄이 들어오면 자동 스크롤(위로 올려 읽는 중이면 그대로).
 import { useEffect, useRef } from "react";
 import { cite } from "@/lib/engine/data";
 import type { States } from "@/lib/life/events";
 import type { LogLine } from "@/lib/life/narrate";
-import { FxChips } from "./play/FxChips";
+import { colorFlags } from "./play/logColor";
 
 export type UiLine = LogLine & { pick?: boolean; fx?: Partial<States> };
 
-export interface YearGroup { age: number; lines: UiLine[] }
 
 /** 연속한 같은 나이의 줄을 한 묶음으로 */
-export function groupByAge(log: UiLine[]): YearGroup[] {
-  const out: YearGroup[] = [];
+export function groupByAge<T extends UiLine>(log: T[]): { age: number; lines: T[] }[] {
+  const out: { age: number; lines: T[] }[] = [];
   for (const l of log) {
     const last = out[out.length - 1];
     if (last && last.age === l.age) last.lines.push(l);
@@ -39,7 +39,8 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
   const nearBottom = useRef(true);
   const shown = visible ?? log.length;
   // 최신이 위, 과거가 아래. 번호는 일어난 순서 그대로(1, 2, 3…)
-  const groups = groupByAge(log.slice(0, shown)).reverse();
+  const flags = colorFlags(log.slice(0, shown));
+  const groups = groupByAge(log.slice(0, shown).map((l, k) => ({ ...l, color: flags[k] }))).reverse();
 
   useEffect(() => {
     const el = box.current;
@@ -70,14 +71,12 @@ export function LifeLog({ log, visible, heads }: { log: UiLine[]; visible?: numb
             <ul className="flex flex-col divide-y divide-rule/70">
               {g.lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => {
                 if (l.pick) return <li key={i} className="reveal py-2 text-[16px] font-bold text-ink" style={{ animationDuration: "0.25s" }}>{l.text}</li>;
-                const ink = l.tone === "good" ? "text-[#1f8a7e] dark:text-[#5fd0c0]" : l.tone === "bad" ? "text-seal" : ""; // 좋은 일 청록, 나쁜 일 빨강
-                const mark = l.tone === "good" ? "+" : l.tone === "bad" ? "−" : "·";
+                const ink = l.color === "good" ? "font-bold text-[#1f8a7e] dark:text-[#5fd0c0]" : l.color === "bad" ? "font-bold text-seal" : ""; // 특별한 날만
                 return (
                   <li key={i} className="reveal grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 py-2.5" style={{ animationDuration: "0.25s" }}>
                     <span className="pt-0.5 font-mono text-[15px] font-bold text-ink-2" aria-hidden="true">{nums[i]}</span>
                     <div className="min-w-0">
-                      <p className={`break-words text-[17px] leading-relaxed ${ink}`}>{l.text}<span className="ml-1.5 align-middle font-mono text-[12px] font-normal text-ink-2/70" aria-hidden="true">{mark}</span></p>
-                      <FxChips fx={l.fx} cash={l.cash} className="mt-1" />
+                      <p className={`break-words text-[17px] leading-relaxed ${ink}`}>{l.text}</p>
                       {l.note && <SourceLine className="mt-1.5" text={l.note.text} id={l.note.id} />}
                       {l.back && <p className="mt-0.5 text-[12px] text-ink-2">↩ {l.back}</p>}
                       {l.help && <p className="mt-1 text-[13px] text-ink-2">☎ {l.help}</p>}

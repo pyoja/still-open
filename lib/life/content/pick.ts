@@ -2,13 +2,18 @@
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
 import { petKind, randomName, siblingName } from "../names";
+const formatMan = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
 import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
 import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
+import { EARLY_POOL_SIZE } from "./early_pool";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+/** 연봉 슬롯: 지금 연봉에 배수를 곱한 값(선택지 설명용). 위로금은 월급 서른 달 치 */
+const SALARY_MULT: Record<string, number> = { 연봉: 1, 연봉조금: 1.05, 연봉올림: 1.08, 연봉이직: 1.1, 연봉크게: 1.12 };
+const SALARY_SLOTS = [...Object.keys(SALARY_MULT), "위로금"];
+export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -70,6 +75,8 @@ export function slotValue(slot: string, c: SCtx): string {
     case "동생": return c.family.youngerAt === null ? "동생" : `${c.family.youngerSex === "male" ? "남동생" : "여동생"} ${c.family.youngerName}`;
     case "손위": return `${c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니"} ${c.family.elderName}`;
     case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
+    case "위로금": return c.annual === undefined ? "월급 두어 해 치" : formatMan(Math.round(c.annual * 2));
+    case "연봉": case "연봉조금": case "연봉올림": case "연봉이직": case "연봉크게": return c.annual === undefined ? "지금 연봉" : formatMan(Math.round(c.annual * SALARY_MULT[slot]));
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
     case "연인": return c.cast.연인 ?? c.cast.배우자 ?? "사귀는 사람";
@@ -110,8 +117,16 @@ export function parentWordsOk(text: string, c: SCtx): boolean {
   return true;
 }
 const parentExplicit = (w: Cond | undefined) => w?.parents !== undefined || w?.parLeft !== undefined;
+/** 첫 중대 결정 풀 번호: 이 사람의 이름, 형제 이름, 고향(모두 씨앗에서 정해진다)을 섞어 0부터 풀 크기 미만의 수로. 난수 줄기를 쓰지 않아 다른 굴림이 그대로다 */
+export function earlyIdx(c: SCtx): number {
+  let h = 2166136261;
+  for (const ch of `첫결정|${c.name}|${c.family.elderName}|${c.family.youngerName}|${c.region}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
+  return (h >>> 0) % EARLY_POOL_SIZE;
+}
 export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (!w) return true;
+  if (w.early !== undefined && earlyIdx(c) !== w.early) return false;
   const f = c.family;
   if (w.status && !w.status.includes(c.status)) return false;
   if (w.area && !w.area.includes(c.area)) return false;
@@ -282,6 +297,12 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
   return rs.pickWeighted(cand, cand.map((d) => d.p));
 }
 
+/** 선택지가 통장에 남기는 돈: 고정 금액에 월급 몇 달 치(cashMonths)를 더한다 */
+export function optCash(o: { cash?: number; cashMonths?: number }, c: Pick<SCtx, "annual">): number | undefined {
+  if (o.cashMonths === undefined) return o.cash;
+  return (o.cash ?? 0) + Math.round(((c.annual ?? 0) / 12) * o.cashMonths);
+}
+
 export function compileChoice(d: ChoiceDef, c: SCtx): LifeEvent {
   return {
     id: d.id,
@@ -289,7 +310,7 @@ export function compileChoice(d: ChoiceDef, c: SCtx): LifeEvent {
     body: fill(d.body, c),
     p: 0,
     when: () => true,
-    options: d.options.map((o) => ({ label: fill(o.label, c), line: fill(o.line, c), tone: o.tone, fx: o.fx, cash: o.cash, chance: o.chance })),
+    options: d.options.map((o) => ({ label: fill(o.label, c), line: fill(o.line, c), tone: o.tone, fx: o.fx, cash: optCash(o, c), chance: o.chance, desc: o.desc ? fill(o.desc, c) : undefined })),
     def: d.def,
     note: d.note ? () => ({ text: d.note!.text(), id: d.note!.id }) : undefined,
     major: d.major,
