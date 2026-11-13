@@ -33,3 +33,7 @@ export function randomName(seed: number, sex: Sex): string {
   const r = createRng(seed).fork("name");
   return r.pickWeighted(SURNAME, SURNAME.map(() => 1)) + r.pickWeighted(GIVEN[sex], GIVEN[sex].map(() => 1));
 }
+
+/** 반려동물 종. 이름(cast.ts PET 목록, 씨앗값으로 뽑힌 이름)마다 종이 하나로 고정되어 같은 판에서는 평생 같다. 난수는 쓰지 않는다 */
+const PET_KIND: Record<string, "강아지" | "고양이"> = { 콩이: "강아지", 보리: "강아지", 두부: "고양이", 나비: "고양이", 까미: "고양이", 호두: "강아지", 모카: "강아지", 탄이: "강아지", 솜이: "고양이", 밤이: "고양이" };
+export const petKind = (name: string): "강아지" | "고양이" => PET_KIND[name] ?? "강아지";

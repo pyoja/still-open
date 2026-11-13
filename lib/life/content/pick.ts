@@ -1,14 +1,14 @@
 // 이야기 줄과 작은 선택을 "고르는 규칙". 별도 난수 줄기(root.fork("story"))만 쓴다 — 통계를 맞춘 줄기에 영향이 없다.
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
-import { randomName, siblingName } from "../names";
+import { petKind, randomName, siblingName } from "../names";
 import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
 import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
-export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -73,6 +73,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
     case "연인": return c.cast.연인 ?? c.cast.배우자 ?? "사귀는 사람";
+    case "반려종": return petKind(c.cast.반려);
     case "연인정보": return c.cast.연인정보 ?? "비슷한 또래의 직장인";
     default:
       if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? (slot === "배우자" ? (c.sex === "male" ? "아내" : "남편") : slot);

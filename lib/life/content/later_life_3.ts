@@ -257,7 +257,7 @@ export const LATER_STORIES_3: StoryDef[] = [
     "{반려}도 걸음이 느려져 산책은 둘이 같은 속도로 했습니다.",
     "{반려}(이)가 소파 위로 못 올라와 작은 계단을 놓아 주었습니다.",
     "{반려}(과)와 볕 드는 창가에 나란히 누웠습니다.",
-  ], { when: { ...OLD, mem: "fm_pet", memAgo: [3, 15] }, tone: "good", fx: { mind: 1 }, cooldown: 5 }),
+  ], { when: { ...OLD, mem: "fm_pet", memAgo: [3, 15], noMem: "pet_gone" }, tone: "good", fx: { mind: 1 }, cooldown: 5 }),
   story("l3_donate", ["사람", "기부"], [75, 100], [
     "동네 아이들 장학금에 쓰라고 이름은 적지 말아 달라며 봉투를 맡겼습니다.",
     "입지 않는 겨울 외투를 모아 헌옷 수거함에 넣었습니다.",

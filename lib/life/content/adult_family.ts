@@ -202,20 +202,20 @@ const STORIES_1: StoryDef[] = [
 
   // ── 반려동물 ──
   story("fm_pet_adopt", ["가족", "반려동물"], [24, 62], [
-    "유기견 보호소에서 데려온 강아지를 {반려}(이)라고 불렀고 첫날 밤 낑낑대는 소리에 이불을 끌어안고 잤습니다.",
-    "길고양이를 집으로 들여 {반려}(이)라고 이름을 붙이니 식구가 늘었습니다.",
-    "{친구}(이)가 맡긴 {반려}(을)를 데려왔더니 현관에서 꼬리를 흔들며 기다렸습니다.",
+    "보호소에서 데려온 {반려종}(을)를 {반려}(이)라고 불렀고 첫날 밤 낑낑대는 소리에 이불을 끌어안고 잤습니다.",
+    "길에서 만난 {반려종}(을)를 집으로 들여 {반려}(이)라고 이름을 붙이니 식구가 늘었습니다.",
+    "{친구}(이)가 맡긴 {반려}(을)를 데려왔더니 현관에서 기다리고 있었습니다.",
   ], { once: true, sets: ["fm_pet"], tone: "good", fx: { mind: 3, bond: 1 }, cooldown: 99 }),
   story("fm_pet_walk", ["건강", "산책"], [24, 70], [
     "{반려} 덕분에 매일 같은 시간에 걷게 되자 이웃이 {반려} 이름으로 먼저 인사했습니다.",
     "{반려}(이)가 얼굴을 핥아 깨우는 아침은 알람보다 확실해도 새벽 다섯 시는 일렀습니다.",
     "{반려}(이)가 아파 병원비가 많이 나갔지만 회복하는 모습에 아깝지 않았습니다.",
-  ], { when: { mem: "fm_pet" }, tone: "plain", fx: { health: 1, mind: 1 }, cooldown: 4 }),
+  ], { when: { mem: "fm_pet", noMem: "pet_gone" }, tone: "plain", fx: { health: 1, mind: 1 }, cooldown: 4 }),
   story("fm_pet_farewell", ["마음", "반려이별"], [30, 75], [
     "오래 함께한 {반려}(이)가 무지개다리를 건너 남은 장난감을 한참 치우지 못했습니다.",
-    "{반려} 없는 집이 낯설어 현관만 쳐다보다 곁에 앉은 사람과 추억을 나눴습니다.",
-    "마지막 산책 사진을 정리하며 눈물 속에서도 웃으며 이야기할 수 있게 됐습니다.",
-  ], { when: { mem: "fm_pet", memAgo: [8, 25] }, once: true, tone: "bad", fx: { mind: -3, bond: 1 }, cooldown: 99 }),
+    "{반려} 없는 집이 낯설어 현관만 쳐다보다 빈 밥그릇을 오래 들고 있었습니다.",
+    "마지막 산책 사진을 정리하다 낡은 목줄을 서랍 안쪽에 넣어 두었습니다.",
+  ], { when: { mem: "fm_pet", memAgo: [10, 25], noMem: "pet_gone" }, once: true, sets: ["pet_gone"], tone: "bad", fx: { mind: -3, bond: 1 }, cooldown: 99 }),
 
   // ── 비혼·혼자 사는 삶 ──
   story("fm_alone_home", ["마음", "혼자살기"], [28, 70], [
@@ -259,7 +259,7 @@ const STORIES_1: StoryDef[] = [
   story("fm_widowed_after", ["마음", "사별후"], [40, 90], [
     "배우자를 떠나보낸 뒤 집이 너무 조용했습니다.",
     "함께 쓰던 물건을 정리하지 못하고 한참 두었습니다.",
-    "기일에 사진 앞에 둘러앉아 추억을 나눴습니다.",
+    "기일에 사진 앞에 둘러앉아 그 사람 몫의 수저를 한 벌 더 놓았습니다.",
   ], {
     when: { marital: ["widowed"] }, heavy: true, tone: "bad", fx: { mind: -3, bond: 1 }, cooldown: 4, w: 3, sets: ["w_loss"],
     note: { id: "family.elderly_alone.rate.national", text: () => `전체 가구 가운데 혼자 사는 만 육십오 세 이상 노인 가구는 ${num("family.elderly_alone.rate.national")}%입니다` },

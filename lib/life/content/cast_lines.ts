@@ -106,12 +106,12 @@ export const CAST_STORIES: StoryDef[] = [
     "{반려}(이)가 현관 앞에서 신발 한 짝을 물고 기다렸습니다.",
     "{반려}(은)는 비 오는 날이면 소파 밑으로 숨었다가 손을 넣어 쓰다듬으면 그제야 나왔습니다.",
     "{반려}의 예방접종 날 병원 대기실에서 {반려}(이)가 품을 파고들었습니다.",
-  ], { when: { mem: "fm_pet" }, cooldown: 4, tone: "good", fx: { mind: 1, bond: 1 } }),
+  ], { when: { mem: "fm_pet", noMem: "pet_gone" }, cooldown: 4, tone: "good", fx: { mind: 1, bond: 1 } }),
   story("cast_pet_old", ["가족", "반려노년"], [30, 90], [
     "{반려}(이)가 계단을 오르지 못해 안아서 올리니 몸이 한결 가벼워져 있었습니다.",
     "{반려}의 눈이 뿌옇게 흐려져 집 안 가구 자리를 바꾸지 않기로 했습니다.",
     "{반려}(은)는 요즘 산책을 반만 하고 돌아서서 집 앞 벤치에 같이 앉아 있다 들어왔습니다.",
-  ], { when: { mem: "fm_pet", memAgo: [8, 20] }, once: true, recall: "{반려}(을)를 식구로 맞은 해", tone: "bad", fx: { mind: -1 } }),
+  ], { when: { mem: "fm_pet", memAgo: [8, 20], noMem: "pet_gone" }, once: true, recall: "{반려}(을)를 식구로 맞은 해", tone: "bad", fx: { mind: -1 } }),
 
   // ── 되돌아봄: 지난 일이 다시 불리는 줄 ──
   story("back_dol_mic", ["가족", "돌잡이회상"], [8, 60], [
