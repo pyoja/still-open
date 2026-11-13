@@ -6,20 +6,29 @@ import { num } from "@/lib/engine/data";
 import { BIRTH_YEAR } from "@/lib/life/facts";
 import { funeralLine, lastYearLine } from "@/lib/life/result";
 import type { Life } from "@/lib/life/simulate";
+import { FamilyDots, OneDot } from "./EndingPixels";
+import { splitSentences } from "./sentences";
+
+const BIG = "text-3xl font-bold leading-relaxed sm:text-4xl break-keep text-balance";
+/** 문장마다 한 줄. 글자 중간에서 끊기지 않게 낱말 단위로 줄을 바꾼다 */
+const Sentences = ({ text }: { text: string }) => (
+  <p className={BIG}>{splitSentences(text).map((t, k) => <span key={k} className="block mt-3 first:mt-0">{t}</span>)}</p>
+);
 
 export function BlackEnding({ life, name, onDone }: { life: Life; name: string; onDone: () => void }) {
   const [i, setI] = useState(0);
   const total = num("region.pop.total");
   const scenes = [
-    <p key="a" className="text-3xl font-bold leading-relaxed sm:text-4xl whitespace-pre-wrap text-balance">{lastYearLine(life)}</p>,
-    <p key="b" className="text-3xl font-bold leading-relaxed sm:text-4xl whitespace-pre-wrap text-balance">{funeralLine(life)}</p>,
+    <Sentences key="a" text={lastYearLine(life)} />,
+    <div key="b"><Sentences text={funeralLine(life)} /><FamilyDots life={life} seed={life.seed} /></div>,
     <div key="c">
       <p className="font-sign text-6xl text-sign">{name}</p>
       <p className="mt-4 font-mono text-xl text-white/90">{BIRTH_YEAR} — {BIRTH_YEAR + life.deathAge}</p>
-      <p className="mt-2 text-lg text-white/70">{life.region}에서 태어나 {life.deathAge}세에 세상을 떠났습니다.</p>
+      <p className="mt-2 text-lg text-white/70 break-keep">{life.region}에서 태어나 {life.deathAge}세에 세상을 떠났습니다.</p>
     </div>,
     <div key="d">
-      <p className="text-3xl font-bold leading-relaxed sm:text-4xl whitespace-pre-wrap text-balance">{total.toLocaleString("ko-KR")}명 가운데,<br /><br />단 한 번뿐인 인생이었습니다.</p>
+      <OneDot total={total} seed={life.seed} />
+      <p className={BIG}><span className="block">{total.toLocaleString("ko-KR")}명 가운데,</span><span className="mt-4 block">단 한 번뿐인 인생이었습니다.</span></p>
       <p className="mt-4"><Cite id="region.pop.total" dark /></p>
     </div>,
   ];

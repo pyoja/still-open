@@ -4,6 +4,8 @@ import { dist, num, share } from "../engine/data";
 import type { Marital, Status } from "./simulate";
 import type { Sex } from "./tables";
 import type { ChanceSpec } from "./chance";
+import { JOB_EVENTS } from "./content/job_cards";
+import { HOME_EVENTS } from "./content/home_cards";
 
 export interface States { health: number; mind: number; skill: number; bond: number }
 export const STATE_NAME: Record<keyof States, string> = { health: "건강", mind: "행복", skill: "역량", bond: "관계" };
@@ -18,16 +20,20 @@ export interface Ctx {
   sido: string;
   /** 살아 계신 부모님 수(없으면 가리지 않는다) */
   parents?: number;
+  /** 가장 어린 자녀의 나이(자녀가 없으면 없음) */
+  kidAge?: number;
 }
 /** 한 인생에 이 사건이 나오는 최대 횟수(기본 2). 같은 일이 되풀이돼 지겹다는 사용자 플레이(2026-11-13)로, 술자리 같은 생활 습관 사건은 한 번만 묻는다 */
-export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1 };
+export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1 };
 /** 같은 주제의 사건·선택 묶음: 묶음 안에서 한 인생에 max번, 한 번 물은 뒤 gap해는 다른 것도 묻지 않는다. 건강 검사류(checkup)는 묶지 않아 나이가 들수록 반복된다 */
 export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
   { ids: ["drinking", "wkc_hoesik", "y_c_dinner_second"], max: 1, gap: 10 },
+  // 집 갈림길은 한 인생에 세 번까지(2026-11-13 사용자: 집 결정이 너무 자주, 엉뚱한 때에 나온다)
+  { ids: ["home_campus", "home_alone", "rent_renewal", "home_senior"], max: 3, gap: 4 },
 ];
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
-export interface EventOption { label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 연봉 변화 등을 칩 대신 문장으로 */ desc?: string; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
+export interface EventOption { /** 이 조건이 맞는 해에만 선택지로 보인다(없으면 항상) */ when?: (c: Ctx) => boolean; label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 연봉 변화 등을 칩 대신 문장으로 */ desc?: string; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
   /** 게임 속 확률이 붙는 선택(chance.ts). 기본 선택에는 붙이지 않는다 */
   chance?: ChanceSpec;
   /** 화면에 보일 확률(%)·오기 보정 여부 — 엔진이 물을 때 채운다 */
@@ -99,24 +105,17 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "시험 준비를 이어 간다", line: "시험 준비를 한 해 더 이어 갔습니다.", tone: "plain", fx: { skill: 4, mind: -3 } },
       { label: "일단 일자리를 구한다", line: "눈높이를 낮춰 일자리를 알아봤습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+      { label: "일하며 틈틈이 준비한다", line: "낮에는 일하고 밤에는 문제집을 펼쳤습니다. 주말이 통째로 사라졌습니다.", tone: "plain", fx: { skill: 3, health: -2 }, desc: "돈은 벌지만 준비 시간과 체력이 줄어듭니다." },
     ], def: 1,
     note: () => ({ text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" }),
-  },
-  {
-    id: "first_pay", title: "월급을 어떻게 쓸까요?", body: "월급이 통장에 들어왔습니다.", p: 0.08,
-    when: (c) => working(c) && between(c, 23, 32),
-    options: [
-      { label: "꼬박꼬박 저축한다", line: "월급의 상당 부분을 저축했습니다.", tone: "good", fx: { skill: 2, mind: -1 } },
-      { label: "나를 위해 쓴다", line: "스스로에게 선물을 했습니다.", tone: "plain", fx: { mind: 3, skill: -2 } },
-    ], def: 0,
-    note: () => ({ text: `은행 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다`, id: "money.deposit_rate.annual" }),
   },
   {
     id: "overtime", title: "야근이 많은 해", body: "일이 몰려 퇴근이 늦어집니다.", p: 0.1,
     when: (c) => working(c) && between(c, 26, 50),
     options: [
-      { label: "버틴다", line: "야근을 버티며 일을 해냈습니다.", tone: "plain", fx: { skill: 5, health: -3, mind: -1 } },
-      { label: "선을 긋는다", line: "퇴근 시간을 지키기로 했습니다.", tone: "good", fx: { mind: 2, health: 1, skill: -2 } },
+      { label: "버틴다", line: "야근을 버티며 일을 해냈습니다.", tone: "plain", fx: { skill: 5, health: -3, mind: -1 }, desc: "수당과 평가는 오르지만 몸이 상합니다." },
+      { label: "선을 긋는다", line: "퇴근 시간을 지키기로 했습니다.", tone: "good", fx: { mind: 2, health: 1, skill: -2 }, desc: "저녁과 건강은 지키지만 성과표에서 한 칸 밀릴 수 있습니다." },
+      { label: "일을 동료와 나눈다", line: "몰린 일을 팀원들과 나누고 점심을 같이 먹으며 순서를 정했습니다.", tone: "good", fx: { bond: 3, skill: -2 }, desc: "짐은 가벼워지지만 부탁한 만큼 빚이 남습니다." },
     ], def: 1,
   },
   {
@@ -124,16 +123,19 @@ export const EVENTS: LifeEvent[] = [
     when: (c) => c.status === "job" && between(c, 27, 50),
     options: [
       { label: "옮긴다", line: "새 직장으로 옮겼습니다.", tone: "plain", fx: { skill: 4, bond: -3 }, chance: { base: 65, min: 45, max: 85, bar: "skill", move: true, fail: { line: "최종 면접까지 갔지만 떨어져서, 다음 날 아무 일 없던 얼굴로 출근했습니다.", fx: { mind: -2 } } } },
-      { label: "남는다", line: "지금 직장에 남기로 했습니다.", tone: "plain", fx: { bond: 2, skill: -1 } },
+      { label: "남는다", line: "지금 직장에 남기로 했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "익숙한 사람들과 일하지만 연봉은 지금 수준에 머뭅니다." },
+      { label: "조건을 협상해 본다", line: "지금 회사에 다른 곳의 제안을 조심스레 꺼내 조건을 협상했습니다. 며칠 뒤 면담 일정이 잡혔습니다.", tone: "plain", fx: { skill: 3, bond: -2 }, desc: "통하면 연봉이 오르지만 서먹해질 수도 있습니다." },
     ], def: 1,
     note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),
   },
   {
-    id: "promotion", title: "승진 제안", body: "책임이 늘고 월급도 늘어납니다.", p: 0.06, cooldown: 6,
+    id: "promotion", title: "승진 제안", body: "올해 승진 심사에서 이름이 올랐습니다. 책임이 늘고 월급도 늘어납니다. 어떻게 받아들일지 정해야 합니다.", p: 0.06, cooldown: 6,
     when: (c) => c.status === "job" && between(c, 30, 55),
     options: [
-      { label: "받는다", line: "새 직함이 적힌 명함 상자가 책상 위에 놓여 첫 장은 가족에게 보여 주었습니다.", alt: ["인사 발표 날 메신저 알림이 쉴 새 없이 울려, 퇴근길 편의점에서 평소보다 좋은 맥주를 샀습니다.", "승진 면담을 마치고 새 자리로 짐을 옮기는데 서랍 정리가 가장 오래 걸렸습니다.", "승진했지만 월급 명세서의 숫자보다 늘어난 회의 일정이 먼저 눈에 들어왔습니다."], tone: "good", fx: { skill: 4, health: -2, mind: -1 } },
-      { label: "사양한다", line: "승진 제안을 사양했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+      { label: "받는다", line: "새 직함이 적힌 명함 상자가 책상 위에 놓여 첫 장은 가족에게 보여 주었습니다.", alt: ["인사 발표 날 메신저 알림이 쉴 새 없이 울려, 퇴근길 편의점에서 평소보다 좋은 맥주를 샀습니다.", "승진 면담을 마치고 새 자리로 짐을 옮기는데 서랍 정리가 가장 오래 걸렸습니다.", "승진했지만 월급 명세서의 숫자보다 늘어난 회의 일정이 먼저 눈에 들어왔습니다."], tone: "good", fx: { skill: 4, health: -2, mind: -1 }, desc: "연봉이 오르지만 책임과 야근이 늘고 저녁이 줄어듭니다." },
+      { label: "한 해 미룬다", line: "승진을 한 해 미루고 지금 맡은 일부터 마무리하기로 했습니다. 다음 인사철까지 책상 서랍에 계획표를 넣어 두었습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "숨 돌릴 틈은 생기지만 다음 기회가 온다는 보장은 없습니다." },
+      { label: "실무 전문가로 남는다", line: "관리 자리 대신 실무 전문가로 남기로 했습니다. 직함은 그대로인데 맡은 일은 더 깊어졌습니다.", tone: "plain", fx: { skill: 3, bond: -2 }, desc: "하던 일을 깊게 하지만 직급 인상이 없어 연봉은 천천히 오릅니다." },
+      { when: (c) => c.kidAge !== undefined && c.kidAge <= 8, label: "근무 시간을 줄여 맡는다", line: "단축 근무를 조건으로 승진을 받아들였습니다. 퇴근 시간은 지켰고 회의 일정은 오전으로 몰렸습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "저녁은 지키지만 연봉 인상 폭이 줄어듭니다." },
     ], def: 0,
   },
   {
@@ -162,6 +164,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "잠시 쉰다", line: "한동안 쉬며 마음을 돌봤습니다.", tone: "good", fx: { mind: 4, skill: -3 } },
       { label: "그냥 버틴다", line: "쉬지 못하고 버텼습니다.", tone: "bad", fx: { skill: 3, mind: -2 } },
+      { label: "일을 줄이고 상담을 받는다", line: "맡은 일을 줄이고 상담을 받기 시작했습니다. 상담실 의자에 앉는 데 몇 번이 걸렸습니다.", tone: "good", fx: { mind: 3, skill: -2 }, desc: "마음은 돌보지만 상담 비용이 들고 일이 느려집니다." },
     ], def: 0,
   },
   {
@@ -170,6 +173,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "인상분을 받아들이고 남는다", line: "임대료 인상을 받아들이고 계속 살기로 했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
       { label: "이사한다", line: "더 맞는 집을 찾아 이사했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
+      { label: "집주인과 조건을 협상한다", line: "집주인과 마주 앉아 인상 폭과 수리 문제를 두고 조건을 하나씩 따졌습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "잘 풀리면 인상 폭이 줄지만 서먹해질 수 있습니다." },
     ], def: 0,
     note: () => ({ text: `임대료 인상 상한은 ${num("events.rent.increase_cap")}%입니다`, id: "events.rent.increase_cap" }),
   },
@@ -198,6 +202,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "모임에 나간다", line: "동네 모임에 나가기 시작했습니다.", tone: "good", fx: { bond: 3, skill: -2 } },
       { label: "집에 머문다", line: "집에 머물며 외로운 해를 보냈습니다.", tone: "bad", fx: { mind: 2, bond: -1 } },
+      { label: "먼저 연락해 본다", line: "오래 연락 못 한 사람들에게 먼저 안부를 물었습니다. 답이 늦은 사람도 있었습니다.", tone: "good", fx: { bond: 2, mind: -1 }, desc: "답이 오면 관계가 살아나지만 머쓱한 순간도 지나야 합니다." },
     ], def: 0,
     note: () => ({ text: `어려울 때 의지할 사람이 있다고 답한 비율은 ${num("health.social_support.korea")}%입니다`, id: "health.social_support.korea" }),
   },
@@ -242,6 +247,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "줄인다", line: "술자리를 줄였습니다.", tone: "good", fx: { health: 3, bond: -2 } },
       { label: "그대로 어울린다", line: "술자리가 이어진 한 해였습니다.", tone: "plain", fx: { bond: 3, health: -2 } },
+      { label: "한 잔만 하고 일어선다", line: "술자리에는 가되 한 잔만 하고 먼저 일어났습니다. 아쉬워하는 인사가 따라왔습니다.", tone: "plain", fx: { health: 2, bond: -1 }, desc: "관계는 이어 가지만 자리의 분위기를 놓칠 수 있습니다." },
     ], def: 1,
     note: (c) => ({ text: `${c.sido}의 고위험음주율은 ${dist("health.high_risk_drinking.sido").find((d) => d.label === c.sido)!.value}%입니다`, id: "health.high_risk_drinking.sido" }),
   },
@@ -251,6 +257,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "시작한다", line: "꾸준히 운동하기 시작했습니다.", tone: "good", fx: { health: 3, skill: -2 } },
       { label: "다음에 한다", line: "운동은 계속 미뤘습니다.", tone: "plain", fx: { mind: 2, health: -1 } },
+      { label: "집 앞을 걸어 본다", line: "헬스장 대신 저녁마다 집 앞 천변을 걸었습니다. 신발만 한 켤레 샀습니다.", tone: "good", fx: { health: 2, skill: -1 }, desc: "돈은 거의 안 들고 가볍게 시작하지만 효과는 느립니다." },
     ], def: 0,
   },
   {
@@ -343,7 +350,7 @@ export function applyShown(s: States, fx: Partial<States> | undefined, mult = 1)
 const OUT: Record<string, Out[][]> = {
   overtime: [[{ kind: "income", mult: 1.04, years: 5 }, { kind: "mort", mult: 1.03, years: 5 }], []],
   job_offer: [[{ kind: "income", mult: 1.05, years: 40 }], []],
-  promotion: [[], [{ kind: "income", mult: 0.97, years: 10 }]],
+  promotion: [[], [], [{ kind: "income", mult: 0.97, years: 10 }], []],
   burnout: [[], [{ kind: "mort", mult: 1.05, years: 3 }]],
   exercise: [[], [{ kind: "mort", mult: 1.04, years: 10 }]],
   drinking: [[{ kind: "mort", mult: 0.97, years: 10 }], []],
@@ -356,14 +363,14 @@ for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; })
 
 // 선택이 통장에 미치는 돈(만원, 허구 가정)
 const CASH: Record<string, (number | undefined)[]> = {
-  tutoring: [-600], part_time: [400], exam_prep: [-300], first_pay: [400, -300], overtime: [250], job_offer: [300], promotion: [400],
-  checkup: [-15, -80], checkup_old: [-10, -60], burnout: [-200], rent_renewal: [-300, -200], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
+  tutoring: [-600], part_time: [400], exam_prep: [-300], overtime: [250], job_offer: [300], promotion: [400, undefined, undefined, 200],
+  checkup: [-15, -80], checkup_old: [-10, -60], burnout: [-200, undefined, -80], rent_renewal: [-300, -200, -100], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.cash = CASH[e.id]?.[i]; });
 
 // 반복 방지용 태그(첫 태그는 영역)와 쿨다운(년)
 const EV_TAGS: Record<string, string[]> = {
-  tutoring: ["학업", "학원"], school_hard: ["마음", "학교생활"], part_time: ["돈", "알바"], exam_prep: ["일", "시험준비"], first_pay: ["돈", "월급"],
+  tutoring: ["학업", "학원"], school_hard: ["마음", "학교생활"], part_time: ["돈", "알바"], exam_prep: ["일", "시험준비"],
   overtime: ["일", "야근"], job_offer: ["일", "이직"], promotion: ["일", "승진"], checkup: ["건강", "검진"], checkup_old: ["건강", "검진"], burnout: ["마음", "번아웃"],
   rent_renewal: ["돈", "전월세"], child_care: ["가족", "육아"], care_parents: ["가족", "간병"], loneliness: ["마음", "외로움"], senior_job: ["일", "노년일"],
   grandchild: ["가족", "손주"], hobby: ["마음", "취미"], friends: ["사람", "친구"], drinking: ["건강", "술"],
@@ -372,6 +379,8 @@ const EV_TAGS: Record<string, string[]> = {
 };
 const EV_COOLDOWN: Record<string, number> = { school_hard: 6, blind_date: 4, friends: 4, hobby: 10, exercise: 10, overtime: 6, loneliness: 6, burnout: 6, checkup: 8, checkup_old: 6, military_year: 2 };
 for (const e of EVENTS) { e.tags = EV_TAGS[e.id]; e.cooldown = EV_COOLDOWN[e.id] ?? 3; e.layer = "L2"; }
+// 실직 앞뒤 사건(회사 소문, 감봉 제안)과 집 갈림길(학교 앞, 혼자 살 집, 노년의 집): 효과표 뒤에 붙인다(자기 효과를 직접 적었다)
+EVENTS.push(...JOB_EVENTS, ...HOME_EVENTS);
 
 // 이어지는 이야기(줄기): 부모님 돌봄 · 내 집 대출 · 아이의 학교
 const FOLLOW: Record<string, (pick: number) => { id: string; after: number } | null> = {
@@ -551,6 +560,25 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       options: [
         { label: "있는 것으로 산다", line: "냄비와 그릇을 한쪽으로 모으고 나머지는 이웃에 나눴습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
         { label: "새로 장만한다", line: "주말마다 가구점을 돌다 소파 색을 두고 처음으로 길게 다퉜습니다.", tone: "plain", fx: { bond: 1, mind: -1 }, cash: -500 },
+      ], def: 0,
+    }),
+    // 첫 월급(2026-11-13): 첫 직장에 들어간 다음 해에 한 번 나온다(엔진이 pushArc). 효과표(OUT, CASH)가 아니라 여기에 직접 적는다
+    arc({
+      id: "first_pay", title: "월급을 어떻게 쓸까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다.",
+      options: [
+        { label: "꼬박꼬박 저축한다", line: "월급의 상당 부분을 저축했습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: "통장이 차곡차곡 늘지만 올해는 쓰고 싶은 곳에 손이 안 갑니다." },
+        { label: "부모님께 선물을 한다", line: "월급으로 부모님께 선물을 드렸습니다. 받는 얼굴이 오래 기억에 남았습니다.", tone: "good", fx: { bond: 3, skill: -2 }, cash: -300, desc: "마음은 가득 차지만 통장은 얇아집니다." },
+        { label: "나를 위해 배우는 데 쓴다", line: "월급으로 강의와 자격 준비에 돈을 썼습니다. 퇴근 뒤 시간표가 꽉 찼습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -300, desc: "실력은 늘지만 쉬는 저녁과 통장이 줄어듭니다." },
+        { label: "지수 펀드에 넣어 본다", line: "지수를 따라가는 펀드에 월급 일부를 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -200, desc: "오르면 통장이 불지만, 지난 스무 해 중 여섯 해는 연말 지수가 내렸습니다. 게임 속 가정이며 투자 조언이 아닙니다." },
+      ], def: 0,
+      note: () => ({ text: `은행 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다`, id: "money.deposit_rate.annual" }),
+    }),
+    arc({
+      id: "newlywed_home", title: "신혼집을 어디에 둘까요?", body: "결혼하고 한 해가 지났습니다. 지금 사는 곳을 그대로 둘지, 생활이 편한 곳으로 옮길지 이야기가 오갑니다.",
+      options: [
+        { label: "지금 사는 곳에 그대로 산다", line: "이사 대신 지금 집에 살림을 맞추고 현관 신발장부터 새로 정리했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "돈과 품이 들지 않지만 출퇴근이 길 수 있습니다." },
+        { label: "부모님 가까운 곳으로 옮긴다", line: "부모님 집에서 걸어갈 만한 동네로 옮겨 주말마다 반찬 통이 오가기 시작했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "손 닿는 도움이 생기지만 간섭도 함께 가까워집니다." },
+        { label: "직장이 가까운 곳으로 옮긴다", line: "출퇴근 시간을 줄이려 직장 가까운 동네로 옮겼고 이삿짐 상자에서 아침 시간이 먼저 풀렸습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "하루가 넉넉해지지만 집이 좁아지고 가까운 사람들과 멀어집니다." },
       ], def: 0,
     }),
     arc({

@@ -40,5 +40,8 @@ export function drawCast(r: Rng, name: string, avoid: string[] = []): Cast {
   };
 }
 
+/** 조연 역할 → 처음 만났다는 기억 이름(2026-11-13: 만나기 전에는 이름으로 부르지 못한다) */
+export const CAST_MEM: Partial<Record<CastRole, string>> = { 친구: "c_friend", 상사: "c_boss", 동기: "c_peer", 거래처: "c_client", 선배: "c_senior", 전우: "mil_buddy", 반려: "fm_pet" };
+
 /** 문장 틀에 나오는 조연 */
 export const castIn = (template: string): CastRole[] => CAST_ROLES.filter((r) => template.includes(`{${r}}`));

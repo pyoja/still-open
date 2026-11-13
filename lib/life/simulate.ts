@@ -16,6 +16,8 @@ import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { DOMAINS, fill, optCash } from "./content/pick";
 import { SALARY_LINES, type SalaryKind } from "./content/salary";
+import { childEvent, MISCARRIAGE_LINES } from "./content/family_cards";
+import { lossCardFor } from "./content/job_cards";
 import { growHandover } from "./content/shop_growth";
 import { loverInfo } from "./content/lover";
 import type { ChoiceOption } from "./content/types";
@@ -56,6 +58,10 @@ export interface YearRow {
   annual?: number;
   /** 직급(사원, 대리, 과장, 차장, 부장). 직장인으로 일한 햇수로 정하고 임시·일용 일자리에는 없다 */
   rank?: string;
+  /** 지금 회사에서 일한 햇수(회사가 바뀌면 0부터) */
+  tenure?: number;
+  /** 이름 있는 사람(이름만, 성 빼고): 만난 뒤의 단짝 친구, 사귀는 사람, 반려동물. 가족과 삶 패널이 쓴다 */
+  who?: { 친구?: string; 연인?: string; 반려?: string };
   /** 이 해에 태어난 아이(이름·성별) */
   kid?: { name: string; sex: Sex; order: number };
   /** 지금 배우자(결혼 중일 때만) */
@@ -194,6 +200,14 @@ const AVG_WAGE = bandTable("work.wage.avg.by_age");
 const WAGE_FORMAL = smoothTable("work.wage.formal.by_age", 15);
 const MIN_WAGE_MONTHLY = (num("events.wage.minimum") * 209) / 10000; // 최저임금 월 환산(만원): 시간당 10,320원 x 월 209시간 = 약 215.7만 원(계산식)
 // 직급은 일한 햇수로 정한다(공식 통계 없음, D 등급 게임 가정)
+/** 결혼 뒤 첫 아이까지 기다리는 햇수: 1년 20%, 2년 35%, 3년 25%, 4년 이상 20%(추정, D) */
+const drawWait = (u: number) => (u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.8 ? 3 : 4);
+const JOB_LOSS = ["{회사}에서 구조조정 이야기가 나오더니 이름이 명단에 올랐습니다. 짐을 싸는 데는 오래 걸리지 않았습니다.", "{회사}가 일감이 줄어 사람을 줄이기로 했고, 권고사직 면담을 받았습니다. 구직급여 신청서를 챙겨 나왔습니다.", "{회사}에서 자리가 없어졌다는 말을 들었습니다. 서운함보다 막막함이 먼저 왔습니다."];
+const REHIRE_LINES: Record<"back" | "new" | "temp", string[]> = {
+  back: ["{회사}에서 다시 일하자고 연락이 왔습니다. 한 직급 내려 돌아갔습니다.", "{회사}의 예전 상사가 사람을 찾는다며 전화를 걸어 왔습니다. 조건을 낮추고 복귀했습니다.", "{회사}로 복귀했습니다. 낯익은 얼굴도 있고, 낯선 얼굴도 있었습니다."],
+  new: ["{회사}에서 새 일을 시작했습니다. 경력은 인정받았지만 직급은 아래에서 시작합니다.", "몇 달의 구직 끝에 {회사}에 자리를 얻었습니다.", "{회사}에 출근하기 시작했습니다. 새 사무실의 동선부터 익혔습니다."],
+  temp: ["{회사}에서 계약직으로 일을 다시 시작했습니다.", "정규직 자리를 찾지 못해 {회사}에서 임시로 일하기로 했습니다.", "{회사}에서 기간을 정해 일을 시작했습니다. 다음 자리를 계속 알아볼 생각입니다."],
+};
 const rankOf = (years: number) => (years >= 17 ? "부장" : years >= 13 ? "차장" : years >= 8 ? "과장" : years >= 4 ? "대리" : "사원");
 const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
 const AVG_ASSET = bandTable("money.asset.avg.by_age");
@@ -299,6 +313,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (!interactive) return def;
     const v = yield { kind: "decision", id, age, default: def };
     return typeof v === "boolean" ? v : def;
+  }
+  /** 아이 결정 카드(0 갖는다, 1 조금 더 기다린다, 2 난임 상담, 3 당분간 생각하지 않는다). 자동으로 굴리면 0 */
+  function* askChild(age: number): Generator<Step, number, Answer> {
+    if (!interactive || lastAsk === age) return 0; // 올해 이미 다른 카드를 물었으면 기본(갖는다)으로 둔다
+    const v = yield { kind: "event", age, event: childEvent(age, children), ctx: { age, sex, status: "job", marital, children, owner, sido } };
+    return typeof v === "number" && v >= 0 && v <= 3 ? v : 0;
   }
   /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
   function* askHome(age: number, price: number): Generator<Step, HomePick, Answer> {
@@ -417,6 +437,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let lastJob: Job | null = null; // 가게를 열며 그만둔 직장(끝난 인생의 직장 기록용)
   let noticed = false; // 첫 일자리 통지서를 띄웠는지
   let rehire = false; // 가게를 접고 다시 취업하는 중(월급을 경력 단절 감액에서 시작)
+  let lossRehire = false; // 일자리를 잃고 다시 취업하는 중(복귀 줄과 연봉 숫자를 남긴다, 2026-11-13)
+  let tenure = 0; // 지금 회사에서 일한 햇수(회사가 바뀌면 0)
+  let childWait = 2; // 결혼한 해부터 첫 아이를 갖기까지 최소 햇수(D, 결혼한 해에 바로 출산하지 않게)
+  let houseCards = 0; // 집 갈림길 카드를 본 횟수(평생 3번까지)
+  let childHold = 0; // 이 나이가 지나야 아이 결정이 다시 나온다("조금 더 기다린다", "당분간 생각하지 않는다")
+  let retryBirth = false; // 유산 뒤 다음 해에 다시 임신이 이어진다(출산 횟수는 그대로 두고 시기만 한 해 늦춘다)
+  let lossN = 0; // 일자리를 잃은 횟수(카드 문장 변주용)
+  let lossBack: number | null = null; // 실직 카드가 정한, 다니던 회사로 돌아갈 확률(없으면 P.rehireBackShare)
   const rt = root.fork("startstat"); // 시작 능력치 전용 줄기: 다른 줄기를 건드리지 않는다
   let st: States = { health: 50 + rt.int(-15, 15), mind: 50 + rt.int(-15, 15), skill: 50 + rt.int(-15, 15), bond: 50 + rt.int(-15, 15) };
   let job: Job | null = null;
@@ -690,7 +718,34 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (leave > 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
-    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) status = "seeking";
+    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) {
+      status = "seeking";
+      // 일자리를 잃은 것으로 본다: 다니던 회사 기록은 남기고 다음 해에 복귀 줄과 함께 돌아온다
+      if (job) {
+        lastJob = job;
+        const k = (seed + age) % JOB_LOSS.length;
+        extra.push({ text: JOB_LOSS[k]!.replace("{회사}", job.name ?? "회사"), tone: "bad", id: "job_loss", tags: ["일"], fx: sr({ mind: -4 }, 1) });
+        job = null; lossRehire = true; rehire = true; tenure = 0;
+        careerYears = Math.max(0, careerYears - 4);
+        // 실직 카드 J3~J6: 나이와 씨앗값으로 한 장을 골라 묻는다. 0번(기본)은 예전 인생과 같다
+        const lc = lossCardFor(age, seed, lastJob.name ?? "회사");
+        markAsk(age, true);
+        let lp = 0;
+        if (interactive) {
+          const v = yield { kind: "event", age, event: lc.event, ctx: { age, sex, status: "seeking", marital, children, owner, sido } };
+          if (typeof v === "number" && lc.event.options[v]) lp = v;
+        }
+        const lo = lc.event.options[lp];
+        const pk = lc.picks[lp] ?? {};
+        if (lp !== lc.event.def) applyOut(lo.out, age);
+        if (pk.back !== undefined) lossBack = pk.back;
+        const prevMonthly = rows.length > 0 ? rows[rows.length - 1].income : 0;
+        const lossCash = pk.months ? Math.round(prevMonthly * pk.months) : undefined;
+        if (lossCash) bank += lossCash;
+        extra.push({ text: optLine(lo, lossN), tone: lo.tone, id: lc.event.id, tags: ["일"], fx: sr(shapeFx(lo.fx)), cash: lossCash });
+        lossN++;
+      }
+    }
     else {
       let enter = forceShop || rw.chance(P.shopEntry);
       if (enter && noStartup && !forceShop) enter = false;
@@ -721,6 +776,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           extra.push({ text: `${job.name}을(를) 그만두고 가게를 열기로 했습니다.`, tone: "plain", id: "quit_for_shop", tags: ["일"] });
           job = null;
           careerYears = 0;
+          tenure = 0;
           rehire = true;
         }
         openShop(age, plan!);
@@ -749,11 +805,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
       lowerHire = false;
+      if (lossRehire && lastJob && root.fork("back" + age).chance(lossBack ?? P.rehireBackShare)) job = lastJob;
+      if (lossRehire) lossBack = null;
+      tenure = 0;
       if (!rehire) wageSize = sizeWageMult(job.size); // 가게를 접고 다시 취업한 경우에는 첫 직장 규모 배수를 그대로 둔다(이직 규모 배수 = 첫 직장 배수 유지 결정)
       // 가게를 접고 다시 취업한 경우: 근속은 0에서, 월급은 직전 직장의 일부에서 다시 시작한다(경력 단절 감액, D)
       if (rehire) {
         rehire = false;
-        if (wage > 0) { wage = Math.max(wage0, wage * P.rehireWageMult); wageAge = age - 1; }
+        if (wage > 0) { wage = Math.max(wage0, wage * (lossRehire ? P.lossRehireWageMult : P.rehireWageMult)); wageAge = age - 1; }
       }
     }
     // ── 회사로 크는 가게: 첫 직원 → 책상이 모자람(2년 뒤) → 법인 전환(4년 뒤). 단계마다 사장 소득이 오른다(P.shopGrowIncome, 게임 가정) ──
@@ -778,7 +837,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     zNow = P.incomeRho * zNow + Math.sqrt(1 - P.incomeRho ** 2) * epsW + (1 - P.incomeRho) * zPerson;
     let income = 0;
     if (status === "job" || status === "selfemp") {
-      if (firstWorkAge < 0) firstWorkAge = age;
+      if (firstWorkAge < 0) { firstWorkAge = age; if (status === "job") pushArc(age + 1, "first_pay"); } // 첫 월급 선택은 첫 직장 다음 해에 한 번
       const med = MEDIAN_WAGE(Math.min(age, P.entryWageAge + 2 * (age - firstWorkAge))); // 신입은 늦게 들어가도 신입 월급에서 시작한다
       // 20~24세처럼 평균이 중위값보다 낮은 구간은 퍼짐을 최소값(평균/중위 1.05)으로 둔다 — 안 그러면 제곱근이 NaN이 된다
       const sigma = Math.sqrt(2 * Math.log(Math.max(1.05, AVG_WAGE(age) / med)));
@@ -788,6 +847,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (status === "job") {
         // 월급 = 5인 이상 월임금총액 곡선(나이별) x 사람마다 정해진 위치(exp(0.25 z)) → 해마다 곡선 기울기나 정기 인상(최소 1.5%) 중 큰 쪽으로 오른다
         careerYears++;
+        tenure++;
         const eaAt = (a: number) => Math.min(a, P.entryWageAge + 2 * (a - firstWorkAge)); // 신입은 늦게 들어가도 신입 월급에서 시작해 해마다 두 살씩 따라잡는다
         if (wage === 0) {
           wage0 = WAGE_FORMAL(eaAt(age)) * Math.exp(P.wageSigma * zPerson - 0.5 * P.wageSigma ** 2);
@@ -863,6 +923,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         marriages.push({ age, remarriage: false, spouseName, spouseAge });
         cast.배우자 = spouseName.slice(1); // 이야기 줄의 {배우자} 슬롯(이름만, 성 빼고)
         events.push("결혼");
+        childWait = drawWait(root.fork("cw" + age).next());
         if (lastAsk !== age) markAsk(age, true); // 결혼한 해에는 다른 선택이 겹치지 않는다
       }
     } else {
@@ -877,6 +938,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         marriages.push({ age, remarriage: true, spouseName, spouseAge });
         cast.배우자 = spouseName.slice(1);
         events.push("재혼");
+        childWait = 1;
       }
     }
 
@@ -885,8 +947,35 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const wifeAge = sex === "female" ? age : spouseAge;
       if (wifeAge >= 15 && wifeAge <= 49) {
         const f = (tfr * BIRTH_BAND(wifeAge)) / 100 / 5;
-        const h = (P.birthK * (1 + P.birthLateBoost * Math.max(0, wifeAge - 32)) * f * P.parityMult[Math.min(children, P.parityMult.length - 1)]) / Math.max(0.25, WIFE_MARRIED(wifeAge));
-        if (rm.chance(Math.min(0.9, h)) && (yield* ask("child", age, true))) {
+        const h = (P.birthK * (1 + P.birthLateBoost * Math.max(0, wifeAge - 32)) * f * P.parityMult[Math.min(children, P.parityMult.length - 1)] * (children === 0 ? P.firstBirthBoost[wifeAge < 30 ? 0 : wifeAge < 35 ? 1 : 2]! : 1)) / Math.max(0.25, WIFE_MARRIED(wifeAge));
+        const waitOk = children === 0 ? age - marriedAt >= childWait : age > lastBirthAge;
+        // 아이 결정 카드(2026-11-13): 갖는다 / 조금 더 기다린다 / 난임 상담 / 당분간 생각하지 않는다. 자동으로 굴리면 항상 "갖는다"라 통계는 그대로다
+        const retry = retryBirth; // 지난해 유산이 있었으면 올해 다시 임신이 이어진다(출산 횟수는 그대로, 시기만 한 해 늦춘다)
+        retryBirth = false;
+        const hit = retry || (rm.chance(Math.min(0.9, h)) && waitOk && age >= childHold);
+        let cp = 0;
+        if (hit && !retry) cp = yield* askChild(age);
+        if (hit && (cp === 1 || cp === 3)) {
+          childHold = age + (cp === 1 ? 2 : 4);
+          const co = childEvent(age, children).options[cp];
+          extra.push({ text: co.line, tone: co.tone, id: "child_plan", tags: ["가족"], fx: sr(shapeFx(co.fx)) });
+          if (lastAsk !== age) markAsk(age, false);
+        } else if (hit && !retry && cp === 0 && children === 0 && !(!retry && root.fork("mis" + age).chance(P.miscarriage))) {
+          const co = childEvent(age, children).options[0];
+          extra.push({ text: co.line, tone: co.tone, id: "child_plan", tags: ["가족"], fx: sr(shapeFx(co.fx)) });
+        }
+        // 유산: 갖기로 한 해에 일정 확률로 아이를 잃고, 다음 해에 다시 임신이 이어진다(D 등급 가정, 존중하는 말투, 색 없음)
+        const miscarried = hit && !retry && (cp === 0 || cp === 2) && root.fork("mis" + age).chance(P.miscarriage);
+        if (hit && !retry && cp === 2) {
+          const co = childEvent(age, children).options[2];
+          bank += co.cash ?? 0;
+          extra.push({ text: co.line, tone: co.tone, id: "child_plan", tags: ["가족"], fx: sr(shapeFx(co.fx)), cash: co.cash });
+        }
+        if (miscarried) {
+          extra.push({ text: MISCARRIAGE_LINES[(seed + age) % MISCARRIAGE_LINES.length], tone: "plain", id: "miscarriage", tags: ["가족"], fx: sr({ mind: -3, bond: 1 }) });
+          retryBirth = true;
+          if (lastAsk !== age) markAsk(age, false);
+        } else if (hit && cp !== 1 && cp !== 3) {
           children++;
           const rkid = root.fork("kid" + age); // 아이 이름 전용 줄기: 다른 줄기를 건드리지 않는다
           const kidSex: Sex = rkid.chance(0.512) ? "male" : "female"; // 출생 성비 약 105(게임 연출)
@@ -926,7 +1015,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (wantHome && homeBlocked) homeWait = true;
         const homeAsk = wantHome && !homeBlocked;
         if (homeAsk) { homeWait = false; markAsk(age, true); }
-        if (homeAsk && (yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea))) === "buy") {
+        // 55세 이후이거나 이미 세 번 카드를 봤으면 카드 없이 조용히 처리한다(사기 카드 방지, 소유율은 그대로)
+        const quietHome = wantHome && !homeBlocked && (age >= 55 || houseCards >= 3);
+        if (homeAsk && !quietHome) houseCards++;
+        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea))) === "buy") {
           owner = true;
           events.push("집 장만");
           const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea);
@@ -976,14 +1068,21 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (newJob && job) {
       // 통지서는 첫 일자리만. 가게를 접고 다시 취업한 회사는 줄로만 알린다
       if (!noticed) { noticed = true; if (interactive) yield { kind: "notice", age, job, income }; }
-      else extra.push({ text: `${job.name}에 새로 출근했습니다. ${job.industry}, ${job.size} 규모의 일터입니다.`, tone: "plain", id: "rehire", tags: ["일"] });
+      else if (lossRehire) {
+        const back = job === lastJob;
+        const kind = back ? "back" : job.type === "임시·일용" ? "temp" : "new";
+        const k = (seed + age) % 3;
+        const pay = income > 0 ? ` 연봉은 ${formatMan(income * 12)}으로, 이전보다 낮아졌습니다.` : "";
+        extra.push({ text: REHIRE_LINES[kind][k]!.replace("{회사}", job.name ?? "회사") + pay, tone: "plain", id: "rehire_" + kind, tags: ["일"] });
+        lossRehire = false;
+      } else extra.push({ text: `${job.name}에 새로 출근했습니다. ${job.industry}, ${job.size} 규모의 일터입니다.`, tone: "plain", id: "rehire", tags: ["일"] });
     }
 
     // ── 상태 4개와 해마다 오는 사건 ──
     // 가게를 접은 해(소득은 가게 소득이지만 가게는 이미 없다)에는 가게 사건과 선택이 나오지 않게 구직 중으로 본다(2026-11-13: 폐업 뒤 "메뉴와 시간을 바꿔 본다")
     const shopGone = status === "selfemp" && (shop as ShopRecord | null) === null;
     const stEff: Status = shopGone ? "seeking" : status;
-    const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length };
+    const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: children > 0 ? age - lastBirthAge : undefined };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
     const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
@@ -1045,6 +1144,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       (eduNow && !stageEndAsked && studyLeft === 0 && status === "college" && eduStage < 2 && age + 1 < retireAge) ||
       (age + 1 === retireAge && retireAsks < 2) ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
     const canAsk: boolean = askAllowed(age) && !soon;
     const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < askMax(e.id) && topicOk(e.id, age) && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
@@ -1069,11 +1169,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       let r: { pct: number; ok: boolean } | undefined;
       let offer: { job: Job; body: string } | undefined; // 이직 제안이 온 회사(직접 고른 판에서만)
       if (interactive) {
-        const asked = withPct(ev);
+        // 조건(when)이 맞는 선택지만 보인다. 화면이 돌려주는 번호는 보인 목록의 번호라 원래 번호로 되돌린다
+        const avail = ev.options.map((_, i) => i).filter((i) => !ev!.options[i].when || ev!.options[i].when!(ctx));
+        const asked = withPct({ ...ev, options: avail.map((i) => ev!.options[i]) });
         if (ev.id === "job_offer" && job) offer = makeJobOffer(root.fork(`joboffer${age}`), seed, job);
         const v = yield { kind: "event", age, event: age < 19 ? noCash(asked) : offer ? { ...asked, body: offer.body } : asked, ctx };
-        if (typeof v === "number" && ev.options[v]) pick = v;
-        const pct = asked.options[pick].pct;
+        if (typeof v === "number" && avail[v] !== undefined) pick = avail[v];
+        const pct = asked.options[avail.indexOf(pick)].pct;
         if (pct !== undefined) r = roll(pct); // 확률이 붙은 선택: 보인 확률 그대로 굴린다
       }
       const o = ev.options[pick];
@@ -1145,12 +1247,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (ss.mem.has("fm_end") || (ss.mem.has("fm_met") && !ss.mem.has("dating") && age - (ss.mem.get("fm_met") ?? age) >= 3)) { for (const t of ["fm_end", "dating", "fm_met", "fm_prop", "fm_live"]) ss.mem.delete(t); loverFull = ""; }
     if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
     if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
-    if (events.includes("결혼")) pushArc(age + 1, "wedding_house");
+    if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); pushArc(age + 3, "wedding_house"); }
     if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
-    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
-      annual: income > 0 ? income * 12 : undefined, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? rankOf(careerYears) : undefined,
+    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
+      who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: marital === "single" && ss.mem.has("dating") ? cast.연인 : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
+      annual: income > 0 ? income * 12 : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? rankOf(careerYears) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved, change: bank - bank0 } };
     rows.push(row);
     if (interactive) yield { kind: "year", row, life: { region, sex } };

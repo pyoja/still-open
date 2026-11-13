@@ -85,6 +85,10 @@ body {
   outline-offset: 2px;
 }
 
+/* 스크롤은 되고 막대만 숨긴다(게임 화면 좌우 칸) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* 뽑기 칸이 하나씩 나타난다. 움직임 줄이기면 바로 보인다 */
 .reveal {
   opacity: 0;

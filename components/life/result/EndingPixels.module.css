@@ -1,0 +1,29 @@
+.person {
+  opacity: 0;
+  animation: personIn 0.9s ease-out forwards;
+}
+.gone {
+  filter: grayscale(1);
+}
+@keyframes personIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: var(--final, 1); transform: none; }
+}
+.one {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #f6c343;
+  box-shadow: 0 0 10px 3px rgba(246, 195, 67, 0.55);
+  animation: blink 2.4s ease-in-out 3 both;
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .person { animation: none; opacity: var(--final, 1); transform: none; }
+  .one { animation: none; opacity: 1; }
+}

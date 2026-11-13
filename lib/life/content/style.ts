@@ -40,7 +40,13 @@ export interface StyleReport {
   castOnce: string[];
   /** 처지 조건 없이 쓰인 업종, 군대 낱말 */
   settingWord: string[];
+  /** 친구 사이의 단계 낱말(친해졌다, 단짝이 됐다)이 그 단계 기억이 없는 줄에 쓰임(2026-11-13) */
+  castStage: string[];
 }
+
+/** 친구 사이가 가까워졌다는 낱말은 만난 첫 줄이나 "친해짐, 단짝" 단계 줄에서만 쓴다 */
+const STAGE_WORD = /친해(졌|져|지)|단짝이 (됐|되었|된)|가장 친한 친구가/;
+const stageOk = (d: StoryDef, v: number) => !!d.sets?.includes("c_friend") || !!d.vsets?.[v]?.includes("c_friend") || !!d.sets?.some((m) => m.startsWith("c_friend_")) || (d.when?.mem !== undefined && d.when.mem.startsWith("c_friend_"));
 
 /** 군대 낱말은 군 복무 중, 남성, 군 메모, 자녀 나이 조건 가운데 하나가 있어야 쓴다. 공장 낱말은 업종이나 가게 조건이 있어야 쓴다 */
 const MIL_WORD = /신병|생활관|불침번|훈련소/; // 입대, 입영은 가족과 친구가 겪는 줄에도 쓰여 뺐다
@@ -58,7 +64,7 @@ function moodClash(tone: Tone | undefined, fx: Partial<Record<string, number>> |
 }
 
 export function styleReport(stories: readonly StoryDef[], choices: readonly ChoiceDef[]): StyleReport {
-  const r: StyleReport = { explainEnd: [], spouseNoCond: [], moodVsChip: [], optionEcho: [], castOnce: [], settingWord: [] };
+  const r: StyleReport = { explainEnd: [], spouseNoCond: [], moodVsChip: [], optionEcho: [], castOnce: [], settingWord: [], castStage: [] };
   const castUse = new Map<string, string[]>();
   const useCast = (text: string, at: string) => { for (const role of CAST_ROLES) if (text.includes(`{${role}}`)) castUse.set(role, [...(castUse.get(role) ?? []), at]); };
   for (const d of stories) {
@@ -69,6 +75,7 @@ export function styleReport(stories: readonly StoryDef[], choices: readonly Choi
       if (SPOUSE.test(v) && !married) r.spouseNoCond.push(at);
       if (moodClash(d.vtone?.[i] ?? d.tone, d.vfx?.[i] ?? d.fx)) r.moodVsChip.push(at);
       useCast(v, d.id);
+      if (v.includes("{친구}") && STAGE_WORD.test(v) && !stageOk(d, i)) r.castStage.push(at);
       if (MIL_WORD.test(v) && !milOk(d.when)) r.settingWord.push(`${at} 군대 낱말`);
       if (FACTORY_WORD.test(v) && !factoryOk(d.when)) r.settingWord.push(`${at} 업종 낱말`);
     });

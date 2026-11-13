@@ -109,10 +109,10 @@ describe("한 해씩 굴리는 인생", () => {
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
   }, 180000); // 선택마다 결과 창 단계가 늘어 전체 실행 때 90초를 넘기기도 한다
 
-  it("승진을 사양하면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
+  it("승진 대신 실무 전문가로 남으면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
     const base = drive(seed, (_, d) => d).life.rows;
-    const dev = drive(seed, (_, d) => d, (id, def) => (id === "promotion" ? 1 : def)).life.rows;
+    const dev = drive(seed, (_, d) => d, (id, def) => (id === "promotion" ? 2 : def)).life.rows;
     const at = base.findIndex((r) => r.story.some((x) => x.text.startsWith("새 직함")));
     expect(at).toBeGreaterThan(0);
     const later = base.slice(at + 1, at + 6).filter((r) => r.income > 100);

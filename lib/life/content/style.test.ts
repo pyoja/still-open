@@ -21,6 +21,7 @@ describe("문체 검사기", () => {
   it(`설명으로 끝나는 끝맺음이 ${EXPLAIN_MAX}개를 넘지 않는다`, () => expect(r.explainEnd.length).toBeLessThanOrEqual(EXPLAIN_MAX));
   it("선택 직후 줄이 다른 선택지의 말을 담지 않는다", () => expect(r.optionEcho).toEqual([]));
   it("이름 있는 조연은 두 곳 이상에서 다시 불린다", () => expect(r.castOnce).toEqual([]));
+  it("친해졌다, 단짝이 됐다 같은 낱말은 만남이나 친해짐 단계 줄에서만 쓴다", () => expect(r.castStage).toEqual([]));
   it("군대와 공장 낱말은 그 처지 조건이 있는 줄에서만 쓴다", () => expect(r.settingWord).toEqual([]));
 });
 

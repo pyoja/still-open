@@ -20,6 +20,10 @@ export interface LogLine {
   roll?: { pct: number; ok: boolean };
   /** 되돌아봄 줄의 회색 꼬리말("N세 · 지난 일") */
   back?: string;
+  /** 사건 id(색 표와 분류에 쓴다). narrate가 만드는 줄은 n_로 시작 */
+  id?: string;
+  /** 태그(첫 태그는 영역) */
+  tags?: string[];
   /** 글자 색: big 큰 좋은 일(초록 굵게) · bad 나쁜 일(빨강 굵게) · plain 보통 */
   mood?: Mood;
 }
@@ -42,7 +46,7 @@ export function lineMood(st: { tone: LogLine["tone"]; id?: string; help?: string
 
 /** 엔진의 이야기 줄 하나를 인생 기록 줄로 바꾼다(고른 결과를 바로 보일 때도 쓴다) */
 export function storyLine(age: number, st: YearRow["story"][number]): LogLine {
-  return { age, text: st.text, tone: st.tone, note: st.note, fx: st.fx, cash: st.cash, help: st.help, roll: st.roll, back: st.back, mood: lineMood(st) };
+  return { age, text: st.text, tone: st.tone, note: st.note, fx: st.fx, cash: st.cash, help: st.help, roll: st.roll, back: st.back, id: st.id, tags: st.tags, mood: lineMood(st) };
 }
 
 export const STATUS_NAME: Record<Status, string> = {
@@ -75,38 +79,38 @@ function scene(opts: string[], key: string): string {
 
 export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): LogLine[] {
   const out: LogLine[] = [];
-  const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"]) => out.push({ age: row.age, text, tone, note, mood: lineMood({ tone }) });
+  const add = (text: string, tone: LogLine["tone"] = "plain", note?: LogLine["note"], id?: string, tags?: string[]) => out.push({ age: row.age, text, tone, note, id, tags, mood: lineMood({ tone }) });
   const was = prev?.status ?? "baby";
   const changed = row.status !== was;
   const spN = row.spouse?.name ?? prev?.spouse?.name ?? "";
   const sp = spN ? givenName(spN) : "";
   const key = `${row.age}${row.company ?? ""}${spN}${row.kid?.name ?? ""}`;
 
-  if (row.age === 6) add("초등학교에 입학합니다.");
-  if (row.age === 13) add("중학생이 됩니다.");
-  if (row.age === 16) add("고등학생이 됩니다.");
+  if (row.age === 6) add("초등학교에 입학합니다.", "plain", undefined, "n_school6", ["학업"]);
+  if (row.age === 13) add("중학생이 됩니다.", "plain", undefined, "n_school13", ["학업"]);
+  if (row.age === 16) add("고등학생이 됩니다.", "plain", undefined, "n_school16", ["학업"]);
 
   const PRE = (x: { id?: string }) => !!x.id && x.id.startsWith("bigco_");
-  for (const st of row.story.filter(PRE)) { add(st.text, st.tone, st.note); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; l.mood = lineMood(st); }
+  for (const st of row.story.filter(PRE)) { add(st.text, st.tone, st.note, st.id, st.tags); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; l.mood = lineMood(st); }
   if (changed && row.age >= 19) {
-    if (row.status === "college" && !row.story.some((x) => x.id === "edu_in")) add(was === "military" ? "전역하고 학교로 돌아왔습니다." : "대학에 입학했습니다.", was === "military" ? "good" : "plain");
+    if (row.status === "college" && !row.story.some((x) => x.id === "edu_in")) add(was === "military" ? "전역하고 학교로 돌아왔습니다." : "대학에 입학했습니다.", was === "military" ? "good" : "plain", undefined, was === "military" ? "n_discharge" : "n_college_in", ["학업"]);
     else if (row.status === "military")
-      add("군에 입대했습니다.", "plain", { text: "현역 복무기간: 육군·해병대 18개월, 해군 20개월, 공군 21개월", id: "military.service_months" });
-    else if (was === "military") add("전역했습니다.", "good");
+      add("군에 입대했습니다.", "plain", { text: "현역 복무기간: 육군·해병대 18개월, 해군 20개월, 공군 21개월", id: "military.service_months" }, "n_military", ["일"]);
+    else if (was === "military") add("전역했습니다.", "good", undefined, "n_discharge", ["일"]);
     else if (row.status === "seeking" && (was === "college" || was === "school" || was === "prep"))
-      add("첫 일자리를 찾고 있습니다.", "plain", { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" });
-    else if (row.status === "prep" && !row.story.some((x) => x.id === "pre_mil")) add("취업을 준비합니다.");
+      add("첫 일자리를 찾고 있습니다.", "plain", { text: `졸업 후 첫 일자리까지 평균 ${num("events.first_job.months")}개월이 걸립니다`, id: "events.first_job.months" }, "n_seek", ["일"]);
+    else if (row.status === "prep" && !row.story.some((x) => x.id === "pre_mil")) add("취업을 준비합니다.", "plain", undefined, "n_prep", ["일"]);
     else if (row.status === "job" && !hadJob)
-      add(`${row.story.some((x) => x.id === "bigco_fail") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" });
-    else if (row.status === "selfemp") add("자영업을 시작합니다.");
-    else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good");
-    else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" });
-    else if (row.status === "leave") add("육아휴직에 들어갑니다.");
+      add(`${row.story.some((x) => x.id === "bigco_fail") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" }, "n_firstjob", ["일"]);
+    else if (row.status === "selfemp") add("자영업을 시작합니다.", "plain", undefined, "n_selfemp", ["일"]);
+    else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", undefined, "n_rehire", ["일"]);
+    else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" }, "n_jobloss", ["일"]);
+    else if (row.status === "leave") add("육아휴직에 들어갑니다.", "plain", undefined, "n_leave", ["일"]);
     else if (row.status === "retired") add(scene([
       "일에서 물러납니다. 마지막 출근길에 사무실 책상을 한 번 더 닦았습니다.",
       "일에서 물러납니다. 동료들이 건넨 작은 꽃다발을 들고 천천히 걸어 나왔습니다.",
       "일에서 물러납니다. 아침 알람을 끄고 나니 하루가 낯설게 길어졌습니다.",
-    ], key + "t"), "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" });
+    ], key + "t"), "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" }, "n_retire", ["일"]);
   }
 
   for (const e of row.events) {
@@ -119,17 +123,17 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
         "결혼했습니다. 식이 끝나고 양가 어머니가 먼저 눈시울을 붉혔습니다.",
         "결혼식을 올렸습니다. 축의금 봉투를 세던 밤에야 실감이 났습니다.",
         "오래 고민한 끝에 결혼했습니다. 둘이 쓸 첫 살림이 생겼습니다.",
-      ], key + "m"), "good", { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" });
+      ], key + "m"), "good", { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" }, "n_marry", ["가족"]);
     } else if (e === "재혼") add(scene([
       `${sp ? sp + (hasJong(sp) ? "과" : "와") + " " : ""}재혼했습니다. 작은 식사 자리로 조용히 마쳤습니다.`,
       `${sp ? sp + (hasJong(sp) ? "과" : "와") + " " : ""}재혼했습니다. 혼자 지낸 집에 다시 두 사람 몫의 숟가락이 놓였습니다.`,
       `늦게 찾아온 인연과 재혼했습니다. 서로의 지난 이야기를 천천히 들어 주기로 했습니다.`,
-    ], key + "r"), "good");
+    ], key + "r"), "good", undefined, "n_remarry", ["가족"]);
     else if (e === "이혼") add(scene([
       "이혼했습니다. 서류를 내고 나온 구청 앞에서 한참 서 있었습니다.",
       "이혼했습니다. 짐을 나누고 나니 집이 갑자기 넓어졌습니다.",
       "이혼했습니다. 오래 미룬 결정이었고, 마음은 한꺼번에 가벼워지지도 무거워지지도 않았습니다.",
-    ], key + "d"), "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" });
+    ], key + "d"), "bad", { text: `조이혼율 ${num("family.divorce.rate")}‰ — 이혼의 ${dist("family.divorce.duration.dist").find((d) => d.label === "20년 이상")!.value}%는 혼인 20년 이상`, id: "family.divorce.duration.dist" }, "n_divorce", ["가족"]);
     else if (e === "사별") add(scene(sp ? [
       `${sp}${josaIGa(sp) === "이" ? "이" : "가"} 세상을 떠났습니다. 사별의 첫 밤, 옷장에 남은 옷을 한참 쓰다듬었습니다.`,
       `${sp}${hasJong(sp) ? "과" : "와"} 사별했습니다. 장례를 치르는 동안은 정신이 없다가, 집에 돌아와서야 울었습니다.`,
@@ -138,13 +142,13 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
       "배우자와 사별했습니다. 장례를 치르는 동안은 정신이 없다가, 집에 돌아와서야 울었습니다.",
       "배우자와 사별했습니다. 같이 쓰던 컵이 아직 개수대에 있었습니다.",
       "배우자와 사별했습니다. 옷장에 남은 옷을 한참 쓰다듬었습니다.",
-    ], key + "s"), "bad");
-    else if (e.endsWith("째 출생")) add(row.kid ? scene((() => { const o = ["첫째", "둘째", "셋째"][row.kid.order - 1] ?? `${row.kid.order}째`; const g = row.kid.sex === "male" ? "아들" : "딸"; const n = row.kid.name.slice(1); return [`${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 작은 손가락이 내 손가락을 꼭 쥐었습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 밤새 잠을 설친 채 아기 얼굴만 들여다보았습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 집에 아기 울음소리가 처음 울렸습니다.`]; })(), key + "k") : `${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" });
+    ], key + "s"), "bad", undefined, "n_widow", ["가족"]);
+    else if (e.endsWith("째 출생")) add(row.kid ? scene((() => { const o = ["첫째", "둘째", "셋째"][row.kid.order - 1] ?? `${row.kid.order}째`; const g = row.kid.sex === "male" ? "아들" : "딸"; const n = row.kid.name.slice(1); return [`${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 작은 손가락이 내 손가락을 꼭 쥐었습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 밤새 잠을 설친 채 아기 얼굴만 들여다보았습니다.`, `${o} ${g} ${n}${josaIGa(row.kid.name)} 태어났습니다. 집에 아기 울음소리가 처음 울렸습니다.`]; })(), key + "k") : `${e.replace("째 출생", "")}째 아이가 태어났습니다.`, "good", { text: `합계출산율 ${num("region.tfr.national")}명 — 한 여성이 평생 낳는 아이 수(전국)`, id: "region.tfr.national" }, "n_kid", ["가족"]);
     else if (e === "집 장만") add(scene([
       "내 집을 마련했습니다. 이삿날 빈 거실에 앉아 한참 벽을 쳐다보았습니다.",
       "내 집을 마련했습니다. 계약서에 도장을 찍던 손이 살짝 떨렸습니다.",
       "내 집을 마련했습니다. 대출이 남았지만 현관 열쇠가 묵직하게 느껴졌습니다.",
-    ], key + "h"), "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" });
+    ], key + "h"), "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" }, "n_home", ["돈"]);
   }
   for (const st of row.story.filter((x) => !PRE(x))) out.push(storyLine(row.age, st));
   return out;

@@ -32,7 +32,7 @@ describe("첫 중대 결정 풀", () => {
 
 describe("같은 주제 사건 억제", () => {
   it("술자리 사건과 이차 회식 선택은 한 인생에 한 번만 나온다(씨앗 1~300)", () => {
-    const ids = new Set(TOPICS.flatMap((t) => t.ids));
+    const ids = new Set(TOPICS.filter((t) => t.max === 1).flatMap((t) => t.ids)); // 집 묶음은 세 번까지라 뺀다
     for (const [k, v] of Object.entries(LIFE_MAX)) if (v === 1) ids.add(k);
     for (let s = 1; s <= 300; s++) {
       const l = simulateLife(s);

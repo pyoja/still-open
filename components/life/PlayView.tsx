@@ -8,6 +8,7 @@ import { LE } from "@/lib/life/tables";
 import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { BIRTH_YEAR, HOME_NAME, parentsOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
+import { belongOf } from "@/lib/life/belong";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
 import { HometownCard } from "./HometownCard";
@@ -19,7 +20,7 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, isInstantReveal, linesAtProgress, standingLong, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, isInstantReveal, linesAtProgress, mapCells, standingLong, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
 const SPEEDS = [1, 2, 4]; // 1×·2×·4× 세 칸 중 고른다
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
@@ -73,6 +74,15 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   // 사이 한 마디(2026-11-05 사용자: 80억분의 1처럼). 관계 능력치 하나로 정한다
   const bond = cur?.state.bond ?? 50;
   const rel = bond >= 60 ? "가까운 사이" : bond >= 35 ? "무난한 사이" : "서먹한 사이";
+  const bl = useMemo(() => belongOf(rows, undefined, seed), [rows, seed]);
+  const FR = { met: "알게 된 사이", close: "친해진 사이", best: "단짝", drift: "멀어진 사이" } as const;
+  const lifeItems: { who: string; name?: string; v: string; gone?: boolean }[] = [
+    ...(bl.lover ? [{ who: "연인", v: `${age - bl.lover.since + 1}년째` }] : []),
+    ...(bl.friend ? [{ who: "친구", name: bl.friend.name, v: FR[bl.friend.stage], gone: bl.friend.stage === "drift" }] : []),
+    ...(bl.pet ? [{ who: "반려동물", name: bl.pet.name, v: bl.pet.goneAt !== undefined ? `${bl.pet.goneAt}세에 떠남` : `${age - bl.pet.since + 1}년째`, gone: bl.pet.goneAt !== undefined }] : []),
+    ...bl.hobbies.map((h) => ({ who: "취미", name: h.name, v: `Lv.${h.lv}` })),
+    ...(bl.items.length ? [{ who: "가진 것", v: bl.items.map((t) => t.name).join(", ") }] : []),
+  ];
   const items: { who: string; name?: string; v: string; gone?: boolean; rel?: string }[] = [
     ...parents.map((p) => {
       const pa = p.ageAtBirth + age;
@@ -82,9 +92,10 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
     ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel }] : []),
     ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
     ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel })),
+    ...lifeItems,
   ];
   return (
-    <Panel title="가족">
+    <Panel title="가족과 삶">
       <ul className="flex flex-col gap-1.5 text-sm">
         {items.map((x, i) => (
           <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-2 rounded bg-sheet-2 px-2 py-1.5">
@@ -98,26 +109,32 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   );
 }
 
-/** 처지가 바뀌는 해에 칸 안에 쓰는 한 글자 */
-const STATUS_CHAR: Partial<Record<Status, string>> = { school: "학", college: "대", military: "군", job: "직", selfemp: "자", seeking: "구", retired: "은" };
 /** 칸 글자가 흰색이어야 읽히는 진한 배경 */
 const DARK_CELL = new Set<Status>(["college", "military", "job", "seeking"]);
+/** 학교 단계별 칸 색(초 옅게, 중 중간, 고 진하게) */
+const SCHOOL_SHADE = ["#BFD9EC", "#9FC4DE", "#6F9FC6"];
 
 function LifeMap({ rows, total }: { rows: YearRow[]; total: number }) {
   const n = Math.max(total, rows.length);
   const cells = Array.from({ length: n }, (_, i) => rows[i]);
+  const marks = useMemo(() => mapCells(rows), [rows]);
   return (
-    <div className="grid grid-cols-10 gap-[3px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
-      {cells.map((r, i) => {
-        const changed = r && STATUS_CHAR[r.status] && (i === 0 || rows[i - 1].status !== r.status);
-        const now = i === rows.length - 1;
-        return (
-          <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}` : `${i}세`} className={`grid aspect-square place-items-center rounded-[3px] text-[12px] font-bold leading-none ${r && DARK_CELL.has(r.status) ? "text-white" : "text-[#1a1f26]"}`}
-            style={{ background: r ? STATUS_COLOR[r.status] : "transparent", border: now ? "2px solid var(--ink)" : "1px solid var(--rule)" }}>
-            {changed ? STATUS_CHAR[r!.status] : null}
-          </div>
-        );
-      })}
+    <div>
+      <div className="grid grid-cols-10 gap-[3px]" role="img" aria-label={`인생 지도: 한 칸이 1년, 지금까지 ${rows.length}칸`}>
+        {cells.map((r, i) => {
+          const m = marks[i];
+          const now = i === rows.length - 1;
+          const bg = r ? (r.status === "school" && m?.school !== undefined ? SCHOOL_SHADE[m.school] : STATUS_COLOR[r.status]) : "transparent";
+          return (
+            <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}${m?.marks.length ? ` · ${m.marks.join(" ")}` : ""}` : `${i}세`} className={`relative grid aspect-square place-items-center rounded-[3px] text-[12px] font-bold leading-none ${r && DARK_CELL.has(r.status) ? "text-white" : "text-[#1a1f26]"}`}
+              style={{ background: bg, border: now ? "2px solid var(--ink)" : "1px solid var(--rule)" }}>
+              {m?.char ?? null}
+              {m?.marks.length ? <span className="absolute -bottom-[3px] -right-[3px] rounded-sm bg-[#1a1f26] px-[2px] text-[8px] leading-[10px] text-white">{m.marks.join("")}</span> : null}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[11px] leading-snug text-ink-2">초 중 고 학교, 대 대학, 군 군대, 준 취업 준비, 직 직장(회사를 옮긴 해도), 구 구직, 자 가게, 휴 휴직, 은 은퇴. 모서리 표시는 혼 결혼, 아 아이, 집 내 집 마련.</p>
     </div>
   );
 }
@@ -284,10 +301,10 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   // 화면은 한 장에 고정: 위아래로 스크롤되는 것은 인생 기록(과 옆 칸 안쪽)뿐이다
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[1200px] flex-col overflow-hidden px-3 py-3 lg:px-4">
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[260px_minmax(0,1fr)_280px]">
-        {/* 왼쪽: 사람·상태·같은 날 4명 */}
-        <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
+    <div className="mx-auto flex h-dvh w-full max-w-[1360px] flex-col overflow-hidden px-3 py-3 lg:px-4">
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+        {/* 왼쪽: 사람·상태·같은 날 4명 (스크롤은 되고 막대만 숨김) */}
+        <div className="no-scrollbar hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex" tabIndex={0} aria-label="사람과 상태 칸">
           <Panel>
             <div className="mb-2 flex items-center justify-between gap-3">
               <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p></div>
@@ -351,7 +368,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         </div>
 
         {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
-        <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
+        <div className="no-scrollbar hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex" tabIndex={0} aria-label="장면과 가족, 인생 지도 칸">
           <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
           <FamilyPanel age={age} rows={rows} facts={facts} seed={seed} />
           <Panel title="내 동네">

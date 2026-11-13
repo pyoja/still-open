@@ -23,8 +23,36 @@ const BASIC: Record<Exclude<Status, "school" | "job" | "selfemp">, string> = {
   baby: "아기", college: "대학생", military: "군 복무", seeking: "구직 중", prep: "취업 준비", leave: "육아휴직", retired: "은퇴",
 };
 
-function schoolName(age: number): string {
-  return age <= 12 ? "초등학생" : age <= 15 ? "중학생" : "고등학생";
+/** 학교 단계가 시작되는 나이(narrate.ts의 6·13·16세와 같은 값). 경계는 여기서만 정한다 */
+export const SCHOOL_START = { elementary: 6, middle: 13, high: 16 } as const;
+
+export function schoolName(age: number): string {
+  return age < SCHOOL_START.middle ? "초등학생" : age < SCHOOL_START.high ? "중학생" : "고등학생";
+}
+
+/** 인생 지도 칸 한 개의 표시: 글자(처지가 바뀌는 해), 학교 단계(칸 색 농도), 사건 점 */
+export interface MapCell { char?: string; school?: 0 | 1 | 2; marks: string[] }
+
+const MAP_CHAR: Partial<Record<Status, string>> = { college: "대", military: "군", prep: "준", job: "직", selfemp: "자", seeking: "구", leave: "휴", retired: "은" };
+
+/** 해마다 칸 표시를 정한다. 학교는 6·13·16세에 초·중·고, 일은 처음 시작하거나 회사가 바뀐 해에 직, 사건 점은 혼(결혼)·아(아이)·집(내 집) */
+export function mapCells(rows: YearRow[]): MapCell[] {
+  return rows.map((r, i) => {
+    const prev = rows[i - 1];
+    const cell: MapCell = { marks: [] };
+    if (r.status === "school") {
+      const stage = r.age === SCHOOL_START.elementary ? 0 : r.age === SCHOOL_START.middle ? 1 : r.age === SCHOOL_START.high ? 2 : undefined;
+      cell.school = r.age < SCHOOL_START.middle ? 0 : r.age < SCHOOL_START.high ? 1 : 2;
+      if (stage !== undefined) cell.char = ["초", "중", "고"][stage];
+      else if (!prev || prev.status !== "school") cell.char = ["초", "중", "고"][cell.school];
+    } else if (MAP_CHAR[r.status] && (!prev || prev.status !== r.status || (r.status === "job" && !!prev.company && !!r.company && prev.company !== r.company))) {
+      cell.char = MAP_CHAR[r.status];
+    }
+    if (r.marital === "married" && prev && prev.marital !== "married") cell.marks.push("혼");
+    if (r.kid) cell.marks.push("아");
+    if (r.owner && prev && !prev.owner) cell.marks.push("집");
+    return cell;
+  });
 }
 
 export interface StandingInput { status: Status; age: number; workYears: number; industry?: string }

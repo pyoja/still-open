@@ -5,7 +5,7 @@ import { petKind, randomName, siblingName } from "../names";
 const formatMan = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
 import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
-import { CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
+import { CAST_MEM, CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { EARLY_POOL_SIZE } from "./early_pool";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
@@ -107,6 +107,18 @@ export function fill(text: string, c: SCtx): string {
 // ───────── 조건 ─────────
 const DEATH_WORDS = /떠나|세상을|산소|기일|영정|장례|유품|상속|돌아가셨|부고|제사|추모|떠난/;
 /** 줄 속 "어머니, 아버지, 부모님" 말이 가족 칸(살아 계신지)과 어긋나지 않는지. 떠남을 다루는 줄은 직접 조건(parents, parLeft)을 쓴다 */
+/** 조연 이름 게이트: 문장에 {친구} 같은 조연 이름이 있으면 그 사람을 이미 만났어야 한다. 만남 문장(그 기억을 남기거나 아직 없을 때만 나오는 문장)은 반대로 아직 못 만났을 때만 나온다 */
+export function castOk(text: string, c: SCtx, intro: (mem: string) => boolean): boolean {
+  for (const role of CAST_ROLES) {
+    const mem = CAST_MEM[role];
+    if (!mem || !text.includes(`{${role}}`)) continue;
+    if (c.mem.has(mem) === intro(mem)) return false;
+  }
+  return true;
+}
+const storyIntro = (d: StoryDef, v: number) => (mem: string) => !!d.sets?.includes(mem) || !!d.vsets?.[v]?.includes(mem) || ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
+const choiceIntro = (d: ChoiceDef) => (mem: string) => ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
+
 export function parentWordsOk(text: string, c: SCtx): boolean {
   const p = c.par;
   if (!p || DEATH_WORDS.test(text)) return true;
@@ -236,7 +248,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
     const explicit = parentExplicit(d.when);
-    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => explicit || parentWordsOk(d.variants[v], c));
+    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => (explicit || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)));
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
     const memAt = d.recall && d.when?.mem !== undefined ? c.mem.get(d.when.mem) : undefined;
@@ -251,7 +263,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     if (!militaryOk(d, c)) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c) && (parentExplicit(d.when) || d.variants.some((v) => parentWordsOk(v, c)));
+    return matches(d.when, c) && d.variants.some((v, vi) => (parentExplicit(d.when) || parentWordsOk(v, c)) && castOk(v, c, storyIntro(d, vi)));
   };
   const pool = forAge(defs, c.age).filter(ok);
   for (const d of pool) if (d.at === c.age || d.when?.parLeft) take(d); // 부모님이 떠난 해의 작별 줄은 반드시 낸다
@@ -283,7 +295,7 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     if (!militaryOk(d, c)) return false;
-    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c));
+    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d));
   };
   const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);

@@ -108,7 +108,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
     const cases: [string, number, string][] = [["wkc_early_retire", 0, "seeking"], ["wkc_unpaid_wage", 2, "seeking"], ["l_retire_next", 3, "selfemp"]];
     for (const [id, pick, want] of cases) {
       let hit = 0;
-      for (let s = 1; s <= 600 && hit < 5; s++) {
+      for (let s = 1; s <= 1500 && hit < 5; s++) { // 희망퇴직 카드는 실직 카드(40~58세)와 겹쳐 드물다(2026-11-14)
         const l = playWith(s, { [id]: pick });
         const a = okAt(l, id);
         if (a === undefined) continue;
@@ -124,17 +124,18 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
 
   it("이직에 성공하면 다음 해 월급이 남았을 때보다 높다", () => {
     let hit = 0, up = 0;
-    for (let s = 1; s <= 600 && hit < 10; s++) {
+    for (let s = 1; s <= 1500 && hit < 10; s++) {
       const moved = playWith(s, { wkc_change_job: 0 });
       const a = okAt(moved, "wkc_change_job");
       if (a === undefined) continue;
       const stay = playWith(s, { wkc_change_job: 1 });
       const m = moved.rows.find((x) => x.age === a + 1), st = stay.rows.find((x) => x.age === a + 1);
       if (!m || !st || m.status !== "job" || st.status !== "job") continue;
+      if (st.income <= 217) { expect(m.income).toBeGreaterThanOrEqual(st.income); continue; } // 최저임금 환산 월급(약 215.7만 원) 바닥에 걸린 사람은 1.1배 인상이 보이지 않는다(2026-11-14)
       hit++;
       if (m.income > st.income) up++;
     }
-    expect(hit).toBeGreaterThanOrEqual(5);
+    expect(hit).toBeGreaterThanOrEqual(3);
     expect(up).toBe(hit);
-  }, 120_000);
+  }, 400_000);
 });

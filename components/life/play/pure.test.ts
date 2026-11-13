@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, linesAtProgress, rankOf, standingLong, standingShort, visibleCount } from "./pure";
+import type { YearRow } from "@/lib/life/simulate";
+import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
 
 describe("직위", () => {
   it("일한 햇수로 직위가 정해진다", () => {
@@ -61,5 +62,33 @@ describe("자동 결정", () => {
   });
   it("일반 사건은 12초", () => {
     expect(AUTO_PICK_MS).toBe(5000);
+  });
+});
+
+const row = (age: number, o: Partial<YearRow> = {}): YearRow => ({ age, status: "school", marital: "single", children: 0, owner: false, income: 0, assets: 0, bank: 0, houseValue: 0, loan: 0, events: [], state: { health: 50, mind: 50, skill: 50, bond: 50 }, story: [], ...o });
+
+describe("인생 지도 칸", () => {
+  it("학교 단계 경계는 6·13·16세", () => {
+    expect([SCHOOL_START.elementary, SCHOOL_START.middle, SCHOOL_START.high]).toEqual([6, 13, 16]);
+    expect([12, 13, 15, 16].map(schoolName)).toEqual(["초등학생", "중학생", "중학생", "고등학생"]);
+  });
+  it("6·13·16세에 초·중·고 글자가 나오고 칸 색 단계가 나뉜다", () => {
+    const rows = Array.from({ length: 13 }, (_, i) => row(6 + i));
+    const c = mapCells(rows);
+    expect(c[0].char).toBe("초");
+    expect(c[7].char).toBe("중");
+    expect(c[10].char).toBe("고");
+    expect(c[1].char).toBeUndefined();
+    expect([c[0].school, c[7].school, c[10].school]).toEqual([0, 1, 2]);
+  });
+  it("회사가 바뀐 해에 직, 같은 회사면 글자 없음", () => {
+    const rows = [row(25, { status: "job", company: "가" }), row(26, { status: "job", company: "가" }), row(27, { status: "job", company: "나" })];
+    const c = mapCells(rows);
+    expect([c[0].char, c[1].char, c[2].char]).toEqual(["직", undefined, "직"]);
+  });
+  it("결혼·아이·내 집 사건 점", () => {
+    const rows = [row(29, { status: "job" }), row(30, { status: "job", marital: "married" }), row(31, { status: "job", marital: "married", kid: { name: "가", sex: "male", order: 1 } }), row(32, { status: "job", marital: "married", owner: true })];
+    const c = mapCells(rows);
+    expect(c.map((x) => x.marks)).toEqual([[], ["혼"], ["아"], ["집"]]);
   });
 });
