@@ -24,3 +24,4 @@
 | [choice-payoff-share-rare](choice-payoff-share-rare.md) | 고른 것이 보이게, 공유 카드 후크, 희귀 성장 결말 | 끝 |
 | [shop-pet-tone](shop-pet-tone.md) | 자영업 속 보이기, 반려동물 줄기, 말투 마무리 | 끝 |
 | [realism-popup-salary](realism-popup-salary.md) | 월급 현실화와 연봉 표기, 중대 결정창 개편, 첫 결정 다양화, 색과 칩 절제, 자영업과 건강 정합성 | 구현 끝 |
+| [second-play-14](second-play-14.md) | 2차 플레이 지적 14가지: 색 복원, 친구 연결, 인생 지도, 가족과 삶, 첫 월급, 결혼과 아이, 실직과 복직, 승진, 집 시기, 선택지, 결말, 회사 이름 | 기획 끝, 결정 대기 |
