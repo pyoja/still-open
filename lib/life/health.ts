@@ -25,7 +25,7 @@ export interface HLine { text: string; tone: "good" | "bad" | "plain"; cash?: nu
 export interface HResult { lines: HLine[]; cash: number }
 
 /** 이 사건들이 건강검진 정밀검사 갈림길이다. 선택 0 받는다, 1 민간요법(첫 안내문에만), 마지막 미룬다 */
-export const CHECKUP_IDS = new Set(["checkup", "checkup_again", "checkup_last", "checkup_old"]);
+export const CHECKUP_IDS = new Set(["checkup", "checkup_again", "checkup_last", "checkup_old", "symptom_cough", "symptom_chest"]);
 
 const RESULT = "health.model.followup_result";
 const ASSUME = "health.model.assumptions";

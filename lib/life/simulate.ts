@@ -8,7 +8,7 @@ import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
 import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
-import { deathLines as drawDeathLines } from "./cause";
+import { CHRONIC_CAUSES, careLine, deathLines as drawDeathLines, dxLine } from "./cause";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
@@ -491,7 +491,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const topicAsk = new Map<number, { n: number; last: number }>();
   const topicOk = (id: string, age: number) => { const i = TOPICS.findIndex((t) => t.ids.includes(id)); const t = topicAsk.get(i); return i < 0 || !t || (t.n < TOPICS[i].max && age - t.last >= TOPICS[i].gap); };
   const topicMark = (id: string, age: number) => { const i = TOPICS.findIndex((t) => t.ids.includes(id)); if (i >= 0) topicAsk.set(i, { n: (topicAsk.get(i)?.n ?? 0) + 1, last: age }); };
-  const askAllowed = (age: number) => age - lastAsk >= askGap;
+  // 진단이 먼저 오는 죽음(2026-11-14, intent/death-foreshadow.md): 진단받은 해(dxAt)부터 죽는 해(dieAt)까지는 새 갈림길 카드를 묻지 않는다
+  let dieAt = -1;
+  let dxAt = -1;
+  let dxCause = "";
+  const askAllowed = (age: number) => dieAt < 0 && age - lastAsk >= askGap;
   const markAsk = (age: number, major?: boolean) => { lastAsk = age; askGap = major ? P.majorGap : 2; };
   const pushArc = (due: number, id: string) => { if (!id.startsWith("care_") && arcSeen.has(id)) return; arcSeen.add(id); arcs.push({ due, id }); };
   const modMult = (kind: "income" | "mort", age: number) => mods.filter((m) => m.kind === kind && m.until > age).reduce((p, m) => p * m.mult, 1);
@@ -596,15 +600,38 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let cause = "";
 
   for (let age = 0; age <= P.maxAge; age++) {
-    const dzEx = excessHazard(dz, age); // 미룬 정밀검사의 숨은 병이 얹는 사망 확률(health.ts). 제때 받았거나 병이 없으면 0이라 통계 그대로
-    const q = age >= P.maxAge ? 1 : Math.min(1, QX[sex][Math.min(age, 100)] * mortMult * modMult("mort", age) + dzEx);
-    if (rd.chance(q)) {
+    if (dieAt === age) {
       deathAge = age;
-      const cd = causeDist(sex, age);
-      cause = rd.pickWeighted(cd, cd.map((d) => d.value)).label;
-      const dzCause = causeOf(dz);
-      if (dzCause && dzEx > 0 && root.fork(`hcause${age}`).chance(dzEx / q)) cause = dzCause; // 얹힌 위험 몫만큼은 그 병이 죽음의 원인이다
+      cause = dxCause;
       break;
+    }
+    // 오래 앓는 사인은 "미리 굴려 보기": 올해 주사위에 k년 뒤(1~2년)의 오래 앓는 사인 몫을 미리 얹어, 맞으면 올해 진단받고 k년 뒤에 죽는다.
+    // 올해 몫에서는 그만큼을 뺀다. 죽는 나이의 분포는 생명표 그대로이고 기록에 진단과 치료의 해가 앞에 생긴다. 진단 뒤에는 주사위를 굴리지 않는다
+    if (dieAt < 0) {
+      const dzEx = excessHazard(dz, age); // 미룬 정밀검사의 숨은 병이 얹는 사망 확률(health.ts). 제때 받았거나 병이 없으면 0이라 통계 그대로
+      const qb = (x: number) => QX[sex][Math.min(x, 100)] * mortMult * modMult("mort", x);
+      const chronicOf = (cd: { label: string; value: number }[]) => cd.reduce((s, d) => s + (CHRONIC_CAUSES.has(d.label) ? d.value : 0), 0) / cd.reduce((s, d) => s + d.value, 0);
+      const k = age >= P.dxMinAge && age < P.maxAge ? Math.min(1 + Math.floor(root.fork(`dxlead${age}`).next() * 2), P.maxAge - age) : 0;
+      const cdNow = causeDist(sex, age);
+      const cdLater = k > 0 ? causeDist(sex, age + k) : cdNow;
+      const qs = age >= P.maxAge ? 1 : Math.min(1, qb(age) * (k > 0 ? 1 - chronicOf(cdNow) : 1) + dzEx);
+      const qc = k > 0 ? Math.min(1, qb(age + k)) * chronicOf(cdLater) : 0;
+      const q = Math.min(1, qs + qc);
+      if (rd.chance(q)) {
+        if (k > 0 && root.fork(`dxkind${age}`).chance(qc / (qs + qc))) {
+          const ch = cdLater.filter((d) => CHRONIC_CAUSES.has(d.label));
+          dxCause = rd.pickWeighted(ch, ch.map((d) => d.value)).label;
+          dxAt = age;
+          dieAt = age + k;
+        } else {
+          deathAge = age;
+          const cd = k > 0 ? cdNow.filter((d) => !CHRONIC_CAUSES.has(d.label)) : cdNow;
+          cause = rd.pickWeighted(cd, cd.map((d) => d.value)).label;
+          const dzCause = causeOf(dz);
+          if (dzCause && dzEx > 0 && root.fork(`hcause${age}`).chance(dzEx / q)) cause = dzCause; // 얹힌 위험 몫만큼은 그 병이 죽음의 원인이다
+          break;
+        }
+      }
     }
     const events: string[] = [];
     let kid: YearRow["kid"];
@@ -1151,6 +1178,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (hs.cash) bank += hs.cash;
       for (const l of hs.lines) story.push({ text: l.text, tone: l.tone, id: "health_dx", tags: ["건강", "검진"], cash: l.cash, fx: sr({ health: -4, mind: -3 }) });
     }
+    if (dxAt === age) story.push({ text: dxLine(dxCause, age, root.fork("dxline")), tone: "bad", id: "terminal_dx", tags: ["건강"], fx: sr({ health: -6, mind: -4 }) });
+    else if (dieAt > age) story.push({ text: careLine(root.fork(`care${age}`)), tone: "plain", id: "terminal_care", tags: ["건강", "가족"], fx: sr({ health: -3, bond: 2 }) });
     if (age >= 6 && rk.chance(P.shockPerYear)) {
       const sc = { age, status, marital, children, dating: ss.mem.has("dating") && !ss.mem.has("steady") };
       const pool = SHOCKS.filter((x) => !x.when || x.when(sc));
@@ -1358,7 +1387,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene")), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

@@ -35,10 +35,11 @@ describe("군 저축과 순자산 정합", () => {
     }
     expect(seen).toBeGreaterThan(50);
   });
-  it("사망 나이는 이 변경 전과 같다(씨앗 1~1000 지문, 변경 전 b4f679cb)", () => {
+  // 2026-11-14 죽음의 전조로 사망 나이 줄기가 바뀌어 지문을 갱신(이전 b4f679cb). 분포는 calibration.test.ts가 지킨다
+  it("사망 나이는 이 변경 전과 같다(씨앗 1~1000 지문, 변경 전 e3ebfac7)", () => {
     let h = 2166136261;
     for (let s = 1; s <= 1000; s++) { const l = simulateLife(s); const t = `${l.deathAge}|${l.sex}|${l.region}`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
-    expect(h.toString(16)).toBe("b4f679cb");
+    expect(h.toString(16)).toBe("e3ebfac7");
   });
   it("군 복무 중 소득은 0이고 봉급은 가계부에만 있다", () => {
     for (const l of lives) for (const r of l.rows) if (r.status === "military") { expect(r.income).toBe(0); expect(r.money!.earn).toBeGreaterThan(0); }

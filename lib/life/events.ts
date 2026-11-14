@@ -162,6 +162,27 @@ export const EVENTS: LifeEvent[] = [
     ], def: 0,
     note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
   },
+  // 증상 카드(2026-11-14 죽음의 전조 A): 몸이 먼저 신호를 보낸다. 병원에 가면 정밀검사와 같고, 버티면 숨은 병으로 남는다(health.ts 재사용)
+  {
+    id: "symptom_cough", title: "기침이 오래 갑니다", body: "감기인 줄 알았던 기침이 몇 주째 멎지 않습니다. 밤에는 기침 때문에 잠을 깨기도 합니다.", p: 0.015,
+    when: (c) => between(c, 45, 80),
+    options: [
+      { label: "병원에 가서 검사를 받는다", line: "반차를 내고 동네 병원에 들렀다가 큰 병원 검사까지 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "약국 약과 민간요법으로 버틴다", line: "약국에서 기침약을 사고 도라지청을 타 마시며 버텨 보기로 했습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+      { label: "곧 낫겠지 하고 넘긴다", line: "환절기라 그렇겠거니 하고 마스크를 쓰고 다녔습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+    ], def: 0,
+    note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
+  },
+  {
+    id: "symptom_chest", title: "가슴이 답답합니다", body: "계단을 오르면 가슴이 조이고 숨이 찹니다. 쉬면 괜찮아지지만 요즘 들어 자주 그렇습니다.", p: 0.015,
+    when: (c) => between(c, 45, 80),
+    options: [
+      { label: "병원에 가서 검사를 받는다", line: "가족에게 말하고 병원에서 심장 검사를 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "건강식품을 챙기며 버틴다", line: "혈관에 좋다는 건강식품을 사서 아침마다 챙겨 먹기로 했습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+      { label: "피곤해서 그렇겠지 하고 넘긴다", line: "요즘 무리해서 그렇겠거니 하고 일찍 자는 것으로 넘겼습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
+    ], def: 0,
+    note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
+  },
   {
     id: "burnout", title: "번아웃", body: "아침에 일어나기가 힘듭니다.", p: 0.04,
     when: (c) => working(c) && between(c, 30, 55),
