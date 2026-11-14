@@ -1195,6 +1195,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         evN.set(ev.id, nth + 1);
         const moved: Job | undefined = offer && pick === 0 ? offer.job : undefined;
         if (moved) job = moved; // 새 직장으로 옮기면 상단 회사 이름도 바뀐다
+        if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터(직급을 정하는 경력 햇수는 이어진다)
         story.splice(decAt++, 0, { text: moved ? `새 직장 ${moved.name}에 첫 출근을 했습니다. ${moved.industry}, ${moved.size} 규모의 일터입니다.` : optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
         if (CHECKUP_IDS.has(ev.id)) {
@@ -1238,6 +1239,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const cash = age < 19 ? undefined : optCash(o, sctx);
         if (cash) bank += cash;
         applyOut(o.out, age);
+        if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터
         if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags.filter((t) => DOMAINS.includes(t)), from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash, roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };

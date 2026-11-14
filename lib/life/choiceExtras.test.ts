@@ -138,4 +138,19 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
     expect(hit).toBeGreaterThanOrEqual(3);
     expect(up).toBe(hit);
   }, 400_000);
+
+  it("이직에 성공한 해 근속(tenure)은 0이고 다음 해부터 1로 다시 센다", () => {
+    let hit = 0;
+    for (let s = 1; s <= 1500 && hit < 3; s++) {
+      const moved = playWith(s, { wkc_change_job: 0 });
+      const a = okAt(moved, "wkc_change_job");
+      if (a === undefined) continue;
+      const m = moved.rows.find((x) => x.age === a), n = moved.rows.find((x) => x.age === a + 1);
+      if (!m || !n || m.status !== "job" || n.status !== "job") continue;
+      expect(m.tenure, `seed ${s} age ${a}`).toBe(0);
+      expect(n.tenure, `seed ${s} age ${a + 1}`).toBe(1);
+      hit++;
+    }
+    expect(hit).toBeGreaterThanOrEqual(3);
+  }, 400_000);
 });
