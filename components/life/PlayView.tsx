@@ -304,12 +304,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     </div>
   );
 
-  // 화면은 한 장에 고정: 위아래로 스크롤되는 것은 인생 기록(과 옆 칸 안쪽)뿐이다
+  // 80억분의 1처럼: 페이지 전체에 세로 스크롤 하나, 가운데 칸(컨트롤과 인생 기록)은 화면에 붙어 있고 기록만 안에서 따로 스크롤
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[1700px] flex-col overflow-hidden px-3 py-3 lg:px-4">
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[330px_minmax(0,1fr)_370px] 2xl:grid-cols-[380px_minmax(0,1fr)_430px]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1700px] flex-col px-3 py-3 lg:px-4">
+      <div className="grid flex-1 items-start gap-3 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[330px_minmax(0,1fr)_370px] 2xl:grid-cols-[380px_minmax(0,1fr)_430px]">
         {/* 왼쪽: 사람·상태·같은 날 4명 (스크롤은 되고 막대만 숨김) */}
-        <div className="no-scrollbar hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex" tabIndex={0} aria-label="사람과 상태 칸">
+        <div className="hidden flex-col gap-3 lg:flex" aria-label="사람과 상태 칸">
           <Panel>
             <div className="mb-2 flex items-center justify-between gap-3">
               <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p></div>
@@ -352,7 +352,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         </div>
 
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
-        <div className="flex min-h-0 min-w-0 flex-col gap-2">
+        <div className="flex h-[calc(100dvh-1.5rem)] min-h-0 min-w-0 flex-col gap-2 lg:sticky lg:top-3">
           <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.bank ?? 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>
@@ -381,7 +381,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         </div>
 
         {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
-        <div className="no-scrollbar hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex" tabIndex={0} aria-label="장면과 가족, 인생 지도 칸">
+        <div className="hidden flex-col gap-3 lg:flex" aria-label="장면과 가족, 인생 지도 칸">
           <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
           <FamilyPanel age={age} rows={rows} facts={facts} seed={seed} />
           <Panel title="내 동네">
