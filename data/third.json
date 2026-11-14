@@ -1,0 +1,267 @@
+[
+  {
+    "id": "military.pay.monthly",
+    "values": [
+      {
+        "label": "이병",
+        "value": 75
+      },
+      {
+        "label": "일병",
+        "value": 90
+      },
+      {
+        "label": "상병",
+        "value": 120
+      },
+      {
+        "label": "병장",
+        "value": 150
+      }
+    ],
+    "unit": "만 원/월",
+    "source": "금융위원회 보도자료 「軍 입영 후 기초군사훈련 중인 청년들도 청년미래적금에 가입할 수 있게 지원 예정입니다」",
+    "year": 2026,
+    "url": "https://www.fsc.go.kr/no010101/87056",
+    "grade": "B",
+    "note": "병 계급별 월급(2026년). 국방부 원문표는 열지 못했고 금융위 보도자료에 네 계급 금액이 한꺼번에 나온다. 기준 연도는 보도 연도(2026-06-08)다."
+  },
+  {
+    "id": "military.tomorrow_support.monthly",
+    "value": 55,
+    "unit": "만 원/월",
+    "source": "금융위원회 보도자료 (장병내일준비적금 정부 지원금, 납입금의 100%, 월 최대)",
+    "year": 2026,
+    "url": "https://www.fsc.go.kr/no010101/87056",
+    "grade": "B",
+    "note": "장병내일준비지원금의 월 최대액. 월 55만 원까지 낸 만큼 정부가 같은 금액을 더해 준다. 2025년도 월 55만 원(2024년 40만 원에서 인상)이었다."
+  },
+  {
+    "id": "military.savings.monthly_cap",
+    "value": 55,
+    "unit": "만 원/월",
+    "source": "정책브리핑 정책뉴스 · 병무청 「장병내일준비적금 납입한도 상향」 안내",
+    "year": 2025,
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148938864",
+    "grade": "B",
+    "note": "장병내일준비적금 개인 월 납입 한도(2025-01부터 40만 원에서 55만 원으로 상향, 은행별 월 30만 원). 정부 매칭은 납입 원금의 100%이고 복무를 마치고 만기 해지한 뒤 지급한다."
+  },
+  {
+    "id": "military.savings.example_total",
+    "values": [
+      {
+        "label": "원금",
+        "value": 990
+      },
+      {
+        "label": "정부 매칭",
+        "value": 990
+      },
+      {
+        "label": "이자",
+        "value": 39
+      }
+    ],
+    "unit": "만 원",
+    "source": "금융위원회 보도자료 (육군 18개월 복무, 월 55만 원 납입, 금리 5% 가정, 우대금리 미반영)",
+    "year": 2026,
+    "url": "https://www.fsc.go.kr/no010101/87056",
+    "grade": "B",
+    "note": "전역 때 받는 돈 예시. 합계 약 2,019만 원. 이자는 금리 5% 가정이고 실제 금리는 은행마다 다르다. 게임은 월 55만 원 전부가 아니라 아래 저축 가정만큼만 모은다고 둔다."
+  },
+  {
+    "id": "military.savings.game_rate",
+    "value": 50,
+    "unit": "%",
+    "source": "게임 가정 (병 월급 중 저축하는 몫)",
+    "year": 2026,
+    "url": "https://www.fsc.go.kr/no010101/87056",
+    "grade": "D",
+    "note": "병 월급을 얼마나 모으는지 말해 주는 통계를 찾지 못해 절반을 모은다고 가정(2026-11-14 사용자 결정). 병 월급 소득세는 원문을 열지 못해 계산하지 않는다. 적금 지원금은 전액 받는 것으로 둔다."
+  },
+  {
+    "id": "pet.household.rate",
+    "value": 29.2,
+    "unit": "%",
+    "source": "농림축산식품부 「2025년 반려동물 양육현황 조사」 (보도 기사 인용, 3,000가구 방문 면접)",
+    "year": 2025,
+    "url": "https://www.dailyvet.co.kr/v/273697",
+    "grade": "C",
+    "note": "반려동물을 기르는 가구의 비율. 기사 본문 값이고 같은 기사 요약에는 28.9%로 적혀 있다. 원문 PDF는 열지 못했다. KB금융 조사(2024년 말)는 26.7%로 조사 방법이 다르다."
+  },
+  {
+    "id": "pet.species.share",
+    "values": [
+      {
+        "label": "개",
+        "value": 80.5
+      },
+      {
+        "label": "고양이",
+        "value": 14.4
+      },
+      {
+        "label": "물고기",
+        "value": 4.1
+      },
+      {
+        "label": "토끼",
+        "value": 1
+      },
+      {
+        "label": "앵무새",
+        "value": 0.7
+      }
+    ],
+    "unit": "%",
+    "source": "농림축산식품부 「2025년 반려동물 양육현황 조사」 (보도 기사 인용)",
+    "year": 2025,
+    "url": "https://www.dailyvet.co.kr/v/273697",
+    "grade": "C",
+    "note": "기르는 반려동물의 종류 비중. 기사에는 설치류와 포유류 1.0%, 조류 0.7%로 나와 게임의 토끼와 앵무새 칸에 대응시켰다. 합이 100.7%로 기사에 적힌 그대로다."
+  },
+  {
+    "id": "pet.cost.monthly",
+    "values": [
+      {
+        "label": "개",
+        "value": 13.5
+      },
+      {
+        "label": "고양이",
+        "value": 9.2
+      }
+    ],
+    "unit": "만 원/월",
+    "source": "농림축산식품부 「2025년 반려동물 양육현황 조사」 (보도 기사 인용)",
+    "year": 2025,
+    "url": "https://www.twig24.com/news/2026/02/12/20260212500164",
+    "grade": "C",
+    "note": "반려동물 한 마리 월평균 양육비(사료, 병원, 미용, 용품 합). 전체 평균은 12.1만 원. KB금융 2025 보고서는 반려견 가구 16.1만 원, 반려묘 가구 14.2만 원으로 조사마다 값이 다르다."
+  },
+  {
+    "id": "pet.cost.small_monthly",
+    "values": [
+      {
+        "label": "앵무새",
+        "value": 4
+      },
+      {
+        "label": "토끼",
+        "value": 3
+      },
+      {
+        "label": "물고기",
+        "value": 1.5
+      }
+    ],
+    "unit": "만 원/월",
+    "source": "게임 가정 (소동물 월 양육비)",
+    "year": 2025,
+    "url": "https://www.twig24.com/news/2026/02/12/20260212500164",
+    "grade": "D",
+    "note": "앵무새, 토끼, 관상어의 월 양육비 통계를 찾지 못해 개 고양이 값보다 낮게 둔 가정이다. 새 통계를 찾으면 등급을 올리고 note를 고친다."
+  },
+  {
+    "id": "pet.lifespan.dog_cat",
+    "values": [
+      {
+        "label": "개",
+        "value": 12.7
+      },
+      {
+        "label": "고양이",
+        "value": 11.2
+      }
+    ],
+    "unit": "년",
+    "source": "로얄캐닌과 밴필드 공동 연구 (Frontiers in Veterinary Science 2023, 보도 기사 인용)",
+    "year": 2023,
+    "url": "https://www.dailyvet.co.kr/?p=184502",
+    "grade": "C",
+    "note": "미국 동물병원 진료 기록(개 1,329만 마리, 고양이 239만 마리, 2013~2019년)으로 구한 평균 수명. 한국 자료가 아니다."
+  },
+  {
+    "id": "pet.lifespan.small",
+    "values": [
+      {
+        "label": "앵무새",
+        "value": 15
+      },
+      {
+        "label": "토끼",
+        "value": 10
+      },
+      {
+        "label": "물고기",
+        "value": 5
+      }
+    ],
+    "unit": "년",
+    "source": "게임 가정 (PetMD 수의사 글의 범위에서 가운데 값)",
+    "year": 2019,
+    "url": "https://petmd.com/exotic/care/life-expectancies-10-popular-unique-pets",
+    "grade": "D",
+    "note": "종마다 수명이 크게 달라(앵무새 5~70년, 토끼 4~14년, 관상어 2~15년) 한국 기관 자료로 확인하지 못하고 가운데 값을 가정했다. 기준 연도는 글 게시 연도이고 원래 기준 연도는 불명이다."
+  },
+  {
+    "id": "marriage.cohab_agree",
+    "value": 67.4,
+    "unit": "%",
+    "source": "통계청 「2024년 사회조사」 (보도 기사 인용, '결혼하지 않고도 함께 살 수 있다' 동의)",
+    "year": 2024,
+    "url": "https://www.dailian.co.kr/news/view/1428120/",
+    "grade": "C",
+    "note": "결혼하지 않고도 함께 살 수 있다는 데 동의한 비율. 같은 조사에서 '결혼해야 한다'는 52.5%였다. 원표는 열지 못했다."
+  },
+  {
+    "id": "marriage.must_marry",
+    "value": 52.5,
+    "unit": "%",
+    "source": "통계청 「2024년 사회조사」 (보도 기사 인용, '결혼해야 한다' 동의)",
+    "year": 2024,
+    "url": "https://www.dailian.co.kr/news/view/1428120/",
+    "grade": "C",
+    "note": "결혼은 해야 한다는 데 동의한 비율. 원표는 열지 못했다."
+  },
+  {
+    "id": "marriage.dating_months",
+    "value": 15.7,
+    "unit": "개월",
+    "source": "결혼정보회사 듀오 「2025 성혼커플 분석 보고서」 (보도 기사 인용)",
+    "year": 2025,
+    "url": "https://isplus.com/article/view/isp202607240037",
+    "grade": "C",
+    "note": "첫 만남에서 혼인까지 평균 기간. 결혼정보회사 회원 중 혼인이 확인된 사례만의 값이라 일반 인구 평균이 아니고, 표본 규모는 기사에 없다."
+  },
+  {
+    "id": "marriage.wedding_cost",
+    "value": 5912,
+    "unit": "만 원",
+    "source": "결혼정보회사 듀오 「2026 결혼비용 보고서」 (보도 기사 인용, 최근 2년 내 결혼한 신혼부부 1,000명)",
+    "year": 2026,
+    "url": "https://www.insight.co.kr/news/564646",
+    "grade": "C",
+    "note": "주거비를 뺀 평균 결혼 준비 비용. 항목별 금액과 혼수 포함 여부는 기사에 없다."
+  },
+  {
+    "id": "household.dual_income_rate",
+    "value": 48.6,
+    "unit": "%",
+    "source": "국가데이터처 「2025년 하반기 지역별고용조사 맞벌이 가구 현황」 (보도 기사 인용)",
+    "year": 2025,
+    "url": "https://www.newsis.com/view/NISX20260618_0003673686",
+    "grade": "C",
+    "note": "배우자가 있는 가구 중 맞벌이 비중(조사 시점 2025-10). 18세 미만 자녀가 있는 가구는 60.4%. 원표는 열지 못했다."
+  },
+  {
+    "id": "household.single_earner.husband_share",
+    "value": 70,
+    "unit": "%",
+    "source": "게임 가정 (외벌이 가구에서 남편만 일하는 비중)",
+    "year": 2025,
+    "url": "https://www.newsis.com/view/NISX20260618_0003673686",
+    "grade": "D",
+    "note": "외벌이 가구에서 남편만 일하는 비중과 아내만 일하는 비중을 찾지 못해, 부모 직업 표시용으로 남편 70%, 아내 30%를 가정했다. 새 통계를 찾으면 고친다."
+  }
+]

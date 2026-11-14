@@ -255,7 +255,7 @@ export interface BirthOptions {
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
 export type DecisionId = "college" | "marry" | "child";
 export type Step =
-  | { kind: "year"; row: YearRow; life: { region: string; sex: Sex } }
+  | { kind: "year"; row: YearRow; life: { region: string; sex: Sex; /** 지금까지 나온 아는 사람의 이름(성 뺀 이름만, 화면이 굵게 칠한다) */ names: string[] } }
   | { kind: "decision"; id: DecisionId; age: number; default: boolean }
   | { kind: "event"; age: number; event: LifeEvent; ctx: Ctx }
   | { kind: "notice"; age: number; job: Job; income: number }
@@ -1258,7 +1258,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       annual: income > 0 ? income * 12 : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? rankOf(careerYears) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved, change: bank - bank0 } };
     rows.push(row);
-    if (interactive) yield { kind: "year", row, life: { region, sex } };
+    if (interactive) {
+      const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1))]);
+      for (const r of CAST_ROLES) if (met.has(r) && cast[r] && !/ (팀장|과장|실장|부장|사장님)$/.test(cast[r])) nm.add(cast[r].replace(/ 선배$/, ""));
+      for (const r of ["연인", "배우자", "첫째", "막내"] as const) if (cast[r]) nm.add(cast[r]!);
+      yield { kind: "year", row, life: { region, sex, names: [...nm].filter((x) => x.length >= 2) } };
+    }
   }
 
   return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };

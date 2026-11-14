@@ -50,15 +50,17 @@ describe("R10 사인별 사망 구성", () => {
     for (const sx of ["male", "female"])
       for (const g of groups) {
         const d = get(L, `death.cause.${sx}.${g}`);
-        expect(d.values!).toHaveLength(14);
+        expect(d.values!.length).toBeGreaterThanOrEqual(30);
+        expect(d.values!.map((v) => v.label)).not.toContain("그 밖의 원인");
+        expect(d.values!.map((v) => v.label.includes("자살") || v.label.includes("타살"))).not.toContain(true); // 게임 안에서 자살과 타살은 다루지 않는다(2026-11-14)
         expect(Math.abs(d.values!.reduce((s, v) => s + v.value, 0) - 100)).toBeLessThanOrEqual(0.2);
         for (const v of d.values!) expect(v.value).toBeGreaterThanOrEqual(0);
       }
   });
 
-  it("나이에 따라 사인이 달라진다(10~30대는 자살, 60대 이상은 암·심장 질환)", () => {
+  it("나이에 따라 사인이 달라진다(20대는 운수사고, 60대 이상은 암·심장 질환)", () => {
     const share = (id: string, label: string) => get(L, id).values!.find((v) => v.label === label)!.value;
-    expect(share("death.cause.male.age_20_29", "자살(고의적 자해)")).toBeGreaterThan(20);
+    expect(share("death.cause.male.age_20_29", "운수사고")).toBeGreaterThan(10);
     expect(share("death.cause.male.age_60_69", "암")).toBeGreaterThan(25);
     expect(share("death.cause.female.age_80_plus", "심장 질환")).toBeGreaterThan(5);
   });

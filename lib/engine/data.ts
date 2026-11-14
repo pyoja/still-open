@@ -17,11 +17,12 @@ import start from "../../data/start.json";
 import store from "../../data/store.json";
 import support from "../../data/support.json";
 import survival from "../../data/survival.json";
+import third from "../../data/third.json";
 import work from "../../data/work.json";
 import type { Datum } from "../../data/types";
 
 const byId = new Map<string, Datum>(
-  ([...ai, ...birth, ...early, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...work] as Datum[]).map((d) => [d.id, d]),
+  ([...ai, ...birth, ...early, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...third, ...work] as Datum[]).map((d) => [d.id, d]),
 );
 
 function get(id: string): Datum {

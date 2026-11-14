@@ -113,3 +113,16 @@ export const AUTO_PICK_MS = 5000;
 export function autoAllowed(auto: boolean, major: boolean): boolean {
   return auto && !major;
 }
+
+/** 배속 여섯 칸. 숫자키 1~6이 차례로 이 칸에 대응한다(2026-11-14 사용자) */
+export const SPEEDS = [1, 2, 4, 8, 12, 16] as const;
+
+export type DigitAction = { kind: "pick"; index: number } | { kind: "speed"; speed: number } | null;
+
+/** 숫자키 1~6: 결정 창이 떠 있으면 선택지 번호, 없으면 배속. 접힌 창에서는 아무 일도 없다(실수로 배속이 바뀌지 않게) */
+export function digitAction(key: string, st: { modal: boolean; folded: boolean; optionCount: number }): DigitAction {
+  if (!/^[1-6]$/.test(key)) return null;
+  const i = Number(key) - 1;
+  if (st.modal) return st.folded || i >= st.optionCount ? null : { kind: "pick", index: i };
+  return { kind: "speed", speed: SPEEDS[i] };
+}

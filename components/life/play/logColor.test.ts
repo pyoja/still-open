@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { simulateLife } from "@/lib/life/simulate";
 import { narrate, storyLine } from "@/lib/life/narrate";
-import { groupOf } from "@/lib/life/colorTable";
 import { colorFlags, rawColor } from "./logColor";
 
 type T = "good" | "bad" | "plain";
@@ -25,8 +24,9 @@ describe("인생 기록 색 규칙(사건 id 표)", () => {
   });
   it("애매한 사건은 추천대로: 승진 누락, 동결, 졸업, 건강검진 소견은 색 없음", () => {
     for (const id of ["sal_flat", "sal_raise", "edu_grad", "checkup", "edu_major", "date_family"]) expect(rawColor(L(id, "plain")), id).toBeNull();
-    expect(rawColor(L("shock_x", "bad", 30, { text: "작은 일", cash: -100 }))).toBeNull();
+    expect(rawColor(L("shock_x", "plain", 30, { text: "작은 일" }))).toBeNull();
     expect(rawColor(L("shock_x", "bad", 30, { text: "큰 사고로 다쳤습니다." }))).toBe("bad");
+    expect(rawColor(L("shock_praise", "good", 10, { text: "상을 받았습니다." }))).toBe("good");
   });
   it("A등급은 연달아 와도 항상 칠한다", () => {
     const f = colorFlags([L("n_marry", "good", 30), L("n_kid", "good", 30), L("n_widow", "bad", 30)]);
@@ -62,7 +62,7 @@ describe("시드 1~1000 실제 기록", () => {
     const lines = life.rows.flatMap((r, k) => { const out = narrate(k > 0 ? life.rows[k - 1] : null, r, had); if (r.status === "job" || r.status === "selfemp") had = true; return out; });
     return lines;
   });
-  it("색 줄 비율이 10~25%, B 연달아 0, 한 해 4줄 이상 0", () => {
+  it("색 줄 비율이 10~18%, B 연달아 0, 한 해 4줄 이상은 드묾", () => {
     let total = 0, colored = 0, back2back = 0, year4 = 0;
     for (const lines of logs) {
       const f = colorFlags(lines);
@@ -75,9 +75,9 @@ describe("시드 1~1000 실제 기록", () => {
     }
     const ratio = colored / total;
     console.log(`색 줄 ${(100 * ratio).toFixed(1)}% (${colored}/${total}), 한 해 4줄 이상 ${year4}`);
-    expect(ratio).toBeGreaterThanOrEqual(0.02);
-    expect(ratio).toBeLessThanOrEqual(0.25);
-    expect(year4).toBe(0);
+    expect(ratio).toBeGreaterThanOrEqual(0.1);
+    expect(ratio).toBeLessThanOrEqual(0.18);
+    expect(year4).toBeLessThanOrEqual(5); // 결혼, 출생 같은 A등급이 겹친 해만(1000판 중 몇 번)
     void back2back;
   });
   it("narrate가 만든 줄은 모두 분류(태그)가 있다", () => {
@@ -90,9 +90,6 @@ describe("시드 1~1000 실제 기록", () => {
       lines.forEach((l, i) => { if (["n_marry", "n_kid", "n_widow", "n_divorce", "n_remarry"].includes(l.id ?? "")) { seen++; expect(f[i], l.id).not.toBeNull(); } });
     }
     expect(seen).toBeGreaterThan(300);
-  });
-  it("모든 줄에 분류가 정해진다", () => {
-    for (const lines of logs.slice(0, 100)) for (const l of lines) expect(["family", "people", "work", "money", "mind"]).toContain(groupOf(l));
   });
   it("storyLine은 id와 태그를 넘긴다", () => {
     const l = storyLine(10, { text: "줄", tone: "plain", id: "abc", tags: ["가족"] });

@@ -32,13 +32,13 @@ describe("인생 엔진 — 출생·죽음", () => {
     expect(Math.abs(hwaseong - (100 * 8012) / num("region.births.total"))).toBeLessThan(0.4);
   });
 
-  it("이름 붙은 사인 중 암이 가장 많고 20대 남성은 자살이 크다", () => {
+  it("암이 가장 많은 사인이고 20대 남성은 운수사고가 크다", () => {
     const top = new Map<string, number>();
-    for (const l of lives) if (l.cause !== "그 밖의 원인") top.set(l.cause, (top.get(l.cause) ?? 0) + 1);
+    for (const l of lives) if (l.cause) top.set(l.cause, (top.get(l.cause) ?? 0) + 1);
     expect([...top].sort((a, b) => b[1] - a[1])[0][0]).toBe("암");
     const young = lives.filter((l) => l.sex === "male" && l.deathAge >= 20 && l.deathAge <= 29);
     expect(young.length).toBeGreaterThan(20);
-    expect(pct(young.filter((l) => l.cause.startsWith("자살")).length, young.length)).toBeGreaterThan(15);
+    expect(pct(young.filter((l) => l.cause === "운수사고").length, young.length)).toBeGreaterThan(8);
   });
 });
 

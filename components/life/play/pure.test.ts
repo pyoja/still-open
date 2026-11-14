@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { YearRow } from "@/lib/life/simulate";
-import { AUTO_PICK_MS, autoAllowed, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
+import { AUTO_PICK_MS, autoAllowed, digitAction, SPEEDS, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
 
 describe("직위", () => {
   it("일한 햇수로 직위가 정해진다", () => {
@@ -90,5 +90,25 @@ describe("인생 지도 칸", () => {
     const rows = [row(29, { status: "job" }), row(30, { status: "job", marital: "married" }), row(31, { status: "job", marital: "married", kid: { name: "가", sex: "male", order: 1 } }), row(32, { status: "job", marital: "married", owner: true })];
     const c = mapCells(rows);
     expect(c.map((x) => x.marks)).toEqual([[], ["혼"], ["아"], ["집"]]);
+  });
+});
+
+describe("숫자키", () => {
+  it("배속은 1x 2x 4x 8x 12x 16x 여섯 칸", () => {
+    expect([...SPEEDS]).toEqual([1, 2, 4, 8, 12, 16]);
+  });
+  it("창이 없으면 1~6은 배속, 그 밖의 키는 무시", () => {
+    const st = { modal: false, folded: false, optionCount: 0 };
+    expect(["1", "2", "3", "4", "5", "6"].map((k) => (digitAction(k, st) as { speed: number }).speed)).toEqual([1, 2, 4, 8, 12, 16]);
+    expect(digitAction("7", st)).toBeNull();
+    expect(digitAction("a", st)).toBeNull();
+  });
+  it("창이 떠 있으면 선택지 번호이고, 선택지 수를 넘는 번호는 무시", () => {
+    expect(digitAction("2", { modal: true, folded: false, optionCount: 4 })).toEqual({ kind: "pick", index: 1 });
+    expect(digitAction("6", { modal: true, folded: false, optionCount: 6 })).toEqual({ kind: "pick", index: 5 });
+    expect(digitAction("5", { modal: true, folded: false, optionCount: 4 })).toBeNull();
+  });
+  it("접힌 창에서는 배속도 선택도 바뀌지 않는다", () => {
+    expect(digitAction("3", { modal: true, folded: true, optionCount: 4 })).toBeNull();
   });
 });

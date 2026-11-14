@@ -6,7 +6,7 @@ import { cite, dist, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import { LE } from "@/lib/life/tables";
 import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
-import { BIRTH_YEAR, HOME_NAME, parentsOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
+import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
 import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
@@ -20,9 +20,8 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, isInstantReveal, linesAtProgress, mapCells, standingLong, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, digitAction, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
-const SPEEDS = [1, 2, 4]; // 1×·2×·4× 세 칸 중 고른다
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
 
@@ -86,7 +85,7 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   const items: { who: string; name?: string; v: string; gone?: boolean; rel?: string }[] = [
     ...parents.map((p) => {
       const pa = p.ageAtBirth + age;
-      return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세${age < 20 ? " · 함께 삶" : ""}`, rel };
+      return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세 · ${parentJobOf(seed, fam, p.role, pa)}`, rel };
     }),
     ...facts.older.map((s) => ({ who: s.term, name: s.name, v: `${s.age + age}세`, rel })),
     ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel }] : []),
@@ -180,6 +179,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const resShown = useRef(new Set<string>()); // 고른 직후 기록에 먼저 넣은 결과 줄(한 해가 끝날 때 다시 넣지 않는다)
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const logRef = useRef<UiLine[]>([]);
+  const [names, setNames] = useState<string[]>([]); // 아는 사람 이름(인생 기록에서 굵게)
 
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
@@ -205,6 +205,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
       setCurRegion(r.value.life.region);
+      setNames(r.value.life.names);
       const prev = rowsRef.current[rowsRef.current.length - 1] ?? null;
       const hadJob = rowsRef.current.some((x) => x.status === "job" || x.status === "selfemp");
       rowsRef.current = [...rowsRef.current, row];
@@ -260,7 +261,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const modalTitle = decision ? dText!.title : pending?.kind === "event" ? pending.event.title : pending?.kind === "notice" ? "합격 통지서" : "";
   const isModal = !!decision || !!pending;
 
-  // 키보드: Space 재생/멈춤 · 1~4 선택 · Enter 다음(접힌 결정은 펼치기, 아니면 한 해 넘기기)
+  // 키보드: Space 재생/멈춤 · 1~6 (창이 있으면 선택, 없으면 배속) · Enter 다음(접힌 결정은 펼치기, 아니면 한 해 넘기기)
   const keyApi = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     blockedRef.current = blocked;
@@ -268,11 +269,13 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (/^[1-4]$/.test(e.key)) {
-        if (isModal && folded) return;
-        const i = Number(e.key) - 1;
-        if (decision && i < 2) { e.preventDefault(); pick(i === 0); }
-        else if (pending?.kind === "event" && i < pending.event.options.length) { e.preventDefault(); resume(i); }
+      const da = digitAction(e.key, { modal: isModal, folded, optionCount: decision ? 2 : pending?.kind === "event" ? pending.event.options.length : 0 });
+      if (/^[1-6]$/.test(e.key)) {
+        if (!da) return;
+        e.preventDefault();
+        if (da.kind === "speed") { setSpeed(da.speed); setFf(false); }
+        else if (decision) pick(da.index === 0);
+        else if (pending?.kind === "event") resume(da.index);
         return;
       }
       if (t?.tagName === "BUTTON") return; // 버튼에 초점이 있으면 Space·Enter는 그 버튼 몫
@@ -301,8 +304,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   // 화면은 한 장에 고정: 위아래로 스크롤되는 것은 인생 기록(과 옆 칸 안쪽)뿐이다
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[1360px] flex-col overflow-hidden px-3 py-3 lg:px-4">
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+    <div className="mx-auto flex h-dvh w-full max-w-[1700px] flex-col overflow-hidden px-3 py-3 lg:px-4">
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[330px_minmax(0,1fr)_370px] 2xl:grid-cols-[380px_minmax(0,1fr)_430px]">
         {/* 왼쪽: 사람·상태·같은 날 4명 (스크롤은 되고 막대만 숨김) */}
         <div className="no-scrollbar hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex" tabIndex={0} aria-label="사람과 상태 칸">
           <Panel>
@@ -310,11 +313,19 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <div className="min-w-0"><p className="break-words text-lg font-bold">{name}</p></div>
               <PixelAvatar stage={stageOf(age)} sex={facts.sex} seed={seed} outfit={cur ? OUTFIT[cur.status] : undefined} size={64} />
             </div>
-            <p className="text-[14px] text-ink-2">{facts.region} · {facts.sex === "male" ? "남" : "여"} · {HOME_NAME[facts.home]}</p>
+            {/* 신원: 태어날 때 정해진 것(3차 플레이 9번). 종교는 집안 설정(통계 비중대로 뽑은 가정) */}
+            <dl className="flex flex-col gap-1.5 text-[15px]">
+              <Row k="성별" v={facts.sex === "male" ? "남자" : "여자"} />
+              <Row k="출생" v={`${BIRTH_YEAR}년 ${facts.month}월`} sub={facts.region} />
+              <Row k="사는 곳" v={curRegion} />
+              <Row k="출신 가정" v={`${QUINTILE_NAME[facts.quintile - 1]} 가정`} sub={`${HOME_NAME[facts.home]}, 부모님 ${parentJobOf(seed, facts.family, "아버지", 30) === parentJobOf(seed, facts.family, "어머니", 30) ? parentJobOf(seed, facts.family, "아버지", 30) : `${parentJobOf(seed, facts.family, "아버지", 30)}과 ${parentJobOf(seed, facts.family, "어머니", 30)}`}`} />
+              <Row k="형제" v={`${["첫째", "둘째", "셋째 이상"][facts.family.order - 1]}${facts.older.length + (facts.family.youngerAt !== null ? 1 : 0) > 0 ? `, 형제자매 ${facts.older.length + (facts.family.youngerAt !== null ? 1 : 0)}명` : ", 외동"}`} />
+              <Row k="종교" v={religionOf(seed)} />
+            </dl>
             {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
-            <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
+            <dl className="mt-3 flex flex-col gap-1.5 border-t border-rule pt-3 text-[15px]">
               <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.rank, cur.income > 0 ? `월 ${formatMan(cur.income)} (연봉 약 ${formatMan(cur.annual ?? cur.income * 12)})` : ""].filter(Boolean).join(", ") : "—"} />
-              {cur?.edu && <Row k="학력" v={cur.edu} />}
+              <Row k="학력" v={cur ? cur.edu ?? eduNow(cur.age) : "—"} />
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
               <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 19 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
@@ -348,7 +359,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               </button>
               <div className="inline-flex overflow-hidden rounded-full border border-rule" role="group" aria-label="배속">
                 {SPEEDS.map((v) => (
-                  <button key={v} type="button" onClick={() => { setSpeed(v); setFf(false); }} aria-pressed={speed === v && !ff} className={`${TB} min-w-11 px-3 font-bold ${speed === v && !ff ? "bg-office text-white dark:text-[#0d0f13]" : "bg-sheet-2 text-ink-2"}`}>{v}×</button>
+                  <button key={v} type="button" onClick={() => { setSpeed(v); setFf(false); }} aria-pressed={speed === v && !ff} title={`${v}배속 (숫자 ${SPEEDS.indexOf(v) + 1}키)`} className={`${TB} min-w-10 px-2.5 font-bold ${speed === v && !ff ? "bg-office text-white dark:text-[#0d0f13]" : "bg-sheet-2 text-ink-2"}`}>{v}×</button>
                 ))}
               </div>
               <button type="button" onClick={() => { setFf(true); setPaused(false); }} disabled={ff} className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sheet-2 disabled:opacity-60`} aria-label="다음 결정까지 빠르게" title="다음 결정까지 빠르게">
@@ -362,7 +373,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
           <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px] border border-rule bg-sheet">
             <div className="bg-office px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-white dark:text-[#0d0f13]">인생 기록</div>
-            <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} /></div>
+            <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} names={names} /></div>
           </section>
 
         </div>
@@ -409,9 +420,14 @@ function kidsText(rows: YearRow[]) {
   return [sons ? `아들 ${sons}명` : "", ks.length - sons ? `딸 ${ks.length - sons}명` : ""].filter(Boolean).join(", ");
 }
 
+/** 대학을 가지 않은 사람의 학력 칸: 나이로 지금 다니는 학교, 19세부터는 고등학교 졸업 */
+function eduNow(age: number): string {
+  return age < 6 ? "취학 전" : age < 13 ? "초등학교 재학" : age < 16 ? "중학교 재학" : age < 19 ? "고등학교 재학" : "고등학교 졸업";
+}
+
 function Row({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return (
-    <div className="grid grid-cols-[2.6em_1fr] items-baseline gap-2 rounded bg-sheet-2 px-2 py-1.5">
+    <div className="grid grid-cols-[3.6em_1fr] items-baseline gap-2 rounded bg-sheet-2 px-2 py-1.5">
       <dt className="text-[13px] text-ink-2">{k}</dt>
       <dd className="min-w-0 break-keep font-bold">{v}{sub && <span className="block text-[13px] font-normal text-ink-2">{sub}</span>}</dd>
     </div>

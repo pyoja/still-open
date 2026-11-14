@@ -224,3 +224,25 @@ export function survivalCurve(sex: Sex): number[] {
   const lx = dist(`life.lx.${sex}`).map((d) => d.value);
   return lx.map((v) => (100 * v) / lx[0]);
 }
+
+/** 집안 종교(화면 표시용). 별도 난수 줄기라 인생 결과에 영향이 없다. 비중은 birth.religion.dist(2015, C등급) */
+export function religionOf(seed: number): string {
+  const d = dist("birth.religion.dist");
+  return createRng(seed).fork("religion").pickWeighted(d.map((x) => x.label), d.map((x) => x.value));
+}
+
+/** 부모님 직업(화면 표시용, 게임 상상). 집안 설정(맞벌이, 외벌이, 가게, 농사, 교대근무)에서 파생한다.
+ *  외벌이에서 일하는 쪽은 남편 70%(household.single_earner.husband_share, D등급). 65세부터는 은퇴 */
+export function parentJobOf(seed: number, family: Family, role: "어머니" | "아버지", age: number): string {
+  if (age >= 65) return "은퇴";
+  switch (family.parent) {
+    case "dual": return "직장인";
+    case "single": {
+      const fatherWorks = createRng(seed).fork("earner").chance(num("household.single_earner.husband_share") / 100);
+      return (role === "아버지") === fatherWorks ? "직장인" : "전업 가사";
+    }
+    case "shop": return "가게 운영";
+    case "farm": return "농사";
+    case "shift": return role === "아버지" ? "교대근무" : "시간제 일";
+  }
+}
