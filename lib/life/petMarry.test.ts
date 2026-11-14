@@ -189,3 +189,33 @@ describe("결혼 카드", () => {
     expect(life.marriages[0].age).toBe(base(seed) + 4);
   });
 });
+
+// 2026-11-14 사용자: 반려동물 카드는 다른 카드와 같은 해에 뜨지 않는다. 집은 미혼 30세 전에 사지 않고, 결혼하면 1~3년 안에 "살까 말까"를 묻는다
+describe("반려동물 카드 겹침과 집 사는 때", () => {
+  it("반려동물 카드가 나온 해에는 다른 카드가 없고, 미혼은 30세 전에 집을 사지 않으며, 결혼 뒤 첫 집 카드는 대부분 1~3년 차에 뜬다", () => {
+    let petYears = 0, petPair = 0, earlySingleBuy = 0, wed = 0, wedIn13 = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const run = lifeRun(seed, { interactive: true });
+      const cards: Record<number, string[]> = {};
+      let wedAge = -1, firstHome = -1;
+      for (;;) {
+        const r = run.next(undefined);
+        if (r.done) break;
+        const s = r.value;
+        if (s.kind === "event") {
+          (cards[s.age] ??= []).push(s.event.id);
+          if (s.event.id === "home" && wedAge >= 0 && firstHome < 0) firstHome = s.age - wedAge;
+        } else if (s.kind === "year") {
+          if (s.row.events.includes("결혼") && wedAge < 0) wedAge = s.row.age;
+          if (s.row.events.includes("집 장만") && s.row.marital !== "married" && s.row.age < 30) earlySingleBuy++;
+        }
+      }
+      for (const ids of Object.values(cards)) if (ids.includes("pet_plan")) { petYears++; if (ids.length > 1) petPair++; }
+      if (wedAge >= 0 && firstHome >= 0) { wed++; if (firstHome >= 1 && firstHome <= 3) wedIn13++; }
+    }
+    expect(petYears).toBeGreaterThan(20);
+    expect(petPair).toBe(0);
+    expect(earlySingleBuy).toBe(0);
+    expect(wedIn13 / wed).toBeGreaterThan(0.5);
+  }, 300000);
+});

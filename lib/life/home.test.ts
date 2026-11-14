@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { settleYear } from "./ledger";
 import { lifeRun, simulateLife, type Life } from "./simulate";
 
-function playHome(seed: number, home: number): Life {
+function playHome(seed: number, home: number | "def"): Life {
   const run = lifeRun(seed, { interactive: true });
   let r = run.next(undefined);
   while (!r.done) {
     const v = r.value;
-    if (v.kind === "event") r = run.next(v.event.id === "home" ? home : undefined);
+    if (v.kind === "event") r = run.next(v.event.id === "home" ? (home === "def" ? v.event.def : home) : undefined);
     else r = run.next(v.kind === "decision" ? v.default : undefined);
   }
   return r.value as Life;
@@ -36,9 +36,10 @@ describe("집 갈림길: 매매 · 전세 · 월세", () => {
     expect(j.rows.find((r) => r.age === at)?.bank).not.toBe(m.rows.find((r) => r.age === at)?.bank);
   });
 
-  it("기본(매매)으로 고르면 자동 인생과 집 가진 해가 같다", () => {
+  // 2026-11-14: 결혼 1~3년 차 "살까 말까" 카드는 살 마음이 없던 해면 기본이 지금 사는 대로라, 기본은 매매만이 아니다
+  it("기본 선택으로 고르면 자동 인생과 집 가진 해가 같다", () => {
     for (const seed of [3, 17, 42]) {
-      const a = playHome(seed, 0).rows.filter((r) => r.owner).length;
+      const a = playHome(seed, "def").rows.filter((r) => r.owner).length;
       const b = simulateLife(seed).rows.filter((r) => r.owner).length;
       expect(a).toBe(b);
     }

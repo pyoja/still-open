@@ -161,9 +161,9 @@ const JEONSE_SIDO = new Map(dist("money.jeonse_ratio.sido").map((d) => [d.label,
 const TENURE_2019 = new Map(dist("money.tenure.detail_2019").map((d) => [d.label, d.value]));
 export type HomePick = "buy" | "jeonse" | "rent";
 /** 집 갈림길(2026-11-04): 매매 · 전세 · 월세. 기본은 매매라 자동 인생은 예전과 같다 */
-function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean): LifeEvent {
+function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0): LifeEvent {
   return {
-    id: "home", major: true, p: 0, when: () => true, def: 0,
+    id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
     body: `${age}세, 마음에 드는 집이 나왔습니다. 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.`,
     options: [
@@ -335,12 +335,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     return i === 1 ? 3 : 0; // 더 미룰 수 없으면 카드는 [결혼한다, 헤어진다] 둘뿐이다
   }
   /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
-  function* askHome(age: number, price: number): Generator<Step, HomePick, Answer> {
-    if (!interactive) return "buy";
+  // keep: 결혼 1~3년 차 "살까 말까" 카드처럼 통계상 살 마음이 없던 해면 기본은 지금 사는 대로(자동 판과 같게)
+  function* askHome(age: number, price: number, keep = false): Generator<Step, HomePick, Answer> {
+    const def = keep ? (jeonse > 0 ? 1 : 2) : 0;
+    if (!interactive) return (["buy", "jeonse", "rent"] as const)[def];
     const deposit = Math.round(price * (JEONSE_SIDO.get(sido) ?? JEONSE_SIDO.get("전국")!) / 100);
-    const ev = homeEvent(age, price, deposit, jeonse > 0);
+    const ev = homeEvent(age, price, deposit, jeonse > 0, def);
     const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-    const pick: HomePick = v === 1 ? "jeonse" : v === 2 ? "rent" : "buy";
+    const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : def;
+    const pick: HomePick = i === 1 ? "jeonse" : i === 2 ? "rent" : "buy";
     if (jeonse > 0 && pick !== "jeonse") {
       const back = jeonse - loan;
       bank += back;
@@ -523,6 +526,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let bigPass = false;
   let lowerHire = false; // "눈높이를 낮춰 지원"을 고르면 첫 일자리 통지서에서 300인 이상 대기업이 빠진다
   let lastStartup = -99; // 가게를 연 해(창업 뒤 몇 해는 채무 조정이 나오지 않는다)
+  let wedHomeAsked = false; // 이번 결혼에서 "살까 말까" 카드를 이미 봤는지(결혼할 때마다 새로)
   let homeWait = false; // 집 갈림길이 이혼, 사별, 창업, 다른 선택과 겹쳐 다음 해로 밀린 상태
   /** 진로 준비 줄기가 켜졌다(대기업, 공공, 자격증, 하고 싶은 일): 준비 기간 이야기가 나오고, 쉬며 일해 보는 선택은 나오지 않는다 */
   const startPrep = (age: number) => { ss.mem.set("prep_on", age); };
@@ -530,7 +534,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
       else if (o.kind === "seek") seekLeft += o.years;
-      else if (o.kind === "shop") { forceShop = true; retireAge = Math.max(retireAge, age + 2); } // 은퇴 직전에 연 가게도 한 해는 문을 연다
+      else if (o.kind === "shop") { forceShop = true; retireAge = Math.max(retireAge, age + 1 + P.shopMinRows); } // 은퇴 직전에 연 가게도 문을 연다(가게는 다음 해에 열고 최소 두 해로 그리므로 은퇴를 그만큼 미룬다)
       else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
     }
   };
@@ -954,6 +958,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (age === marryAge) {
         marital = "married";
         marriedAt = age;
+        wedHomeAsked = false;
         const gap = P.spouseAgeGap + rm.normal(0, P.spouseAgeSd);
         spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
         spouseName = loverFull || randomName(seed * 31 + age, sex === "male" ? "female" : "male");
@@ -970,6 +975,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (age >= 25 && rm.chance(Math.min(0.5, h))) {
         marital = "married";
         marriedAt = age;
+        wedHomeAsked = false;
         const gap = P.remarryGap + rm.normal(0, P.spouseAgeSd + 1);
         spouseAge = Math.max(25, Math.round(sex === "male" ? age - gap : age + gap));
         spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
@@ -1048,15 +1054,23 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const need = Math.max(0, tCur - tPrev * (1 - out)) / Math.max(0.05, 1 - tPrev);
         const m = Math.exp(P.ownIncomeW * zNow + (marital === "married" ? P.ownMarriedW : 0)) * aptAdj;
         // 집 갈림길은 이혼, 사별, 창업과 같은 해에 나오지 않고 다른 선택과 한 해에 겹치지 않는다(2026-11-13: 이혼과 집 구매가 한 해에). 막히면 다음 해로 미룬다
-        const wantHome = rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) || homeWait;
-        const homeBlocked = events.includes("이혼") || events.includes("사별") || lastStartup === age || !askAllowed(age);
+        // 집 사는 때(2026-11-14 사용자): 미혼은 30세 전에 사지 않고, 결혼한 사람은 결혼 이듬해부터. 그 전에 생긴 마음은 미뤄 둔다(소유율 보정 유지).
+        // 결혼 1~3년 사이에 "살까 말까" 카드를 한 번 띄운다. 통계상 살 마음이 없던 해면 기본 선택은 지금 사는 대로라 자동 판은 집이 그대로다
+        const wedYrs = marital === "married" ? age - marriedAt : -1;
+        const homeTooEarly = marital === "married" ? wedYrs < 1 : age < P.singleHomeMinAge;
+        const wedDue = age < 55 && houseCards < 3 && marital === "married" && !wedHomeAsked && wedYrs >= 1 + Math.floor(root.fork("wedhome" + marriedAt).next() * 3) && wedYrs <= 4;
+        const wantRaw = rh.chance(Math.min(0.9, (need * m) / P.ownMeanM)) || homeWait;
+        if (wantRaw && homeTooEarly) homeWait = true;
+        const wantHome = (wantRaw && !homeTooEarly) || wedDue;
+        // 결혼 1~4년 차의 집 카드는 결혼 뒤 큰 결정 간격(4년)을 기다리지 않고, 같은 해에 다른 카드가 없으면 뜬다
+        const homeBlocked = events.includes("이혼") || events.includes("사별") || lastStartup === age || (marital === "married" && wedYrs >= 1 && wedYrs <= 4 ? lastAsk === age : !askAllowed(age));
         if (wantHome && homeBlocked) homeWait = true;
         const homeAsk = wantHome && !homeBlocked;
-        if (homeAsk) { homeWait = false; markAsk(age, true); }
+        if (homeAsk) { homeWait = false; markAsk(age, true); if (marital === "married" && wedYrs >= 1 && wedYrs <= 4) wedHomeAsked = true; }
         // 55세 이후이거나 이미 세 번 카드를 봤으면 카드 없이 조용히 처리한다(사기 카드 방지, 소유율은 그대로)
         const quietHome = wantHome && !homeBlocked && (age >= 55 || houseCards >= 3);
         if (homeAsk && !quietHome) houseCards++;
-        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea))) === "buy") {
+        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea), wedDue && !wantRaw)) === "buy") {
           owner = true;
           events.push("집 장만");
           const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea);
