@@ -20,6 +20,26 @@ export function childEvent(age: number, children: number): LifeEvent {
   };
 }
 
+/**
+ * 결혼 결정 카드(2026-11-14 3차 플레이 2번): 결혼한다 / 미루고 함께 산다 / 조금 더 연애한다 / 헤어진다.
+ * 기본 선택(0번)은 예전 "결혼한다"와 같아 자동으로 굴린 통계는 그대로다. 미룰 수 있는 횟수(left)가 0이면 미루는 두 갈래는 빠지고 [결혼한다, 헤어진다]만 남는다.
+ */
+export function marryEvent(age: number, partner: string, years: number, savings: string, left: number): LifeEvent {
+  const together = years <= 0 ? "만난 지 얼마 되지 않았고" : `함께한 지 ${years}년이 되었고`;
+  const stay = { label: "미루고 함께 산다", line: "결혼식은 미루고 일단 한집에서 함께 살아 보기로 하고 서로의 칫솔을 한 컵에 꽂았습니다.", tone: "plain" as const, fx: { mind: 1, bond: 2 }, desc: "혼인신고와 예식은 두 해 뒤로 미룹니다. 같이 사는 시간이 쌓입니다." };
+  const more = { label: "조금 더 연애한다", line: "결혼은 한 해만 더 지켜보기로 하고 주말마다 서로의 동네를 오가며 만났습니다.", tone: "plain" as const, fx: { mind: 1 }, desc: "마음이 더 정해질 시간을 한 해 더 갖습니다." };
+  return {
+    id: "marry_plan", major: true, p: 0, when: () => true, def: 0, layer: "L3", tags: ["가족", "결혼"],
+    title: "결혼할까요?",
+    body: `${age}세, 결혼을 정할 때가 왔습니다. 상대는 ${partner}, ${together} 모아 둔 돈은 ${savings}입니다. 결혼은 돈과 살림과 두 집안이 함께 움직이는 일입니다. 지금이 아니어도 괜찮습니다.`,
+    options: [
+      { label: "결혼한다", line: "", tone: "good", fx: {}, desc: "혼인신고를 하고 함께 살림을 시작합니다." },
+      ...(left > 0 ? [stay, more] : []),
+      { label: "헤어진다", line: "오래 생각한 끝에 서로 헤어지기로 하고 같이 쓰던 물건을 나눠 담았습니다.", tone: "plain", fx: { mind: -3, bond: -3 }, desc: "관계를 정리합니다. 마음이 아프지만 혼자서 다시 시작합니다." },
+    ],
+  };
+}
+
 /** 유산 장면: 색 없이 존중하는 말투로 사실과 물건 하나만 둔다 */
 export const MISCARRIAGE_LINES = [
   "병원에서 아이의 심장이 더는 뛰지 않는다는 말을 들었습니다. 돌아오는 길에 둘 다 말이 없었습니다.",

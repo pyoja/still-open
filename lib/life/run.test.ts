@@ -72,7 +72,7 @@ describe("한 해씩 굴리는 인생", () => {
 
   it("결혼하지 않겠다고 하면 평생 혼자이고 아이가 없다", () => {
     const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((s) => simulateLife(s).marriages.length > 0 && simulateLife(s).deathAge > 50)!;
-    const l = drive(seed, (id, d) => (id === "marry" ? false : d), (id, def) => (id === "track" ? 0 : def)).life;
+    const l = drive(seed, (_, d) => d, (id, def) => (id === "marry_plan" ? 3 : id === "track" ? 0 : def)).life; // 결혼 카드에서 "헤어진다"
     expect(l.marriages).toHaveLength(0);
     expect(l.rows.every((r) => r.marital === "single" && r.children === 0)).toBe(true);
   });

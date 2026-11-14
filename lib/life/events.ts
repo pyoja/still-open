@@ -63,6 +63,8 @@ export interface LifeEvent {
   tags?: string[];
   /** 같은 사건이 다시 나오지 않는 햇수 */
   cooldown?: number;
+  /** 이름 입력칸(반려동물 카드). def는 처음 채워 둘 이름, max는 글자 수 */
+  nameField?: { label: string; def: string; max: number };
 }
 
 const working = (c: Ctx) => c.status === "job" || c.status === "selfemp";

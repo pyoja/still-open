@@ -2,6 +2,7 @@
 // 무거운 소재는 장면 없이 쓰고 모든 변주에 도움받을 곳을 적는다. 이야기는 허구이며 숫자는 note로만 읽는다.
 import { num, share } from "../../engine/data";
 import { story } from "./define";
+import { NOT_DOGCAT } from "./pet_cards";
 import type { Cond, NoteDef, StoryDef } from "./types";
 
 const RET: Cond = { status: ["retired"] };
@@ -309,7 +310,7 @@ export const LATER_STORIES_2: StoryDef[] = [
     "{반려}(과)와 하루 두 번 산책합니다. {반려} 덕분에 말 걸어 주는 이웃이 늘었습니다.",
     "{반려}(이)가 무릎에 올라 잠들어 쓰다듬다 보니 시간이 느긋하게 흘렀습니다.",
     "{반려} 건강검진 날 수의사가 칭찬해 주어 나도 칭찬받은 것처럼 기뻤습니다.",
-  ], { when: RET, tone: "good", fx: { mind: 3, health: 1 }, cooldown: 7 }),
+  ], { when: { ...RET, noMem: ["pet_gone", ...NOT_DOGCAT] }, tone: "good", fx: { mind: 3, health: 1 }, cooldown: 7 }),
   story("l2_church_temple", ["사람", "모임"], [58, 92], [
     "일요일 예배 뒤 함께 먹는 점심이 생활의 중심이 되어 늘 앉던 자리에 방석을 깔았습니다.",
     "절에서 연등을 다는 날 이웃들과 줄을 서서 등에 가족 이름을 하나씩 적어 달았습니다.",

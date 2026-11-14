@@ -7,6 +7,7 @@ import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
 import { CAST_MEM, CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { EARLY_POOL_SIZE } from "./early_pool";
+import { KIND_MEM, PET_KINDS } from "./pet_cards";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
@@ -80,7 +81,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "막내나이": return c.kidAge === null ? "어린" : nativeAge(c.kidAge);
     case "배우자호칭": return c.sex === "male" ? "아내" : "남편";
     case "연인": return c.cast.연인 ?? c.cast.배우자 ?? "사귀는 사람";
-    case "반려종": return petKind(c.cast.반려);
+    case "반려종": return PET_KINDS.find((k) => c.mem.has(KIND_MEM[k])) ?? petKind(c.cast.반려); // 카드로 고른 종류가 먼저, 없으면 이름으로 짐작
     case "연인정보": return c.cast.연인정보 ?? "비슷한 또래의 직장인";
     default:
       if ((FAMILY_ROLES as readonly string[]).includes(slot)) return c.cast[slot as FamilyRole] ?? (slot === "배우자" ? (c.sex === "male" ? "아내" : "남편") : slot);

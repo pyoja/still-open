@@ -3,14 +3,14 @@
 import { causeLabel } from "@/lib/life/cause";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
-import { cite, dist, num, share } from "@/lib/engine/data";
+import { cite, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import { LE } from "@/lib/life/tables";
 import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
-import { lifeRun, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
+import { lifeRun, type Answer, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
 import { HometownCard } from "./HometownCard";
 import { PixelAvatar } from "./PixelAvatar";
@@ -36,8 +36,6 @@ function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionT
   switch (id) {
     case "college":
       return { title: "대학에 갈까요?", body: `${age}세, 고등학교 졸업이 다가옵니다. 대학에 가면 4년을 더 공부하고 늦게 일을 시작합니다.${facts.sex === "male" ? " 군 복무도 이 무렵에 합니다." : ""}`, yes: "대학에 간다", no: "바로 일을 시작한다", note: { text: `고등학교 졸업자의 ${share("school.college_rate", "2024")}%가 바로 대학에 갑니다(2024년)`, id: "school.college_rate" } };
-    case "marry":
-      return { title: "결혼할까요?", body: `${age}세, 결혼 이야기가 나옵니다. 함께 사는 사람이 생기면 가족이 늘고 지출도 달라집니다.`, yes: "결혼한다", no: "혼자 산다", note: { text: `초혼 평균 나이 남편 ${dist("family.first_marriage_age.national")[0].value}세 · 아내 ${dist("family.first_marriage_age.national")[1].value}세`, id: "family.first_marriage_age.national" } };
     case "child":
       return { title: "아이를 맞을까요?", body: `${age}세, 아이를 가질 수 있는 때가 왔습니다. 아이가 생기면 돈과 시간이 많이 듭니다.`, yes: "아이를 맞는다", no: "아직은 아니다", note: { text: `합계출산율은 ${num("region.tfr.national")}명으로 세계에서 가장 낮은 수준입니다`, id: "region.tfr.national" } };
   }
@@ -185,7 +183,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
   const advance = useCallback(
-    (answer?: boolean | number) => {
+    (answer?: Answer) => {
       if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
@@ -234,9 +232,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     if (decision) addPick(decision.age, (() => { const t = decisionText(decision.id, decision.age, facts); return v ? t.yes : t.no; })());
     blockedRef.current = false; setDecision(null); advance(v);
   };
-  const resume = (v?: number) => {
-    if (pending?.kind === "event" && v !== undefined) addPick(pending.age, pending.event.options[v].label);
-    blockedRef.current = false; setPending(null); advance(v);
+  const resume = (v?: number, name?: string) => {
+    const ev = pending?.kind === "event" ? pending.event : undefined;
+    const nm = ev?.nameField && v !== undefined && name !== undefined ? name.trim() : undefined;
+    if (ev && v !== undefined) addPick(pending!.age, `${ev.options[v].label}${nm ? ` (이름: ${nm})` : ""}`);
+    blockedRef.current = false; setPending(null);
+    advance(ev?.nameField && v !== undefined ? { i: v, name: nm } : v);
   };
   const cur = rows[rows.length - 1];
   const age = cur?.age ?? 0;
@@ -396,7 +397,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
       {isModal && folded && <FoldStrip title={modalTitle} onOpen={() => setFolded(false)} />}
       {!folded && pending?.kind === "event" && (
-        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
+        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} nameField={pending.event.nameField} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {decision && dText && !folded && (

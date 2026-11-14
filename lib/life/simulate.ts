@@ -17,7 +17,8 @@ import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { DOMAINS, fill, optCash } from "./content/pick";
 import { SALARY_LINES, type SalaryKind } from "./content/salary";
-import { childEvent, MISCARRIAGE_LINES } from "./content/family_cards";
+import { childEvent, marryEvent, MISCARRIAGE_LINES } from "./content/family_cards";
+import { cleanPetName, KIND_MEM, PET_ADOPT, PET_KINDS, PET_LEAVE, petCostMonthly, petEvent, petLifespan, speciesWeights } from "./content/pet_cards";
 import { lossCardFor } from "./content/job_cards";
 import { growHandover } from "./content/shop_growth";
 import { loverInfo } from "./content/lover";
@@ -256,7 +257,7 @@ export interface BirthOptions {
 }
 
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
-export type DecisionId = "college" | "marry" | "child";
+export type DecisionId = "college" | "child";
 export type Step =
   | { kind: "year"; row: YearRow; life: { region: string; sex: Sex; /** 지금까지 나온 아는 사람의 이름(성 뺀 이름만, 화면이 굵게 칠한다) */ names: string[] } }
   | { kind: "decision"; id: DecisionId; age: number; default: boolean }
@@ -265,8 +266,8 @@ export type Step =
   /** 방금 고른 선택의 결과(2026-11-05 사용자: 결과를 본 다음에 다음 선택을 하고 싶다) */
   | { kind: "result"; age: number; line: StoryLine };
 
-/** 화면이 돌려주는 값: 결정은 true/false, 사건은 선택 번호 */
-export type Answer = boolean | number | undefined;
+/** 화면이 돌려주는 값: 결정은 true/false, 사건은 선택 번호. 이름 입력칸이 있는 카드(반려동물)는 {i, name} */
+export type Answer = boolean | number | { i: number; name?: string } | undefined;
 
 /** 씨앗값 → 어디서 누구로 태어나는지(룰렛이 보여 줄 값). simulateLife 안의 첫 난수와 같다 */
 export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
@@ -322,6 +323,16 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (!interactive || lastAsk === age) return 0; // 올해 이미 다른 카드를 물었으면 기본(갖는다)으로 둔다
     const v = yield { kind: "event", age, event: childEvent(age, children), ctx: { age, sex, status: "job", marital, children, owner, sido } };
     return typeof v === "number" && v >= 0 && v <= 3 ? v : 0;
+  }
+  /** 결혼 카드(0 결혼한다, 1 미루고 함께 산다, 2 조금 더 연애한다, 3 헤어진다). 자동으로 굴리면 0 */
+  function* askMarry(age: number): Generator<Step, number, Answer> {
+    if (!interactive) return 0; // 예전 "결혼할까요" 결정처럼 같은 해에 다른 카드가 있어도 묻는다
+    const partner = (loverFull || "").slice(1) || "사귀는 사람";
+    const yrs = ss.mem.has("dating") ? age - ss.mem.get("dating")! : 0;
+    const v = yield { kind: "event", age, event: marryEvent(age, partner, yrs, formatMan(Math.max(0, Math.round(bank))), marryLeft), ctx: { age, sex, status: "job", marital, children, owner, sido } };
+    const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : 0;
+    if (marryLeft > 0) return i >= 0 && i <= 3 ? i : 0;
+    return i === 1 ? 3 : 0; // 더 미룰 수 없으면 카드는 [결혼한다, 헤어진다] 둘뿐이다
   }
   /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
   function* askHome(age: number, price: number): Generator<Step, HomePick, Answer> {
@@ -412,6 +423,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let spouseAge = 0;
   let spouseName = "";
   let loverFull = ""; // 결혼 전 사귀는 사람(결혼하면 그대로 배우자 이름이 된다)
+  let marryLeft = 2; // 결혼 카드에서 더 미룰 수 있는 횟수
+  let petKind: (typeof PET_KINDS)[number] | null = null; // 들인 반려동물 종류(카드로 고른다)
+  let petLeaveAt = -1; // 떠나는 나이
+  let petAsks = 0;
+  let petNextAge = 0;
   const surname = randomName(seed, sex).slice(0, 1); // 아이는 아버지 성을 따른다
   let marriedAt = 0;
   let lastBirthAge = 0;
@@ -925,7 +941,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         extra.push({ text: "사귄 지 일 년이 넘어 서로의 가족에게 처음 인사를 갔습니다. 돌아오는 길에 결혼 이야기가 나왔습니다.", tone: "good", id: "date_family", tags: ["가족"], fx: sr({ bond: 2 }, 1) });
       }
       if (age === marryAge) {
-        if (!(yield* ask("marry", age, true))) { marryAge = Infinity; ss.mem.delete("steady"); }
+        const mp = yield* askMarry(age);
+        if (mp !== 0) {
+          // 결혼 카드(2026-11-14): 미루고 함께 살면 두 해 뒤, 더 연애하면 한 해 뒤에 다시 묻는다(최대 두 번). 헤어지면 사귀던 사람의 기억을 지운다
+          const co = marryEvent(age, "", 0, "", 2).options[mp];
+          extra.push({ text: co.line, tone: co.tone, id: "marry_plan", tags: ["가족", "결혼"], fx: sr(shapeFx(co.fx)) });
+          if (mp === 3) { marryAge = Infinity; for (const m of ["steady", "dating", "fm_met"]) ss.mem.delete(m); loverFull = ""; delete cast.연인; }
+          else { marryAge = age + (mp === 1 ? 2 : 1); marryLeft--; }
+          if (lastAsk !== age) markAsk(age, false);
+        }
       }
       if (age === marryAge) {
         marital = "married";
@@ -1160,6 +1184,44 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
+    // ── 반려동물(2026-11-14 3차 플레이): 카드로 종류와 이름을 정한다. 별도 난수 줄기만 써서 다른 굴림은 그대로다 ──
+    // 자동으로 굴리면 비중대로 뽑은 종류를 기본 이름으로 항상 들인다. 양육비는 통장에서 매년 빠지고(올해의 "그 밖의 돈"), 떠나는 해는 종류별 평균 수명으로 정한다
+    if (petKind && age >= 19) bank -= Math.round(petCostMonthly(petKind) * 12);
+    if (petKind && petLeaveAt === age) {
+      const pl = PET_LEAVE[petKind];
+      story.push({ text: fill(pl[(seed + age) % pl.length], sctx), tone: "bad", id: "pet_leave", tags: ["가족", "반려동물"], fx: sr({ mind: -3 }, 1) });
+      ss.mem.set("pet_gone", age);
+      petLeaveAt = -1;
+    }
+    if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(25, petNextAge) && age <= 55 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
+      petAsks++;
+      const defK = root.fork("petk").pickWeighted([0, 1, 2, 3, 4], speciesWeights());
+      let pick = defK;
+      let nm = cast.반려;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: petEvent(age, defK, cast.반려), ctx };
+        const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : defK;
+        if (i >= 0 && i <= 5) pick = i;
+        if (typeof v === "object" && v) nm = cleanPetName(v.name) ?? nm;
+      }
+      if (pick < PET_KINDS.length) {
+        const k = PET_KINDS[pick];
+        petKind = k;
+        cast.반려 = nm;
+        meet("{반려}", age);
+        ss.mem.set("fm_pet", age); ss.mem.set(KIND_MEM[k], age); ss.mem.delete("pet_gone");
+        const life = petLifespan(k);
+        petLeaveAt = age + Math.max(2, Math.round(life * (0.8 + 0.4 * root.fork("petl" + age).next())));
+        const pa = PET_ADOPT[k];
+        story.splice(decAt++, 0, { text: fill(pa[(seed + age) % pa.length], sctx), tone: "good", id: "fm_pet_adopt", tags: ["가족", "반려동물"], fx: sr(shapeFx({ mind: 3, bond: 1 })) });
+        if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
+      } else {
+        petNextAge = age + 4;
+        const o = petEvent(age, defK, nm).options[PET_KINDS.length];
+        story.splice(decAt++, 0, { text: o.line, tone: o.tone, id: "pet_plan", tags: ["가족", "반려동물"], fx: sr(shapeFx(o.fx)) });
+        if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
+      }
+    }
     const canAsk: boolean = askAllowed(age) && !soon;
     const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < askMax(e.id) && topicOk(e.id, age) && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
     let ev: LifeEvent | null = null;

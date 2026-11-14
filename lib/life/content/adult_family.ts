@@ -1,6 +1,7 @@
 // 연애·결혼·육아·가정 풀. 1부(이 파일): 학부모·청소년·입시·독립·부부·명절·집·반려동물·혼자·이혼·사별·재혼 + 선택. 2부는 adult_family_2.ts.
 import { num, share } from "../../engine/data";
 import { choice, story } from "./define";
+import { NOT_DOG } from "./pet_cards";
 import type { ChoiceDef, StoryDef } from "./types";
 import { FAMILY_STORIES_2 } from "./adult_family_2";
 
@@ -201,21 +202,11 @@ const STORIES_1: StoryDef[] = [
   ], { when: { area: ["metro", "city"] }, tone: "plain", fx: { bond: 1 }, cooldown: 5 }),
 
   // ── 반려동물 ──
-  story("fm_pet_adopt", ["가족", "반려동물"], [24, 62], [
-    "보호소에서 데려온 {반려종}(을)를 {반려}(이)라고 불렀고 첫날 밤 낑낑대는 소리에 이불을 끌어안고 잤습니다.",
-    "길에서 만난 {반려종}(을)를 집으로 들여 {반려}(이)라고 이름을 붙이니 식구가 늘었습니다.",
-    "{친구}(이)가 맡긴 {반려}(을)를 데려왔더니 현관에서 기다리고 있었습니다.",
-  ], { once: true, sets: ["fm_pet"], tone: "good", fx: { mind: 3, bond: 1 }, cooldown: 99 }),
   story("fm_pet_walk", ["건강", "산책"], [24, 70], [
     "{반려} 덕분에 매일 같은 시간에 걷게 되자 이웃이 {반려} 이름으로 먼저 인사했습니다.",
     "{반려}(이)가 얼굴을 핥아 깨우는 아침은 알람보다 확실해도 새벽 다섯 시는 일렀습니다.",
     "{반려}(이)가 아파 병원비가 많이 나갔지만 회복하는 모습에 아깝지 않았습니다.",
-  ], { when: { mem: "fm_pet", noMem: "pet_gone" }, tone: "plain", fx: { health: 1, mind: 1 }, cooldown: 4 }),
-  story("fm_pet_farewell", ["마음", "반려이별"], [30, 75], [
-    "오래 함께한 {반려}(이)가 무지개다리를 건너 남은 장난감을 한참 치우지 못했습니다.",
-    "{반려} 없는 집이 낯설어 현관만 쳐다보다 빈 밥그릇을 오래 들고 있었습니다.",
-    "마지막 산책 사진을 정리하다 낡은 목줄을 서랍 안쪽에 넣어 두었습니다.",
-  ], { when: { mem: "fm_pet", memAgo: [10, 25], noMem: "pet_gone" }, once: true, sets: ["pet_gone"], tone: "bad", fx: { mind: -3, bond: 1 }, cooldown: 99 }),
+  ], { when: { mem: "fm_pet", noMem: ["pet_gone", ...NOT_DOG] }, tone: "plain", fx: { health: 1, mind: 1 }, cooldown: 4 }),
 
   // ── 비혼·혼자 사는 삶 ──
   story("fm_alone_home", ["마음", "혼자살기"], [28, 70], [
@@ -356,11 +347,6 @@ export const FAMILY_CHOICES: ChoiceDef[] = [
     { label: "형제와 나눠 부담한다", line: "형제들과 상의해 같이 나누기로 했습니다. 서운한 이야기도 나왔지만 결국 합의했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
     { label: "내 형편이 어렵다고 솔직히 말한다", line: "우리 형편이 지금은 어렵다고 솔직히 말했습니다. 부모님은 이해하며 복지 제도를 같이 알아봐 주셨습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
   ], 0, { when: { status: ["job", "selfemp"], q: [1, 4] }, p: 0.22, cooldown: 6 }),
-  choice("L2", "fmc_pet", ["가족", "반려선택"], [24, 55], "강아지나 고양이를 가족으로 맞을까요?", "가족을 찾는 강아지와 고양이 이야기를 들었습니다. 들일지 고민입니다.", [
-    { label: "가족으로 맞이한다", line: "보호소에서 만난 {반려}(을)를 식구로 데려왔습니다. 집 안이 소란스러워졌고 마음은 따뜻해졌습니다.", tone: "good", fx: { mind: 3, skill: -2 }, mem: ["fm_pet"] },
-    { label: "책임질 자신이 없어 미룬다", line: "지금은 돌볼 여유가 없다고 인정하고 보호소에 작은 후원을 했습니다.", tone: "plain", fx: { mind: 1 } },
-    { label: "임시 보호부터 해 본다", line: "임시 보호로 {반려}(을)를 먼저 맡아 보았습니다. 짧은 기간에도 정이 들었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, mem: ["fm_pet"] },
-  ], 1, { when: { noMem: "fm_pet" }, p: 0.18, cooldown: 99 }),
   choice("L3", "fmc_jeonse_move", ["돈", "전세만기선택"], [28, 58], "전세 만기가 다가온다", "집주인이 전세 보증금을 크게 올려 달라고 합니다. 이사할지 올려 줄지 정해야 합니다.", [
     { label: "보증금을 올려 준다", line: "대출을 더 받아 보증금을 올려 주었습니다. 이사 부담은 피했지만 이자가 늘었습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "더 싼 동네로 이사한다", line: "출퇴근이 길어지는 대신 더 저렴한 집으로 옮겼습니다. 새 동네에 천천히 적응했습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },

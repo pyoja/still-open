@@ -1,5 +1,6 @@
 "use client";
 // 선택 창(전부 화면 가운데 팝업), 내려 둔 결정 띠, 첫 일자리 합격 통지서
+import { useState } from "react";
 import { Cite } from "@/components/ui";
 import { cite } from "@/lib/engine/data";
 import type { EventOption, States } from "@/lib/life/events";
@@ -29,13 +30,18 @@ interface PanelProps {
   defIndex: number;
   /** 자동 결정 막대를 보일지. 큰 갈림길은 항상 false */
   auto: boolean;
-  onPick: (i: number) => void;
+  /** 이름 입력칸이 있는 카드(반려동물)면 두 번째 값으로 입력한 이름을 돌려준다 */
+  onPick: (i: number, name?: string) => void;
+  /** 이름 입력칸: 처음 채워 둘 이름과 글자 수 제한 */
+  nameField?: { label: string; def: string; max: number };
   onFold?: () => void;
   /** "이제부터 결정을 자동으로 맡기기". 일반 사건 창에서만 넘긴다 */
   onAutoAll?: () => void;
 }
 
-function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto, onPick, onFold, onAutoAll }: PanelProps) {
+function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto, onPick: pickRaw, nameField, onFold, onAutoAll }: PanelProps) {
+  const [name, setName] = useState(nameField?.def ?? "");
+  const onPick = (i: number) => pickRaw(i, nameField ? name : undefined);
   const { left, stopped, panelProps, optionsProps } = useAutoPick(auto, AUTO_PICK_MS, () => onPick(defIndex));
   const c = note ? cite(note.id) : null;
   return (
@@ -55,6 +61,12 @@ function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto,
           {note.why && <p className="mt-1 text-ink-2">{note.why}</p>}
           <p className="mt-1 font-mono text-[13px] text-ink-2">({c.source.split("·")[0].trim()}, {c.year})</p>
         </div>
+      )}
+      {nameField && (
+        <label className="mt-4 flex items-center gap-3 text-[15px] font-bold">
+          <span className="shrink-0">{nameField.label}</span>
+          <input type="text" value={name} maxLength={nameField.max} onChange={(e) => setName(e.target.value)} aria-label={`${nameField.label} 입력, 최대 ${nameField.max}글자`} className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-rule bg-sheet px-3 py-2 text-[17px] font-bold" />
+        </label>
       )}
       <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-2.5" {...optionsProps}>
         {options.map((o, i) => (

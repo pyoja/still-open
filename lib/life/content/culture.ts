@@ -1,6 +1,7 @@
 // 한국의 의례·계절·제도 이야기 풀. 지역 이야기는 culture_2.ts 에 있고 여기서 합쳐 내보낸다. 작성 방법은 types.ts 와 define.ts 를 본다.
 // 문장에 숫자를 쓰지 않는다. 제도의 세부(금액·요건)는 쓰지 않고 상식 수준의 장면만 그린다.
 import { story, choice } from "./define";
+import { NOT_DOGCAT } from "./pet_cards";
 import { REGION_CHOICES, REGION_STORIES } from "./culture_2";
 import type { ChoiceDef, NoteDef, StoryDef } from "./types";
 
@@ -331,7 +332,7 @@ const RITUAL_STORIES: StoryDef[] = [
     "{반려} 등록을 하러 가서 내장 칩 시술을 지켜보는데, {반려}(은)는 용케 잘 참았습니다.",
     "동네 산책길에서 반려동물 주인들끼리 인사를 나누며, 개 이름만 알고 사람 이름은 몰랐습니다.",
     "동물병원 진료비가 생각보다 커서 놀랐지만 {반려} 눈을 보면 아깝지 않았습니다.",
-  ], { when: { mem: "fm_pet", noMem: "pet_gone", status: ["job", "selfemp", "college"] }, cooldown: 6, tone: "good", fx: { mind: 2 } }),
+  ], { when: { mem: "fm_pet", noMem: ["pet_gone", ...NOT_DOGCAT], status: ["job", "selfemp", "college"] }, cooldown: 6, tone: "good", fx: { mind: 2 } }),
   story("cu_health_check", ["건강", "건강검진"], [40, 70], [
     "건강검진 통지서가 날아와 전날 밤부터 굶고 병원에 가는 길이 조금 서글펐습니다.",
     "검진 결과지에 주의 표시가 몇 개 나와 운동을 시작해야겠다는 생각이 번쩍 들었습니다.",
@@ -414,11 +415,6 @@ const RITUAL_CHOICES: ChoiceDef[] = [
     { label: "새 차를 할부로 산다", line: "새 차를 인도받은 날은 두근거렸지만, 매달 빠져나가는 할부금이 마음에 걸렸습니다.", tone: "plain", fx: { mind: 3, skill: -2 } },
     { label: "차 없이 버텨 본다", line: "대중교통과 택시로 버텨 불편했지만 통장은 안정적이었습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
   ], 0, { p: 0.15, when: { status: ["job", "selfemp"] }, cooldown: 8, note: n("money.debt.holding_rate.by_age", "연령대별로 부채를 가진 비율이 다릅니다.") }),
-  choice("L2", "cu_ch_pet", ["마음", "반려동물선택"], [25, 55], "길에서 만난 강아지를 데려올까요?", "길에서 만난 강아지가 눈에 밟히는데, 키우면 돌봄과 비용이 늘겠지만 외로움도 달래 줄 것 같습니다.", [
-    { label: "입양해서 가족으로 맞는다", line: "길에서 만난 {반려종}(을)를 데려와 {반려}(이)라고 이름 지으니, 퇴근길 발걸음이 가벼워졌지만 병원비와 시간 걱정도 따라왔습니다.", tone: "good", fx: { mind: 3, skill: -2 }, mem: ["fm_pet"] },
-    { label: "임시 보호부터 해 본다", line: "임시 보호로 강아지 {반려}(과)와 함께 지내 보고, 이별하는 날 가슴이 찡했지만 좋은 가족에게 보냈습니다.", tone: "plain", fx: { mind: 2, health: -1 } },
-    { label: "아직은 어렵다고 판단한다", line: "생활이 안정된 뒤로 미루고, 대신 산책길의 강아지들을 더 오래 쳐다보았습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
-  ], 2, { when: { noMem: "fm_pet" }, p: 0.12, cooldown: 12 }),
   choice("L2", "cu_ch_parent_70", ["가족", "칠순선택"], [35, 55], "부모님 칠순을 어떻게 보낼까요?", "칠순이 다가오는데, 부모님은 괜한 돈 쓰지 말라 하시지만 마음은 그렇지 않은 듯합니다.", [
     { label: "친척과 지인을 모시고 잔치를 한다", line: "작은 식당을 빌려 가까운 사람들을 모시자 부모님이 오래 사진을 보며 웃으셨습니다.", tone: "good", fx: { bond: 3, skill: -2 } },
     { label: "가족 여행을 다녀온다", line: "가족끼리 조용히 여행을 가서 사진 속 부모님 표정이 오랜만에 환했습니다.", tone: "good", fx: { bond: 2, mind: 1, skill: -2 } },

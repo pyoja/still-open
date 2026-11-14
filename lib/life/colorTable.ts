@@ -33,7 +33,7 @@ export const COLOR_TABLE: Record<string, ColorRule> = {
   shop_open: B("good"), shop_grow_corp: B("good"), shop_grow_end: B("good"),
   shop_close: B("bad", (l) => /문을 닫|폐업|접었/.test(l.text)),
   house_buy: B("good"), debt_relief: B("bad"),
-  fm_pet_adopt: B("good"), pet_leave: B("bad"), fm_pet_farewell: B("bad"),
+  fm_pet_adopt: B("good"), pet_leave: B("bad"),
   health_dx: B("bad", (l) => l.tone === "bad"), l1_cancer_year: B("bad"),
   l1_parent_farewell: A("bad"), l1_parent_farewell_child: A("bad"), // 부모 별세
   csat_pick: B("good", (l) => !!l.roll?.ok),
