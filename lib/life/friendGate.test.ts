@@ -21,7 +21,7 @@ describe("조연 이름 게이트", () => {
           for (const role of CAST_ROLES) {
             if (!tpl.includes(`{${role}}`)) continue;
             const mem = CAST_MEM[role];
-            if (!mem || met.has(mem)) continue;
+            if (!mem || met.has(mem) || role === "반려") continue; // 반려동물은 이야기가 아니라 선택 카드(petEvent)로 들인다(2026-11-14)
             const intro = !!d.sets?.includes(mem) || !!d.vsets?.[line.variant]?.includes(mem);
             if (!intro) bad.push(`seed ${seed} ${r.age}세 ${d.id} ${role}`);
             met.add(mem);

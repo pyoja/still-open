@@ -1195,6 +1195,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(25, petNextAge) && age <= 55 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
       petAsks++;
+      markAsk(age, false); // 반려동물 카드를 묻는 해에는 다른 카드가 겹치지 않는다
       const defK = root.fork("petk").pickWeighted([0, 1, 2, 3, 4], speciesWeights());
       let pick = defK;
       let nm = cast.반려;

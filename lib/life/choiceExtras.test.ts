@@ -124,7 +124,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
 
   it("이직에 성공하면 다음 해 월급이 남았을 때보다 높다", () => {
     let hit = 0, up = 0;
-    for (let s = 1; s <= 1500 && hit < 10; s++) {
+    for (let s = 1; s <= 3000 && hit < 10; s++) { // 반려동물 카드가 생겨 이직 카드가 드물어졌다(2026-11-14): 탐색 범위를 3000으로
       const moved = playWith(s, { wkc_change_job: 0 });
       const a = okAt(moved, "wkc_change_job");
       if (a === undefined) continue;
