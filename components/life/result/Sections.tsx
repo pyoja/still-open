@@ -1,5 +1,6 @@
 "use client";
 // 결과 화면의 칸들. 계산은 lib/life/result.ts 에서 하고 여기서는 보여 주기만 한다.
+import { causeLabel } from "@/lib/life/cause";
 import { useMemo } from "react";
 import { Chip, Cite, Doc, NoteLine } from "@/components/ui";
 import { eduSummary } from "@/lib/life/edu";
@@ -26,7 +27,7 @@ export function TitleRecord({ life, facts }: { life: Life; facts: BirthFacts }) 
       <p className="mt-3 text-center text-sm text-ink-2">{lt.why}</p>
       <HookLine life={life} title={lt.title} />
       <dl className="mt-4 flex flex-col gap-1 text-sm">
-        <div className="flex justify-between gap-3"><dt className="text-ink-2">사인</dt><dd className="text-right font-bold">{life.cause}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-ink-2">사인</dt><dd className="text-right font-bold">{causeLabel(life.cause, life.deathAge)}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-ink-2">최종 학력</dt><dd className="text-right font-bold">{eduSummary(life.edu)}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-ink-2">수명</dt><dd className="text-right font-bold">{life.deathAge}세</dd></div>
       </dl>

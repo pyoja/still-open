@@ -1,5 +1,6 @@
 "use client";
 // 검은 엔딩 4장면. 자동으로 넘어가지 않는다 — 눌러서 넘기거나 건너뛴다.
+import { causePhrase } from "@/lib/life/cause";
 import { useState } from "react";
 import { Cite } from "@/components/ui";
 import { num } from "@/lib/engine/data";
@@ -20,11 +21,15 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
   const total = num("region.pop.total");
   const scenes = [
     <Sentences key="a" text={lastYearLine(life)} />,
+    <div key="s">
+      <p className="text-sm text-white/60">마지막 장면</p>
+      {life.deathLines.map((t, k) => <p key={k} className="mt-4 text-xl leading-relaxed break-keep text-white/90">{t}</p>)}
+    </div>,
     <div key="b"><Sentences text={funeralLine(life)} /><FamilyDots life={life} seed={life.seed} /></div>,
     <div key="c">
       <p className="font-sign text-6xl text-sign">{name}</p>
       <p className="mt-4 font-mono text-xl text-white/90">{BIRTH_YEAR} — {BIRTH_YEAR + life.deathAge}</p>
-      <p className="mt-2 text-lg text-white/70 break-keep">{life.region}에서 태어나 {life.deathAge}세에 세상을 떠났습니다.</p>
+      <p className="mt-2 text-lg text-white/70 break-keep">{life.region}에서 태어나 {life.deathAge}세에 {causePhrase(life.cause, life.deathAge)} 세상을 떠났습니다.</p>
     </div>,
     <div key="d">
       <OneDot total={total} seed={life.seed} />

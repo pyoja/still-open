@@ -1,5 +1,6 @@
 // 공유 카드 5종의 내용과 배치(1080×1350). 화면 없이 계산한다: 결과는 "그리기 명령" 목록이고,
 // 브라우저 캔버스(components/life/share/renderCard.ts)가 그대로 그린다. 글자 폭은 어림값이라 어느 환경에서도 같은 줄바꿈이 나온다.
+import { causePhrase } from "./cause";
 import { num } from "../engine/data";
 import type { Painter } from "../art/painter";
 import { drawFace, stageOf, type Outfit, type Sex } from "../art/avatar";
@@ -177,7 +178,7 @@ export function fourScenes(inp: ShareInput): FourScene[] {
     second = { age: 6, caption: "6세, 초등학교에 입학했습니다.", art: stageArt(Math.min(6, life.deathAge)) };
   }
   // ④ 마지막
-  const last: FourScene = { age: life.deathAge, caption: `${life.deathAge}세, 눈을 감았습니다. ${life.cause ? `(${life.cause})` : ""}`.trim(), art: stageArt(life.deathAge) };
+  const last: FourScene = { age: life.deathAge, caption: `${life.deathAge}세, ${causePhrase(life.cause, life.deathAge)} 눈을 감았습니다.`, art: stageArt(life.deathAge) };
   // ③ 가장 큰 사건: 두 번째·마지막 장면과 나이가 겹치지 않는 가장 중요한 줄
   const between = pickHighlights(log.filter((l) => l.age !== second.age && l.age < life.deathAge), 1, 7)[0];
   const mid = between ?? { age: Math.max(0, Math.round((second.age + life.deathAge) / 2)), text: "평범한 하루가 이어졌습니다.", tone: "plain" as const };

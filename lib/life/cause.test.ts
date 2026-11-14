@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { createRng } from "../engine/rng";
+import { dist } from "../engine/data";
+import { causeLabel, causePhrase, deathLines } from "./cause";
+import { simulateLife } from "./simulate";
+
+const BANNED = /자살|극단적|목숨을 끊|스스로 세상|투신|목을 매/;
+const GROUPS = ["age_0", "age_1_9", "age_10_19", "age_20_29", "age_30_39", "age_40_49", "age_50_59", "age_60_69", "age_70_79", "age_80_plus"];
+const labels = (() => {
+  const out = new Set<string>();
+  for (const sex of ["male", "female"]) for (const g of GROUPS) for (const d of dist(`death.cause.${sex}.${g}`)) out.add(d.label);
+  return [...out];
+})();
+
+describe("사인 문구 표", () => {
+  it("읽히는 말과 조사", () => {
+    expect(causePhrase("운수사고", 30)).toBe("교통사고로");
+    expect(causePhrase("폐렴", 80)).toBe("폐렴으로");
+    expect(causePhrase("암", 50)).toBe("암으로");
+    expect(causePhrase("코로나19", 80)).toBe("코로나19로");
+    expect(causeLabel("원인 미상의 증상", 25)).toBe("갑작스러운 몸의 이상");
+    expect(causeLabel("원인 미상의 증상", 85)).toBe("노환");
+    expect(causeLabel("", 40)).toBe("");
+  });
+  it("데이터의 모든 사인 이름이 표에 있고 금지어가 없다", () => {
+    expect(labels.length).toBeGreaterThan(20);
+    for (const l of labels) {
+      for (const age of [5, 30, 80]) {
+        const n = causeLabel(l, age);
+        expect(n, l).not.toBe(l === "노환" ? "" : "그 밖의 원인");
+        expect(n.length, l).toBeGreaterThan(0);
+        expect(causePhrase(l, age)).toMatch(/로$/);
+        expect(n + causePhrase(l, age)).not.toMatch(BANNED);
+      }
+    }
+  });
+});
+
+describe("마지막 장면", () => {
+  it("모든 사인과 나이에서 두 줄이 나오고 숫자와 금지어가 없다", () => {
+    const seen = new Set<string>();
+    for (const l of [...labels, "노환"]) for (const age of [3, 12, 30, 60, 85]) for (let s = 1; s <= 12; s++) {
+      const [a, b] = deathLines(l, age, createRng(s));
+      for (const t of [a, b]) { expect(t.length).toBeGreaterThan(10); expect(t).not.toMatch(/[0-9]/); expect(t).not.toMatch(BANNED); seen.add(t); }
+    }
+    expect(seen.size).toBeGreaterThan(60);
+  });
+  it("같은 종류에 전조 문장 변형이 3개 이상", () => {
+    const a = new Set<string>();
+    for (let s = 1; s <= 80; s++) a.add(deathLines("암", 60, createRng(s))[0]);
+    expect(a.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("시드 1~300 인생", () => {
+  const lives = Array.from({ length: 300 }, (_, i) => simulateLife(i + 1));
+  it("사망 나이는 이 변경 전과 같다(기준 해시 40198656)", () => {
+    let h = 2166136261;
+    for (const l of lives) { const t = `${l.deathAge},`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
+    expect(h.toString(16)).toBe("40198656");
+  });
+  it("모든 죽음에 읽히는 사인과 마지막 장면이 있고 금지어가 없다", () => {
+    for (const l of lives) {
+      expect(l.cause.length).toBeGreaterThan(0);
+      expect(causeLabel(l.cause, l.deathAge).length).toBeGreaterThan(0);
+      expect(l.deathLines).toHaveLength(2);
+      expect(l.deathLines.join(" ") + l.cause).not.toMatch(BANNED);
+    }
+  });
+  it("전조는 죽는 해 장면에만 있고 인생 줄(rows)에는 죽은 해가 없다", () => {
+    for (const l of lives) expect(l.rows.every((r) => r.age < l.deathAge)).toBe(true);
+  });
+});

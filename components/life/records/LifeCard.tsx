@@ -1,5 +1,6 @@
 "use client";
 // 추모관 진열장의 카드 한 장: 도트 얼굴·이름·생몰·인생 제목·칩. 펼치면 ☆ 줄과 평생 요약.
+import { causeLabel } from "@/lib/life/cause";
 import { useState } from "react";
 import { stageOf } from "@/lib/art/avatar";
 import { formatMan } from "@/lib/life/narrate";
@@ -39,7 +40,7 @@ export function LifeCard({ life: l }: { life: LifeRecord }) {
           <p className="text-xs text-ink-2">{l.birthYear}~{l.birthYear + l.deathAge} · {l.deathAge}세 · {l.region}</p>
           <p className="mt-1 text-sm font-bold">{l.title}</p>
           <p className="text-xs text-ink-2">{l.titleWhy}</p>
-          <p className="mt-1 text-xs text-ink-2">사인: {l.cause || "기록 없음"}</p>
+          <p className="mt-1 text-xs text-ink-2">사인: {causeLabel(l.cause, l.deathAge) || "기록 없음"}</p>
           <Chips l={l} />
         </div>
       </div>

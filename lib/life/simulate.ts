@@ -8,6 +8,7 @@ import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
 import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { deathLines as drawDeathLines } from "./cause";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
@@ -118,6 +119,8 @@ export interface Life {
   quintile: number; // 가정 형편 1~5
   deathAge: number;
   cause: string;
+  /** 죽는 해 마지막 장면 두 줄: 전조, 마지막(lib/life/cause.ts. 사망 나이와 별도 난수 줄기) */
+  deathLines: [string, string];
   rows: YearRow[];
   /** 결혼·이혼·출산 기록(통계 시험용) */
   marriages: { age: number; remarriage: boolean; spouseName: string; spouseAge: number }[];
@@ -1278,7 +1281,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene")), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

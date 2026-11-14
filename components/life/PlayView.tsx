@@ -1,5 +1,6 @@
 "use client";
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
+import { causeLabel } from "@/lib/life/cause";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, dist, num, share } from "@/lib/engine/data";
@@ -341,7 +342,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
                 return (
                   <li key={p.life.seed} className="rounded bg-sheet-2 px-2 py-1.5">
                     <p className="font-bold">{p.name} <span className="text-[13px] font-normal text-ink-2">{p.life.region} · {p.life.sex === "male" ? "남" : "여"}</span></p>
-                    <p className="text-[13px] text-ink-2">{r ? `${STATUS_NAME[r.status]} · ${{ single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[r.marital]}${r.children ? ` · 자녀 ${r.children}` : ""}` : `† ${p.life.deathAge}세 · ${p.life.cause}`}</p>
+                    <p className="text-[13px] text-ink-2">{r ? `${STATUS_NAME[r.status]} · ${{ single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[r.marital]}${r.children ? ` · 자녀 ${r.children}` : ""}` : `† ${p.life.deathAge}세 · ${causeLabel(p.life.cause, p.life.deathAge)}`}</p>
                   </li>
                 );
               })}
