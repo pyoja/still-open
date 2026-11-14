@@ -8,7 +8,7 @@ import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
 import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
-import { CHRONIC_CAUSES, careLine, deathLines as drawDeathLines, dxLine } from "./cause";
+import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
@@ -175,11 +175,7 @@ function homeEvent(age: number, price: number, deposit: number, inJeonse: boolea
   };
 }
 
-const CAUSE_GROUPS: [string, number, number][] = [
-  ["age_0", 0, 0], ["age_1_9", 1, 9], ["age_10_19", 10, 19], ["age_20_29", 20, 29], ["age_30_39", 30, 39],
-  ["age_40_49", 40, 49], ["age_50_59", 50, 59], ["age_60_69", 60, 69], ["age_70_79", 70, 79], ["age_80_plus", 80, 200],
-];
-const causeDist = (sex: Sex, age: number) => dist(`death.cause.${sex}.${CAUSE_GROUPS.find((g) => age >= g[1] && age <= g[2])![0]}`);
+const causeDist = (sex: Sex, age: number) => dist(causeDistId(sex, age));
 
 const MARRY_AGE: Record<Sex, { lo: number; hi: number; w: number }[]> = {
   male: dist("family.first_marriage_age.husband.dist").map((d) => ({ ...rangeOf(d.label), w: d.value })),

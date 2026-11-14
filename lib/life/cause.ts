@@ -2,7 +2,32 @@
 // 데이터(death.cause.*)의 사인 이름을 읽히는 말로 바꾸는 표 하나, 그리고 죽는 해의 마지막 장면 두 줄(전조 + 마지막).
 // 마지막 장면은 사망 나이를 정하는 난수 줄기와 따로인 줄기("deathscene")로 뽑아 사망 나이와 인생 결과는 그대로다.
 // 자살과 그 암시 표현은 게임 어디에도 쓰지 않는다(사용자 결정 D1, 2026-11-14).
+import { dist } from "../engine/data";
 import type { Rng } from "../engine/rng";
+
+const CAUSE_GROUPS: [string, number, number, string][] = [
+  ["age_0", 0, 0, "돌 전 아기"], ["age_1_9", 1, 9, "열 살 아래 어린이"], ["age_10_19", 10, 19, "10대"], ["age_20_29", 20, 29, "20대"], ["age_30_39", 30, 39, "30대"],
+  ["age_40_49", 40, 49, "40대"], ["age_50_59", 50, 59, "50대"], ["age_60_69", 60, 69, "60대"], ["age_70_79", 70, 79, "70대"], ["age_80_plus", 80, 200, "80세 이상"],
+];
+const groupOf = (age: number) => CAUSE_GROUPS.find((g) => age >= g[1] && age <= g[2])!;
+/** 그 나이와 성별의 사인 분포 데이터 id */
+export const causeDistId = (sex: "male" | "female", age: number) => `death.cause.${sex}.${groupOf(age)[0]}`;
+
+/**
+ * 사망 기록의 "사인의 몫" 한 줄(2026-11-15 사용자 결정): 같은 나이대, 같은 성별 사망 가운데 이 사인이 차지하는 몫.
+ * 데이터는 게임이 다루는 사인만으로 비중을 다시 낸 값이라(자살과 타살 제외) 그 기준을 함께 밝힌다
+ */
+export function causeShare(cause: string, sex: "male" | "female", age: number): { text: string; id: string } | null {
+  const id = causeDistId(sex, age);
+  const d = dist(id);
+  const v = d.find((x) => x.label === cause)?.value;
+  if (v === undefined) return null;
+  const total = d.reduce((s, x) => s + x.value, 0);
+  const pct = (v / total) * 100;
+  const n = cause === "원인 미상의 증상" ? "원인을 특정하지 못한 죽음" : causeLabel(cause, age); // 노환으로 보여도 통계 칸은 원인 미상이다
+  const p = pct < 1 ? "1%도 되지 않습니다" : `약 ${Math.round(pct)}%입니다`;
+  return { text: `${groupOf(age)[3]} ${sex === "male" ? "남성" : "여성"} 사망 가운데 ${n}${batchim(n) ? "은" : "는"} ${p}`, id };
+}
 
 export type CauseKind = "cancer" | "heart" | "brain" | "lung" | "metabolic" | "dementia" | "mind" | "organ" | "accident" | "newborn" | "unknown" | "old";
 

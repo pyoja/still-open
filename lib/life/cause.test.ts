@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../engine/rng";
 import { dist } from "../engine/data";
-import { causeLabel, causePhrase, deathLines } from "./cause";
+import { causeLabel, causePhrase, causeShare, deathLines } from "./cause";
 import { simulateLife } from "./simulate";
 
 const BANNED = /자살|극단적|목숨을 끊|스스로 세상|투신|목을 매/;
@@ -70,5 +70,24 @@ describe("시드 1~300 인생", () => {
   });
   it("전조는 죽는 해 장면에만 있고 인생 줄(rows)에는 죽은 해가 없다", () => {
     for (const l of lives) expect(l.rows.every((r) => r.age < l.deathAge)).toBe(true);
+  });
+});
+
+describe("사망 기록의 사인의 몫", () => {
+  it("나이대와 성별, 사인 이름, 몫이 한 줄로 나오고 출처 id가 있다", async () => {
+    const { causeShare } = await import("./cause");
+    const a = causeShare("암", "male", 75)!;
+    expect(a.id).toBe("death.cause.male.age_70_79");
+    expect(a.text).toMatch(/^70대 남성 사망 가운데 암은 약 \d+%입니다$/);
+    expect(causeShare("원인 미상의 증상", "male", 45)!.text).toMatch(/^40대 남성 사망 가운데 원인을 특정하지 못한 죽음은 /);
+    expect(causeShare("없는 사인", "male", 50)).toBeNull();
+  });
+  it("시드 1~300 모든 죽음에 몫 줄이 있고 금지어가 없다", () => {
+    for (let s = 1; s <= 300; s++) {
+      const l = simulateLife(s);
+      const c = causeShare(l.cause, l.sex, l.deathAge);
+      expect(c, `${s} ${l.cause}`).not.toBeNull();
+      expect(c!.text).not.toMatch(BANNED);
+    }
   });
 });
