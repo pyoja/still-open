@@ -1,5 +1,6 @@
 // 통장 가계부(2026-11-02 재미 개편 4단계): 0원에서 시작해 번 돈·쓴 돈이 해마다 쌓인다. 단위는 만 원.
 // 숫자(세금·생활비·월세·대출 금리)는 현실감을 위한 가정이다. 월 소득·집값 지역차·보유율만 통계(simulate.ts)에서 온다.
+import { num } from "../engine/data";
 import { P } from "./params";
 import type { Marital, Status } from "./simulate";
 
@@ -21,6 +22,8 @@ export interface LedgerIn {
   bank: number;
   loan: number;
   loanAnnual: number;
+  /** 군 복무 중 올해 받은 병 봉급 합계(만 원). 소득(income)이 아니라 가계부에만 들어가고, 소득세는 계산하지 않는다 */
+  milPay?: number;
 }
 export interface LedgerOut { earn: number; tax: number; spend: number; interest: number; loanPay: number; loan: number; bank: number; saved: number }
 
@@ -31,10 +34,12 @@ export function settleYear(c: LedgerIn): LedgerOut {
   const self = c.status === "selfemp" ? c.income * 12 * P.shopDrawShare : c.income * 12;
   const spouse = c.marital === "married" && c.age < 62 ? Math.round(c.spouseMonthly * 12 * P.spouseIncomeShare) : 0;
   const pension = c.age >= 65 ? P.pensionMonthly * 12 : 0;
-  const earn = Math.round(self + spouse + pension);
-  const tax = Math.round(earn * P.taxRate);
+  const milPay = c.status === "military" ? Math.round(c.milPay ?? 0) : 0;
+  const earn = Math.round(self + spouse + pension) + milPay;
+  const tax = Math.round((earn - milPay) * P.taxRate);
   let spend: number;
-  if (dependent(c)) spend = 0; // 부모 집에서 지내는 동안 생활비는 부모가 낸다
+  if (c.status === "military") spend = Math.round(milPay * (1 - num("military.savings.game_rate") / 100)); // 숙식은 군이 대고, 봉급의 나머지는 쓴다(저축 몫만 남는다)
+  else if (dependent(c)) spend = 0; // 부모 집에서 지내는 동안 생활비는 부모가 낸다
   else {
     spend = P.livingBase * c.region + (c.marital === "married" ? P.marriedExtra : 0) + c.kids * P.perChild + (c.owner || c.jeonse ? 0 : P.rent * c.region);
     if (c.age >= 70) spend *= 0.7;

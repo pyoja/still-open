@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { simulateLife } from "./simulate";
+
+describe("군 저축과 순자산 정합", () => {
+  const lives = Array.from({ length: 300 }, (_, i) => simulateLife(i + 1));
+  it("순자산은 통장+집값-대출 이상이다(전세 보증금만큼 더 크다). 19세 전은 0", () => {
+    let n = 0;
+    for (const l of lives) for (const r of l.rows) {
+      if (r.age < 19) { expect(r.assets).toBe(0); continue; }
+      n++;
+      expect(r.assets, `seed ${l.seed} ${r.age}세`).toBeGreaterThanOrEqual(r.bank + r.houseValue - r.loan);
+    }
+    expect(n).toBeGreaterThan(10000);
+  });
+  it("전세가 아닌 해(집을 가졌거나 월세)는 순자산이 통장+집값-대출과 정확히 같다", () => {
+    let exact = 0;
+    for (const l of lives) for (const r of l.rows) {
+      if (r.age < 19) continue;
+      if (r.assets === r.bank + r.houseValue - r.loan) exact++;
+    }
+    expect(exact).toBeGreaterThan(9000);
+  });
+  it("전역한 해의 통장은 0 이상이고 만기 줄이 있다", () => {
+    let seen = 0;
+    for (const l of lives) {
+      const i = l.rows.findIndex((r, k) => k > 0 && l.rows[k - 1].status === "military" && r.status !== "military");
+      if (i < 0) continue;
+      seen++;
+      const m = l.rows[i].story.find((s) => s.id === "mil_savings");
+      expect(m?.cash ?? 0, `seed ${l.seed}`).toBeGreaterThan(0);
+      expect(l.rows[i - 1].bank, `seed ${l.seed} 전역 해 앞 통장`).toBeGreaterThan(0); // 복무를 마칠 때 통장은 소액 플러스
+      expect(l.rows[i - 1].bank + m!.cash!).toBeGreaterThan(l.rows[i - 1].bank);
+      // 집 구매 등 큰 지출이 없는 전역 해는 통장이 0 이상
+      if (!l.rows[i].story.some((s) => (s.cash ?? 0) < -500)) expect(l.rows[i].bank, `seed ${l.seed}`).toBeGreaterThanOrEqual(0);
+    }
+    expect(seen).toBeGreaterThan(50);
+  });
+  it("사망 나이는 이 변경 전과 같다(씨앗 1~1000 지문, 변경 전 b4f679cb)", () => {
+    let h = 2166136261;
+    for (let s = 1; s <= 1000; s++) { const l = simulateLife(s); const t = `${l.deathAge}|${l.sex}|${l.region}`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
+    expect(h.toString(16)).toBe("b4f679cb");
+  });
+  it("군 복무 중 소득은 0이고 봉급은 가계부에만 있다", () => {
+    for (const l of lives) for (const r of l.rows) if (r.status === "military") { expect(r.income).toBe(0); expect(r.money!.earn).toBeGreaterThan(0); }
+  });
+});

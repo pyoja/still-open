@@ -378,6 +378,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
   let prevStatus: Status | null = null;
+  let milSaved = 0; // 군 복무 중 봉급에서 모은 돈(만 원)
   let statusSince = 0;
 
   // 평생 한 번 정하는 것
@@ -792,6 +793,16 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       extra.push({ text: `전역하고 ${TRACK_EVENT.options[pendingTrack].line}`, tone: "plain", id: "track_start", tags: ["일"] });
       pendingTrack = -1;
     }
+    if (prevStatus === "military" && status !== "military" && milSaved > 0) {
+      // 전역하는 날 장병내일준비적금 만기: 복무 중 모은 돈(월 납입 한도까지)에 정부가 같은 금액을 더하고 이자가 붙는다
+      const principal = Math.min(milSaved, num("military.savings.monthly_cap") * MIL_MONTHS);
+      const ex = dist("military.savings.example_total");
+      const interest = Math.round(principal * (ex.find((d) => d.label === "이자")!.value / ex.find((d) => d.label === "원금")!.value));
+      const total = Math.round(principal) + interest;
+      bank += total;
+      extra.push({ text: `전역하는 날 장병내일준비적금이 만기가 되어, 정부 지원금까지 합친 ${formatMan(total)}이 통장에 들어왔습니다.`, tone: "good", id: "mil_savings", tags: ["돈"], cash: total, note: { text: `정부는 낸 돈만큼 같은 금액을 더해 줍니다(월 ${num("military.tomorrow_support.monthly")}만 원까지)`, id: "military.tomorrow_support.monthly" } });
+      milSaved = 0;
+    }
     if (status === "prep" && milLeft > 0) extra.push({ text: PRE_MIL[(seed + age) % PRE_MIL.length], tone: "plain", id: "pre_mil", tags: ["일"] });
 
     // ── 첫 일자리(소득이 규모를 쓰므로 소득보다 먼저 정한다) ──
@@ -1050,7 +1061,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       extra.push({ text: `재산을 나누며 통장에서 ${formatMan(split)}이 나갔습니다.`, tone: "bad", id: "divorce_split", cash: -split });
     }
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
-    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual });
+    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0 });
+    if (status === "military") milSaved += Math.round(milPayOf(2 - milLeft) * num("military.savings.game_rate") / 100);
     bank = led.bank;
     loan = led.loan;
     const ledSaved = led.saved;
@@ -1063,7 +1075,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const debtKind = lastStartup >= 0 && age - lastStartup <= 10 ? "가게를 열며 진 빚과 운영비가" : owner && loan > 0 ? "집 대출 이자와 생활비가" : "생활비를 메우려 진 빚이";
       if (age - lastRelief >= 5) { lastRelief = age; extra.push({ text: `${debtKind} 감당할 수 없이 불어나 채무 조정을 받았습니다. 빚 ${formatMan(relief)}이 정리됐습니다.`, tone: "bad", id: "debt_relief", cash: relief, fx: sr({ mind: -5 }, 1), help: HELP.debt }); }
     }
-    const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan;
     // ── 첫 일자리 통지서(월급 계산은 소득 부분에서 일터 규모를 쓰므로 일자리는 앞에서 정하고, 통지서는 여기서 띄운다) ──
     if (newJob && job) {
       // 통지서는 첫 일자리만. 가게를 접고 다시 취업한 회사는 줄로만 알린다
@@ -1253,6 +1264,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
+    const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: marital === "single" && ss.mem.has("dating") ? cast.연인 : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
       annual: income > 0 ? income * 12 : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? rankOf(careerYears) : undefined,
@@ -1271,6 +1283,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */
 const noCash = <E extends { options: { cash?: number }[] }>(e: E): E => ({ ...e, options: e.options.map((o) => ({ ...o, cash: undefined })) });
+const MIL_MONTHS = 18;
+/** 군 복무 n년 차(1, 2)에 받는 봉급 합계(만 원). 이병 2개월, 일병 6개월, 상병 6개월, 병장 4개월(육군 18개월), military.pay.monthly */
+function milPayOf(year: number): number {
+  const r = Object.fromEntries(dist("military.pay.monthly").map((d) => [d.label, d.value]));
+  return year <= 1 ? 2 * r["이병"] + 6 * r["일병"] + 4 * r["상병"] : 2 * r["상병"] + 4 * r["병장"];
+}
+
 /** 입대 전에 진로를 고르면 그 준비는 전역한 뒤에 시작한다 */
 const TRACK_LATER: Record<number, string> = {
   2: "전역하고 나면 대기업 공채에 도전하기로 마음먹었습니다.",
