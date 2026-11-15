@@ -1129,7 +1129,7 @@
     "note": "전체 가구 평균 289만 원. 2025년 값은 분류 개편 뒤 표를 찾지 못함"
   },
   {
-    "grade": "C",
+    "grade": "A",
     "id": "money.return.kospi",
     "values": [
       {
@@ -1214,10 +1214,10 @@
       }
     ],
     "unit": "%(연간 가격 등락률)",
-    "source": "코스피 연말 종가 기준 연간 등락률(한국은행 ECOS 901Y014 기준 정리 자료)",
+    "source": "한국거래소 코스피 지수 연간 등락률(KOSIS 제공, 주가구분별 등락률)",
     "year": 2025,
-    "url": "https://www.simianx.ai/ko/stories/kospi-returns-by-year-every-year-1982-2026-table",
-    "note": "배당 제외. 2021~2025는 연말 보도와 일치"
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0027",
+    "note": "배당 제외 가격 등락률. 2026-11-15 KOSIS 원표로 2006~2025 모든 해 일치 확인(예: 2008 -40.73, 2025 75.63)"
   },
   {
     "grade": "C",
@@ -1308,7 +1308,7 @@
     "source": "S&P 500 연간 총수익률(위키백과 Performance 표)에 한국은행 원/달러 매매기준율 연말값(KOSIS DT_731Y001)으로 환율 변화를 곱함",
     "year": 2025,
     "url": "https://en.wikipedia.org/wiki/S%26P_500",
-    "note": "환율은 A, 지수 수익률은 C. 계산값이라 C"
+    "note": "환율은 A, 지수 수익률은 C. 계산값이라 C. KOSIS 해외거래소 주가지수(DT_2KAA715)는 기준일이 해마다 달라(2018은 11월 말 값) 대체하지 않음"
   },
   {
     "grade": "C",
