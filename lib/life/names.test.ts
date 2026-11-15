@@ -27,7 +27,7 @@ describe("형제자매 이름과 0세 첫 소개", () => {
       if (!row0) continue; // 0세에 숨지면 기록 줄이 없다
       const first = row0.story[0];
       expect(first.id).toBe("intro");
-      expect(first.text).toBe(introText({ month: f.month, region: f.region, quintile: f.quintile, sex: f.sex, older: f.older }));
+      expect(first.text.startsWith(introText({ month: f.month, region: f.region, quintile: f.quintile, sex: f.sex, older: [] }))).toBe(true);
       expect(first.text).toContain(`${f.month}월, ${f.region}`);
       for (const o of f.older) expect(first.text).toContain(`${o.age}세 ${o.term} ${o.name}`);
       expect(f.older.length === 0 ? !first.text.includes("위로") : first.text.includes("위로")).toBe(true);

@@ -2,7 +2,7 @@
 import { dist, num } from "../engine/data";
 import { createRng, type Rng } from "../engine/rng";
 import { P } from "./params";
-import type { Family } from "./content";
+import type { Family, ParentWork } from "./content";
 import { peekBirth, peekFamily } from "./simulate";
 import { LE, parseBand, QX, type Sex } from "./tables";
 import { parentName, randomName, siblingName } from "./names";
@@ -100,10 +100,15 @@ export function familyOf(seed: number, sex: Sex, fam?: Family): { order: number;
 
 const hasFinal = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
 
-/** 0세 첫 소개 줄(인생 기록 맨 처음). 출생 신고서와 같은 값(태어난 달, 동네, 형편, 성별, 위 형제자매)으로 만든다 */
-export function introText(f: { month: number; region: string; quintile: number; sex: Sex; older: Sibling[] }): string {
-  const head = `${BIRTH_YEAR}년 ${f.month}월, ${f.region} ${QUINTILE_NAME[f.quintile - 1]} 가정에서 ${f.sex === "male" ? "남자" : "여자"}아이로 태어났습니다.`;
-  if (f.older.length === 0) return head;
+// 부모님 일(집안 설정, 게임 상상)
+const PARENT_WORK: Record<ParentWork, string> = { dual: "두 분 모두 일을 합니다", single: "아버지 혼자 벌어 살림을 꾸립니다", shop: "함께 작은 가게를 꾸립니다", shift: "교대 근무를 합니다", farm: "농사를 짓습니다" };
+
+/** 0세 첫 소개 줄(인생 기록 맨 처음, 태어남은 이 한 줄뿐). 출생 신고서와 같은 값(태어난 달, 동네, 형편, 성별, 이름, 부모님, 위 형제자매)으로 만든다 */
+export function introText(f: { month: number; region: string; quintile: number; sex: Sex; older: Sibling[]; name?: string; parents?: { motherAge: number; fatherAge: number; work: ParentWork } }): string {
+  let head = `${BIRTH_YEAR}년 ${f.month}월, ${f.region} ${QUINTILE_NAME[f.quintile - 1]} 가정에서 ${f.sex === "male" ? "남자" : "여자"}아이로 태어났습니다.`;
+  if (f.name) head += ` 이름은 ${f.name}입니다.`;
+  if (f.parents) head += ` 어머니는 ${f.parents.motherAge}세, 아버지는 ${f.parents.fatherAge}세이고 ${PARENT_WORK[f.parents.work]}.`;
+  if (f.older.length === 0) return f.parents ? `${head} 첫째입니다.` : head;
   const items = [...f.older].sort((a, b) => b.age - a.age).map((o) => `${o.age}세 ${o.term} ${o.name}`);
   const last = items[items.length - 1];
   const front = items.slice(0, -1).join(", ");

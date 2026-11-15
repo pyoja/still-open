@@ -19,6 +19,7 @@
 | [play-ready-expansion.md](play-ready-expansion.md) | 플레이 전 확장: 집 매매·전세·월세, 노년·직무별 이야기, 줄기 20, 가게 업종, R16 통계 | 끝(가게 업종 보류) |
 | [story-overhaul.md](story-overhaul.md) | 이야기 전면 수정: 문장과 숫자 일치, 처지 순서 줄기, 선택 숫자, 돈 현실화 | 1단계 끝 |
 - [story-empathy](story-empathy.md) — 이야기 공감 개편(포크 1~4)
+- [career-money-realism](career-money-realism.md) — 취업 뒤 이야기와 돈 현실화, 랜덤입사게임 30판 분석(구상, 결정 대기)
 - [story-flow-rework](story-flow-rework.md) — 선택 간격, 처지 줄기, 취업과 창업 인과, 군대 이야기(기획, 결정 대기)
 | [play-ui-names](play-ui-names.md) | 이름 있는 가족, 첫 소개, 간결한 문장, 속도, 결정창, 기록 색, 인생 지도 | 끝 |
 | [choice-payoff-share-rare](choice-payoff-share-rare.md) | 고른 것이 보이게, 공유 카드 후크, 희귀 성장 결말 | 끝 |

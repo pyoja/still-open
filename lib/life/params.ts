@@ -94,6 +94,7 @@ export const P = {
   wageCutRate: 0.05, // 깎일 때 줄어드는 비율
   wageLateAge: 53, // 이 나이부터 해마다 wageLateCut만큼 준다(임금피크, 하지만 첫 월급 밑으로는 안 내려간다)
   wageLateCut: 0.97,
+  bigEntrySigma: 0.08, // 대기업 공채 첫 월급의 사람 간 차이(로그 표준편차, D: 회사마다 초임표가 달라서)
   tempWageMult: 0.55, // 임시·일용직 월급 배수(단시간 포함, 통계 없음)
   tempMinShare: 0.7, // 임시·일용직 최저 월급은 최저임금 월 환산의 0.7배(단시간)
   wageCalib: 1, // 통계에 맞추는 전체 보정(calibration.test.ts)

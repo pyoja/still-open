@@ -198,6 +198,7 @@ const MEDIAN_WAGE = bandTable("work.wage.median.by_age");
 const AVG_WAGE = bandTable("work.wage.avg.by_age");
 // 월급 모델의 기준 곡선(2026-11-13): 5인 이상 사업체 월임금총액(평균, 나이별). 구간 가운데 나이 사이를 이어 나이별 값을 만든다
 const WAGE_FORMAL = smoothTable("work.wage.formal.by_age", 15);
+const BIG_ENTRY = num("work.wage.entry.bigco"); // 300인 이상 대졸 초임(만원/년)
 const MIN_WAGE_MONTHLY = (num("events.wage.minimum") * 209) / 10000; // 최저임금 월 환산(만원): 시간당 10,320원 x 월 209시간 = 약 215.7만 원(계산식)
 // 직급은 일한 햇수로 정한다(공식 통계 없음, D 등급 게임 가정)
 /** 결혼 뒤 첫 아이까지 기다리는 햇수: 1년 20%, 2년 35%, 3년 25%, 4년 이상 20%(추정, D) */
@@ -859,7 +860,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
       const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
-      const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100);
+      const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100) && !bigPass; // 대기업 공채 합격은 정규직(난수 소비는 그대로)
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
       lowerHire = false;
       if (lossRehire && lastJob && root.fork("back" + age).chance(lossBack ?? P.rehireBackShare)) job = lastJob;
@@ -908,6 +909,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const eaAt = (a: number) => Math.min(a, P.entryWageAge + 2 * (a - firstWorkAge)); // 신입은 늦게 들어가도 신입 월급에서 시작해 해마다 두 살씩 따라잡는다
         if (wage === 0) {
           wage0 = WAGE_FORMAL(eaAt(age)) * Math.exp(P.wageSigma * zPerson - 0.5 * P.wageSigma ** 2);
+          // 대기업 공채 합격자의 첫 월급은 경총 300인 이상 대졸 초임(연 5,001만 원, C)에 맞춘다(2026-11-15 사용자: 대기업 초봉이 153만 원일 리 없다). 사람마다 차이는 좁게(P.bigEntrySigma, D)
+          if (bigPass && job?.size === "300인 이상") wage0 = Math.max(wage0, (BIG_ENTRY / 12) * Math.exp(P.bigEntrySigma * zPerson) / (wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * P.wageCalib));
           wage = wage0;
         } else {
           const wPrev = wage;
@@ -1159,7 +1162,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const stEff: Status = shopGone ? "seeking" : status;
     const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: children > 0 ? age - lastBirthAge : undefined };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
-    const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
+    const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older, name: childName, parents: parLeave.every((d) => d > 0) ? { motherAge: fo.motherAge, fatherAge: fo.fatherAge, work: family.parent } : undefined }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 나이만 먹었다고 오르내리는 몫은 없다(2026-11-05 사용자)

@@ -34,4 +34,4 @@ export const CHOICE_BY_ID = new Map(CHOICES.map((c) => [c.id, c]));
 
 export { areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, recentTag, record } from "./pick";
 export type { StoryState } from "./pick";
-export type { ChoiceDef, Family, SCtx, StoryDef } from "./types";
+export type { ChoiceDef, Family, ParentWork, SCtx, StoryDef } from "./types";
