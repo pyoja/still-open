@@ -8,11 +8,11 @@ import { JOB_EVENTS } from "./content/job_cards";
 import { assetStats, type Asset } from "./invest";
 import { HOME_EVENTS } from "./content/home_cards";
 
-/** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, C) */
+/** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, 코스피 A, 나머지 C) */
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
   const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  return `지난 ${t.n}년(${t.from}~${t.to}) 평균 연 ${p(t.avg)}, 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}해는 내렸습니다. 남는 돈의 절반을 넣습니다.`;
+  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}해는 내렸습니다. 남는 돈의 절반을 넣습니다.`;
 }
 
 export interface States { health: number; mind: number; skill: number; bond: number }

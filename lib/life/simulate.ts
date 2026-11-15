@@ -23,7 +23,7 @@ import { SALARY_LINES, type SalaryKind } from "./content/salary";
 import { childEvent, marryEvent, MISCARRIAGE_LINES } from "./content/family_cards";
 import { cleanPetName, KIND_MEM, PET_ADOPT, PET_KINDS, PET_LEAVE, petCostMonthly, petEvent, petLifespan, speciesWeights } from "./content/pet_cards";
 import { lossCardFor } from "./content/job_cards";
-import { DONGI_HEAD, DONGI_NAMES, DONGI_NEWS, RETIRE_PREP, SEVERANCE_HEAD } from "./content/career_lines";
+import { DONGI_HEAD, DONGI_NAMES, DONGI_NEWS, MIN_WAGE_LINES, RAISE_HEAD, RETIRE_PREP, SEVERANCE_HEAD } from "./content/career_lines";
 import { growHandover } from "./content/shop_growth";
 import { loverInfo } from "./content/lover";
 import type { ChoiceOption } from "./content/types";
@@ -210,6 +210,7 @@ const BIG_ENTRY = num("work.wage.entry.bigco"); // 300인 이상 대졸 초임(�
 const PUBLIC_ENTRY = num("work.wage.entry.public");
 // 25~29세 학력별 월임금총액(data/edu.json edu.wage.total.by_degree.25_29, A: 고졸 3,084 / 전문대졸 3,251 / 대졸 이상 3,678천 원)
 const eduEntryScale = (e: Edu | null): number => (e === null ? 3084 : e.tier === 4 ? 3251 : 3678) / 3678;
+const CPI_LATEST = dist("money.inflation.annual").at(-1)!.value; // 최근 소비자물가 상승률(%, 2025년 2.1, A)
 const MIN_WAGE_MONTHLY = (num("events.wage.minimum") * 209) / 10000; // 최저임금 월 환산(만원): 시간당 10,320원 x 월 209시간 = 약 215.7만 원(계산식)
 // 직급은 일한 햇수로 정한다(공식 통계 없음, D 등급 게임 가정)
 /** 결혼 뒤 첫 아이까지 기다리는 햇수: 1년 20%, 2년 35%, 3년 25%, 4년 이상 20%(추정, D) */
@@ -467,6 +468,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let wage = 0;
   let wageAge = 0; // wage를 마지막으로 정한 나이
   let wage0 = 0; // 첫 월급(30년차가 신입보다 낮아지지 않게 하는 바닥)
+  let prevJobIncome = 0; // 지난해 월급(최저임금에 묶여 그대로인지 보려고)
+  const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
+  let minLineAt = -9; // 최저임금 줄을 마지막으로 쓴 나이(해마다 반복하지 않게 세 해에 한 번)
+  let offerAt = -1; // 일하는 마음 카드에서 이직 준비가 통하면 다음 해에 이직 제안 카드를 연다
   let careerYears = 0; // 직장인으로 일한 햇수(직급 기준)
   let lastJob: Job | null = null; // 가게를 열며 그만둔 직장(끝난 인생의 직장 기록용)
   let noticed = false; // 첫 일자리 통지서를 띄웠는지
@@ -922,6 +927,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const epsW = rw.normal(0, 1);
     zNow = P.incomeRho * zNow + Math.sqrt(1 - P.incomeRho ** 2) * epsW + (1 - P.incomeRho) * zPerson;
     let income = 0;
+    let raiseRate: number | null = null; // 올해 평범한 정기 인상률(연봉 통지서 줄용)
     if (status === "job" || status === "selfemp") {
       if (firstWorkAge < 0) { firstWorkAge = age; if (status === "job") pushArc(age + 1, "first_pay"); } // 첫 월급 선택은 첫 직장 다음 해에 한 번
       const med = MEDIAN_WAGE(Math.min(age, P.entryWageAge + 2 * (age - firstWorkAge))); // 신입은 늦게 들어가도 신입 월급에서 시작한다
@@ -958,16 +964,27 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
             if (promoYear && uSal < P.promoChance) { kind = "promo"; wage *= 1 + P.promoRaise; }
             else if (!promoYear && uSal > 1 - P.wageCutP) { kind = "cut"; wage = Math.max(wage0, wPrev * (1 - P.wageCutRate)); }
             else if (!promoYear && uSal < P.wageFreezeP) { kind = "freeze"; wage = Math.max(wage0, wPrev); }
-            if (kind !== "raise" || uSal > 0.6 && uSal < 0.7) { // 평범한 인상은 열에 한 번쯤만 글로 남긴다
+            if (kind !== "raise") {
               const list = SALARY_LINES[kind];
               extra.push({ text: list[(seed + age) % list.length].replace("{직급}", rankOf(careerYears)), tone: kind === "promo" ? "good" : kind === "cut" ? "bad" : "plain", id: "sal_" + kind, tags: ["돈"] });
-            }
+            } else raiseRate = wage / wPrev - 1; // 평범한 인상은 월급을 정한 뒤 연봉 통지서 한 줄로 남긴다(아래)
           }
         }
         wageAge = age;
         const tempJob = job?.type === "임시·일용";
         income = Math.round(wage * wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * (tempJob ? P.tempWageMult : 1) * P.wageCalib);
         income = Math.max(income, Math.ceil(MIN_WAGE_MONTHLY * (tempJob ? P.tempMinShare : 1))); // 정규직은 최저임금 환산 월급 밑으로 내려가지 않는다(단시간 임시직은 0.7배)
+        // 해마다 연봉 통지서(2026-11-15 사용자 결정, 추천대로). 최저임금에 묶여 월급이 그대로인 해는 인상률 대신 그 사실을 말한다
+        if (raiseRate !== null) {
+          if (income <= Math.ceil(MIN_WAGE_MONTHLY) && prevJobIncome === income) { if (age - minLineAt >= 3) { minLineAt = age; extra.push({ text: `${MIN_WAGE_LINES[(seed + age) % MIN_WAGE_LINES.length]} 월급은 최저임금(월 약 ${formatMan(income)})에 맞춰져 있습니다.`, tone: "plain", id: "sal_minwage", tags: ["돈"], note: { text: `최저임금 시급 ${num("events.wage.minimum").toLocaleString()}원, 월 209시간 기준`, id: "events.wage.minimum" } }); } }
+          else {
+            const pct = Math.round(raiseRate * 1000) / 10;
+            const low = pct < CPI_LATEST;
+            if (pct <= 0) extra.push({ text: SALARY_LINES.freeze[(seed + age) % SALARY_LINES.freeze.length], tone: "plain", id: "sal_freeze", tags: ["돈"] }); // 인상률 0%는 동결로 말한다
+            else extra.push({ text: `${RAISE_HEAD[(seed + age) % RAISE_HEAD.length]} 올해 인상률은 ${pct}%입니다.${low ? ` 최근 물가 오름세(연 ${CPI_LATEST}%)보다 낮습니다.` : ""}`, tone: "plain", id: "sal_raise", tags: ["돈"], ...(low ? { note: { text: `소비자물가 상승률 ${CPI_LATEST}%(2025년)`, id: "money.inflation.annual" } } : {}) });
+          }
+        }
+        prevJobIncome = income;
       } else {
         income = Math.round(med * wageRegion * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow) * growMult);
       }
@@ -1211,6 +1228,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const nw = (n: string, i: number) => DONGI_NEWS[i % DONGI_NEWS.length].replace("{n}{은}", n + (jong(n) ? "은" : "는"));
       extra.push({ text: `${DONGI_HEAD[k % DONGI_HEAD.length]} ${nw(a, k)} ${nw(b, k + 3)}`, tone: "plain", id: "dongi", tags: ["일", "사람"] });
     }
+    // 회상: 큰 선택 일곱 해 뒤에 그때와 지금의 통장을 견준다(한 인생에 두 번까지)
+    const rc = recalls.find((x) => x.at + 7 === age);
+    if (rc && recalls.indexOf(rc) < 2) {
+      const d = Math.round(bank - rc.bank);
+      extra.push({ text: `${rc.at}세에는 '${rc.label}'${jong(rc.label) ? "을" : "를"} 골랐습니다. 그때보다 통장은 ${formatMan(Math.abs(d))} ${d >= 0 ? "늘었" : "줄었"}습니다.`, tone: "plain", id: "recall_money", tags: ["돈"], back: `${rc.at}세 · 지난 일` });
+    }
     if (age === 55 && status === "job") {
       const need = dist("life.retire.need_monthly");
       extra.push({ text: `${RETIRE_PREP[(seed + age) % RETIRE_PREP.length]} 50세 이상이 꼽은 적정 노후 생활비는 혼자 월 ${need[0].value}만 원, 부부 월 ${need[1].value}만 원입니다. 국민연금은 65세부터 나옵니다.`, tone: "plain", id: "retire_prep", tags: ["돈"] });
@@ -1329,6 +1352,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < askMax(e.id) && topicOk(e.id, age) && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
+    if (offerAt === age) { offerAt = -1; if (status === "job" && job && canAsk) ev = EVENTS.find((e) => e.id === "job_offer") ?? ev; } // 준비해 둔 이직: 올해는 이직 제안이 온다
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     let cd = canAsk ? pickChoice(rs, sctx, ss, CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
@@ -1369,6 +1393,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (cash) bank += cash;
         if (pick !== ev.def) applyOut(o.out, age);
         if (ev.id === "first_pay") investMix = MIXES[pick] ?? {};
+        if (ev.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
         const next = ev.followUp?.(pick);
         if (next) pushArc(age + next.after, next.id);
         const nth = evN.get(ev.id) ?? 0;
@@ -1421,7 +1446,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const cash = age < 19 ? undefined : optCash(o, sctx);
         if (cash) bank += cash;
         applyOut(o.out, age);
-        if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터
+        if (cd.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
+        if (cd.id === "sal_mind" && pick === 2) offerAt = age + 1; // 이직 준비가 통했다: 회사는 다음 해 이직 제안 카드에서 바뀐다
+        else if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터
         if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags.filter((t) => DOMAINS.includes(t)), from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash, roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };

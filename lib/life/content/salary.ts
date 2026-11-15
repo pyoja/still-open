@@ -68,6 +68,18 @@ export const SALARY_CHOICES: ChoiceDef[] = [
     { label: "퇴근 시간을 지키며 균형을 택한다", line: "정시에 퇴근하며 저녁을 지켰습니다. 승진은 한 해 늦어졌지만 아이 숙제를 같이 봤습니다.", tone: "plain", fx: { health: 1, mind: 1, bond: 1, skill: -1 }, desc: "연봉은 그대로지만 저녁과 건강이 남습니다." },
   ], 0, { p: 8, cooldown: 4, when: { ...JOB, yin: [2, 16] } }),
 
+  // 일하는 마음(2026-11-15 사용자 결정, 추천대로. intent/career-money-realism.md 제안 D). 이직 준비가 통하면 다음 해에 이직 제안 카드가 온다(simulate.ts offerAt)
+  choice("L2", "sal_mind", ["일", "일하는마음"], [27, 52], "요즘 어떤 마음으로 다니나요", "몇 해를 다니다 보니 출근길 마음이 예전 같지 않습니다. 앞으로 몇 해를 어떻게 다닐지 정해 봅니다.", [
+    { label: "맡은 만큼만 하고 정시에 나간다", line: "맡은 일만 깔끔하게 끝내고 정시에 나갔습니다. 저녁이 길어진 대신 회의에서 이름이 덜 불렸습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
+    { label: "버티며 승진을 노린다", line: "남들이 꺼리는 일을 먼저 맡으며 버텼습니다. 평가 면담에서 처음으로 칭찬을 들었습니다.", tone: "good", fx: { skill: 2, health: -1 },
+      chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "몇 해를 버텼지만 승진 명단은 다른 이름으로 채워졌습니다. 책상 위 달력만 두 번 바뀌었습니다.", fx: { mind: -2 } } },
+      out: [{ kind: "income", mult: 1.05, years: 40 }],
+      desc: "통하면 연봉이 {연봉}에서 {연봉조금}으로 오르지만 몸이 고됩니다." },
+    { label: "조용히 이직을 준비한다", line: "퇴근 뒤에 이력서를 고치고 경력 기술서를 새로 썼습니다. 몇 군데에서 연락이 오기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 },
+      chance: { base: 45, min: 20, max: 70, bar: "skill", move: true, fail: { line: "이력서를 여러 곳에 냈지만 답장이 오지 않았습니다. 지원 내역 화면만 길어졌습니다.", fx: { mind: -2 } } },
+      desc: "통하면 다음 해에 다른 회사의 이직 제안이 옵니다. 안 되면 마음만 지칩니다." },
+  ], 0, { p: 6, cooldown: 8, when: { ...JOB, yin: [3, 25] } }),
+
   choice("L3", "sal_peak", ["일", "임금피크"], [54, 58], "임금피크 대상이 되었습니다", "회사가 임금피크제 적용을 알려 왔습니다. 정년까지 다니면 월급은 해마다 줄어듭니다.", [
     { label: "받아들이고 계속 다닌다", line: "임금피크를 받아들이고 계속 다니기로 했습니다. 월급은 줄었지만 출근할 자리는 남았습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
     { label: "명예퇴직 위로금을 받고 나온다", line: "명예퇴직 신청서를 냈습니다. 위로금이 들어온 날 통장 숫자를 한참 보았습니다.", tone: "plain", fx: { health: 2, mind: -1 }, cashMonths: 24, mem: ["wk_left_job"], out: [{ kind: "seek", years: 1 }],

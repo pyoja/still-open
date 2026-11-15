@@ -1,13 +1,13 @@
 // 회사 이름, 상사, 첫날 장면, 취업 뒤 이야기 줄, 돈 굴리기(2026-11-15 intent/career-money-realism.md D, E, B2)
 import { describe, expect, it } from "vitest";
 import { bossOf, FIRST_DAY_LINES, QUIRKS, tierOf, workplaceName } from "./workplace";
-import { DONGI_HEAD, DONGI_NEWS, RAISE_HEAD, RETIRE_PREP, SEVERANCE_HEAD } from "./content/career_lines";
+import { DONGI_HEAD, DONGI_NEWS, MIN_WAGE_LINES, RAISE_HEAD, RETIRE_PREP, SEVERANCE_HEAD } from "./content/career_lines";
 import { assetStats, investGain, MIXES } from "./invest";
 import { ARC_EVENTS } from "./events";
 
 describe("일터 이름과 이야기 줄", () => {
   it("이야기 줄에는 숫자가 없고 줄마다 변형이 3개 이상이다", () => {
-    const sets = [...Object.values(FIRST_DAY_LINES), QUIRKS, DONGI_HEAD, DONGI_NEWS, RAISE_HEAD, RETIRE_PREP, SEVERANCE_HEAD];
+    const sets = [...Object.values(FIRST_DAY_LINES), QUIRKS, DONGI_HEAD, DONGI_NEWS, RAISE_HEAD, MIN_WAGE_LINES, RETIRE_PREP, SEVERANCE_HEAD];
     for (const set of sets) {
       expect(set.length).toBeGreaterThanOrEqual(3);
       for (const t of set) expect(t).not.toMatch(/[0-9]/);
