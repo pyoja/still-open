@@ -42,8 +42,8 @@ function SourceLine({ text, id, className = "" }: { text: string; id: string; cl
   );
 }
 
-/** log: 지금까지 나온 줄 전체, visible: 그중 화면에 보여 줄 줄 수(순차 표시), heads: 나이 → 머리줄 글 */
-export function LifeLog({ log, visible, heads, names = [] }: { log: UiLine[]; visible?: number; heads?: Record<number, string>; names?: string[] }) {
+/** log: 지금까지 나온 줄 전체, visible: 그중 화면에 보여 줄 줄 수(순차 표시), heads: 나이 → 머리줄 글, sums: 나이 → 그해 돈 결산 한 줄 */
+export function LifeLog({ log, visible, heads, sums, names = [] }: { log: UiLine[]; visible?: number; heads?: Record<number, string>; sums?: Record<number, string>; names?: string[] }) {
   const box = useRef<HTMLOListElement>(null);
   const nearBottom = useRef(true);
   const shown = visible ?? log.length;
@@ -77,6 +77,7 @@ export function LifeLog({ log, visible, heads, names = [] }: { log: UiLine[]; vi
         return (
           <li key={gi} className={`py-3 ${gi > 0 ? "border-t-2 border-rule" : ""}`}>
             <p className="mb-1 text-[15px] font-bold text-ink-2">{g.age}세{heads?.[g.age] ? ` · ${heads[g.age]}` : ""}</p>
+            {sums?.[g.age] && <p className="mb-1 break-keep text-[13px] tabular-nums text-ink-2">{sums[g.age]}</p>}
             <ul className="flex flex-col divide-y divide-rule/70">
               {g.lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => {
                 if (l.pick) return <li key={i} className="reveal py-2 text-[16px] font-bold text-ink" style={{ animationDuration: "0.25s" }}>{l.text}</li>;

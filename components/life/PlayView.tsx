@@ -247,9 +247,24 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const heads = useMemo(() => {
     const h: Record<number, string> = {};
     let w = 0;
-    for (const x of rows) { if (x.status === "job") w += 1; h[x.age] = standingLong({ status: x.status, age: x.age, workYears: w, industry }); }
+    for (const x of rows) {
+      if (x.status === "job") w += 1;
+      // 직장인 해는 "대리 · 한빛전자 6년 차 · 세후 월 395만"(2026-11-15 A, 랜덤입사게임처럼)
+      h[x.age] = x.status === "job" && x.company ? [x.rank ?? "임시직", `${x.company} ${x.tenure}년 차`, x.net ? `세후 월 ${formatMan(x.net)}` : ""].filter(Boolean).join(" · ") : standingLong({ status: x.status, age: x.age, workYears: w, industry });
+    }
     return h;
   }, [rows, industry]);
+  // 연도 결산 한 줄: 번 돈, 세금과 보험, 쓴 돈, 모은 돈, 불린 돈, 남은 재산(일하는 해만)
+  const sums = useMemo(() => {
+    const out: Record<number, string> = {};
+    for (const x of rows) {
+      const m = x.money;
+      if (!m || (x.status !== "job" && x.status !== "selfemp")) continue;
+      const saved = m.earn - m.tax - m.spend - m.loanPay;
+      out[x.age] = `번 돈 ${formatMan(m.earn)}, 세금과 보험 ${formatMan(m.tax)}, 쓴 돈 ${formatMan(m.spend)}, 모은 돈 ${signedMan(saved)}, 불린 돈 ${signedMan(m.interest + (m.invest ?? 0))}, 통장 ${signedMan(x.bank)}`;
+    }
+    return out;
+  }, [rows]);
   // 이야기 줄은 이번 해 게이지가 찬 만큼만 나온다(달리기·움직임 줄이기면 한꺼번에)
   const instant = isInstantReveal(ff, reduced);
   const visible = visibleCount(shown, log.length, instant);
@@ -326,7 +341,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             </dl>
             {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
             <dl className="mt-3 flex flex-col gap-1.5 border-t border-rule pt-3 text-[15px]">
-              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.rank, cur.income > 0 ? `월 ${formatMan(cur.income)} (연봉 약 ${formatMan(cur.annual ?? cur.income * 12)})` : ""].filter(Boolean).join(", ") : "—"} />
+              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.rank, cur.income > 0 ? `연봉 ${formatMan(cur.annual ?? cur.income * 12)}${cur.net ? `, 세후 월 약 ${formatMan(cur.net)}` : ""}` : ""].filter(Boolean).join(", ") : "—"} />
               <Row k="학력" v={cur ? cur.edu ?? eduNow(cur.age) : "—"} />
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
@@ -353,7 +368,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex h-[calc(100dvh-1.5rem)] min-h-0 min-w-0 flex-col gap-2 lg:sticky lg:top-3">
-          <StandingBar age={age} standing={standingLong(standing)} income={cur?.income ?? 0} assets={cur?.bank ?? 0}
+          <StandingBar age={age} standing={cur?.status === "job" ? cur.rank ?? "임시직" : standingLong(standing)} place={cur?.status === "job" && cur.company ? `${cur.company} · ${cur.tier ?? ""} ${cur.tenure}년 차` : undefined}
+            net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : "월 수입"} bank={cur && cur.age >= 19 ? cur.bank : 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>
               <button type="button" className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"} title={paused ? "재생" : "일시정지"}>
@@ -375,7 +391,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
           <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px] border border-rule bg-sheet">
             <div className="bg-office px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-white dark:text-[#0d0f13]">인생 기록</div>
-            <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} names={names} /></div>
+            <div className="min-h-0 flex-1"><LifeLog log={log} visible={visible} heads={heads} sums={sums} names={names} /></div>
           </section>
 
         </div>

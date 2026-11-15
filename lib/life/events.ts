@@ -5,7 +5,15 @@ import type { Marital, Status } from "./simulate";
 import type { Sex } from "./tables";
 import type { ChanceSpec } from "./chance";
 import { JOB_EVENTS } from "./content/job_cards";
+import { assetStats, type Asset } from "./invest";
 import { HOME_EVENTS } from "./content/home_cards";
+
+/** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, C) */
+function assetDesc(a: Exclude<Asset, "deposit">): string {
+  const t = assetStats(a);
+  const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
+  return `지난 ${t.n}년(${t.from}~${t.to}) 평균 연 ${p(t.avg)}, 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}해는 내렸습니다. 남는 돈의 절반을 넣습니다.`;
+}
 
 export interface States { health: number; mind: number; skill: number; bond: number }
 export const STATE_NAME: Record<keyof States, string> = { health: "건강", mind: "행복", skill: "역량", bond: "관계" };
@@ -597,15 +605,18 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0,
     }),
     // 첫 월급(2026-11-13): 첫 직장에 들어간 다음 해에 한 번 나온다(엔진이 pushArc). 효과표(OUT, CASH)가 아니라 여기에 직접 적는다
+    // 2026-11-15 B2(사용자 "추천대로 모두"): 남는 돈을 어디에 둘지 고른다. 고른 비중(invest.ts MIXES)대로 해마다 지난 실제 연도의 수익률을 쓴다. 기본(예금과 적금)은 예전 기본 선택과 같아 자동 인생은 그대로다
     arc({
-      id: "first_pay", title: "월급을 어떻게 쓸까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다.",
+      id: "first_pay", title: "남는 월급을 어디에 둘까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다. 남는 돈을 어디에 둘지 정합니다. 게임 속 가정이며 투자 조언이 아닙니다.",
       options: [
-        { label: "꼬박꼬박 저축한다", line: "월급의 상당 부분을 저축했습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: "통장이 차곡차곡 늘지만 올해는 쓰고 싶은 곳에 손이 안 갑니다." },
-        { label: "부모님께 선물을 한다", line: "월급으로 부모님께 선물을 드렸습니다. 받는 얼굴이 오래 기억에 남았습니다.", tone: "good", fx: { bond: 3, skill: -2 }, cash: -300, desc: "마음은 가득 차지만 통장은 얇아집니다." },
-        { label: "나를 위해 배우는 데 쓴다", line: "월급으로 강의와 자격 준비에 돈을 썼습니다. 퇴근 뒤 시간표가 꽉 찼습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -300, desc: "실력은 늘지만 쉬는 저녁과 통장이 줄어듭니다." },
-        { label: "지수 펀드에 넣어 본다", line: "지수를 따라가는 펀드에 월급 일부를 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -200, desc: "오르면 통장이 불지만, 지난 스무 해 중 여섯 해는 연말 지수가 내렸습니다. 게임 속 가정이며 투자 조언이 아닙니다." },
+        { label: "예금과 적금", line: "월급의 상당 부분을 적금에 넣었습니다. 이자는 적어도 숫자가 줄어드는 일은 없었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: `원금은 그대로이고 이자가 붙습니다. 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다.` },
+        { label: "지수 펀드", line: "지수를 따라가는 펀드에 남는 돈의 절반을 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("index") },
+        { label: "국내 주식 직접 고르기", line: "남는 돈의 절반으로 이름을 아는 회사 주식을 몇 개 샀습니다. 점심시간마다 시세 창을 열었습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: `${assetDesc("stock")} 종목 운이 더해져 흔들림이 더 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` },
+        { label: "해외 주식", line: "남는 돈의 절반을 미국 대표 지수에 넣었습니다. 환율 뉴스를 챙겨 보는 버릇이 생겼습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: `${assetDesc("global")} 원화로 바꾼 값이라 환율도 함께 움직입니다.` },
+        { label: "가상자산", line: "남는 돈의 절반을 가상자산에 넣었습니다. 밤에도 시세 알림이 울렸습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: assetDesc("crypto") },
+        { label: "나눠 담기", line: "예금, 지수 펀드, 해외 주식, 가상자산에 조금씩 나눠 담았습니다. 한쪽이 떨어져도 덜 흔들렸습니다.", tone: "plain", fx: { skill: 2 }, desc: "예금 4, 지수 펀드 3, 해외 주식 2, 가상자산 1의 비율로 나눕니다. 한 곳이 크게 떨어져도 덜 흔들립니다." },
       ], def: 0,
-      note: () => ({ text: `은행 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다`, id: "money.deposit_rate.annual" }),
+      note: () => ({ text: `국내 주식 잔고가 있는 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다(2025)`, id: "invest.stock.loss_share" }),
     }),
     arc({
       id: "newlywed_home", title: "신혼집을 어디에 둘까요?", body: "결혼하고 한 해가 지났습니다. 지금 사는 곳을 그대로 둘지, 생활이 편한 곳으로 옮길지 이야기가 오갑니다.",
