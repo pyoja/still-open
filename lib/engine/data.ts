@@ -2,6 +2,7 @@
 import ai from "../../data/ai.json";
 import birth from "../../data/birth.json";
 import early from "../../data/early.json";
+import edu from "../../data/edu.json";
 import events from "../../data/events.json";
 import family from "../../data/family.json";
 import future from "../../data/future.json";
@@ -22,7 +23,7 @@ import work from "../../data/work.json";
 import type { Datum } from "../../data/types";
 
 const byId = new Map<string, Datum>(
-  ([...ai, ...birth, ...early, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...third, ...work] as Datum[]).map((d) => [d.id, d]),
+  ([...ai, ...birth, ...early, ...edu, ...events, ...family, ...future, ...health, ...jobs, ...life, ...money, ...online, ...region, ...region2, ...school, ...start, ...store, ...support, ...survival, ...third, ...work] as Datum[]).map((d) => [d.id, d]),
 );
 
 function get(id: string): Datum {

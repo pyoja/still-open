@@ -627,7 +627,7 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0,
     }),
     arc({
-      id: "pension_start", title: "연금을 받기 시작합니다", body: "일을 그만두고 나서 연금 신청 안내가 와서 생활비를 다시 짜야 합니다.",
+      id: "pension_start", title: "연금을 받기 시작합니다", body: "65세가 되어 국민연금 노령연금이 나오기 시작합니다. 생활비를 다시 짜야 합니다.",
       options: [
         { label: "연금에 맞춰 줄인다", line: "가계부를 새로 펴고 연금 들어오는 날에 동그라미를 쳤습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
         { label: "작은 일을 함께 한다", line: "동네에서 하루 몇 시간짜리 일을 구해 연금 통장과 월급 통장을 따로 만들었습니다.", tone: "plain", fx: { skill: 1, health: -1 }, cash: 300 },
@@ -700,6 +700,28 @@ export const RETIRE_EVENT = big({
   ], def: 0,
   note: () => ({ text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이는 53세입니다(55~79세 조사)", id: "work.longest_job.leave_age.avg" }),
 });
+
+/** 정년 카드(2026-11-16 15차): 직장인은 60세에 정년을 맞는다(work.retire.legal_age). 0 계약직으로 더 일한다, 1 은퇴한다. 기본은 엔진이 통계로 정한다 */
+export const TEINEN_EVENT = big({
+  id: "teinen", major: true, title: "정년이 됐습니다", body: "60세 정년입니다. 계약직으로 몇 해 더 일할 수도, 여기서 일을 마칠 수도 있습니다. 계약직 월급은 정년 전보다 적고 더 오르지 않습니다. 계약은 길어야 70세 무렵까지입니다.",
+  options: [
+    { label: "계약직으로 더 일한다", line: "정년 뒤에도 계약직으로 일하기로 했습니다.", tone: "plain", fx: { skill: 1, health: -1 } },
+    { label: "은퇴한다", line: "정년에 맞춰 일에서 물러나기로 했습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+  ], def: 0,
+  note: () => ({ text: `법정 정년은 ${num("work.retire.legal_age")}세 이상이고, 60세 이상 월임금총액은 55~59세의 약 ${Math.round((share("work.wage.total.55_59_60plus", "60세 이상") / share("work.wage.total.55_59_60plus", "55~59세")) * 100) / 100}배입니다`, id: "work.wage.total.55_59_60plus" }),
+});
+/** 65세 연금 카드: 일한 햇수(가입 기간)에 따른 노령연금 월액을 보인다. 10년 미만이면 노령연금이 없다는 말로 바꾼다 */
+export function pensionEvent(monthly: number, years: number): LifeEvent {
+  const base = ARC_EVENTS.pension_start;
+  const note = () => ({ text: `가입 10~19년 노령연금 월평균 약 ${Math.round(share("life.pension.by_years", "가입 10~19년") / 10000)}만 원, 20년 이상 약 ${Math.round(share("life.pension.by_years", "가입 20년 이상") / 10000)}만 원(2026년 3월)`, id: "life.pension.by_years" });
+  if (monthly > 0) return { ...base, body: `${num("life.pension.start_age")}세가 되어 국민연금 노령연금이 나오기 시작합니다. 일한 ${years}년이 가입 기간으로 잡혀 매달 약 ${Math.round(monthly)}만 원입니다. 생활비를 다시 짜야 합니다.`, note };
+  return {
+    ...base, title: "연금 나이가 되었습니다",
+    body: `${num("life.pension.start_age")}세가 되었지만 국민연금 가입 기간이 10년이 안 되어(일한 해 ${years}년) 노령연금은 나오지 않습니다. 생활비를 다시 짜야 합니다.`,
+    options: [{ ...base.options[0], label: "있는 돈에 맞춰 줄인다", line: "가계부를 새로 펴고 한 달에 쓸 돈을 다시 적었습니다." }, { ...base.options[1], line: "동네에서 하루 몇 시간짜리 일을 구해 생활비에 보탰습니다." }],
+    note,
+  };
+}
 
 // ───────── 올해의 초점: 한 해 동안 어디에 마음을 쓸지(상태 막대에만 영향) ─────────
 export type Focus = "study" | "health" | "people" | "rest" | "endure" | "prep" | "coast";

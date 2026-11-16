@@ -7,13 +7,13 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TRACK_EVENT, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { netMonthly } from "./pay";
-import { ASSET_NAME, MIXES, investGain, yearReturns, type Asset } from "./invest";
+import { ASSET_NAME, MIXES, cpiOf, houseRealChange, investGain, yearReturns, type Asset } from "./invest";
 import { bossOf, firstDayLine, tierOf, workplaceName } from "./workplace";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
@@ -221,6 +221,19 @@ const REHIRE_LINES: Record<"back" | "new" | "temp", string[]> = {
   new: ["{회사}에서 새 일을 시작했습니다. 경력은 인정받았지만 직급은 아래에서 시작합니다.", "몇 달의 구직 끝에 {회사}에 자리를 얻었습니다.", "{회사}에 출근하기 시작했습니다. 새 사무실의 동선부터 익혔습니다."],
   temp: ["{회사}에서 계약직으로 일을 다시 시작했습니다.", "정규직 자리를 찾지 못해 {회사}에서 임시로 일하기로 했습니다.", "{회사}에서 기간을 정해 일을 시작했습니다. 다음 자리를 계속 알아볼 생각입니다."],
 };
+// ── 돈 현실성(2026-11-16 15차, intent/fourth-play-28.md 단계 A) ──
+// 정년과 계약직 재취업: 법정 정년(60세, C). 60세 넘어 다시 일하면 월급은 정년 전의 (60세 이상 / 55~59세 월임금총액) 배(A)이고 더 오르지 않는다
+const TEINEN_AGE = num("work.retire.legal_age");
+const OLD_WAGE = share("work.wage.total.55_59_60plus", "60세 이상") / share("work.wage.total.55_59_60plus", "55~59세");
+// 국민연금 노령연금: 65세부터(B). 일한 햇수(직장, 가게)를 가입 기간으로 보고 10~19년, 20년 이상 월평균(C)을 준다. 10년 미만은 없다
+const PENSION_AGE = num("life.pension.start_age");
+const pensionOf = (years: number): number => (years >= 20 ? share("life.pension.by_years", "가입 20년 이상") : years >= 10 ? share("life.pension.by_years", "가입 10~19년") : 0) / 10000;
+// 학생 수입: 대학생은 해마다 재학 중 일 경험 비율(A)로 아르바이트(최저임금 x 월 가정 시간 D), 대학원생은 연구생활장려금 최소 보장액(B)
+const STUDENT_WORK = num("edu.student.work_experience") / 100;
+const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
+const STIPEND: Record<1 | 2, number> = { 1: share("edu.grad.stipend_min", "석사") * 12, 2: share("edu.grad.stipend_min", "박사") * 12 };
+// 박사 학위를 받을 무렵 재직 중이거나 취업이 확정된 비율(A). 나머지는 한 해 일자리를 찾는다
+const PHD_READY = (share("edu.phd.status", "재직중") + share("edu.phd.status", "취업확정")) / 100;
 const rankOf = (years: number) => (years >= 17 ? "부장" : years >= 13 ? "차장" : years >= 8 ? "과장" : years >= 4 ? "대리" : "사원");
 const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
 const AVG_ASSET = bandTable("money.asset.avg.by_age");
@@ -472,6 +485,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
   let minLineAt = -9; // 최저임금 줄을 마지막으로 쓴 나이(해마다 반복하지 않게 세 해에 한 번)
   let careerYears = 0; // 직장인으로 일한 햇수(직급 기준)
+  let paidYears = 0; // 일한 햇수(직장, 가게). 국민연금 가입 기간으로 본다
+  let contract = false; // 60세 넘어 계약직으로 일하는 중(월급 고정, 직급 "계약직")
+  let priceIdx = 1; // 집값 수준(19세 = 오늘 시세 1). 해마다 시도별 실질 집값 변화로 움직인다
   let lastJob: Job | null = null; // 가게를 열며 그만둔 직장(끝난 인생의 직장 기록용)
   let noticed = false; // 첫 일자리 통지서를 띄웠는지
   let rehire = false; // 가게를 접고 다시 취업하는 중(월급을 경력 단절 감액에서 시작)
@@ -615,7 +631,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   /** 상용 직장을 떠날 때 퇴직금(2026-11-15 B4): 근속 1년마다 30일분 평균임금(법정 최소, C). 게임은 지난해 세전 월급 x 근속 햇수로 셈한다 */
   const severancePay = (atAge: number, out: StoryLine[]) => {
     const last = rows[rows.length - 1];
-    if (!job || job.type !== "상용" || tenure < 1 || !last || last.status !== "job" || last.income <= 0) return;
+    // 정년 뒤 계약직은 정년 때 퇴직금을 이미 받았다. 계약 첫 두 해 안에 끝나면 따로 셈하지 않는다(D: 퇴직금 줄이 두 해 잇달아 나오지 않게)
+    if (!job || job.type !== "상용" || tenure < (contract ? 2 : 1) || !last || last.status !== "job" || last.income <= 0) return;
     const amt = Math.round(last.income * tenure * (num("work.severance.days") / 30));
     bank += amt;
     out.push({ text: `${SEVERANCE_HEAD[(seed + atAge) % SEVERANCE_HEAD.length]} ${tenure}년 일한 퇴직금 ${formatMan(amt)}이 통장에 들어왔습니다.`, tone: "plain", id: "severance", tags: ["돈"], cash: amt });
@@ -745,6 +762,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         eduStage++;
         studyLeft = eduStage === 1 ? 2 : 4;
         eduNow = { ...eduNow, degree: eduStage as Degree };
+        // 박사 뒤 구직(2026-11-16 15차): 학위를 받을 무렵 재직 중이거나 취업이 확정된 비율(edu.phd.status, A)만큼 곧바로 일하고, 나머지는 한 해 찾는다
+        if (eduStage === 2) waitLeft = root.fork("phdwait").chance(PHD_READY) ? 0 : 1;
         stageEndAsked = false;
         extra.push({ text: gradLine(eduStage === 1 ? "master" : "phd", seed + age), tone: "plain", id: "edu_grad", tags: ["학교"] });
       } else {
@@ -753,11 +772,42 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (g === 2) { bigTries = 1; bigPct = pctOf(BIGCO_CHANCE); waitLeft += 1; startPrep(age); ss.mem.set("prep_big", age); }
       }
     }
-    if (age === retireAge && retireAsks < 2 && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
+    // ── 정년(2026-11-16 15차): 직장인은 60세에 정년. 계약직으로 더 일하거나 은퇴한다. 가게 주인은 정년이 없다 ──
+    const lastRow = rows[rows.length - 1] as YearRow | undefined;
+    if (age === TEINEN_AGE && lastRow?.status !== "selfemp" && shopLeft === 0) {
+      if (job && retireAge >= age && (lastRow?.status === "job" || lastRow?.status === "leave")) {
+        let tp = retireAge > age ? 0 : 1; // 기본: 통계로 뽑은 은퇴 나이가 60세보다 늦으면 계약직으로 더 일한다
+        markAsk(age, true);
+        if (interactive) {
+          const v = yield { kind: "event", age, event: { ...TEINEN_EVENT, def: tp }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+          if (v === 0 || v === 1) tp = v;
+        }
+        const o = TEINEN_EVENT.options[tp];
+        retireAsks = 2; // 정년 카드를 본 해에는 은퇴 카드가 따로 나오지 않는다
+        if (tp === 0) {
+          // 정년퇴직하고 같은 회사에 계약직으로 다시 고용된다(퇴직금은 정년 때 받는다)
+          severancePay(age, extra);
+          extra.push({ text: `${o.line} ${job.name}에서 정년퇴직하고 같은 회사에 계약직으로 다시 고용됐습니다. 월급은 정년 전의 ${Math.round(OLD_WAGE * 10)}할쯤입니다.`, tone: o.tone, id: "teinen_rehire", tags: ["일"], fx: sr(shapeFx(o.fx)), note: { text: `60세 이상 월임금총액은 55~59세의 약 ${Math.round(OLD_WAGE * 100) / 100}배입니다(2025)`, id: "work.wage.total.55_59_60plus" } });
+          tenure = 0;
+          contract = true;
+          wage *= OLD_WAGE;
+          retireAge = retireAge > age ? Math.max(age + 2, Math.min(retireAge, P.rehireMaxAge)) : PENSION_AGE; // 계약은 적어도 두 해(D)
+          retireAsks = 1; // 계약이 끝나는 해에 은퇴 카드를 한 번 묻는다
+        } else {
+          retireAge = age;
+          extra.push({ text: o.line, tone: o.tone, id: "teinen_retire", tags: ["일"], fx: sr(shapeFx(o.fx)) });
+        }
+        if (interactive) yield { kind: "result", age, line: extra[extra.length - 1] };
+      } else retireAge = Math.min(retireAge, P.rehireMaxAge); // 일하지 않던 사람도 늦어도 이 나이에 일을 찾는 것을 그만둔다
+    }
+    // 은퇴 카드는 지난해 실제로 일하던 사람에게만(구직 중, 은퇴한 사람에게는 묻지 않는다). "3년 더"를 고르면 그 뒤 한 번만 더 묻는다
+    const workingNow = lastRow?.status === "job" || lastRow?.status === "selfemp";
+    if (age === retireAge && retireAsks < 2 && workingNow && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       markAsk(age, true);
       if (interactive) {
         const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+        if (v !== 1) retireAsks = 2;
         if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
       }
     }
@@ -796,7 +846,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (leave > 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
-    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100)) {
+    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100) && !(contract && age === TEINEN_AGE)) { // 정년에 계약직으로 다시 고용된 해에는 일자리를 잃지 않는다
       status = "seeking";
       // 일자리를 잃은 것으로 본다: 다니던 회사 기록은 남기고 다음 해에 복귀 줄과 함께 돌아온다
       if (job) {
@@ -828,6 +878,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else {
       let enter = forceShop || rw.chance(P.shopEntry);
       if (enter && noStartup && !forceShop) enter = false;
+      if (enter && contract && !forceShop) enter = false; // 정년 뒤 계약직은 계약 기간을 채운다(퇴직금이 두 해 잇달아 나오는 모순도 막는다)
       if (enter && retireAge - age < P.shopMinRows) enter = false; // 은퇴 한 해 전에는 가게를 열지 않는다(열자마자 닫는 모순)
       let plan = enter ? planShop(age) : null;
       if (enter && !startupAsked && !forceShop) {
@@ -855,7 +906,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           extra.push({ text: `${job.name}을(를) 그만두고 가게를 열기로 했습니다.`, tone: "plain", id: "quit_for_shop", tags: ["일"] });
           severancePay(age, extra);
           job = null;
-          careerYears = 0;
+          careerYears = Math.max(0, careerYears - 4); // 직급은 총 경력으로 매긴다(2026-11-16 15차). 가게를 접고 돌아오면 일자리를 잃었을 때처럼 한 단계쯤 아래에서 시작한다
           tenure = 0;
           rehire = true;
         }
@@ -902,7 +953,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       // 가게를 접고 다시 취업한 경우: 근속은 0에서, 월급은 직전 직장의 일부에서 다시 시작한다(경력 단절 감액, D)
       if (rehire) {
         rehire = false;
-        if (wage > 0) { wage = Math.max(wage0, wage * (lossRehire ? P.lossRehireWageMult : P.rehireWageMult)); wageAge = age - 1; }
+        if (wage > 0 && age < TEINEN_AGE) { wage = Math.max(wage0, wage * (lossRehire ? P.lossRehireWageMult : P.rehireWageMult)); wageAge = age - 1; }
+      }
+      // 60세 넘어 새로 얻은 일자리는 계약직: 월급은 이전 월급의 OLD_WAGE배이고 더 오르지 않으며, 직급은 "계약직"이다(2026-11-16 15차)
+      if (age >= TEINEN_AGE) {
+        if (!contract && wage > 0) { wage *= OLD_WAGE; wageAge = age - 1; }
+        contract = true;
+        retireAge = Math.min(retireAge, Math.max(age + 1, P.rehireMaxAge));
       }
     }
     // ── 회사로 크는 가게: 첫 직원 → 책상이 모자람(2년 뒤) → 법인 전환(4년 뒤). 단계마다 사장 소득이 오른다(P.shopGrowIncome, 게임 가정) ──
@@ -948,6 +1005,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const entry = !job || job.type !== "상용" ? 0 : bigPass && job.size === "300인 이상" ? BIG_ENTRY : job.industry.includes("공공") && job.size !== "5인 미만" ? PUBLIC_ENTRY * eduEntryScale(eduNow) : 0;
           if (entry > 0) wage0 = Math.max(wage0, (entry / 12) * Math.exp(P.bigEntrySigma * zPerson) / (wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * P.wageCalib));
           wage = wage0;
+        } else if (contract) {
+          // 계약직(60세 이후): 정한 월급 그대로, 정기 인상과 연봉 사건이 없다
         } else {
           const wPrev = wage;
           const uSal = rsal.next(); // 연봉 사건용 난수(다른 난수와 섞이지 않는 따로 갈라낸 줄기)
@@ -1110,8 +1169,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
     }
 
+    // ── 오늘 돈 가치(2026-11-16 15차 D1): 해마다 지난 실제 연도 하나를 뽑아 그해 물가, 집값 변동, 투자 수익률을 짝지어 쓴다(투자와 같은 줄기라 같은 해다) ──
+    const mk = age >= 19 ? yearReturns(root.fork("mkt" + age)) : null;
+    const cpi = mk ? cpiOf(mk.year) : 0;
     // ── 집 ──
     if (age >= 19) {
+      // 집값은 사는 시도의 그해 변동률에서 물가를 뺀 만큼 움직인다(광주, 전남처럼 값이 없는 시도는 전국)
+      const hc = houseRealChange(sido, mk!.year);
+      priceIdx *= 1 + hc;
+      if (owner) houseValue = Math.round(houseValue * (1 + hc));
       const tPrev = OWN(age - 1) / 100;
       const tCur = OWN(age) / 100;
       const out = Math.max(P.ownSellBase, tCur < tPrev ? 1 - tCur / tPrev : 0);
@@ -1143,10 +1209,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         // 55세 이후이거나 이미 세 번 카드를 봤으면 카드 없이 조용히 처리한다(사기 카드 방지, 소유율은 그대로)
         const quietHome = wantHome && !homeBlocked && (age >= 55 || houseCards >= 3);
         if (homeAsk && !quietHome) houseCards++;
-        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea), wedDue && !wantRaw)) === "buy") {
+        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx), wedDue && !wantRaw)) === "buy") {
           owner = true;
           events.push("집 장만");
-          const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea);
+          const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx);
           const hh = income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0);
           const help = Math.round(fullPrice * P.helpByQuintile[quintile - 1]);
           const h = buyHome(bank, fullPrice, hh, help);
@@ -1175,15 +1241,17 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       extra.push({ text: `재산을 나누며 통장에서 ${formatMan(split)}이 나갔습니다.`, tone: "bad", id: "divorce_split", cash: -split });
     }
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
-    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0 });
+    if (status === "job" || status === "selfemp") paidYears++;
+    // 학생 수입: 대학원생은 연구생활장려금, 대학생은 해마다 재학 중 일 경험 비율로 아르바이트(전용 줄기)
+    const side = status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0;
+    const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0, pension: pensionOf(paidYears), side, cpi, wealth: bank + (owner ? houseValue : 0) + jeonse - loan });
     if (status === "military") milSaved += Math.round(milPayOf(2 - milLeft) * num("military.savings.game_rate") / 100);
     bank = led.bank;
     loan = led.loan;
     const ledSaved = led.saved;
     // 굴린 몫: 지난 실제 연도 하나의 수익률로 예금보다 더 벌거나 잃은 돈(invest.ts, 전용 줄기라 다른 난수에 영향이 없다)
     let investG = 0;
-    if (Object.keys(investMix).length > 0) {
-      const mk = yearReturns(root.fork("mkt" + age));
+    if (Object.keys(investMix).length > 0 && mk) {
       investG = investGain(bank, investMix, mk.ret, P.depositRate);
       bank += investG;
       investTotal += investG;
@@ -1304,7 +1372,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 다음 해에 반드시 나올 구조 선택(졸업, 은퇴, 대기업 결과)이 있으면 이번 해의 선택은 쉰다(두 해 연속 선택 방지)
     const soon: boolean =
       (eduNow && !stageEndAsked && studyLeft === 0 && status === "college" && eduStage < 2 && age + 1 < retireAge) ||
-      (age + 1 === retireAge && retireAsks < 2) ||
+      (age + 1 === retireAge && retireAsks < 2 && (status === "job" || status === "selfemp")) ||
+      (age + 1 === TEINEN_AGE && status === "job") ||
+      age + 1 === PENSION_AGE ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
@@ -1358,7 +1428,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 한 해 한 장: 정해진 나이의 선택 > 이어지는 이야기 > 해마다 오는 사건 > 작은 선택. 밀린 것은 다음 해로(이어지는 이야기는 남겨 두고, 정해진 나이의 선택은 pickChoice가 2해까지 미룬다)
     const useCd = cd !== null && (cd.at !== undefined || !((ev && !(status === "military" && ev.id === "military_year")) || arcs.some((x) => x.due <= age))); // 군 복무 중에는 군대 선택이 일반 군 생활 사건(military_year)보다 먼저다(2026-11-11)
     if (!useCd) cd = null;
-    if (cd === null) {
+    // 연금 카드는 65세가 되는 해에 나온다(2026-11-16 15차: 은퇴한 다음 해에만 나와 86세에 뜨던 것). 아직 일하고 있어도 나온다. 진단 뒤 마지막 해들에는 묻지 않는다
+    // 같은 해에 이미 다른 카드(결혼, 집, 은퇴 등)를 물었으면 한 해 한 장 규칙대로 다음 해로 미룬다
+    if (age === PENSION_AGE && dieAt < 0 && lastAsk !== age) { cd = null; ev = pensionEvent(pensionOf(paidYears), paidYears); }
+    else if (age === PENSION_AGE && dieAt < 0) pushArc(age + 2, "pension_start");
+    else if (cd === null) {
       const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
       if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
     } else ev = null;
@@ -1456,13 +1530,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
     if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
     if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); pushArc(age + 3, "wedding_house"); }
-    if (status === "retired" && statusSince === age) pushArc(Math.max(age + 1, 63), "pension_start");
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: marital === "single" && ss.mem.has("dating") ? cast.연인 : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
-      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? rankOf(careerYears) : undefined,
+      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined } };
     rows.push(row);
     if (interactive) {

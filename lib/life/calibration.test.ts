@@ -152,7 +152,8 @@ describe("인생 엔진 — 일과 돈과 집", () => {
   it("30년 일한 사람의 월급이 신입 때보다 낮은 경우가 없고 연봉과 직급이 붙는다", () => {
     let n = 0;
     for (const l of lives) {
-      const j = l.rows.filter((r) => r.status === "job" && r.income > 0);
+      // 60세 정년 뒤 계약직 월급은 정년 전의 약 0.69배(work.wage.total.55_59_60plus, A)라 이어진 경력이 아니다(2026-11-16 15차). 정년 전 해만 본다
+      const j = l.rows.filter((r) => r.status === "job" && r.income > 0 && r.age < 60);
       if (j.length < 31 || l.shops.length > 0 || l.rows.some((r) => r.story.some((x) => x.id === "job_loss"))) continue; // 일자리를 잃고 다시 취업한 경력(월급 10% 감액, 직급 한 단계 아래)도 같은 이유로 제외
       // // 가게를 열었다 접고 다시 취업한 경력(경력 단절 감액)은 이어진 경력이 아니라 제외
       n++;

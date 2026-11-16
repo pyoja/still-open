@@ -41,6 +41,15 @@ export function yearReturns(r: Rng): { year: number; ret: Record<Exclude<Asset, 
   return { year, ret: { index: k - 0.005, stock: k - 0.03 + 0.2 * z, global: t.global.get(year)!, crypto: Math.max(-0.95, t.crypto.get(cy)!) } };
 }
 
+// 오늘 돈 가치(2026-11-16 15차, D1): 해마다 뽑은 같은 해의 소비자물가 상승률을 수익률, 예금 이자, 집값 변동에서 빼 모두 실질 값으로 쓴다
+const CPI = yearMap("money.cpi.yearly");
+/** 그해 소비자물가 상승률(소수) */
+export const cpiOf = (year: number): number => CPI.get(year) ?? 0;
+// 집값 변동률(시도, 연도). 값이 없는 시도(광주, 전남)와 해(세종 2013년 전)는 전국 값
+const HOUSE = new Map(dist("money.house_price.change").map((d) => [d.label, d.value / 100]));
+/** 그해 이 시도의 실질 집값 변화율(명목 변동률 - 물가 상승률, 소수) */
+export const houseRealChange = (sido: string, year: number): number => (HOUSE.get(`${sido} ${year}`) ?? HOUSE.get(`전국 ${year}`) ?? 0) - cpiOf(year);
+
 /** 통장(양수일 때만) 중 투자한 몫이 예금 대비 더 번(잃은) 돈(만 원) */
 export function investGain(bank: number, mix: Partial<Record<Asset, number>>, ret: Record<Exclude<Asset, "deposit">, number>, depositRate: number): number {
   if (bank <= 0) return 0;
