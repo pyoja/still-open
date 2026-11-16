@@ -1,7 +1,7 @@
 // 게임 진행 화면의 순수 함수: 처지 한 줄, 직위, 효과 칩, 이야기 줄 순차 표시, 자동 결정 규칙.
 import type { States } from "@/lib/life/events";
 import type { Status, YearRow } from "@/lib/life/simulate";
-import { formatMan } from "@/lib/life/narrate";
+import { formatMan, STATUS_NAME } from "@/lib/life/narrate";
 
 /** 화면에 쓰는 상태 이름(엔진의 '건강'은 화면에서 '체력') */
 export const STATE_LABEL: Record<keyof States, string> = { health: "체력", mind: "행복", skill: "역량", bond: "관계" };
@@ -138,4 +138,12 @@ export function yearSum(x: YearRow): string | undefined {
   if (x.status !== "job" && x.status !== "selfemp") return inv ? `${inv}, 통장 ${signedMan(x.bank)}` : undefined;
   const saved = m.earn - m.tax - m.spend - m.loanPay;
   return `번 돈 ${formatMan(m.earn)}, 세금과 보험 ${formatMan(m.tax)}, 쓴 돈 ${formatMan(m.spend)}, 모은 돈 ${signedMan(saved)}, 이자 ${signedMan(m.interest)}${inv ? `, ${inv}` : ""}, 통장 ${signedMan(x.bank)}`;
+}
+
+/** 왼쪽 "일" 칸 3줄(2026-11-17 E): 1줄 처지와 회사(가게), 직급 / 2줄 연봉(한 해 수입) / 3줄 세후 월급(월 수입). 소득이 없으면 1줄만 */
+export function workLines(x: YearRow | undefined): string[] {
+  if (!x) return ["—"];
+  if (x.status === "job") return [[STATUS_NAME.job, x.company, x.rank].filter(Boolean).join(", "), x.income > 0 ? `연봉 ${formatMan(x.annual ?? x.income * 12)}` : "", x.net ? `세후 월급 ${formatMan(x.net)}` : ""].filter(Boolean);
+  const head = x.status === "selfemp" ? [STATUS_NAME.selfemp, x.shop].filter(Boolean).join(", ") : STATUS_NAME[x.status];
+  return [head, x.income > 0 ? `한 해 수입 ${formatMan(x.income * 12)}` : "", x.income > 0 ? `월 수입 ${formatMan(x.income)}` : ""].filter(Boolean);
 }

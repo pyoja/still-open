@@ -2,7 +2,9 @@
 // 끝: 검은 엔딩 4장면 → 인생 한 권의 결산 (docs/LIFE-PLAN.md 7절). 조립만 한다 — 계산은 lib/life/result.ts, 부품은 result/.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { GhostButton, SignButton } from "@/components/ui";
+import { SignButton } from "@/components/ui";
+
+const OUTLINE = "min-h-12 rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-2.5 text-[15px] font-extrabold leading-tight text-ink shadow-[3px_3px_0_#1a1f26] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26] dark:border-ink dark:shadow-[3px_3px_0_var(--ink)]";
 import type { BirthFacts } from "@/lib/life/facts";
 import type { LogLine } from "@/lib/life/narrate";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
@@ -41,10 +43,21 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
       <CastDoc life={life} />
       <UnlivedDoc life={life} />
       {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
-      <p className="text-xs text-ink-2">이 게임은 실제 통계를 바탕으로 한 시뮬레이션이며 창업·투자 조언이 아닙니다. 숫자의 출처는 <a className="underline" href="/sources">출처 페이지</a>에 있습니다.</p>
-      {onSameDay && <SignButton onClick={onSameDay}>같은 날 태어난 사람으로 다시</SignButton>}
-      {onSameDay ? <GhostButton onClick={onAgain}>새로 태어나기</GhostButton> : <SignButton onClick={onAgain}>새로 태어나기</SignButton>}
-      <GhostButton onClick={() => router.push("/")}>처음 화면으로</GhostButton>
+      {/* 마지막 버튼(2026-11-17 D7): 큰 버튼 하나와 같은 크기 테두리 버튼 둘 */}
+      <div className="mt-2 flex flex-col gap-3">
+        <SignButton onClick={onAgain}>새로 태어나기</SignButton>
+        <div className="grid grid-cols-2 gap-3">
+          {onSameDay
+            ? <button type="button" onClick={onSameDay} className={OUTLINE}>같은 날 태어난<br className="sm:hidden" /> 사람으로</button>
+            : <button type="button" onClick={() => router.push("/life/records")} className={OUTLINE}>내 기록 보기</button>}
+          <button type="button" onClick={() => router.push("/")} className={OUTLINE}>처음 화면으로</button>
+        </div>
+      </div>
+      {/* 면책 문구는 결과 맨 아래 두 줄 하나만(2026-11-17 D8, CLAUDE.md 규칙) */}
+      <footer className="mt-2 border-t border-rule pt-3 text-center text-xs leading-relaxed text-ink-2">
+        <p>게임이며 창업, 투자 조언이 아닙니다. 이름과 회사, 가게, 사건은 지어낸 것입니다.</p>
+        <p>숫자의 출처는 <a className="underline" href="/sources">출처 페이지</a>에 있고, 결말 비율과 🎲 확률은 게임 속 값입니다.</p>
+      </footer>
     </div>
   );
 }

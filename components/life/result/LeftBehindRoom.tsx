@@ -14,7 +14,7 @@ export function LeftBehindRoom({ life }: { life: Life }) {
   return (
     <Doc title="삶 이 남 긴 방">
       <PixelCanvas width={LIFEROOM_W} height={LIFEROOM_H} draw={draw} label={roomCaption(items)} className="rounded-md border border-rule" />
-      <p className="mt-2 text-xs text-ink-2">이 인생의 기록(결혼·자녀·집·가게·학력·재산)에 따라 방의 물건이 달라져요. 강아지·기타·지팡이 같은 분위기 소품은 지어낸 것입니다.</p>
+      <p className="mt-2 text-xs text-ink-2">다닌 회사의 사원증, 가게 간판, 함께한 사람의 사진, 취미와 반려동물까지 이 인생의 기록으로 방을 채웠어요.</p>
     </Doc>
   );
 }

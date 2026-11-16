@@ -150,6 +150,41 @@ export function ledger(l: Life): Ledger {
   };
 }
 
+/** 평생 번 돈 나누기(2026-11-17 E): 근로(직장, 휴직 등), 가게, 국민연금, 학생 수입과 병 봉급, 투자와 예금 이자. total은 다섯의 합이다.
+ *  근로와 가게는 세전 월 소득 x 12(lifetimeIncome과 같은 셈), 투자는 굴린 몫의 손익과 양수인 예금 이자(오늘 돈 가치) */
+export interface Earnings { work: number; shop: number; pension: number; side: number; invest: number; total: number }
+export function earnings(l: Life): Earnings {
+  const e = { work: 0, shop: 0, pension: 0, side: 0, invest: 0 };
+  for (const r of l.rows) {
+    if (r.status === "selfemp") e.shop += r.income * 12; else e.work += r.income * 12;
+    e.pension += r.money?.pension ?? 0;
+    e.side += r.money?.side ?? 0;
+    e.invest += (r.money?.invest ?? 0) + Math.max(0, r.money?.interest ?? 0);
+  }
+  const out = { work: Math.round(e.work), shop: Math.round(e.shop), pension: Math.round(e.pension), side: Math.round(e.side), invest: Math.round(e.invest) };
+  return { ...out, total: out.work + out.shop + out.pension + out.side + out.invest };
+}
+
+/** 결혼, 이혼, 자녀를 말로: "결혼 1번, 이혼 없음, 자녀 2명" */
+export function familyWords(l: Life): string {
+  const m = l.marriages.length, d = l.divorces.length, k = l.births.length;
+  return [m ? `결혼 ${m}번` : "결혼하지 않음", d ? `이혼 ${d}번` : m ? "이혼 없음" : "", k ? `자녀 ${k}명` : "자녀 없음"].filter(Boolean).join(", ");
+}
+
+/** 다닌 회사(다닌 차례대로): 이름, 일한 해, 처음과 마지막 직급. 같은 회사로 돌아가면 해를 더한다 */
+export interface Workplace { name: string; years: number; from: number; to: number; firstRank?: string; lastRank?: string }
+export function workplaces(l: Life): Workplace[] {
+  const out: Workplace[] = [];
+  for (const r of l.rows) {
+    if (r.status !== "job" || !r.company) continue;
+    let w = out.find((x) => x.name === r.company);
+    if (!w) { w = { name: r.company, years: 0, from: r.age, to: r.age, firstRank: r.rank }; out.push(w); }
+    w.years++; w.to = r.age;
+    if (r.rank) { w.lastRank = r.rank; w.firstRank ??= r.rank; }
+  }
+  return out;
+}
+
 /** 결과 화면 10년 결산 표(2026-11-05 사용자, 랜덤입사게임의 해마다 결산을 10년씩 묶음). 큰 지출은 그 10년에 한 번에 나간 가장 큰 돈 */
 export interface Decade { from: number; earn: number; spent: number; assets: number; big?: string }
 const BIG_NAME: Record<string, string> = { wedding_cost: "결혼 비용", house_buy: "집 장만", jeonse_in: "전세 보증금", shop_open: "가게 창업", divorce_split: "이혼 재산 분할" };

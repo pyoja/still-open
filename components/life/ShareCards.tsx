@@ -108,7 +108,6 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
       </div>
       <p role="status" className="min-h-5 text-xs text-ink-2">{note}</p>
       <p className="break-all text-xs text-ink-2">{link}</p>
-      <p className="text-xs text-ink-2">링크에는 씨앗값만 들어 있고 이름·연락처는 담기지 않습니다. 게임이며 창업·투자 조언이 아닙니다.</p>
     </section>
   );
 }

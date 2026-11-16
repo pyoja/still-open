@@ -7,7 +7,7 @@ import { eduSummary } from "@/lib/life/edu";
 import { lifeTitle } from "@/lib/life/ending";
 import { livedLongerShare, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, type LogLine } from "@/lib/life/narrate";
-import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome, NETWORTH_ID, shareHook } from "@/lib/life/result";
+import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome, NETWORTH_ID, shareHook, earnings, familyWords, workplaces } from "@/lib/life/result";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { CAST_LABEL } from "@/lib/life/content/cast";
 import { AssetChart } from "./AssetChart";
@@ -47,7 +47,7 @@ function HookLine({ life, title }: { life: Life; title: string }) {
       <p className="font-bold">
         <span className="inline-block">{h.start}</span> <span className="inline-block">→ {h.end}</span> <span className="inline-block text-office">→ {h.rare}</span>
       </p>
-      <p className="mt-1 text-xs text-ink-2">자산 분위는 전 가구 순자산 5분위 평균에 견준 어림입니다. <Cite id={NETWORTH_ID} /> 결말 비율은 자동으로 1만 판을 살아 본 게임 속 비율이며 실제 통계가 아닙니다.</p>
+      <p className="mt-1 text-xs text-ink-2">자산 분위는 전 가구 순자산 5분위 평균에 견준 어림입니다. <Cite id={NETWORTH_ID} /> 결말 비율은 자동으로 1만 판을 살아 본 게임 속 비율입니다.</p>
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function AssetDoc({ life }: { life: Life }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-xs text-ink-2">쓴 돈은 세금과 생활비. 집값, 결혼 비용처럼 한 번에 나간 돈은 큰 지출에 적었어요. 생활비와 세금은 게임 가정이에요.</p>
+          <p className="mt-1 text-xs text-ink-2">쓴 돈은 세금과 생활비. 집값, 결혼 비용처럼 한 번에 나간 돈은 큰 지출에 적었어요.</p>
         </div>
       )}
     </Doc>
@@ -104,34 +104,67 @@ export function AssetDoc({ life }: { life: Life }) {
 
 export function LedgerDoc({ life }: { life: Life }) {
   const g = useMemo(() => ledger(life), [life]);
+  const e = useMemo(() => earnings(life), [life]);
+  const works = useMemo(() => workplaces(life), [life]);
+  const signed = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));
+  // 평생 번 돈 나누기(2026-11-17 E): 0인 줄은 뺀다
+  const parts: [string, number][] = ([["일해서(직장)", e.work], ["가게에서", e.shop], ["국민연금", e.pension], ["아르바이트, 장려금, 병 봉급", e.side], ["투자와 예금 이자", e.invest]] as [string, number][]).filter(([, v]) => v !== 0);
   const cells: { k: string; v: string; note: string }[] = [
-    { k: "평생 번 돈(세전)", v: formatMan(g.totalIncome), note: "income" },
     { k: "일한 해", v: `${g.workYears}년`, note: "" },
-    { k: "구직·준비 공백", v: `${g.seekYears}년`, note: "" },
-    { k: "연 가게", v: g.shopCount ? `${g.shopCount}곳 · ${g.shopClosed}곳 폐업` : "없음", note: "shop" },
+    { k: "구직과 준비 공백", v: `${g.seekYears}년`, note: "" },
     { k: "내 집에서 산 해", v: `${g.homeYears}년`, note: "home" },
-    { k: "마지막 가구 자산", v: formatMan(g.lastAssets), note: "asset" },
+    { k: "마지막 가구 자산", v: signed(g.lastAssets), note: "asset" },
     { k: "마지막 상태", v: g.lastStatus, note: "" },
-    { k: "결혼·이혼·자녀", v: `${life.marriages.length}·${life.divorces.length}·${life.births.length}`, note: "" },
+    { k: "가족", v: familyWords(life), note: "" },
   ];
   const rs = rollSummary(life);
-  if (rs.n > 0) cells.push({ k: "🎲 게임 속 확률(통계 아님)", v: `${rs.n}번 굴려 ${rs.ok}번 성공`, note: "" });
+  if (rs.n > 0) cells.push({ k: "🎲 굴린 확률", v: `${rs.n}번 굴려 ${rs.ok}번 성공`, note: "" });
   const st = g.avgState;
+  const incomeNote = g.notes.find((x) => x.key === "income");
+  const shopNote = g.notes.find((x) => x.key === "shop");
   return (
     <Doc title="평 생 가 계 부">
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="min-w-0 rounded bg-sheet-2 px-3 py-2">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="text-[13px] text-ink-2">평생 번 돈(세전)</span><b className="text-lg tabular-nums">{signed(e.total)}</b></p>
+        {parts.length > 0 && (
+          <ul className="mt-1 flex flex-col text-sm tabular-nums">
+            {parts.map(([k, v]) => <li key={k} className="flex flex-wrap justify-between gap-x-3 border-t border-rule py-1 first:border-0"><span className="min-w-0 text-ink-2">{k}</span><span className={`font-bold ${v < 0 ? "text-seal" : ""}`}>{signed(v)}</span></li>)}
+          </ul>
+        )}
+        {incomeNote && <NoteLine className="mt-1" text={incomeNote.text} id={incomeNote.id} />}
+      </div>
+      <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {cells.map((c) => {
           const n = g.notes.find((x) => x.key === c.note);
           return (
-            <div key={c.k} className="rounded bg-sheet-2 px-3 py-2">
-              <dt className="text-[11px] text-ink-2">{c.k}</dt>
-              <dd className="font-bold">{c.v}</dd>
+            <div key={c.k} className="min-w-0 rounded bg-sheet-2 px-3 py-2">
+              <dt className="text-[12px] text-ink-2">{c.k}</dt>
+              <dd className="break-keep font-bold [overflow-wrap:anywhere]">{c.v}</dd>
               {n && <NoteLine className="mt-1" text={n.text} id={n.id} />}
             </div>
           );
         })}
       </dl>
-      <p className="mt-3 text-xs text-ink-2">평생 평균 — 건강 {st.health} · 행복 {st.mind} · 역량 {st.skill} · 관계 {st.bond} (0~100, 게임 안의 점수)</p>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="min-w-0 rounded bg-sheet-2 px-3 py-2">
+          <p className="text-[12px] text-ink-2">다닌 회사</p>
+          {works.length === 0 ? <p className="font-bold">없음</p> : (
+            <ul className="flex flex-col gap-0.5 text-sm">
+              {works.map((w) => <li key={w.name} className="break-keep [overflow-wrap:anywhere]"><b>{w.name}</b> <span className="text-[13px] text-ink-2">{w.from}~{w.to}세, {w.years}년{w.lastRank ? `, ${w.firstRank && w.firstRank !== w.lastRank ? `${w.firstRank}에서 ${w.lastRank}` : w.lastRank}` : ""}</span></li>)}
+            </ul>
+          )}
+        </div>
+        <div className="min-w-0 rounded bg-sheet-2 px-3 py-2">
+          <p className="text-[12px] text-ink-2">운영한 가게</p>
+          {life.shops.length === 0 ? <p className="font-bold">없음</p> : (
+            <ul className="flex flex-col gap-0.5 text-sm">
+              {life.shops.map((s, i) => <li key={`${s.name}-${i}`} className="break-keep [overflow-wrap:anywhere]"><b>{s.name}</b> <span className="text-[13px] text-ink-2">{s.age}세부터 {s.years}년, {s.closed ? "폐업" : "끝까지 영업"}</span></li>)}
+            </ul>
+          )}
+          {life.shops.length > 0 && shopNote && <NoteLine className="mt-1" text={shopNote.text} id={shopNote.id} />}
+        </div>
+      </div>
+      <p className="mt-3 text-xs text-ink-2">평생 평균: 건강 {st.health}, 행복 {st.mind}, 역량 {st.skill}, 관계 {st.bond} (0~100, 게임 안의 점수)</p>
     </Doc>
   );
 }
@@ -141,11 +174,11 @@ export function PeersDoc({ life, seed, basis }: { life: Life; seed: number; basi
   const rank = useMemo(() => rankAmong(life, peers), [life, peers]);
   return (
     <Doc title="같은 날 태어난 사람들의 끝">
-      <p className="text-sm">같은 날 태어난 {rank.total}명 중 번 돈 <b>{rank.incomeRank}등</b> · 수명 <b>{rank.ageRank}등</b></p>
+      <p className="text-sm">같은 날 태어난 {rank.total}명 중 일해 번 돈 <b>{rank.incomeRank}등</b>, 수명 <b>{rank.ageRank}등</b></p>
       <ul className="mt-3 flex flex-col gap-2">
-        <li className="rounded border-2 border-office px-3 py-2 text-sm"><b>나</b> — {lifeTitle(life).title}<br /><span className="text-xs text-ink-2">{life.deathAge}세 · 평생 번 돈 {formatMan(lifetimeIncome(life))}</span></li>
+        <li className="rounded border-2 border-office px-3 py-2 text-sm"><b>나</b> — {lifeTitle(life).title}<br /><span className="text-xs text-ink-2">{life.deathAge}세, 일해 번 돈 {formatMan(lifetimeIncome(life))}</span></li>
         {peers.map((p) => (
-          <li key={p.name} className="rounded bg-sheet-2 px-3 py-2 text-sm"><b>{p.name}</b> — {p.title}<br /><span className="text-xs text-ink-2">{p.deathAge}세 · 평생 번 돈 {formatMan(p.income)}</span></li>
+          <li key={p.name} className="rounded bg-sheet-2 px-3 py-2 text-sm"><b>{p.name}</b> — {p.title}<br /><span className="text-xs text-ink-2">{p.deathAge}세, 일해 번 돈 {formatMan(p.income)}</span></li>
         ))}
       </ul>
     </Doc>

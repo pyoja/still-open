@@ -36,10 +36,13 @@ const card = (id: string, title: string, body: string, options: EventOption[], p
   picks,
 });
 
+/** 나이대 말(2026-11-17 E: 80세에도 "쉰이 넘어"라고 하던 것) */
+export const overAge = (age: number): string => (age >= 90 ? "아흔이" : age >= 80 ? "여든이" : age >= 70 ? "일흔이" : age >= 60 ? "예순이" : "쉰이");
+
 /** 일자리를 잃은 해에 묻는 카드(쉰 살부터는 쉰이 넘어 다시 일을 찾는 길). 난수 없이 나이와 씨앗값으로 고른다 */
 export function lossCardFor(age: number, seed: number, company: string): LossCard {
   if (age >= 50) {
-    return card("job_after50", "쉰이 넘어 다시 일을 찾는 길", `${company}를 나온 뒤 면접마다 나이가 걸림돌이 됩니다. 경력을 살릴지, 새 길을 볼지 정해야 합니다.`, [
+    return card("job_after50", `${overAge(age)} 넘어 다시 일을 찾는 길`, `${company}를 나온 뒤 면접마다 나이가 걸림돌이 됩니다. 경력을 살릴지, 새 길을 볼지 정해야 합니다.`, [
       { label: "경력을 살려 계약직 자리를 받는다", line: "면접관이 나보다 한참 어렸지만 경력을 인정한다는 말에 계약직 제안서를 받아 들었습니다.", alt: ["이력서의 마지막 줄이 가장 오래된 회사 이름이라는 걸 다시 확인하고 계약직 자리에 서명했습니다.", "계약 기간이 적힌 서류에 이름을 쓰며 이번에는 오래 다니자고 혼잣말을 했습니다."], tone: "plain", fx: { mind: 2, skill: -1 }, desc: "일은 이어지지만 월급과 안정이 줄어듭니다." },
       { label: "작은 가게를 열어 본다", line: "퇴직금을 꺼내 작은 가게 자리를 알아보러 부동산 문을 처음 밀고 들어갔습니다.", tone: "plain", fx: { skill: 2, health: -1 }, out: [{ kind: "shop", years: 0 }], desc: "내 일이 되지만 빚과 폐업의 위험을 안습니다." },
       { label: "한 해 쉬며 기다린다", line: "이른 아침 동네 산책을 시작하고 채용 공고는 일주일에 한 번만 보기로 했습니다.", tone: "plain", fx: { health: 2, mind: -1 }, out: [{ kind: "seek", years: 1 }], desc: "몸과 마음은 쉬지만 통장이 줄고 빈 이력서 기간이 길어집니다." },

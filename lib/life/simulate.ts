@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
@@ -85,6 +85,8 @@ export interface YearRow {
   net?: number;
   /** 일터 구분(대기업, 중견기업, 중소기업, 동네 일터, 공기업 등). 직장인으로 일하는 해만 */
   tier?: string;
+  /** 운영하는 가게 이름(가게를 하는 해만, 2026-11-17 E) */
+  shop?: string;
   /** 함께한 사람(2026-11-17 C): 연인, 배우자, 친구, 상사, 선배. 이름, 나이, 직업은 처음 정한 그대로이고 떠난 사람은 gone에 까닭 */
   people?: PersonRow[];
 }
@@ -92,7 +94,7 @@ export interface YearRow {
 interface Person { name: string; gap: number; job: string; trait: string; rel: "연인" | "배우자"; since: number; end?: number; why?: string }
 export interface PersonRow { name: string; rel: "연인" | "배우자" | "친구" | "상사" | "선배"; age: number; job?: string; gone?: string }
 
-export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number; /** 예금 대신 굴린 몫이 더 벌거나 잃은 돈(첫 월급 카드에서 고른 사람만) */ invest?: number }
+export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number; /** 예금 대신 굴린 몫이 더 벌거나 잃은 돈(첫 월급 카드에서 고른 사람만) */ invest?: number; /** 번 돈(earn) 가운데 내 국민연금(연, 65세부터)과 학생 수입, 병 봉급(평생 가계부 나누기용, 2026-11-17 E) */ pension?: number; side?: number }
 
 export interface StoryLine {
   text: string;
@@ -158,6 +160,8 @@ export interface Life {
   edu: Edu | null;
   /** 이름 있는 조연: 처음·마지막으로 나온 나이(나온 사람만) */
   cast: { role: CastRole; name: string; first: number; last: number }[];
+  /** 들인 반려동물 종류(들인 적이 있을 때만. 삶이 남긴 방 그림용, 2026-11-17 E) */
+  pet?: string;
   /** 희귀 성장 줄기: 가게가 법인 회사가 된 경우만(게임 가정값 P.shopGrowChance, D등급) */
   grown?: { name: string; openAge: number; corpAge: number };
 }
@@ -851,7 +855,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         let tp = retireAge > age ? 0 : 1; // 기본: 통계로 뽑은 은퇴 나이가 60세보다 늦으면 계약직으로 더 일한다
         markAsk(age, true);
         if (interactive) {
-          const v = yield { kind: "event", age, event: { ...TEINEN_EVENT, def: tp }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+          const li = lastRow?.income ?? 0;
+          const v = yield { kind: "event", age, event: teinenEvent(netMonthly(li), netMonthly(Math.round(li * OLD_WAGE)), pensionOf(paidYears), paidYears, tp), ctx: { age, sex, status: "job", marital, children, owner, sido } };
           if (v === 0 || v === 1) tp = v;
         }
         const o = TEINEN_EVENT.options[tp];
@@ -1339,6 +1344,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     bank = led.bank;
     loan = led.loan;
     const ledSaved = led.saved;
+    const ownPension = age >= 65 ? Math.round(pensionOf(paidYears) * 12) : 0; // 가계부가 earn에 더한 내 몫(평생 가계부 나누기용)
+    const ownSide = Math.round(side + (status === "military" ? milPayOf(2 - milLeft) : 0));
     // 굴린 몫: 지난 실제 연도 하나의 수익률로 예금보다 더 벌거나 잃은 돈(invest.ts, 전용 줄기라 다른 난수에 영향이 없다)
     let investG = 0;
     // 굴리는 법 바꾸기 버튼(직접 고른 판에서만): 지난해 화면에서 고른 값을 올해 수익 계산부터 쓴다
@@ -1562,6 +1569,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (cd === null) {
       const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
       if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
+      if (ev?.id === "home_loan") ev = homeLoanEvent(loan, bank, P.loanRate); // 선택지에 대출과 통장 숫자를 붙인다(2026-11-17 E)
     } else ev = null;
     if (ev) {
       markAsk(age, ev.major);
@@ -1590,6 +1598,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const evShown = sr(shapeFx(o.fx)); // 2026-11-05 사용자: 배수 없이 +3 −2 +1처럼
         const cash = age < 19 ? undefined : o.cash;
         if (cash) bank += cash;
+        if (ev.id === "home_loan" && cash) loan = Math.max(0, loan + cash); // 앞당겨 갚은 만큼 대출이 줄고, 해마다 갚는 원리금은 그대로라 더 일찍 끝난다
         if (pick !== ev.def) applyOut(o.out, age);
         if (ev.id === "first_pay") { investMix = MIXES[pick] ?? {}; investIdx = pick; investWay = INVEST_WAYS[pick]?.label ?? investWay; }
         if (ev.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
@@ -1706,8 +1715,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 19 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
-      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
-      money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined } };
+      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, shop: status === "selfemp" ? (shop as ShopRecord | null)?.name : undefined, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
+      money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined, pension: ownPension || undefined, side: ownSide || undefined } };
     row.people = peopleRows(age, status === "job");
     if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;
     rows.push(row);
@@ -1719,7 +1728,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

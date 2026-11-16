@@ -22,7 +22,7 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, digitAction, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, digitAction, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, workLines, STATE_LABEL } from "./play/pure";
 
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
@@ -355,7 +355,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
             </dl>
             {/* 한 줄 = 한 이야기(2026-11-05 사용자: 랜덤입사게임처럼 일, 결혼, 아이, 집, 돈) */}
             <dl className="mt-3 flex flex-col gap-1.5 border-t border-rule pt-3 text-[15px]">
-              <Row k="일" v={cur ? [STATUS_NAME[cur.status], cur.company, cur.rank, cur.income > 0 ? `연봉 ${formatMan(cur.annual ?? cur.income * 12)}${cur.net ? `, 세후 월 약 ${formatMan(cur.net)}` : ""}` : ""].filter(Boolean).join(", ") : "—"} />
+              <Row k="일" v={workLines(cur)[0]} sub={workLines(cur).slice(1)} />
               <Row k="학력" v={cur ? cur.edu ?? eduNow(cur.age) : "—"} />
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
@@ -476,11 +476,12 @@ function eduNow(age: number): string {
   return age < 6 ? "취학 전" : age < 13 ? "초등학교 재학" : age < 16 ? "중학교 재학" : age < 19 ? "고등학교 재학" : "고등학교 졸업";
 }
 
-function Row({ k, v, sub }: { k: string; v: string; sub?: string }) {
+function Row({ k, v, sub }: { k: string; v: string; sub?: string | string[] }) {
+  const subs = sub === undefined ? [] : Array.isArray(sub) ? sub : [sub];
   return (
     <div className="grid grid-cols-[3.6em_1fr] items-baseline gap-2 rounded bg-sheet-2 px-2 py-1.5">
       <dt className="text-[13px] text-ink-2">{k}</dt>
-      <dd className="min-w-0 break-keep font-bold">{v}{sub && <span className="block text-[13px] font-normal text-ink-2">{sub}</span>}</dd>
+      <dd className="min-w-0 break-keep font-bold">{v}{subs.map((t) => <span key={t} className="block text-[13px] font-normal text-ink-2">{t}</span>)}</dd>
     </div>
   );
 }

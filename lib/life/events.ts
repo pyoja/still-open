@@ -7,6 +7,7 @@ import type { ChanceSpec } from "./chance";
 import { JOB_EVENTS } from "./content/job_cards";
 import { assetStats, type Asset } from "./invest";
 import { HOME_EVENTS } from "./content/home_cards";
+import { formatMan } from "./narrate";
 
 /** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, 코스피 A, 나머지 C) */
 function assetDesc(a: Exclude<Asset, "deposit">): string {
@@ -478,8 +479,8 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "home_loan", title: "집 대출의 무게", body: "내 집을 마련한 지 두 해, 매달 나가는 이자가 마음을 누릅니다.",
       options: [
-        { label: "허리띠를 졸라매며 갚는다", line: "지출을 줄이며 대출을 갚아 나갔습니다.", tone: "plain", fx: { mind: 2, health: -1 } },
-        { label: "일을 더 해서 갚는다", line: "일을 늘려 대출을 앞당겨 갚았습니다.", tone: "plain", fx: { skill: 3, health: -2 }, out: [{ kind: "income", mult: 1.03, years: 3 }] },
+        { label: "정해진 대로만 갚는다", line: "매달 정해진 원리금만 갚고 남는 돈은 생활에 쓰며 지냈습니다.", tone: "plain", fx: { mind: 2, health: -1 }, desc: "대출과 통장은 그대로, 매달 원리금만 나갑니다." },
+        { label: "일을 더 해서 갚는다", line: "일을 늘려 대출 갚을 돈을 모았습니다.", tone: "plain", fx: { skill: 3, health: -2 }, out: [{ kind: "income", mult: 1.03, years: 3 }] },
       ], def: 0,
       note: (c) => ({ text: `${c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세"} 가구의 ${share("money.debt.holding_rate.by_age", c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세")}%가 빚이 있습니다`, id: "money.debt.holding_rate.by_age" }),
     }),
@@ -710,6 +711,35 @@ export const TEINEN_EVENT = big({
   ], def: 0,
   note: () => ({ text: `법정 정년은 ${num("work.retire.legal_age")}세 이상이고, 60세 이상 월임금총액은 55~59세의 약 ${Math.round((share("work.wage.total.55_59_60plus", "60세 이상") / share("work.wage.total.55_59_60plus", "55~59세")) * 100) / 100}배입니다`, id: "work.wage.total.55_59_60plus" }),
 });
+/** 집 대출 카드(2026-11-17 E): 0 정해진 대로(기본, 돈 변화 없음), 1 통장의 절반까지 앞당겨 갚는다(대출과 통장이 같이 줄고 이자가 준다).
+ *  통장에 갚을 돈이 없으면 1은 예전처럼 일을 더 하는 선택(3년 소득 +3%)이다. 숫자는 선택지 아래에 보인다 */
+export function homeLoanPrepay(loan: number, bank: number): number {
+  return Math.min(Math.round(loan), Math.floor(Math.max(0, bank) * 0.5 / 100) * 100);
+}
+export function homeLoanEvent(loan: number, bank: number, loanRate: number): LifeEvent {
+  const base = ARC_EVENTS.home_loan;
+  const x = homeLoanPrepay(loan, bank);
+  const o0 = { ...base.options[0], desc: `대출 ${formatMan(Math.round(loan))}과 통장은 그대로, 매달 정해진 원리금만 나갑니다.` };
+  if (x <= 0) return { ...base, options: [o0, { ...base.options[1], desc: "통장에 앞당겨 갚을 돈이 없어 3년 동안 일을 늘립니다. 체력이 듭니다." }] };
+  const left = Math.round(loan) - x;
+  return {
+    ...base,
+    options: [o0, {
+      label: "통장에서 앞당겨 갚는다", line: `통장에서 ${formatMan(x)}을 꺼내 대출을 앞당겨 갚았습니다.${left <= 0 ? " 대출이 모두 끝났습니다." : ""}`, tone: "plain", fx: { mind: 2, skill: -1 }, cash: -x,
+      desc: `대출 −${formatMan(x)}${left > 0 ? `(남은 대출 ${formatMan(left)})` : "(대출 끝)"}, 해마다 이자 약 ${formatMan(Math.max(1, Math.round(x * loanRate)))} 줄어듭니다.`,
+    }],
+  };
+}
+/** 정년 카드에 숫자를 붙인다: 계약직 세후 월급(지금과 견줘), 은퇴하면 65세부터 연금 월액 */
+export function teinenEvent(netNow: number, netAfter: number, pensionMonthly: number, years: number, def: number): LifeEvent {
+  return {
+    ...TEINEN_EVENT, def,
+    options: [
+      { ...TEINEN_EVENT.options[0], desc: `세후 월급 ${formatMan(netNow)} → 약 ${formatMan(netAfter)}, 길어야 70세 무렵까지. 퇴직금은 지금 받습니다.` },
+      { ...TEINEN_EVENT.options[1], desc: `월급이 끊기고 퇴직금을 받습니다. ${pensionMonthly > 0 ? `65세부터 국민연금 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `국민연금 가입 ${years}년으로 10년이 안 되어 노령연금이 없습니다`}.` },
+    ],
+  };
+}
 /** 65세 연금 카드: 일한 햇수(가입 기간)에 따른 노령연금 월액을 보인다. 10년 미만이면 노령연금이 없다는 말로 바꾼다 */
 export function pensionEvent(monthly: number, years: number): LifeEvent {
   const base = ARC_EVENTS.pension_start;

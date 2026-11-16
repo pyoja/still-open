@@ -47,30 +47,57 @@ export function FamilyDots({ life, seed }: { life: Life; seed: number }) {
   );
 }
 
-const COLS = 160;
-const PER_DOT = 2000; // 점 하나가 약 2,000명
+// 검은 엔딩의 점 그림(2026-11-17 E): 예전엔 160칸에 점 2만 5천 개를 1px로 칠해 회색 네모가 되고 내 점이 묻혔다.
+// 이제 듬성한 격자(36x24)에 점 하나가 수만 명이다. 처음엔 모든 점이 간판 불빛처럼 켜져 있다가 하나씩 어두워지고(DESIGN.md 엔딩: 불이 하나씩 꺼짐),
+// 내 점 하나만 크고 밝게 남아 깜빡인다. 격자는 빈칸 없이 꽉 차 가운데가 비지 않는다. 움직임 줄이기면 처음부터 마지막 모습.
+const COLS = 36;
+const ROWS = 24;
+const CELL = 8; // 캔버스 한 칸(px)
+const DOT = 3; // 다른 점의 크기(px)
 
 /** 점 하나의 칸 번호(씨앗으로 정함). 화면과 시험이 같은 값을 쓴다 */
 export function pickCell(seed: number, cells: number): number {
   return Math.abs(Math.imul(seed ^ 0x9e3779b9, 2654435761) >>> 0) % cells;
 }
 
+/** 칸마다 정해진 0~1 값(꺼지는 차례와 남는 밝기) */
+const cellHash = (i: number) => ((Math.imul(i + 1, 2246822519) ^ Math.imul(i + 7, 3266489917)) >>> 0) / 4294967296;
+
 export function OneDot({ total, seed }: { total: number; seed: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const cells = Math.max(1, Math.round(total / PER_DOT));
-  const rows = Math.ceil(cells / COLS);
+  const cells = COLS * ROWS;
   const cell = pickCell(seed, cells);
+  const per = Math.round(total / cells / 1000) * 1000;
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (!ctx) return;
-    ctx.clearRect(0, 0, COLS, rows);
-    ctx.fillStyle = "rgba(255,255,255,0.28)";
-    for (let i = 0; i < cells; i++) ctx.fillRect(i % COLS, Math.floor(i / COLS), 1, 1);
-  }, [cells, rows]);
+    const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const DUR = 2600;
+    let raf = 0;
+    const t0 = performance.now();
+    const draw = (now: number) => {
+      const t = still ? 1 : Math.min(1, (now - t0) / DUR);
+      ctx.clearRect(0, 0, COLS * CELL, ROWS * CELL);
+      for (let i = 0; i < cells; i++) {
+        if (i === cell) continue;
+        const h = cellHash(i);
+        const off = t >= h * 0.85 + 0.1; // 칸마다 꺼지는 때가 다르다
+        const a = off ? 0.16 + h * 0.14 : 0.75;
+        ctx.fillStyle = off ? `rgba(255,255,255,${a.toFixed(2)})` : `rgba(255,211,107,${a})`;
+        ctx.fillRect((i % COLS) * CELL + (CELL - DOT) / 2, Math.floor(i / COLS) * CELL + (CELL - DOT) / 2, DOT, DOT);
+      }
+      if (t < 1) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [cells, cell]);
   return (
-    <div className="relative mx-auto mb-6 w-[min(72vw,260px)]" role="img" aria-label={`${total.toLocaleString("ko-KR")}명을 점으로 나타낸 그림. 그중 한 점이 깜빡입니다.`}>
-      <canvas ref={ref} width={COLS} height={rows} style={{ width: "100%", height: "auto", imageRendering: "pixelated" }} />
-      <span className={css.one} style={{ left: `${((cell % COLS) + 0.5) / COLS * 100}%`, top: `${((Math.floor(cell / COLS) + 0.5) / rows) * 100}%` }} />
-    </div>
+    <figure className="mx-auto mb-6 w-[min(84vw,320px)]">
+      <div className="relative" role="img" aria-label={`${total.toLocaleString("ko-KR")}명을 점 ${cells}개로 나타낸 그림. 다른 불빛이 꺼지고 나를 뜻하는 한 점만 밝게 남습니다.`}>
+        <canvas ref={ref} width={COLS * CELL} height={ROWS * CELL} style={{ width: "100%", height: "auto", imageRendering: "pixelated" }} />
+        <span className={css.one} style={{ left: `${((cell % COLS) + 0.5) / COLS * 100}%`, top: `${((Math.floor(cell / COLS) + 0.5) / ROWS) * 100}%` }} />
+      </div>
+      {per > 0 && <figcaption className="mt-2 text-xs text-white/50">점 하나가 약 {per.toLocaleString("ko-KR")}명, 밝은 한 점이 나입니다.</figcaption>}
+    </figure>
   );
 }
