@@ -6,7 +6,7 @@ import { Cite, Meter, Panel } from "@/components/ui";
 import { cite, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import { LE } from "@/lib/life/tables";
-import { shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
+import { INVEST_WAYS, investTo, shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
@@ -21,7 +21,7 @@ import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, digitAction, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
+import { autoAllowed, digitAction, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, STATE_LABEL } from "./play/pure";
 
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
@@ -180,11 +180,14 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const logRef = useRef<UiLine[]>([]);
   const [names, setNames] = useState<string[]>([]); // 아는 사람 이름(인생 기록에서 굵게)
 
+  // 굴리는 법 바꾸기 버튼(2026-11-17 D5): 고른 번호를 엔진이 다음 해에 한 번 가져간다
+  const investReq = useRef<number | undefined>(undefined);
+  const [investOpen, setInvestOpen] = useState(false);
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
   const advance = useCallback(
     (answer?: Answer) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, investPick: () => { const v = investReq.current; investReq.current = undefined; return v; } });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
       if (r.value.kind === "result") {
@@ -219,7 +222,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   );
 
   // 시간이 흐른다: 결정 창·사건 카드가 떠 있으면 엔진이 서 있다(YearClock도 멈춘다)
-  const blocked = !!(decision || pending);
+  const blocked = !!(decision || pending || investOpen);
   const onYear = useCallback(() => { if (!blockedRef.current) advance(); }, [advance]);
 
   const addPick = (age: number, label: string) => {
@@ -258,10 +261,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const sums = useMemo(() => {
     const out: Record<number, string> = {};
     for (const x of rows) {
-      const m = x.money;
-      if (!m || (x.status !== "job" && x.status !== "selfemp")) continue;
-      const saved = m.earn - m.tax - m.spend - m.loanPay;
-      out[x.age] = `번 돈 ${formatMan(m.earn)}, 세금과 보험 ${formatMan(m.tax)}, 쓴 돈 ${formatMan(m.spend)}, 모은 돈 ${signedMan(saved)}, 불린 돈 ${signedMan(m.interest + (m.invest ?? 0))}, 통장 ${signedMan(x.bank)}`;
+      const t = yearSum(x);
+      if (t) out[x.age] = t;
     }
     return out;
   }, [rows]);
@@ -348,6 +349,12 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 19 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
               <Row k="돈" v={cur && cur.age >= 19 ? `통장 ${signedMan(cur.bank)}` : "—"} sub={cur && cur.age >= 19 ? `순자산 ${signedMan(cur.assets)}` : undefined} />
               {cur?.money && <MoneyFold m={cur.money} />}
+              {cur && cur.age >= 19 && (
+                <div className="flex items-center justify-between gap-2 rounded bg-sheet-2 px-2 py-1.5 text-sm">
+                  <span className="min-w-0 text-[13px] text-ink-2">굴리는 법 <b className="text-ink">{cur.investWay ?? INVEST_WAYS[0].label}</b></span>
+                  <button type="button" onClick={() => { setInvestOpen(true); setFf(false); }} disabled={!!(decision || pending)} className="shrink-0 rounded border border-rule bg-sheet px-2 py-0.5 text-[13px] font-bold disabled:opacity-50">굴리는 법 바꾸기</button>
+                </div>
+              )}
             </dl>
           </Panel>
           {meters && <Panel title="상태">{meters}</Panel>}
@@ -416,6 +423,11 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} nameField={pending.event.nameField} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
+      {investOpen && (
+        <ChoiceModal key="invest-switch" kicker="돈 굴리는 법" when={`${age}세 · ${BIRTH_YEAR + age}년`} title="남는 돈을 어떻게 굴릴까요?" body={`지금은 ${cur?.investWay ?? INVEST_WAYS[0].label}입니다. 고르면 다음 해부터 적용합니다.`}
+          options={[...INVEST_WAYS.map((w) => ({ label: w.label, out: w.desc })), { label: "바꾸지 않는다" }]} defIndex={INVEST_WAYS.length} auto={false}
+          onPick={(i) => { if (i < INVEST_WAYS.length) { investReq.current = i; addPick(age, `굴리는 법을 ${investTo(INVEST_WAYS[i].label)} 바꾼다(다음 해부터)`); } setInvestOpen(false); }} />
+      )}
       {decision && dText && !folded && (
         <ChoiceModal key={`${decision.id}-${decision.age}`} kicker="중대 결정" when={`${decision.age}세 · ${BIRTH_YEAR + decision.age}년`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
       )}
@@ -454,7 +466,7 @@ function Row({ k, v, sub }: { k: string; v: string; sub?: string }) {
 
 /** 통장 칸 아래 "지난 1년" 결산 펼치기(2026-11-05 사용자: 80억분의 1처럼) */
 function MoneyFold({ m }: { m: NonNullable<YearRow["money"]> }) {
-  const items: [string, number][] = [["번 돈", m.earn], ["세금, 보험", -m.tax], ["생활비, 방값", -m.spend], ["이자", m.interest], ["대출 갚음", -m.loanPay], ["한 번에 오간 돈", m.other]];
+  const items: [string, number][] = [["번 돈", m.earn], ["세금, 보험", -m.tax], ["생활비, 방값", -m.spend], ["이자", m.interest], ["투자", m.invest ?? 0], ["대출 갚음", -m.loanPay], ["한 번에 오간 돈", m.other]];
   const cls = (v: number) => (v > 0 ? "text-open" : v < 0 ? "text-seal" : "text-ink-2");
   return (
     <details className="rounded bg-sheet-2 px-2 py-1.5 text-sm">

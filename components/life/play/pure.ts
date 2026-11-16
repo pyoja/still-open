@@ -1,6 +1,7 @@
 // 게임 진행 화면의 순수 함수: 처지 한 줄, 직위, 효과 칩, 이야기 줄 순차 표시, 자동 결정 규칙.
 import type { States } from "@/lib/life/events";
 import type { Status, YearRow } from "@/lib/life/simulate";
+import { formatMan } from "@/lib/life/narrate";
 
 /** 화면에 쓰는 상태 이름(엔진의 '건강'은 화면에서 '체력') */
 export const STATE_LABEL: Record<keyof States, string> = { health: "체력", mind: "행복", skill: "역량", bond: "관계" };
@@ -125,4 +126,16 @@ export function digitAction(key: string, st: { modal: boolean; folded: boolean; 
   const i = Number(key) - 1;
   if (st.modal) return st.folded || i >= st.optionCount ? null : { kind: "pick", index: i };
   return { kind: "speed", speed: SPEEDS[i] };
+}
+
+const signedMan = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));
+const plusMan = (v: number) => (v > 0 ? `+${formatMan(v)}` : signedMan(v));
+/** 연도 결산 한 줄: 일하는 해는 번 돈, 세금과 보험, 쓴 돈, 모은 돈, 이자, 투자, 통장. 일하지 않는 해는 굴린 돈이 있을 때만 투자와 통장(2026-11-17 D5) */
+export function yearSum(x: YearRow): string | undefined {
+  const m = x.money;
+  if (!m) return undefined;
+  const inv = m.invest ? `투자 ${plusMan(m.invest)}` : "";
+  if (x.status !== "job" && x.status !== "selfemp") return inv ? `${inv}, 통장 ${signedMan(x.bank)}` : undefined;
+  const saved = m.earn - m.tax - m.spend - m.loanPay;
+  return `번 돈 ${formatMan(m.earn)}, 세금과 보험 ${formatMan(m.tax)}, 쓴 돈 ${formatMan(m.spend)}, 모은 돈 ${signedMan(saved)}, 이자 ${signedMan(m.interest)}${inv ? `, ${inv}` : ""}, 통장 ${signedMan(x.bank)}`;
 }

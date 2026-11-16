@@ -12,7 +12,7 @@ import { HOME_EVENTS } from "./content/home_cards";
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
   const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}해는 내렸습니다. 남는 돈의 절반을 넣습니다.`;
+  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}년은 내렸습니다. 남는 돈의 절반을 넣습니다.`;
 }
 
 export interface States { health: number; mind: number; skill: number; bond: number }
@@ -607,7 +607,7 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     // 첫 월급(2026-11-13): 첫 직장에 들어간 다음 해에 한 번 나온다(엔진이 pushArc). 효과표(OUT, CASH)가 아니라 여기에 직접 적는다
     // 2026-11-15 B2(사용자 "추천대로 모두"): 남는 돈을 어디에 둘지 고른다. 고른 비중(invest.ts MIXES)대로 해마다 지난 실제 연도의 수익률을 쓴다. 기본(예금과 적금)은 예전 기본 선택과 같아 자동 인생은 그대로다
     arc({
-      id: "first_pay", title: "남는 월급을 어디에 둘까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다. 남는 돈을 어디에 둘지 정합니다. 게임 속 가정이며 투자 조언이 아닙니다.",
+      id: "first_pay", title: "남는 월급을 어디에 둘까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다. 남는 돈을 어디에 둘지 정합니다.",
       options: [
         { label: "예금과 적금", line: "월급의 상당 부분을 적금에 넣었습니다. 이자는 적어도 숫자가 줄어드는 일은 없었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: `원금은 그대로이고 이자가 붙습니다. 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다.` },
         { label: "지수 펀드", line: "지수를 따라가는 펀드에 남는 돈의 절반을 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("index") },
@@ -722,6 +722,32 @@ export function pensionEvent(monthly: number, years: number): LifeEvent {
     note,
   };
 }
+
+// ───────── 굴리는 법 바꾸기(2026-11-17 16차, intent/fourth-play-28.md D5) ─────────
+/** 굴리는 법 이름 + "으로/로" */
+export const investTo = (label: string): string => { const c = label.charCodeAt(label.length - 1) - 0xac00; return label + (c >= 0 && c <= 11171 && c % 28 !== 0 && c % 28 !== 8 ? "으로" : "로"); };
+/** 굴리는 법 선택지(첫 월급 카드와 같은 이름과 설명, invest.ts MIXES 번호). 돈 칩과 상태 효과는 없다 */
+export const INVEST_WAYS: { label: string; desc?: string }[] = ARC_EVENTS.first_pay.options.map((o) => ({ label: o.label, desc: o.desc }));
+/** 크게 오르내린 다음 해에 묻는 카드: 0~5는 MIXES 번호, 기본은 지금 굴리는 법 그대로 */
+export function investSwingEvent(cur: number, up: boolean, pct: number): LifeEvent {
+  return {
+    id: "invest_swing", title: "계속 둘까요, 바꿀까요?", p: 0, when: () => true, layer: "L2", tags: ["돈"],
+    body: `지난해 굴린 돈이 ${Math.abs(pct)}% ${up ? "올랐습니다" : "떨어졌습니다"}. ${up ? "주변에서 더 넣으라는 말도 들립니다." : "계좌를 열어 볼 때마다 마음이 무겁습니다."} 굴리는 법을 그대로 둘지, 바꿀지 정합니다. 고르면 다음 해부터 적용합니다.`,
+    options: INVEST_WAYS.map((w, i) => ({ label: i === cur ? `${w.label}(지금대로)` : w.label, desc: w.desc, line: i === cur ? "굴리는 법은 그대로 두기로 했습니다." : `남는 돈을 ${investTo(w.label)} 굴리기로 바꿨습니다.`, tone: "plain" as const, fx: {} })),
+    def: cur,
+  };
+}
+/** 은퇴 무렵 투자 줄이기 카드: 0 예금으로 옮긴다, 1 절반만 줄인다, 2 지금대로 둔다. 자동 선택은 줄이는 쪽(0) */
+export const INVEST_RETIRE_EVENT: LifeEvent = {
+  id: "invest_retire", title: "이제 덜 위험하게 굴릴까요?", p: 0, when: () => true, layer: "L2", tags: ["돈"],
+  body: "월급이 끊기면 크게 잃은 돈을 다시 메울 시간이 짧습니다. 굴리던 돈을 그대로 둘지, 줄일지 정합니다. 고르면 다음 해부터 적용합니다.",
+  options: [
+    { label: "예금으로 옮긴다", line: "굴리던 돈을 예금으로 옮겼습니다. 시세 알림을 껐습니다.", tone: "plain", fx: {}, desc: "원금은 그대로이고 이자만 붙습니다." },
+    { label: "절반만 줄인다", line: "굴리던 돈의 절반을 예금으로 옮겼습니다.", tone: "plain", fx: {}, desc: "굴리는 몫을 지금의 절반으로 줄입니다." },
+    { label: "지금대로 둔다", line: "굴리는 법은 그대로 두기로 했습니다.", tone: "plain", fx: {}, desc: "오르내림이 그대로 통장에 이어집니다." },
+  ],
+  def: 0,
+};
 
 // ───────── 올해의 초점: 한 해 동안 어디에 마음을 쓸지(상태 막대에만 영향) ─────────
 export type Focus = "study" | "health" | "people" | "rest" | "endure" | "prep" | "coast";

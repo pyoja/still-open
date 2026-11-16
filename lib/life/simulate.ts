@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { optLine, applyShown, shapeFx, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
@@ -45,6 +45,8 @@ export interface YearRow {
   owner: boolean;
   /** 월 소득(만원, 세전). 일하지 않으면 0 */
   income: number;
+  /** 남는 돈을 굴리는 법(첫 월급 카드나 바꾸기 버튼에서 고른 것). 19세부터 */
+  investWay?: string;
   /** 가구 자산(만원). 가계금융복지조사의 연령별 자산 분포에서 뽑는다. 19세 미만은 0 */
   assets: number;
   /** 통장(만원). 0원에서 시작해 번 돈·쓴 돈이 쌓이고, 집을 사면 줄어든다. 음수면 빚 */
@@ -276,6 +278,8 @@ export interface BirthOptions {
   interactive?: boolean;
   /** 올해의 초점을 돌려주는 함수(게임 화면용). 상태 막대에만 영향을 준다 */
   focus?: () => Focus | undefined;
+  /** 왼쪽 돈 칸 "굴리는 법 바꾸기" 버튼에서 고른 MIXES 번호를 돌려주는 함수(게임 화면용). 엔진이 해마다 한 번 묻고, 고른 값은 그해 수익 계산부터 쓴다 */
+  investPick?: () => number | undefined;
 }
 
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
@@ -468,7 +472,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let bank = 0;
   // 첫 월급 카드에서 고른 돈 굴리는 법(2026-11-15 B2). 비어 있으면 예금만(자동 인생과 같다)
   let investMix: Partial<Record<Asset, number>> = {};
-  let investTotal = 0;
+  let investWay = INVEST_WAYS[0].label; // 지금 굴리는 법 이름
+  let investIdx = 0; // 지금 굴리는 법의 MIXES 번호(줄인 경우에도 원래 번호)
+  // 투자 바꾸기 카드(2026-11-17 16차, D5): 굴린 몫이 ±20% 넘게 움직인 해의 다음 해에 묻는다(한 판에 3번까지, 5년 간격). 은퇴 무렵 줄이기 카드는 한 번
+  let swing: { at: number; pct: number } | null = null;
+  let swingAsks = 0;
+  let swingLast = -99;
+  let retireInvestAsked = false;
   let lastRelief = -99;
   let loan = 0;
   let loanAnnual = 0;
@@ -1251,14 +1261,23 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const ledSaved = led.saved;
     // 굴린 몫: 지난 실제 연도 하나의 수익률로 예금보다 더 벌거나 잃은 돈(invest.ts, 전용 줄기라 다른 난수에 영향이 없다)
     let investG = 0;
+    // 굴리는 법 바꾸기 버튼(직접 고른 판에서만): 지난해 화면에서 고른 값을 올해 수익 계산부터 쓴다
+    const btn = interactive && age >= 19 ? opts.investPick?.() : undefined;
+    if (btn !== undefined && MIXES[btn] && btn !== investIdx) {
+      investMix = MIXES[btn]; investIdx = btn; investWay = INVEST_WAYS[btn].label;
+      for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay") arcs.splice(i, 1); // 버튼으로 이미 골랐으면 첫 월급 카드는 묻지 않는다
+      arcSeen.add("first_pay");
+      extra.push({ text: `올해부터 남는 돈을 ${investTo(investWay)} 굴립니다.`, tone: "plain", id: "invest_switch", tags: ["돈"] });
+    }
     if (Object.keys(investMix).length > 0 && mk) {
       investG = investGain(bank, investMix, mk.ret, P.depositRate);
       bank += investG;
-      investTotal += investG;
+      const w = Object.values(investMix).reduce((a, x) => a + x, 0);
+      const moved = (Object.entries(investMix) as [Exclude<Asset, "deposit">, number][]).reduce((a, [k, x]) => a + x * mk.ret[k], 0) / w; // 굴린 몫의 그해 수익률
+      if (bank > 0 && Math.abs(moved) >= 0.2) swing = { at: age, pct: Math.round(moved * 100) };
       const main = (Object.entries(investMix) as [Asset, number][]).sort((a, b) => b[1] - a[1])[0][0];
       const big = Math.abs(investG) >= 300 && Math.abs(mk.ret[main as Exclude<Asset, "deposit">]) >= 0.25;
       if (big) extra.push({ text: investG > 0 ? `올해 ${ASSET_NAME[main]} 값이 크게 올라, 굴린 돈이 예금보다 ${formatMan(investG)} 더 불었습니다.` : `올해 ${ASSET_NAME[main]} 값이 크게 떨어져, 굴린 돈이 예금보다 ${formatMan(-investG)} 줄었습니다.`, tone: investG > 0 ? "good" : "bad", id: "invest_year", tags: ["돈"], cash: investG });
-      if (age === 60) extra.push({ text: `첫 월급 때 고른 대로 돈을 굴려 지금까지 예금만 했을 때보다 ${investTotal >= 0 ? `${formatMan(investTotal)} 더 벌었습니다` : `${formatMan(-investTotal)} 덜 모았습니다`}. 게임 속 가정이며 투자 조언이 아닙니다.`, tone: "plain", id: "invest_total", tags: ["돈"] });
     }
     // 창업한 해부터 3년은 채무 조정이 나오지 않는다(2026-11-10): 막 낸 창업 대출이 바로 지워지는 모순을 막는다
     if (bank < -P.debtLimit && age - lastStartup >= P.debtGraceAfterStartup) {
@@ -1387,6 +1406,29 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       ss.mem.set("pet_gone", age);
       petLeaveAt = -1;
     }
+    // ── 투자 바꾸기 카드(직접 고른 판에서 굴리는 사람만. 자동 인생은 예금만이라 나오지 않는다) ──
+    // 은퇴 무렵(정년 뒤 은퇴했거나 66세부터) 한 번 "덜 위험하게" 카드, 아니면 크게 오르내린 다음 해에 "계속 둘까" 카드. 다른 카드와 같은 해에 겹치지 않는다
+    if (Object.keys(investMix).length > 0 && age >= 20 && status !== "military" && askAllowed(age) && !soon && lastAsk !== age) {
+      const late = !retireInvestAsked && age > TEINEN_AGE && (status === "retired" || age > PENSION_AGE);
+      const swingNow = !late && swing && swing.at === age - 1 && swingAsks < 3 && age - swingLast >= 5;
+      if (late || swingNow) {
+        markAsk(age, false);
+        const ie = late ? INVEST_RETIRE_EVENT : investSwingEvent(investIdx, swing!.pct > 0, swing!.pct);
+        if (late) retireInvestAsked = true; else { swingAsks++; swingLast = age; }
+        let pick = ie.def;
+        if (interactive) {
+          const v = yield { kind: "event", age, event: ie, ctx };
+          const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : ie.def;
+          if (ie.options[i]) pick = i;
+        }
+        if (late) {
+          if (pick === 0) { investMix = {}; investIdx = 0; investWay = INVEST_WAYS[0].label; }
+          else if (pick === 1) { investMix = Object.fromEntries(Object.entries(investMix).map(([k, x]) => [k, x / 2])); investWay = `${investWay}(절반으로 줄임)`; }
+        } else if (pick !== investIdx) { investMix = MIXES[pick] ?? {}; investIdx = pick; investWay = INVEST_WAYS[pick].label; }
+        story.splice(decAt++, 0, { text: ie.options[pick].line, tone: "plain", id: ie.id, tags: ["돈"] });
+        if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
+      }
+    }
     if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(25, petNextAge) && age <= 55 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
       petAsks++;
       markAsk(age, false); // 반려동물 카드를 묻는 해에는 다른 카드가 겹치지 않는다
@@ -1464,7 +1506,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const cash = age < 19 ? undefined : o.cash;
         if (cash) bank += cash;
         if (pick !== ev.def) applyOut(o.out, age);
-        if (ev.id === "first_pay") investMix = MIXES[pick] ?? {};
+        if (ev.id === "first_pay") { investMix = MIXES[pick] ?? {}; investIdx = pick; investWay = INVEST_WAYS[pick]?.label ?? investWay; }
         if (ev.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
         const next = ev.followUp?.(pick);
         if (next) pushArc(age + next.after, next.id);
@@ -1533,7 +1575,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
-    const row: YearRow = { age, status, marital, children, owner, income, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
+    const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 19 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: marital === "single" && ss.mem.has("dating") ? cast.연인 : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
       annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined } };
