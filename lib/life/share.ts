@@ -2,9 +2,11 @@
 // 같은 씨앗값이면 같은 출생·같은 이름·같은 기본 인생이 다시 나온다(엔진이 결정적이다).
 // 형식: /life?seed=<1~2,000,000,000>&b=<births|pop>[&friend=<1~4>]
 //   friend=n 은 "같은 날 태어난 사람(cohort.sameDay)의 n번째로 다시 살아 보기" 도전장이다.
+// 커스텀 판(2026-11-17 F): &c=1[&cs=<male|female>][&cr=<시군구>][&cq=<1~5>]. 직접 적은 이름은 싣지 않는다(연 사람은 씨앗값 이름으로 같은 인생을 본다).
+import { cleanCustom, type Custom } from "./custom";
 
 export type ShareBasis = "births" | "pop";
-export interface ShareParams { seed: number; basis: ShareBasis; friend?: number }
+export interface ShareParams { seed: number; basis: ShareBasis; friend?: number; /** 커스텀 판이면 정한 값(이름 빼고, 아무것도 안 정했으면 빈 객체) */ custom?: Custom }
 
 /** LifeGame이 뽑는 씨앗값 범위(1 ~ 2,000,000,000) */
 export const SEED_MAX = 2_000_000_000;
@@ -24,6 +26,13 @@ export function encodeShare(p: ShareParams): string {
   const q = new URLSearchParams({ seed: String(seed), b: p.basis === "pop" ? "pop" : "births" });
   const f = p.friend === undefined ? null : Math.floor(p.friend);
   if (f !== null && f >= 1 && f <= FRIEND_COUNT) q.set("friend", String(f));
+  if (p.custom) {
+    const c = cleanCustom({ sex: p.custom.sex, region: p.custom.region, quintile: p.custom.quintile }) ?? {};
+    q.set("c", "1");
+    if (c.sex) q.set("cs", c.sex);
+    if (c.region) q.set("cr", c.region);
+    if (c.quintile) q.set("cq", String(c.quintile));
+  }
   return `${SHARE_PATH}?${q.toString()}`;
 }
 
@@ -39,7 +48,9 @@ export function parseShareQuery(search: string): ShareParams | null {
   if (seed === null) return null;
   const basis: ShareBasis = q.get("b") === "pop" ? "pop" : "births";
   const friend = intIn(q.get("friend"), 1, FRIEND_COUNT);
-  return friend === null ? { seed, basis } : { seed, basis, friend };
+  const out: ShareParams = friend === null ? { seed, basis } : { seed, basis, friend };
+  if (q.get("c") === "1") out.custom = cleanCustom({ sex: q.get("cs") ?? undefined, region: q.get("cr") ?? undefined, quintile: intIn(q.get("cq"), 1, 5) ?? undefined }) ?? {};
+  return out;
 }
 
 /** 전체 주소나 경로+쿼리 문자열을 읽는다 */

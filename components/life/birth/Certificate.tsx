@@ -2,6 +2,7 @@
 // 출생 신고서: 8칸이 처음부터 제자리에 있고, 글자만 한 칸씩 켜진다(칸 크기가 변하지 않는다).
 // 누르거나 Enter/Space면 한꺼번에, 움직임 줄이기면 바로 전부.
 import { useEffect, useMemo, useState } from "react";
+import { CustomNote } from "../CustomNote";
 import { cite, dist } from "@/lib/engine/data";
 import { Chevron, Doc, SignButton } from "@/components/ui";
 import { sameDay } from "@/lib/life/cohort";
@@ -93,6 +94,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
 
   return (
     <div className="mx-auto flex w-full max-w-[44rem] flex-col gap-4 px-4 pb-28 pt-6" onClick={() => !done && setStep(STEPS)}>
+      {f.custom && <CustomNote />}
       <Doc title="출 생 신 고 서">
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">

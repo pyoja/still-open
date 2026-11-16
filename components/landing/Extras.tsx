@@ -6,6 +6,7 @@ import { num } from "@/lib/engine/data";
 import { exampleLives } from "@/lib/landing/examples";
 import { BADGES, lifeBook } from "@/lib/life/badges";
 import { livedLongerShare } from "@/lib/life/facts";
+import { plainLives } from "@/lib/records/life-store";
 import { Cite } from "../ui";
 import { useLifeRecords } from "./hooks";
 
@@ -81,7 +82,7 @@ export function BadgeShelf() {
 
 /** 내 평균 vs 실제: 내 기록이 있을 때만 */
 export function MyVsReal() {
-  const lives = useLifeRecords();
+  const lives = plainLives(useLifeRecords()); // 커스텀 판은 통계에 넣지 않는다
   if (lives.length === 0) return null;
   const avg = lives.reduce((s, l) => s + l.deathAge, 0) / lives.length;
   const exp = lives.reduce((s, l) => s + num(l.sex === "male" ? "life.expectancy.male" : "life.expectancy.female"), 0) / lives.length;

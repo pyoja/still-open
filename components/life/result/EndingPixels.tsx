@@ -16,8 +16,8 @@ interface Person { key: string; label: string; /** 얼굴 아래 이름(2026-11-
 export function mourners(life: Life): Person[] {
   const last = life.rows[life.rows.length - 1];
   const other: Sex = life.sex === "male" ? "female" : "male";
-  const fo = familyOf(life.seed, life.sex, life.family);
-  const par = parentsOf(life.seed, life.sex, fo.motherAge, fo.fatherAge);
+  const fo = familyOf(life.seed, life.sex, life.family, life.custom?.name);
+  const par = parentsOf(life.seed, life.sex, fo.motherAge, fo.fatherAge, life.custom?.name);
   const parName = (role: string) => par.find((p) => p.role === role)?.name;
   const spouse = life.marriages[life.marriages.length - 1]?.spouseName;
   const friend = life.cast.find((c) => c.role === "친구")?.name;

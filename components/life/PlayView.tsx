@@ -63,7 +63,7 @@ function SceneSlot({ age, cur, facts, seed }: { age: number; cur: YearRow | unde
 
 /** 가족 칸(2026-11-05 사용자: 같은 날 태어난 4명보다 중요): 부모, 형제자매, 배우자, 아이의 이름과 나이 */
 function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[]; facts: BirthFacts; seed: number }) {
-  const parents = useMemo(() => parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge), [seed, facts]);
+  const parents = useMemo(() => parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge, facts.custom?.name), [seed, facts]);
   const cur = rows[rows.length - 1];
   const fam = facts.family;
   const younger = fam.youngerAt !== null && age >= fam.youngerAt ? { term: fam.youngerSex === "male" ? "남동생" : "여동생", name: fam.youngerName, age: age - fam.youngerAt } : null;
@@ -196,7 +196,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const blockedRef = useRef(false);
   const advance = useCallback(
     (answer?: Answer) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, investPick: () => { const v = investReq.current; investReq.current = undefined; return v; } });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, custom: facts.custom, investPick: () => { const v = investReq.current; investReq.current = undefined; return v; } });
       const r = gen.current.next(answer);
       if (r.done) { onEnd(r.value, logRef.current); return; }
       if (r.value.kind === "result") {
@@ -227,7 +227,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       setShown((s) => Math.max(s, baseRef.current));
       if (lines.length) { logRef.current = [...logRef.current, ...lines]; setLog(logRef.current); }
     },
-    [seed, basis, onEnd],
+    [seed, basis, onEnd, facts.custom],
   );
 
   // 시간이 흐른다: 결정 창·사건 카드가 떠 있으면 엔진이 서 있다(YearClock도 멈춘다)

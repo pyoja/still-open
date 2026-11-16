@@ -7,6 +7,7 @@ import { birthFacts, type BirthFacts } from "@/lib/life/facts";
 import { randomName } from "@/lib/life/names";
 import { parseShareQuery, startSeed } from "@/lib/life/share";
 import type { Life } from "@/lib/life/simulate";
+import type { Custom } from "@/lib/life/custom";
 import type { LogLine } from "@/lib/life/narrate";
 import { Certificate, type Basis } from "./BirthStages";
 import { EndView } from "./EndView";
@@ -15,22 +16,25 @@ import { PlayView } from "./PlayView";
 type Phase = "certificate" | "play" | "end";
 interface Run { seed: number; basis: Basis; facts: BirthFacts; name: string; serial: string }
 
-function makeRun(seed: number, basis: Basis): Run {
-  const facts = birthFacts(seed, basis);
-  return { seed, basis, facts, name: randomName(seed, facts.sex), serial: `KOR-2026-${String(seed % 1_000_000).padStart(6, "0")}` };
+/** custom이 있으면 커스텀 판(빈 객체여도 커스텀 판: 이름만 정했다가 링크로 열린 경우) */
+function makeRun(seed: number, basis: Basis, custom?: Custom): Run {
+  const facts = birthFacts(seed, basis, custom);
+  return { seed, basis, facts, name: custom?.name ?? randomName(seed, facts.sex), serial: `KOR-2026-${String(seed % 1_000_000).padStart(6, "0")}` };
 }
 
 const newSeed = () => Math.floor(Math.random() * 2_000_000_000) + 1;
 
-/** 랜딩에서 들어오면 곧바로 새 출생 신고서를 연다. 공유 링크(?seed=…&b=…)면 그 출생이다 */
-function firstRun(): Run | null {
+/** 랜딩에서 들어오면 곧바로 새 출생 신고서를 연다. 공유 링크(?seed=…&b=…)면 그 출생이다(커스텀 판 링크면 정한 값까지, 이름은 빼고) */
+function firstRun(custom?: Custom): Run | null {
   if (typeof window === "undefined") return null;
+  if (custom) return makeRun(newSeed(), "births", custom);
   const p = parseShareQuery(window.location.search);
-  return p ? makeRun(startSeed(p), p.basis) : makeRun(newSeed(), "births");
+  return p ? makeRun(startSeed(p), p.basis, p.friend ? undefined : p.custom) : makeRun(newSeed(), "births");
 }
 
-export function LifeGame() {
-  const [first] = useState(firstRun);
+/** custom: 커스텀 모드 화면(/life/custom)에서 정한 값. 이름은 이 화면 상태에만 있고 주소에 싣지 않는다 */
+export function LifeGame({ custom }: { custom?: Custom } = {}) {
+  const [first] = useState(() => firstRun(custom));
   const [phase, setPhase] = useState<Phase>("certificate");
   const [run, setRun] = useState<Run | null>(first);
   const [end, setEnd] = useState<{ life: Life; log: LogLine[] } | null>(null);
@@ -50,12 +54,12 @@ export function LifeGame() {
     (life: Life, log: LogLine[]) => {
       // 끝낸 인생을 이 브라우저에 한 번만 남긴다(같은 출생은 중복 저장되지 않는다)
       const stars = log.filter((l) => l.tone !== "plain").slice(0, 6);
-      saveLife(toFinishedLife(life, { basis: run?.basis, stars }));
+      saveLife(toFinishedLife(life, { basis: run?.basis, stars, name: run?.name }));
       notifyChange();
       setEnd({ life, log });
       setPhase("end");
     },
-    [run?.basis],
+    [run?.basis, run?.name],
   );
 
   if (!run) return null;

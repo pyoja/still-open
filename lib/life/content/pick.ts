@@ -27,7 +27,7 @@ export function homeNoun(area: Area, quintile: number): string {
 }
 
 /** 출생 때 한 번 정하는 집안 설정. 형제 순서는 출생 순위 통계 비중(birth.order.dist)대로, 나머지는 허구 */
-export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: number[], seed: number, sex: Sex): Family {
+export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: number[], seed: number, sex: Sex, name?: string): Family {
   const order = rs.pickWeighted([1, 2, 3] as const, orderShare);
   const wParent: [ParentWork, number][] = [
     ["dual", 0.42 + 0.03 * quintile],
@@ -43,7 +43,7 @@ export function drawFamily(rs: Rng, area: Area, quintile: number, orderShare: nu
   const elderSex: Sex = rs.chance(0.5) ? "male" : "female";
   const grand = rs.chance(area === "rural" ? 0.6 : 0.4);
   // 형제 이름은 난수 줄기(rs)를 쓰지 않고 씨앗값에서 따로 뽑는다(다른 굴림이 그대로)
-  const me = randomName(seed, sex).slice(1);
+  const me = (name ?? randomName(seed, sex)).slice(1); // 커스텀 이름이면 그 이름과 겹치지 않게
   const elderName = siblingName(seed, elderSex, "elder", [me]);
   const youngerName = siblingName(seed, youngerSex, "younger", [me, elderName]);
   return { order, parent, youngerAt, youngerSex, elderSex, elderName, youngerName, grand };
@@ -133,7 +133,7 @@ const parentExplicit = (w: Cond | undefined) => w?.parents !== undefined || w?.p
 /** 첫 중대 결정 풀 번호: 이 사람의 이름, 형제 이름, 고향(모두 씨앗에서 정해진다)을 섞어 0부터 풀 크기 미만의 수로. 난수 줄기를 쓰지 않아 다른 굴림이 그대로다 */
 export function earlyIdx(c: SCtx): number {
   let h = 2166136261;
-  for (const ch of `첫결정|${c.name}|${c.family.elderName}|${c.family.youngerName}|${c.region}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  for (const ch of `첫결정|${c.earlyKey ?? `${c.name}|${c.family.elderName}|${c.family.youngerName}`}|${c.region}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
   return (h >>> 0) % EARLY_POOL_SIZE;
 }

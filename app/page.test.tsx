@@ -12,10 +12,10 @@ describe("랜딩 화면", () => {
     expect(html).toContain('href="/life"');
   });
 
-  it("둘째 줄은 내 기록·커스텀 모드(준비 중)이고 오늘의 인생은 없다", () => {
+  it("둘째 줄은 내 기록·커스텀 모드이고 오늘의 인생은 없다", () => {
     expect(html).toContain("내 기록");
     expect(html).toContain("커스텀 모드");
-    expect(html).toContain("준비 중");
+    expect(html).toContain('href="/life/custom"'); // 2026-11-17 F: 준비 중에서 열림
     expect(html).not.toContain("오늘의 인생");
   });
 

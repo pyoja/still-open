@@ -49,6 +49,8 @@ export interface SCtx {
   yin: number;
   /** 아이 때 쓰는 이름(성 뺀 이름) */
   name: string;
+  /** 커스텀 이름 판만: 첫 중대 결정 풀을 고를 때 쓰는 씨앗값 이름과 형제 이름("이름|형|동생"). 이름이 링크에 없어도 같은 인생이 나오게 한다 */
+  earlyKey?: string;
   /** 선택·사건이 남긴 기억 태그 → 남긴 나이 */
   mem: ReadonlyMap<string, number>;
   /** 첫 직장(통지서)의 업종·규모·고용형태. 아직 직장이 없으면 null */

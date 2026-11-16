@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { BADGES, lifeBook } from "@/lib/life/badges";
+import { plainLives } from "@/lib/records/life-store";
 import { useLifeRecords } from "./hooks";
 
 // 버튼 모양은 이 둘뿐: 큰 것(h-[60px]) 하나, 작은 것(h-[52px]) 둘. 모서리·테두리·간격은 같고, 그림자는 큰 것만.
@@ -12,7 +13,7 @@ const SHADOW = "shadow-[3px_3px_0_#1a1f26] dark:shadow-[3px_3px_0_var(--color-in
 
 /** 랜딩의 시작 버튼 줄: 큰 시작 버튼 하나 + 같은 폭 둘(내 기록 · 커스텀 모드) */
 export function StartCta() {
-  const lives = useLifeRecords();
+  const lives = plainLives(useLifeRecords()); // 커스텀 판은 세지 않는다
   const earned = useMemo(() => lifeBook(lives, 0).earned.length, [lives]);
   return (
     <div className="flex flex-col gap-3">
@@ -24,10 +25,10 @@ export function StartCta() {
           내 기록
           <span className="text-xs font-medium text-ink-2">끝낸 인생 {lives.length}번 · 훈장 {earned}/{BADGES.length}</span>
         </Link>
-        <button type="button" disabled aria-disabled="true" className={`${BTN} h-[52px] cursor-not-allowed bg-sheet text-base text-ink opacity-70`}>
+        <Link href="/life/custom" className={`${BTN} h-[52px] bg-sheet text-base text-ink active:translate-x-[2px] active:translate-y-[2px]`}>
           커스텀 모드
-          <span className="text-xs font-medium text-ink-2">준비 중</span>
-        </button>
+          <span className="text-xs font-medium text-ink-2">이름, 성별, 지역, 형편 정하기</span>
+        </Link>
       </div>
     </div>
   );

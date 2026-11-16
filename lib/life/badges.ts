@@ -1,6 +1,6 @@
 // 일생 편 훈장·도감 정의. 끝낸 인생 기록(LifeRecord)에서 규칙으로 판정한다. 희귀도는 숫자 없이 "흔한/드문" 정도만 적는다.
 import { ENDING_NAMES } from "../engine/simulate";
-import type { LifeRecord } from "../records/life-store";
+import { plainLives, type LifeRecord } from "../records/life-store";
 import { EVENTS } from "./events";
 import { CHOICES, STORIES } from "./content";
 
@@ -87,7 +87,8 @@ export const CONTENT_IDS: ReadonlySet<string> = new Set([...STORIES.map((s) => s
 
 export interface Progress { name: string; have: number; total: number }
 
-export function lifeBook(lives: LifeRecord[], totalNotes: number) {
+export function lifeBook(all: LifeRecord[], totalNotes: number) {
+  const lives = plainLives(all); // 커스텀 판은 훈장과 도감에 넣지 않는다
   const earned = BADGES.filter((b) => b.earned(lives)).map((b) => b.id);
   const titles = new Set(lives.map((l) => l.title));
   const endings = new Set(lives.flatMap((l) => l.shops.map((s) => s.ending)));

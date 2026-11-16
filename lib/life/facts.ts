@@ -6,6 +6,7 @@ import type { Family, ParentWork } from "./content";
 import { peekBirth, peekFamily } from "./simulate";
 import { LE, parseBand, QX, type Sex } from "./tables";
 import { parentName, randomName, siblingName } from "./names";
+import type { Custom } from "./custom";
 
 export type HomeKind = "basement" | "villa" | "apartment" | "house";
 
@@ -50,10 +51,10 @@ export interface Sibling { age: number; sex: Sex; term: string; /** 성 뺀 이�
 export interface Parent { role: "어머니" | "아버지"; name: string; /** 내가 태어날 때 부모 나이 */ ageAtBirth: number; /** 생명표(life.qx)로 굴린 세상을 떠나는 나이 */ deathAge: number }
 
 /** 가족 칸의 어머니·아버지: 이름은 지어내고(아버지 성 = 내 성), 떠나는 나이는 부모 성별 생명표로 굴린다(씨앗값 하나에서 항상 같은 값) */
-export function parentsOf(seed: number, sex: Sex, motherAge: number, fatherAge: number): Parent[] {
+export function parentsOf(seed: number, sex: Sex, motherAge: number, fatherAge: number, name?: string): Parent[] {
   const rng = createRng(seed).fork("parents");
   const die = (s: Sex, from: number) => { let a = from; while (a < 105 && !rng.chance(QX[s][Math.min(a, 100)])) a++; return a; };
-  const surname = randomName(seed, sex).slice(0, 1);
+  const surname = (name ?? randomName(seed, sex)).slice(0, 1); // 커스텀 이름이면 그 성
   return [
     { role: "어머니", name: parentName(seed * 7 + 1, "female"), ageAtBirth: motherAge, deathAge: die("female", motherAge) },
     { role: "아버지", name: parentName(seed * 7 + 2, "male", surname), ageAtBirth: fatherAge, deathAge: die("male", fatherAge) },
@@ -66,7 +67,7 @@ export function under5Death(sex: Sex): number {
 }
 
 /** 위로 형제자매와 부모 나이 — 씨앗값 하나에서 항상 같은 값. 출산 순위는 birth.order.dist, 어머니 나이는 birth.mother_age.dist, 아버지는 어머니보다 P.spouseAgeGap세 많게 */
-export function familyOf(seed: number, sex: Sex, fam?: Family): { order: number; older: Sibling[]; motherAge: number; fatherAge: number; month: number } {
+export function familyOf(seed: number, sex: Sex, fam?: Family, name?: string): { order: number; older: Sibling[]; motherAge: number; fatherAge: number; month: number } {
   const rng: Rng = createRng(seed).fork("certificate");
   const orders = dist("birth.order.dist");
   const o = rng.pickWeighted(orders, orders.map((d) => d.value));
@@ -84,7 +85,7 @@ export function familyOf(seed: number, sex: Sex, fam?: Family): { order: number;
   }
   motherAge = Math.max(motherAge, 20 + gapSum);
   let age = 0;
-  const me = randomName(seed, sex).slice(1);
+  const me = (name ?? randomName(seed, sex)).slice(1);
   const taken: string[] = [me, ...(fam ? [fam.youngerName] : [])];
   const older: Sibling[] = gaps.map((g, i) => {
     age += g;
@@ -154,15 +155,17 @@ export interface BirthFacts {
   sexRatio: { mine: number; id: string };
   /** 첫째·둘째… 가운데 내 순서가 차지하는 비율(%) */
   orderShare: { pct: number; id: string };
+  /** 커스텀 모드로 정한 값(커스텀 판만) */
+  custom?: Custom;
 }
 
-export function birthFacts(seed: number, basis: "births" | "pop" = "births"): BirthFacts {
-  const b = peekBirth(seed, basis);
+export function birthFacts(seed: number, basis: "births" | "pop" = "births", custom?: Custom): BirthFacts {
+  const b = peekBirth(seed, basis, custom);
   const src = dist(basis === "births" ? "region.births.sigungu" : "region.pop.sigungu");
   const total = src.reduce((s, d) => s + d.value, 0);
   const leId = `region.life_expectancy.${b.sex}.sido`;
-  const family = peekFamily(seed, basis);
-  const fam = familyOf(seed, b.sex, family);
+  const family = peekFamily(seed, basis, custom);
+  const fam = familyOf(seed, b.sex, family, custom?.name);
   const sidoSum = src.filter((d) => d.label.startsWith(b.sido + " ")).reduce((s, d) => s + d.value, 0);
   const area = areaKind(b.region);
   const lifeMine = byLabel(leId, b.sido);
@@ -203,6 +206,7 @@ export function birthFacts(seed: number, basis: "births" | "pop" = "births"): Bi
     home: homeKind(b.region, b.quintile),
     sexRatio: { mine: byLabel("region.sex_ratio.sido", b.sido), id: "region.sex_ratio.sido" },
     orderShare: { pct: byLabel("birth.order.dist", ORDER_LABEL[Math.min(fam.order, 4) - 1]), id: "birth.order.dist" },
+    ...(custom ? { custom } : {}),
   };
 }
 

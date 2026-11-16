@@ -30,6 +30,7 @@ import { LOVE_JOBS, LOVE_TRAITS, loveEvent, type LoveKind } from "./content/love
 import { nativeAge } from "./content/pick";
 import type { ChoiceOption } from "./content/types";
 import { randomName, uniqueName } from "./names";
+import type { Custom } from "./custom";
 import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
@@ -162,6 +163,8 @@ export interface Life {
   cast: { role: CastRole; name: string; first: number; last: number }[];
   /** 들인 반려동물 종류(들인 적이 있을 때만. 삶이 남긴 방 그림용, 2026-11-17 E) */
   pet?: string;
+  /** 커스텀 모드로 정한 값(커스텀 판만). 기록에 "커스텀" 표시, 훈장 없음 */
+  custom?: Custom;
   /** 희귀 성장 줄기: 가게가 법인 회사가 된 경우만(게임 가정값 P.shopGrowChance, D등급) */
   grown?: { name: string; openAge: number; corpAge: number };
 }
@@ -293,6 +296,8 @@ export interface BirthOptions {
   focus?: () => Focus | undefined;
   /** 왼쪽 돈 칸 "굴리는 법 바꾸기" 버튼에서 고른 MIXES 번호를 돌려주는 함수(게임 화면용). 엔진이 해마다 한 번 묻고, 고른 값은 그해 수익 계산부터 쓴다 */
   investPick?: () => number | undefined;
+  /** 커스텀 모드(2026-11-17 F): 이름, 성별, 시군구, 형편을 출생 때 덮어쓴다. 난수는 평소처럼 굴린 뒤 값만 바꿔서 나머지 줄기는 그대로다 */
+  custom?: Custom;
 }
 
 /** 해마다 오는 한 걸음. 결정이면 화면이 고른 값(true/false)을 next(값)으로 돌려준다 */
@@ -313,25 +318,28 @@ const LIFE_CHOICES = CHOICES.filter((c) => !LOVE_OLD.has(c.id));
 export type Answer = boolean | number | { i: number; name?: string } | undefined;
 
 /** 씨앗값 → 어디서 누구로 태어나는지(룰렛이 보여 줄 값). simulateLife 안의 첫 난수와 같다 */
-export function peekBirth(seed: number, basis: "births" | "pop" = "births") {
-  return drawBirth(createRng(seed).fork("birth"), basis);
+export function peekBirth(seed: number, basis: "births" | "pop" = "births", custom?: Custom) {
+  return drawBirth(createRng(seed).fork("birth"), basis, custom);
 }
 
 /** 이 씨앗값 인생의 집안 설정(형제 순서·부모 일·동생·조부모). 출생 신고서와 장면이 엔진과 같은 값을 보게 하는 유일한 원천 */
-export function peekFamily(seed: number, basis: "births" | "pop" = "births"): Family {
-  const b = peekBirth(seed, basis);
+export function peekFamily(seed: number, basis: "births" | "pop" = "births", custom?: Custom): Family {
+  const b = peekBirth(seed, basis, custom);
   const rs = createRng(seed).fork("story"); // lifeRun 안에서 이 줄기의 첫 사용이 drawFamily다
-  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, b.sex);
+  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, b.sex, custom?.name);
 }
 
-export function drawBirth(rng: Rng, basis: "births" | "pop" = "births") {
+export function drawBirth(rng: Rng, basis: "births" | "pop" = "births", custom?: Custom) {
   const src = basis === "births" ? REGION_BIRTHS : REGION_POP;
-  const region = rng.pickWeighted(src, src.map((d) => d.value)).label;
-  const sido = sidoOf(region);
-  const ratio = SEX_RATIO.get(sido)!;
-  const sex: Sex = rng.chance(ratio / (100 + ratio)) ? "male" : "female";
-  const quintile = rng.int(1, 5);
-  return { region, sido, sex, quintile };
+  const drawn = rng.pickWeighted(src, src.map((d) => d.value)).label;
+  const ratio = SEX_RATIO.get(sidoOf(drawn))!;
+  const drawnSex: Sex = rng.chance(ratio / (100 + ratio)) ? "male" : "female";
+  const drawnQ = rng.int(1, 5);
+  // 커스텀 값은 같은 수만큼 난수를 쓴 뒤 덮어쓴다(이 줄기의 뒤 굴림이 평소 판과 같다)
+  const region = custom?.region ?? drawn;
+  const sex: Sex = custom?.sex ?? drawnSex;
+  const quintile = custom?.quintile ?? drawnQ;
+  return { region, sido: sidoOf(region), sex, quintile };
 }
 
 /** 기본 선택으로 끝까지 굴린 인생 */
@@ -416,7 +424,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rc = root.fork("chance"); // 게임 속 확률 전용 줄기(직접 고른 선택에서만 쓴다)
   const rs = root.fork("story"); // 이야기 줄 전용 줄기: 통계를 맞춘 줄기에 영향을 주지 않는다
 
-  const birth = drawBirth(rb, opts.basis);
+  const custom = opts.custom;
+  const birth = drawBirth(rb, opts.basis, custom);
+  const fullName = custom?.name ?? randomName(seed, birth.sex);
   const { sex, quintile } = birth;
   const birthRegion = birth.region;
   // 사는 곳: 이동 결정에서 기본이 아닌 선택을 해야만 바뀐다(아래 값들도 그때 함께 바뀐다)
@@ -428,12 +438,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let aptAdj = 1;
   let area = areaOf(region);
   const moves: Life["moves"] = [];
-  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex);
+  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex, custom?.name);
   // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
-  const fo = familyOf(seed, sex, family);
-  const pars = parentsOf(seed, sex, fo.motherAge, fo.fatherAge);
+  const fo = familyOf(seed, sex, family, custom?.name);
+  const pars = parentsOf(seed, sex, fo.motherAge, fo.fatherAge, custom?.name);
   const parLeave = pars.map((p) => p.deathAge - p.ageAtBirth);
-  const childName = randomName(seed, sex).slice(1);
+  const childName = fullName.slice(1);
+  // 커스텀 이름 판: 첫 중대 결정 풀은 씨앗값 이름과 그 이름으로 뽑은 형제 이름으로 고른다(이름 없이 링크로 열어도 같은 인생)
+  const earlyKey = custom?.name ? (() => { const pf = peekFamily(seed, opts.basis, { ...custom, name: undefined }); return `${randomName(seed, sex).slice(1)}|${pf.elderName}|${pf.youngerName}`; })() : undefined;
   const kin = [family.elderName, family.youngerName, ...fo.older.map((s) => s.name), ...pars.map((p) => p.name.slice(1))].filter((x) => !!x);
   const cast = drawCast(root.fork("cast"), childName, kin); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
   // 만난 사람 명부(2026-11-17 C): 한 판 안에서 다른 사람에게 같은 이름(성 뺀 이름)이 붙지 않게 쓴 이름을 모은다
@@ -506,7 +518,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let petLeaveAt = -1; // 떠나는 나이
   let petAsks = 0;
   let petNextAge = 0;
-  const surname = randomName(seed, sex).slice(0, 1); // 아이는 아버지 성을 따른다
+  const surname = fullName.slice(0, 1); // 아이는 아버지 성을 따른다
   let marriedAt = 0;
   let lastBirthAge = 0;
   let children = 0;
@@ -1463,7 +1475,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 18 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
-    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
+    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
@@ -1728,7 +1740,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}), ...(custom ? { custom } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

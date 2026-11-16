@@ -25,7 +25,7 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const input = useMemo(() => ({ life, log, name, facts, seed, basis, peers, siteUrl: origin }), [life, log, name, facts, seed, basis, peers, origin]);
   const ops = useMemo(() => buildCard(kind, input), [kind, input]);
-  const link = origin ? shareUrl(origin, { seed, basis }) : "";
+  const link = origin ? shareUrl(origin, { seed, basis, custom: facts.custom }) : ""; // 커스텀 판은 정한 값(이름 빼고)도 싣는다
 
   useEffect(() => {
     const c = ref.current;

@@ -1,9 +1,10 @@
 // 일생 편 기록: 끝낸 인생 요약을 내 브라우저에만 남긴다. 추모관·도감·훈장은 이 기록에서 계산한다.
-// 이름은 게임이 지어 준 가상의 이름이고, 자유 입력·개인정보는 받지 않는다.
+// 이름은 게임이 지어 준 가상의 이름이다. 커스텀 판만 직접 적은 이름이 들어가며 이 브라우저 밖으로 나가지 않는다.
 import type { Life } from "../life/simulate";
 import { lifeTitle } from "../life/ending";
 import { narrate, type LogLine } from "../life/narrate";
 import { randomName } from "../life/names";
+import { customKey } from "../life/custom";
 import type { StorageLike } from "./store";
 
 export const LIVES_KEY = "born-in-korea:lives";
@@ -51,6 +52,8 @@ export interface FinishedLife {
   divorces: number;
   remarried: boolean;
   widowed: boolean;
+  /** 커스텀 모드 판(이름, 성별, 지역, 형편을 정함). 훈장, 도감, 첫 화면 통계에 넣지 않는다. 값은 기록 id 구분용 */
+  custom?: string;
 }
 
 export interface LifeRecord extends FinishedLife {
@@ -80,7 +83,7 @@ export function toFinishedLife(life: Life, opts: { basis?: "births" | "pop"; sta
   return {
     seed: life.seed,
     basis: opts.basis ?? "births",
-    name: opts.name ?? randomName(life.seed, life.sex),
+    name: opts.name ?? life.custom?.name ?? randomName(life.seed, life.sex),
     sex: life.sex,
     region: life.region,
     birthYear: BIRTH_YEAR,
@@ -108,10 +111,14 @@ export function toFinishedLife(life: Life, opts: { basis?: "births" | "pop"; sta
     divorces: life.divorces.length,
     remarried: life.marriages.some((m) => m.remarriage),
     widowed: life.rows.some((r) => r.events.includes("사별")),
+    ...(life.custom ? { custom: customKey(life.custom) } : {}),
   };
 }
 
-export const lifeId = (seed: number, basis: string) => `${basis}:${seed}`;
+export const lifeId = (seed: number, basis: string, custom?: string) => `${basis}:${seed}${custom ? `:${custom}` : ""}`;
+
+/** 훈장, 도감, 통계에 넣는 기록(커스텀 판 뺌) */
+export const plainLives = <T extends { custom?: string }>(lives: T[]): T[] => lives.filter((l) => !l.custom);
 
 export function parseLives(raw: string | null): LifeRecord[] {
   try {
@@ -143,7 +150,7 @@ export function listLives(s: StorageLike | null = browserStorage()): LifeRecord[
 export function saveLife(f: FinishedLife, s: StorageLike | null = browserStorage(), now: number = Date.now()): boolean {
   if (!s) return false;
   try {
-    const id = lifeId(f.seed, f.basis);
+    const id = lifeId(f.seed, f.basis, f.custom);
     const lives = listLives(s);
     if (lives.some((x) => x.id === id)) return false;
     const rec: LifeRecord = { ...f, stars: f.stars.slice(0, MAX_STARS), id, at: now };
@@ -171,7 +178,8 @@ export function clearLives(s: StorageLike | null = browserStorage()): void {
   }
 }
 
-export function lifeStats(lives: LifeRecord[]) {
+export function lifeStats(all: LifeRecord[]) {
+  const lives = plainLives(all);
   const titles: Record<string, number> = {};
   for (const l of lives) titles[l.title] = (titles[l.title] ?? 0) + 1;
   return {

@@ -34,7 +34,7 @@ export function LifeCard({ life: l }: { life: LifeRecord }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="flex items-center justify-between gap-2">
-            <span className="font-sign text-lg leading-tight">{l.name}</span>
+            <span className="font-sign text-lg leading-tight">{l.name}{l.custom && <span className="ml-1.5 align-middle rounded-full border border-rule px-1.5 py-0.5 font-sans text-[11px] text-ink-2">커스텀</span>}</span>
             <span aria-label="촛불" className="text-sm">{candles(l.deathAge)}</span>
           </p>
           <p className="text-xs text-ink-2">{l.birthYear}~{l.birthYear + l.deathAge} · {l.deathAge}세 · {l.region}</p>

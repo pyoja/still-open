@@ -6,6 +6,7 @@ import { PATH_NAME, type Path } from "@/lib/engine/params";
 import { dailyPreview, dateKST } from "@/lib/game/daily";
 import { BADGES, lifeBook } from "@/lib/life/badges";
 import { MEDALS, book, type RunRecord } from "@/lib/records/store";
+import { plainLives } from "@/lib/records/life-store";
 import { PixelScene } from "../PixelScene";
 import { ExampleMemorials } from "./Extras";
 import { useLifeRecords, useNow, useRuns } from "./hooks";
@@ -39,7 +40,8 @@ export function MemorialCard({ run, example }: { run: RunRecord; example?: boole
 
 /** 일생 편 요약: 끝낸 인생 수·최근 3명·훈장 */
 export function LifeSummary() {
-  const lives = useLifeRecords();
+  const all = useLifeRecords();
+  const lives = useMemo(() => plainLives(all), [all]); // 커스텀 판은 첫 화면 통계에 넣지 않는다
   const earned = useMemo(() => lifeBook(lives, 0).earned.length, [lives]);
   return (
     <section aria-label="일생 추모관과 도감" className="rounded-md border border-rule bg-sheet p-4">
