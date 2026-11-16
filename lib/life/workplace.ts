@@ -121,9 +121,17 @@ const QUIRK = [
 ];
 export interface Boss { name: string; title: string; quirk: string }
 /** 상사 한 명(같은 씨앗값과 tag면 항상 같다). 규모에 따라 호칭이 다르다 */
-export function bossOf(seed: number, tag: string, size: string, industry: string): Boss {
+/** avoid: 이 판에서 이미 쓴 이름(성 뺀 이름). 겹치면 목록의 다음 이름으로 넘기고, 고른 이름을 넣는다(2026-11-17 C) */
+export function bossOf(seed: number, tag: string, size: string, industry: string, avoid?: Set<string>): Boss {
   const r = createRng(seed).fork("boss-" + tag);
-  const name = r.pickWeighted(BOSS_SUR, BOSS_SUR.map(() => 1)) + r.pickWeighted(BOSS_GIVEN, BOSS_GIVEN.map(() => 1));
+  const sur = r.pickWeighted(BOSS_SUR, BOSS_SUR.map(() => 1));
+  let given = r.pickWeighted(BOSS_GIVEN, BOSS_GIVEN.map(() => 1));
+  if (avoid) {
+    const i = BOSS_GIVEN.indexOf(given);
+    for (let k = 1; k < BOSS_GIVEN.length && avoid.has(given); k++) given = BOSS_GIVEN[(i + k) % BOSS_GIVEN.length];
+    avoid.add(given);
+  }
+  const name = sur + given;
   const g = groupOf(industry);
   const title = size === "5인 미만" ? (g === "health" ? "원장" : "사장") : g === "public" ? "과장" : g === "health" ? "수간호사" : size === "5~49인" ? "실장" : "팀장";
   return { name, title, quirk: r.pickWeighted(QUIRK, QUIRK.map(() => 1)) };

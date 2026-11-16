@@ -25,9 +25,10 @@ import { cleanPetName, KIND_MEM, PET_ADOPT, PET_KINDS, PET_LEAVE, petCostMonthly
 import { lossCardFor } from "./content/job_cards";
 import { DONGI_HEAD, DONGI_NAMES, DONGI_NEWS, MIN_WAGE_LINES, RAISE_HEAD, RETIRE_PREP, SEVERANCE_HEAD } from "./content/career_lines";
 import { growHandover } from "./content/shop_growth";
-import { loverInfo } from "./content/lover";
+import { LOVE_JOBS, LOVE_TRAITS, loveEvent, type LoveKind } from "./content/love_cards";
+import { nativeAge } from "./content/pick";
 import type { ChoiceOption } from "./content/types";
-import { randomName } from "./names";
+import { randomName, uniqueName } from "./names";
 import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
@@ -81,7 +82,12 @@ export interface YearRow {
   net?: number;
   /** 일터 구분(대기업, 중견기업, 중소기업, 동네 일터, 공기업 등). 직장인으로 일하는 해만 */
   tier?: string;
+  /** 함께한 사람(2026-11-17 C): 연인, 배우자, 친구, 상사, 선배. 이름, 나이, 직업은 처음 정한 그대로이고 떠난 사람은 gone에 까닭 */
+  people?: PersonRow[];
 }
+
+interface Person { name: string; gap: number; job: string; trait: string; rel: "연인" | "배우자"; since: number; end?: number; why?: string }
+export interface PersonRow { name: string; rel: "연인" | "배우자" | "친구" | "상사" | "선배"; age: number; job?: string; gone?: string }
 
 export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number; /** 예금 대신 굴린 몫이 더 벌거나 잃은 돈(첫 월급 카드에서 고른 사람만) */ invest?: number }
 
@@ -293,6 +299,10 @@ export type Step =
   | { kind: "result"; age: number; line: StoryLine };
 
 /** 화면이 돌려주는 값: 결정은 true/false, 사건은 선택 번호. 이름 입력칸이 있는 카드(반려동물)는 {i, name} */
+/** 연애 카드(2026-11-17 C)가 맡게 된 예전 만남 선택(소개팅, 고백, 두 번째 만남, 결혼 이야기). 내용은 남겨 두고 일생에서는 묻지 않는다 */
+const LOVE_OLD = new Set(["fmc_blind_date", "y_c_confess", "fmc_second_date", "fmc_prop"]);
+const LIFE_CHOICES = CHOICES.filter((c) => !LOVE_OLD.has(c.id));
+
 export type Answer = boolean | number | { i: number; name?: string } | undefined;
 
 /** 씨앗값 → 어디서 누구로 태어나는지(룰렛이 보여 줄 값). simulateLife 안의 첫 난수와 같다 */
@@ -353,7 +363,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   /** 결혼 카드(0 결혼한다, 1 미루고 함께 산다, 2 조금 더 연애한다, 3 헤어진다). 자동으로 굴리면 0 */
   function* askMarry(age: number): Generator<Step, number, Answer> {
     if (!interactive) return 0; // 예전 "결혼할까요" 결정처럼 같은 해에 다른 카드가 있어도 묻는다
-    const partner = (loverFull || "").slice(1) || "사귀는 사람";
+    const partner = loverP ? `${loverP.name.slice(1)}(${age + loverP.gap}세, ${loverP.job})` : "사귀는 사람";
     const yrs = ss.mem.has("dating") ? age - ss.mem.get("dating")! : 0;
     const v = yield { kind: "event", age, event: marryEvent(age, partner, yrs, formatMan(Math.max(0, Math.round(bank))), marryLeft), ctx: { age, sex, status: "job", marital, children, owner, sido } };
     const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : 0;
@@ -414,9 +424,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex);
   // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
   const fo = familyOf(seed, sex, family);
-  const parLeave = parentsOf(seed, sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth);
+  const pars = parentsOf(seed, sex, fo.motherAge, fo.fatherAge);
+  const parLeave = pars.map((p) => p.deathAge - p.ageAtBirth);
   const childName = randomName(seed, sex).slice(1);
-  const cast = drawCast(root.fork("cast"), childName, [family.elderName, family.youngerName]); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
+  const kin = [family.elderName, family.youngerName, ...fo.older.map((s) => s.name), ...pars.map((p) => p.name.slice(1))].filter((x) => !!x);
+  const cast = drawCast(root.fork("cast"), childName, kin); // 조연 이름 전용 줄기: 다른 줄기를 건드리지 않는다
+  // 만난 사람 명부(2026-11-17 C): 한 판 안에서 다른 사람에게 같은 이름(성 뺀 이름)이 붙지 않게 쓴 이름을 모은다
+  const used = new Set<string>([childName, ...kin, cast.친구, cast.동기, cast.선배.replace(/ 선배$/, ""), cast.전우]);
   const met = new Map<CastRole, [number, number]>();
   const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
@@ -451,8 +465,36 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let marital: Marital = "single";
   let spouseAge = 0;
   let spouseName = "";
-  let loverFull = ""; // 결혼 전 사귀는 사람(결혼하면 그대로 배우자 이름이 된다)
   let marryLeft = 2; // 결혼 카드에서 더 미룰 수 있는 횟수
+  // 연애 카드와 만난 사람(2026-11-17 C). 사람마다 이름, 나와의 나이 차, 직업, 성격을 처음 만날 때 한 번 정해 그 판 내내 그대로 쓴다
+  const oppo: Sex = sex === "male" ? "female" : "male";
+  let pn = 0;
+  const newPerson = (age: number, re = false): Person => {
+    const r = root.fork("person" + pn++); // 사람마다 따로 된 줄기: 다른 굴림을 건드리지 않는다
+    const g = (re ? P.remarryGap : P.spouseAgeGap) + r.normal(0, re ? P.spouseAgeSd + 1 : P.spouseAgeSd); // 배우자 나이 차 분포 그대로
+    const gap = Math.max(19 - age, Math.round(sex === "male" ? -g : g));
+    return { name: uniqueName(Math.floor(r.next() * 2_000_000_000) + 1, oppo, used), gap, job: LOVE_JOBS[r.int(0, LOVE_JOBS.length - 1)], trait: LOVE_TRAITS[r.int(0, LOVE_TRAITS.length - 1)], rel: "연인", since: age };
+  };
+  const people: Person[] = []; // 사귄 사람과 배우자(헤어지거나 떠나도 남는다)
+  let loverP: Person | null = null; // 지금 사귀는 사람
+  let prospect: Person | null = null; // 다음에 만날 사람(이야기 줄의 {연인}, 다음 연애 카드의 상대)
+  let chosen = false; // 카드에서 직접 고른 만남(결혼할 운명과 달리 결혼 전에 끝날 수 있다)
+  let loveRest = -1; // 헤어진 해(그해에는 새 연애 카드가 오지 않는다)
+  let loveLast = -9; // 마지막 연애 카드를 받은 나이(밀린 카드가 다음 카드와 붙지 않게 두 해는 띄운다)
+  const endLover = (age: number, why: string) => { if (loverP) { loverP.end = age; loverP.why = why; } loverP = null; chosen = false; loveRest = age; delete cast.연인; };
+  const rl = root.fork("love"); // 연애 카드 전용 줄기
+  const loveAt: number[] = [];
+  for (let a = 20 + rl.int(0, 2); a <= 40; a += rl.int(3, 5)) loveAt.push(a); // 20~40세 약 4년에 한 번
+  loveAt.push(43 + rl.int(0, 4), 51 + rl.int(0, 6)); // 41~60세 늦은 인연, 재혼 카드
+  const fateAt = willMarry && marryAge - 2 >= 20 && marryAge - 2 <= 60 ? marryAge - 2 : -1; // 결혼할 운명인 사람은 이 해의 카드가 그 만남이다
+  if (fateAt > 0) {
+    if (fateAt > 40) { const late = loveAt.filter((a) => a > 40); loveAt.splice(loveAt.indexOf(late.reduce((b, a) => (Math.abs(a - fateAt) < Math.abs(b - fateAt) ? a : b))), 1); } // 늦은 결혼은 늦은 인연 카드 한 장을 대신한다
+    for (let i = loveAt.length - 1; i >= 0; i--) if (Math.abs(loveAt[i] - fateAt) <= 2) loveAt.splice(i, 1);
+    loveAt.push(fateAt); loveAt.sort((a, b) => a - b);
+  }
+  let loveI = 0;
+  const endSpouse = (age: number, why: string) => { const sp = people.find((x) => x.rel === "배우자" && x.end === undefined); if (sp) { sp.end = age; sp.why = why; } };
+  const fateMarry = marryAge;
   let petKind: (typeof PET_KINDS)[number] | null = null; // 들인 반려동물 종류(카드로 고른다)
   let petLeaveAt = -1; // 떠나는 나이
   let petAsks = 0;
@@ -637,7 +679,24 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rows: YearRow[] = [];
   const jong = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   /** 새 일터의 상사 한 줄(2026-11-15 D): "팀장은 김성민입니다. 회의는 짧게…" 이름과 버릇은 지어낸다 */
-  const bossLine = (j: Job, atAge: number): string => { const b = bossOf(seed, `${j.name}${atAge}`, j.size, j.industry); return `${b.title}${jong(b.title) ? "은" : "는"} ${b.name}입니다. ${b.quirk}`; };
+  // 만난 상사는 명부에 남긴다(2026-11-17 C): 이름은 판 안에서 겹치지 않고, 나이는 처음 만날 때 한 번 정한다(연출, 난수 없음). 첫 상사는 이야기 줄의 {상사}와 같은 사람이다
+  const bosses: { name: string; title: string; job: Job; at: number; age0: number }[] = [];
+  const bossLine = (j: Job, atAge: number): string => {
+    const b = bossOf(seed, `${j.name}${atAge}`, j.size, j.industry, used);
+    if (bosses.length === 0) cast.상사 = `${b.name.slice(0, 1)} ${b.title}`;
+    bosses.push({ name: b.name, title: b.title, job: j, at: atAge, age0: atAge + 9 + ((seed + atAge) % 10) });
+    return `${b.title}${jong(b.title) ? "은" : "는"} ${b.name}입니다. ${b.quirk}`;
+  };
+  const seniorAge = 3 + (seed % 5); // 일터 선배는 나보다 이만큼 위(연출)
+  /** 오른쪽 칸 「함께한 사람」(2026-11-17 C): 연인, 배우자, 친구, 상사, 선배. 떠난 사람은 gone에 까닭 */
+  const peopleRows = (age: number, working: boolean): PersonRow[] => {
+    const out: PersonRow[] = people.map((x) => ({ name: x.name, rel: x.rel, age: age + x.gap, job: x.job, ...(x.end !== undefined ? { gone: x.why ?? "헤어짐" } : {}) }));
+    if (met.has("친구")) out.push({ name: cast.친구, rel: "친구", age });
+    const cur = bosses.length > 0 && working && job === bosses[bosses.length - 1].job ? bosses.length - 1 : -1;
+    bosses.forEach((b, i) => out.push({ name: b.name, rel: "상사", age: b.age0 + age - b.at, job: b.title, ...(i !== cur ? { gone: "일터가 바뀜" } : {}) }));
+    if (met.has("선배")) out.push({ name: cast.선배.replace(/ 선배$/, ""), rel: "선배", age: age + seniorAge });
+    return out;
+  };
   /** 상용 직장을 떠날 때 퇴직금(2026-11-15 B4): 근속 1년마다 30일분 평균임금(법정 최소, C). 게임은 지난해 세전 월급 x 근속 햇수로 셈한다 */
   const severancePay = (atAge: number, out: StoryLine[]) => {
     const last = rows[rows.length - 1];
@@ -1064,6 +1123,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const spouseSex: Sex = sex === "male" ? "female" : "male";
       if (rm.chance(Math.min(1, QX[spouseSex][Math.min(spouseAge, 100)]))) {
         marital = "widowed";
+        endSpouse(age, "사별");
         ss.mem.set("w_loss", age);
         events.push("사별");
       } else {
@@ -1071,60 +1131,78 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (rm.chance(P.divorceHaz[Math.min(4, Math.floor(yrs / 5))]) && lastStartup !== age) { // 가게를 연 해에는 이혼이 겹치지 않는다(다음 해 위험으로 넘어간다)
           marital = "divorced";
           divorces.push({ age, years: yrs });
+          endSpouse(age, "이혼");
           delete cast.배우자;
           events.push("이혼");
         }
       }
-    } else if (marital === "single") {
-      if (age === marryAge - 2 || (age === marryAge - 1 && !ss.mem.has("steady"))) {
-        const known = ss.mem.has("dating");
-        // 이름 없이 사귀기 시작하지 않는다: 만난 때의 이름을 이어 쓴다(결혼하면 그대로 배우자 이름)
-        if (!loverFull) loverFull = randomName(seed * 53 + Math.min(ss.mem.get("fm_met") ?? age, ss.mem.get("dating") ?? age), sex === "male" ? "female" : "male");
-        const who = `상대는 ${loverFull.slice(1)}, ${loverInfo(loverFull, age)}입니다. `;
-        extra.push({ text: who + (known ? "사귀던 사람과 함께하는 미래를 진지하게 이야기하기 시작했습니다. 주말마다 같이 살 동네를 걸어 보았습니다." : DATE_START[(seed + age) % DATE_START.length]), tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
+    } else {
+      if (loverP && chosen && age > loverP.since && age < marryAge && root.fork("lovebreak" + age).chance(P.loveBreakup)) {
+        // 직접 고른 만남이 결혼 전에 끝난다(D 등급 가정). 존중하는 말투로 담담히
+        extra.push({ text: `${loverP.name.slice(1)}${jong(loverP.name) ? "과" : "와"} 오래 이야기한 끝에 서로의 길을 응원하며 헤어졌습니다.`, tone: "plain", id: "love_end", tags: ["사람", "연애"], fx: sr({ mind: -2 }) });
+        endLover(age, "헤어짐");
+        for (const m of ["steady", "dating", "fm_met"]) ss.mem.delete(m);
+        marryAge = fateMarry > age + 1 && marital === "single" ? fateMarry : Infinity;
+      }
+      if (marital === "single" && !loverP && (age === marryAge - 1 || (age === marryAge - 2 && fateAt < 0))) {
+        // 카드 없이 사귀기 시작하는 해(결혼할 운명의 카드가 다른 카드에 밀렸거나 스무 살 전): 다음에 만날 사람과 사귄다
+        const who = prospect ?? newPerson(age);
+        prospect = null;
+        people.push(who); loverP = who; cast.연인 = who.name.slice(1);
+        extra.push({ text: `상대는 ${who.name.slice(1)}, ${nativeAge(age + who.gap)} ${who.job}입니다. ` + DATE_START[(seed + age) % DATE_START.length], tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
         ss.mem.set("dating", age); ss.mem.set("steady", age);
-      } else if (age === marryAge - 1) {
+      } else if (loverP && age === marryAge - 2 && loverP.since < age) {
+        extra.push({ text: "사귀던 사람과 함께하는 미래를 진지하게 이야기하기 시작했습니다. 주말마다 같이 살 동네를 걸어 보았습니다.", tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
+      } else if (loverP && age === marryAge - 1 && loverP.since < age) {
         extra.push({ text: "사귄 지 일 년이 넘어 서로의 가족에게 처음 인사를 갔습니다. 돌아오는 길에 결혼 이야기가 나왔습니다.", tone: "good", id: "date_family", tags: ["가족"], fx: sr({ bond: 2 }, 1) });
       }
-      if (age === marryAge) {
+      if (loverP && age === marryAge) {
         const mp = yield* askMarry(age);
         if (mp !== 0) {
           // 결혼 카드(2026-11-14): 미루고 함께 살면 두 해 뒤, 더 연애하면 한 해 뒤에 다시 묻는다(최대 두 번). 헤어지면 사귀던 사람의 기억을 지운다
           const co = marryEvent(age, "", 0, "", 2).options[mp];
           extra.push({ text: co.line, tone: co.tone, id: "marry_plan", tags: ["가족", "결혼"], fx: sr(shapeFx(co.fx)) });
-          if (mp === 3) { marryAge = Infinity; for (const m of ["steady", "dating", "fm_met"]) ss.mem.delete(m); loverFull = ""; delete cast.연인; }
+          if (mp === 3) { marryAge = Infinity; for (const m of ["steady", "dating", "fm_met"]) ss.mem.delete(m); endLover(age, "헤어짐"); }
           else { marryAge = age + (mp === 1 ? 2 : 1); marryLeft--; }
           if (lastAsk !== age) markAsk(age, false);
         }
       }
-      if (age === marryAge) {
+      if (loverP && age === marryAge) {
+        const re = marital !== "single";
         marital = "married";
         marriedAt = age;
         wedHomeAsked = false;
-        const gap = P.spouseAgeGap + rm.normal(0, P.spouseAgeSd);
-        spouseAge = Math.max(18, Math.round(sex === "male" ? age - gap : age + gap));
-        spouseName = loverFull || randomName(seed * 31 + age, sex === "male" ? "female" : "male");
-        loverFull = ""; delete cast.연인;
-        marriages.push({ age, remarriage: false, spouseName, spouseAge });
+        void (re ? rm.normal(0, P.spouseAgeSd + 1) : rm.normal(0, P.spouseAgeSd)); // 예전처럼 결혼 줄기에서 나이 차 하나를 소비한다(다른 굴림이 그대로 이어지게). 나이 차는 사람에 이미 정해져 있다
+        spouseAge = age + loverP.gap;
+        spouseName = loverP.name;
+        loverP.rel = "배우자"; loverP.since = age;
+        loverP = null; chosen = false; delete cast.연인;
+        marriages.push({ age, remarriage: re, spouseName, spouseAge });
         cast.배우자 = spouseName.slice(1); // 이야기 줄의 {배우자} 슬롯(이름만, 성 빼고)
-        events.push("결혼");
-        childWait = drawWait(root.fork("cw" + age).next());
-        if (lastAsk !== age) markAsk(age, true); // 결혼한 해에는 다른 선택이 겹치지 않는다
+        events.push(re ? "재혼" : "결혼");
+        if (re) childWait = 1;
+        else childWait = drawWait(root.fork("cw" + age).next());
+        if (lastAsk !== age) markAsk(age, !re); // 결혼한 해에는 다른 선택이 겹치지 않는다
       }
-    } else {
-      // 이혼·사별 뒤 재혼
-      const h = P.remarryBase * Math.exp(-P.remarryDecay * (age - 35)) * (sex === "male" ? P.remarryMaleBoost : 1);
-      if (age >= 25 && rm.chance(Math.min(0.5, h))) {
-        marital = "married";
-        marriedAt = age;
-        wedHomeAsked = false;
-        const gap = P.remarryGap + rm.normal(0, P.spouseAgeSd + 1);
-        spouseAge = Math.max(25, Math.round(sex === "male" ? age - gap : age + gap));
-        spouseName = randomName(seed * 31 + age, sex === "male" ? "female" : "male");
-        marriages.push({ age, remarriage: true, spouseName, spouseAge });
-        cast.배우자 = spouseName.slice(1);
-        events.push("재혼");
-        childWait = 1;
+      if (marital !== "single" && marital !== "married" && !loverP) {
+        // 이혼·사별 뒤 재혼
+        const h = P.remarryBase * Math.exp(-P.remarryDecay * (age - 35)) * (sex === "male" ? P.remarryMaleBoost : 1);
+        if (age >= 25 && rm.chance(Math.min(0.5, h))) {
+          marital = "married";
+          marriedAt = age;
+          wedHomeAsked = false;
+          void rm.normal(0, P.spouseAgeSd + 1); // 예전처럼 나이 차 하나를 소비한다. 나이 차는 사람에 정해 둔다
+          const sp = newPerson(age, true);
+          sp.gap = Math.max(25 - age, sp.gap);
+          sp.rel = "배우자";
+          people.push(sp);
+          spouseAge = age + sp.gap;
+          spouseName = sp.name;
+          marriages.push({ age, remarriage: true, spouseName, spouseAge });
+          cast.배우자 = spouseName.slice(1);
+          events.push("재혼");
+          childWait = 1;
+        }
       }
     }
 
@@ -1165,7 +1243,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           children++;
           const rkid = root.fork("kid" + age); // 아이 이름 전용 줄기: 다른 줄기를 건드리지 않는다
           const kidSex: Sex = rkid.chance(0.512) ? "male" : "female"; // 출생 성비 약 105(게임 연출)
-          kid = { name: (sex === "male" ? surname : spouseName.slice(0, 1)) + randomName(Math.floor(rkid.next() * 2_000_000_000) + 1, kidSex).slice(1), sex: kidSex, order: children };
+          kid = { name: (sex === "male" ? surname : spouseName.slice(0, 1)) + uniqueName(Math.floor(rkid.next() * 2_000_000_000) + 1, kidSex, used).slice(1), sex: kidSex, order: children };
           births.push({ motherAge: wifeAge, order: children, age, name: kid.name, sex: kidSex });
           if (children === 1) cast.첫째 = kid.name.slice(1);
           cast.막내 = kid.name.slice(1);
@@ -1362,13 +1440,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "job" || status === "selfemp" || status === "retired") { ss.mem.delete("prep_on"); ss.mem.delete("prep_big"); }
     // 사귀는 사람 이름: 사귀는 동안만 따로 부르고, 결혼하면 그 이름이 배우자가 된다(이름은 순수 함수라 다른 난수 줄기를 건드리지 않는다)
     // 사귀는 사람이 없는 해에도 "올해 만날 사람"의 이름을 미리 정해 둔다. 소개팅 선택 줄이 그 이름으로 상대를 소개하고, 그 선택으로 만남이 시작되면 같은 이름이 이어진다
-    if (marital === "single") {
-      const metAt = Math.min(ss.mem.get("fm_met") ?? 999, ss.mem.get("dating") ?? 999);
-      const oppo = sex === "male" ? "female" : "male";
-      if (metAt < 999) { if (!loverFull) loverFull = randomName(seed * 53 + metAt, oppo); } else loverFull = "";
-      const shown = loverFull || randomName(seed * 53 + age, oppo);
-      cast.연인 = shown.slice(1);
-      cast.연인정보 = loverInfo(shown, age);
+    if (marital !== "married") {
+      if (!loverP && !prospect) prospect = newPerson(age, marital !== "single");
+      const shown = loverP ?? prospect!;
+      cast.연인 = shown.name.slice(1);
+      cast.연인정보 = `${nativeAge(age + shown.gap)} ${shown.job}`;
     }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 18 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
@@ -1464,7 +1540,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
-    let cd = canAsk ? pickChoice(rs, sctx, ss, CHOICES) : null;
+    let cd = canAsk ? pickChoice(rs, sctx, ss, LIFE_CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
     if (cd && cd.at === undefined && ((askN.get(cd.id) ?? 0) >= askMax(cd.id) || !topicOk(cd.id, age))) cd = null;
     // 한 해 한 장: 정해진 나이의 선택 > 이어지는 이야기 > 해마다 오는 사건 > 작은 선택. 밀린 것은 다음 해로(이어지는 이야기는 남겨 두고, 정해진 나이의 선택은 pickChoice가 2해까지 미룬다)
@@ -1567,8 +1643,52 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
+    // ── 연애 카드(2026-11-17 C, D3): 혼자이고 사귀는 사람이 없을 때 정해 둔 나이에 한 장. 다른 카드가 나온 해면 두 해까지 미룬다 ──
+    // 한 해의 카드를 다 물은 뒤에 와서, 다른 카드가 없는 해에만 나오고 다른 카드의 차례(쉬는 햇수)를 바꾸지 않는다
+    while (loveI < loveAt.length && age > (loveAt[loveI] <= 40 ? Math.min(40, loveAt[loveI] + 2) : loveAt[loveI] + 2)) loveI++; // 20~40세 카드는 마흔을 넘겨 밀리지 않는다
+    if (loveI < loveAt.length && age >= loveAt[loveI] && marital !== "married" && !loverP && age > loveRest && age - loveLast >= 2 && !events.includes("이혼") && !events.includes("사별") && status !== "military" && dieAt < 0 && lastAsk !== age && age >= 20) {
+      const fated = loveAt[loveI] === fateAt && marital === "single" && marryAge === fateMarry;
+      loveI++;
+      loveLast = age;
+      const past = people.filter((x) => x.rel === "연인" && x.end !== undefined && x.why === "헤어짐");
+      let kind: LoveKind;
+      if (age > 40) kind = marital === "single" ? "late" : "again";
+      else if (ss.mem.has("fm_met")) kind = "chance"; // 이야기 줄에서 이미 마주친 사람
+      else { const ks: LoveKind[] = ["match", "chance", ...(status === "job" ? ["office" as const] : []), "old"]; kind = ks[rl.int(0, ks.length - 1)]; }
+      const old = kind === "old" && past.length > 0 ? past[rl.int(0, past.length - 1)] : null;
+      const who = old ?? prospect ?? newPerson(age, marital !== "single");
+      if (!old) prospect = null;
+      const scenes: string[] = [];
+      if ((kind === "match" || kind === "chance") && met.has("친구") && age >= 26 && age <= 36) scenes.push(`${cast.친구}의 결혼식에서`);
+      if ((kind === "match" || kind === "office") && newJob) scenes.push("새 직장에 들어간 해,");
+      if ((kind === "match" || kind === "old") && age >= 28 && age <= 40) scenes.push("동창회 소식을 들은 주에");
+      const scene = scenes.length > 0 && rl.chance(0.6) ? scenes[rl.int(0, scenes.length - 1)] : "";
+      const by = met.has("친구") ? cast.친구 : "아는 사람";
+      const prev = old ? `${nativeAge(old.since)}에 만나다 헤어진` : "학창 시절 같은 반이던";
+      const le = loveEvent(kind, { name: who.name.slice(1), age: age + who.gap, job: who.job, trait: who.trait }, scene, fated ? 0 : 1, by, prev);
+      let pick = le.def;
+      if (interactive) {
+        const v = yield { kind: "event", age, event: le, ctx };
+        const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : le.def;
+        if (i === 0 || i === 1) pick = i;
+      }
+      const o = le.options[pick];
+      story.splice(decAt++, 0, { text: o.line, tone: o.tone, id: "love_card", tags: ["사람", "연애"], fx: sr(shapeFx(o.fx)) });
+      if (pick === 0) {
+        if (old) { old.end = undefined; old.why = undefined; old.since = age; }
+        else people.push(who);
+        loverP = who;
+        cast.연인 = who.name.slice(1);
+        ss.mem.set("dating", age); ss.mem.set("steady", age);
+        if (!fated) { chosen = true; marryAge = age + rl.int(P.loveToMarry[0], P.loveToMarry[1]); marryLeft = 2; }
+      } else if (fated) marryAge = Infinity; // 결혼할 운명의 만남을 넘기면 그 결혼은 오지 않는다(다음 카드에서 다시 만날 수 있다)
+    }
     // 헤어지거나 정리한 해(fm_end), 또는 만난 지 세 해가 되도록 사귀지 않은 해에는 만남과 연애 기억을 모두 지운다. 다음 소개팅은 새 사람이다
-    if (ss.mem.has("fm_end") || (ss.mem.has("fm_met") && !ss.mem.has("dating") && age - (ss.mem.get("fm_met") ?? age) >= 3)) { for (const t of ["fm_end", "dating", "fm_met", "fm_prop", "fm_live"]) ss.mem.delete(t); loverFull = ""; }
+    if (ss.mem.has("fm_end") || (ss.mem.has("fm_met") && !ss.mem.has("dating") && age - (ss.mem.get("fm_met") ?? age) >= 3)) {
+      for (const t of ["fm_end", "dating", "fm_met", "fm_prop", "fm_live"]) ss.mem.delete(t);
+      if (loverP && marital !== "married") { endLover(age, "헤어짐"); marryAge = Infinity; } // 이야기 선택에서 정리한 만남
+      prospect = null;
+    }
     if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
     if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
     if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); pushArc(age + 3, "wedding_house"); }
@@ -1576,9 +1696,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 19 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
-      who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: marital === "single" && ss.mem.has("dating") ? cast.연인 : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
+      who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
       annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined } };
+    row.people = peopleRows(age, status === "job");
     rows.push(row);
     if (interactive) {
       const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1))]);

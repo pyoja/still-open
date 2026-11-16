@@ -25,18 +25,25 @@ const PET = ["콩이", "보리", "두부", "나비", "까미", "호두", "모카
 
 export function drawCast(r: Rng, name: string, avoid: string[] = []): Cast {
   const pick = (xs: string[]) => xs[r.int(0, xs.length - 1)];
-  let friend = pick(FRIEND);
-  if (friend === name || avoid.includes(friend)) friend = FRIEND[(FRIEND.indexOf(friend) + 1) % FRIEND.length];
-  let peer = pick(PEER);
-  if (peer === name || peer === friend || avoid.includes(peer)) peer = PEER[(PEER.indexOf(peer) + 1) % PEER.length];
+  // 겹치면 목록의 다음 이름으로, 안 겹칠 때까지 넘긴다(2026-11-17 C: 한 칸만 넘겨 동생과 친구가 같은 이름이던 판)
+  const next = (xs: string[], x: string, taken: string[]) => { let i = xs.indexOf(x); for (let k = 0; k < xs.length && taken.includes(xs[i]); k++) i = (i + 1) % xs.length; return xs[i]; };
+  const friend = next(FRIEND, pick(FRIEND), [name, ...avoid]);
+  const peer = next(PEER, pick(PEER), [name, friend, ...avoid]);
+  // 뽑는 순서는 그대로 둔다(기존 이름이 바뀌지 않게). 선배와 전우도 나, 형제, 친구, 동기와 이름이 겹치면 다음 이름으로(2026-11-17 C)
+  const boss = `${pick(SURNAME)} ${pick(BOSS_TITLE)}`;
+  const client = `${pick(CLIENT)} ${pick(SURNAME)} 사장님`;
+  const pet = pick(PET);
+  const taken = [name, friend, peer, ...avoid];
+  const senior = next(SENIOR, pick(SENIOR), taken);
+  const comrade = next(COMRADE, pick(COMRADE), [...taken, senior]);
   return {
     친구: friend,
-    상사: `${pick(SURNAME)} ${pick(BOSS_TITLE)}`,
+    상사: boss,
     동기: peer,
-    거래처: `${pick(CLIENT)} ${pick(SURNAME)} 사장님`,
-    반려: pick(PET),
-    선배: `${pick(SENIOR)} 선배`, // 새 역할은 맨 끝에서 뽑아 기존 이름이 바뀌지 않게 한다
-    전우: pick(COMRADE),
+    거래처: client,
+    반려: pet,
+    선배: `${senior} 선배`, // 새 역할은 맨 끝에서 뽑아 기존 이름이 바뀌지 않게 한다
+    전우: comrade,
   };
 }
 

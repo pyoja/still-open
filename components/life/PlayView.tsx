@@ -74,9 +74,16 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   const rel = bond >= 60 ? "가까운 사이" : bond >= 35 ? "무난한 사이" : "서먹한 사이";
   const bl = useMemo(() => belongOf(rows, undefined, seed), [rows, seed]);
   const FR = { met: "알게 된 사이", close: "친해진 사이", best: "단짝", drift: "멀어진 사이" } as const;
+  // 함께한 사람(2026-11-17 C): 엔진이 정해 둔 이름, 나이, 직업. 헤어지거나 떠난 사람은 흐리게 줄을 긋는다
+  const ppl = cur?.people ?? [];
+  const lovers = ppl.filter((p) => p.rel === "연인");
+  const loverYears = (n: string) => { let k = 0; for (let i = rows.length - 1; i >= 0 && rows[i].who?.연인 === n; i--) k++; return Math.max(1, k); };
   const lifeItems: { who: string; name?: string; v: string; gone?: boolean }[] = [
-    ...(bl.lover ? [{ who: "연인", v: `${age - bl.lover.since + 1}년째` }] : []),
-    ...(bl.friend ? [{ who: "친구", name: bl.friend.name, v: FR[bl.friend.stage], gone: bl.friend.stage === "drift" }] : []),
+    ...lovers.filter((p) => !p.gone).map((p) => ({ who: "연인", name: p.name, v: `${p.age}세 · ${p.job} · ${loverYears(p.name.slice(1))}년째` })),
+    ...(lovers.length === 0 && bl.lover ? [{ who: "연인", v: `${age - bl.lover.since + 1}년째` }] : []),
+    ...lovers.filter((p) => p.gone).map((p) => ({ who: "옛 연인", name: p.name, v: `${p.age}세 · ${p.gone}`, gone: true })),
+    ...(bl.friend ? [{ who: "친구", name: bl.friend.name, v: `${age}세 · ${FR[bl.friend.stage]}`, gone: bl.friend.stage === "drift" }] : []),
+    ...ppl.filter((p) => p.rel === "상사" || p.rel === "선배").map((p) => ({ who: p.rel === "상사" ? `상사(${p.job})` : "일터 선배", name: p.name, v: `${p.age}세${p.gone ? ` · ${p.gone}` : ""}`, gone: !!p.gone })),
     ...(bl.pet ? [{ who: "반려동물", name: bl.pet.name, v: bl.pet.goneAt !== undefined ? `${bl.pet.goneAt}세에 떠남` : `${age - bl.pet.since + 1}년째`, gone: bl.pet.goneAt !== undefined }] : []),
     ...bl.hobbies.map((h) => ({ who: "취미", name: h.name, v: `Lv.${h.lv}` })),
     ...(bl.items.length ? [{ who: "가진 것", v: bl.items.map((t) => t.name).join(", ") }] : []),
@@ -88,7 +95,8 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
     }),
     ...facts.older.map((s) => ({ who: s.term, name: s.name, v: `${s.age + age}세`, rel })),
     ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel }] : []),
-    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
+    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : ppl.length === 0 && cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : ppl.length === 0 && cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
+    ...ppl.filter((p) => p.rel === "배우자" && p.gone).map((p) => ({ who: "전 배우자", name: p.name, v: p.gone === "사별" ? "사별" : "이혼, 연락 끊김", gone: true })),
     ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel })),
     ...lifeItems,
   ];

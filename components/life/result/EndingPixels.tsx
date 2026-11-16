@@ -3,26 +3,34 @@
 // 이미지 생성 없이 기존 PixelAvatar와 캔버스 점만 쓴다. 움직임 줄이기 설정이면 처음부터 최종 모습.
 import { useEffect, useRef } from "react";
 import type { Sex, Stage } from "@/lib/art/avatar";
+import { familyOf, parentsOf } from "@/lib/life/facts";
 import type { Life } from "@/lib/life/simulate";
 import { PixelAvatar } from "../PixelAvatar";
 import css from "./EndingPixels.module.css";
 
 const stageOfAge = (age: number): Stage => (age < 6 ? "toddler" : age < 13 ? "child" : age < 19 ? "teen" : age < 40 ? "young" : age < 65 ? "middle" : "elder");
 
-interface Person { key: string; label: string; sex: Sex; stage: Stage; gone: boolean }
+interface Person { key: string; label: string; /** 얼굴 아래 이름(2026-11-17 C) */ name?: string; sex: Sex; stage: Stage; gone: boolean }
 
 /** 장례에 온 사람(자녀, 곁에 있던 배우자)과 먼저 떠난 사람(부모, 먼저 떠난 배우자). 흐리게 보이는 쪽이 먼저 떠난 사람 */
 export function mourners(life: Life): Person[] {
   const last = life.rows[life.rows.length - 1];
   const other: Sex = life.sex === "male" ? "female" : "male";
+  const fo = familyOf(life.seed, life.sex, life.family);
+  const par = parentsOf(life.seed, life.sex, fo.motherAge, fo.fatherAge);
+  const parName = (role: string) => par.find((p) => p.role === role)?.name;
+  const spouse = life.marriages[life.marriages.length - 1]?.spouseName;
+  const friend = life.cast.find((c) => c.role === "친구")?.name;
   const out: Person[] = [
-    { key: "mother", label: "어머니", sex: "female", stage: "elder", gone: true },
-    { key: "father", label: "아버지", sex: "male", stage: "elder", gone: true },
+    { key: "mother", label: "어머니", name: parName("어머니"), sex: "female", stage: "elder", gone: true },
+    { key: "father", label: "아버지", name: parName("아버지"), sex: "male", stage: "elder", gone: true },
   ];
-  if (last?.marital === "married") out.push({ key: "spouse", label: "배우자", sex: other, stage: stageOfAge(life.deathAge), gone: false });
-  else if (last?.marital === "widowed") out.push({ key: "spouse", label: "먼저 떠난 배우자", sex: other, stage: "elder", gone: true });
-  life.births.forEach((b, i) => out.push({ key: `kid${i}`, label: b.name, sex: b.sex, stage: stageOfAge(Math.max(0, life.deathAge - b.age)), gone: false }));
-  return out.slice(0, 8);
+  if (last?.marital === "married") out.push({ key: "spouse", label: "배우자", name: spouse, sex: other, stage: stageOfAge(life.deathAge), gone: false });
+  else if (last?.marital === "widowed") out.push({ key: "spouse", label: "먼저 떠난 배우자", name: spouse, sex: other, stage: "elder", gone: true });
+  life.births.forEach((b, i) => out.push({ key: `kid${i}`, label: b.name, name: b.name, sex: b.sex, stage: stageOfAge(Math.max(0, life.deathAge - b.age)), gone: false }));
+  const top = out.slice(0, friend ? 7 : 8);
+  if (friend) top.push({ key: "friend", label: "친구", name: friend, sex: life.sex, stage: stageOfAge(life.deathAge), gone: false }); // 단짝 친구도 마지막 길에 온다
+  return top;
 }
 
 export function FamilyDots({ life, seed }: { life: Life; seed: number }) {
@@ -32,6 +40,7 @@ export function FamilyDots({ life, seed }: { life: Life; seed: number }) {
       {people.map((p, i) => (
         <li key={p.key} className={`${css.person} ${p.gone ? css.gone : ""}`} style={{ animationDelay: `${0.6 + i * 0.7}s`, ["--final" as string]: p.gone ? 0.35 : 1 }}>
           <PixelAvatar stage={p.stage} sex={p.sex} seed={seed + i * 17} size={44} />
+          {p.name && <span className="mt-1 block text-center text-[11px] leading-tight opacity-80">{p.name}</span>}
         </li>
       ))}
     </ul>

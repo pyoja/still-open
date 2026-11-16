@@ -34,6 +34,22 @@ export function randomName(seed: number, sex: Sex): string {
   return r.pickWeighted(SURNAME, SURNAME.map(() => 1)) + r.pickWeighted(GIVEN[sex], GIVEN[sex].map(() => 1));
 }
 
+/** 이름 목록을 다 쓴 판에서만 쓰는 이름(드묾) */
+const EXTRA_GIVEN: Record<Sex, string[]> = {
+  male: ["태민", "성훈", "재민", "동욱", "민성", "현준"],
+  female: ["수빈", "예진", "가영", "혜원", "소연", "다인"],
+};
+/** 한 판 안에서 겹치지 않는 이름(성 붙임, 2026-11-17 C). randomName과 같은 이름을 뽑되 이미 쓴 이름(성 뺀 이름)이면 목록의 다음 이름으로 넘긴다. 고른 이름은 used에 넣는다 */
+export function uniqueName(seed: number, sex: Sex, used: Set<string>): string {
+  const full = randomName(seed, sex);
+  const pool = [...GIVEN[sex], ...EXTRA_GIVEN[sex]];
+  const start = pool.indexOf(full.slice(1));
+  let g = full.slice(1);
+  for (let k = 1; k <= pool.length && used.has(g); k++) g = pool[(start + k) % pool.length];
+  used.add(g);
+  return full[0] + g;
+}
+
 /** 반려동물 종. 이름(cast.ts PET 목록, 씨앗값으로 뽑힌 이름)마다 종이 하나로 고정되어 같은 판에서는 평생 같다. 난수는 쓰지 않는다 */
 const PET_KIND: Record<string, "강아지" | "고양이"> = { 콩이: "강아지", 보리: "강아지", 두부: "고양이", 나비: "고양이", 까미: "고양이", 호두: "강아지", 모카: "강아지", 탄이: "강아지", 솜이: "고양이", 밤이: "고양이" };
 export const petKind = (name: string): "강아지" | "고양이" => PET_KIND[name] ?? "강아지";
