@@ -658,5 +658,122 @@
     "url": "https://news.seoul.go.kr/economy/archives/572148",
     "grade": "B",
     "note": "정보공개서 2024년 말 기준 가맹본부 기재값. 매출이며 영업이익이 아니다. 세부 업종 금액(편의점, 치킨, 미용실 등)과 영업이익률은 원표를 못 찾음."
+  },
+  {
+    "id": "store.smallbiz.sales_per_firm",
+    "values": [
+      {
+        "label": "전산업",
+        "value": 199
+      },
+      {
+        "label": "소매업(자동차 제외)",
+        "value": 163
+      },
+      {
+        "label": "음식점 및 주점업",
+        "value": 156
+      },
+      {
+        "label": "숙박업",
+        "value": 63
+      },
+      {
+        "label": "교육 서비스업(학원 등)",
+        "value": 75
+      },
+      {
+        "label": "개인 및 소비용품 수리업",
+        "value": 113
+      },
+      {
+        "label": "기타 개인 서비스업(미용, 세탁 등)",
+        "value": 49
+      }
+    ],
+    "unit": "백만 원(기업체당 연 매출)",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (KOSIS DT_3ME0100, 전국)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100",
+    "grade": "A",
+    "note": "2023년 기준이 매출과 영업이익이 있는 마지막 해(2024년 조사부터 재무 항목 제외). 산업 중분류라 편의점, 카페, 치킨처럼 세세한 업종은 따로 없다. 조회일 2026-11-16."
+  },
+  {
+    "id": "store.smallbiz.profit_per_firm",
+    "values": [
+      {
+        "label": "전산업",
+        "value": 25
+      },
+      {
+        "label": "소매업(자동차 제외)",
+        "value": 16
+      },
+      {
+        "label": "음식점 및 주점업",
+        "value": 33
+      },
+      {
+        "label": "숙박업",
+        "value": 20
+      },
+      {
+        "label": "교육 서비스업(학원 등)",
+        "value": 24
+      },
+      {
+        "label": "개인 및 소비용품 수리업",
+        "value": 31
+      },
+      {
+        "label": "기타 개인 서비스업(미용, 세탁 등)",
+        "value": 16
+      }
+    ],
+    "unit": "백만 원(기업체당 연 영업이익)",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별 주요지표 (KOSIS DT_3ME0100, 전국)",
+    "year": 2023,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0100",
+    "grade": "A",
+    "note": "영업이익을 매출로 나누면 전산업 약 13%, 음식점 약 21%, 소매 약 10%. 조회일 2026-11-16."
+  },
+  {
+    "id": "store.smallbiz.startup_cost",
+    "values": [
+      {
+        "label": "전산업",
+        "value": 83
+      },
+      {
+        "label": "소매업(자동차 제외)",
+        "value": 56
+      },
+      {
+        "label": "음식점 및 주점업",
+        "value": 101
+      },
+      {
+        "label": "숙박업",
+        "value": 226
+      },
+      {
+        "label": "교육 서비스업(학원 등)",
+        "value": 73
+      },
+      {
+        "label": "개인 및 소비용품 수리업",
+        "value": 78
+      },
+      {
+        "label": "기타 개인 서비스업(미용, 세탁 등)",
+        "value": 73
+      }
+    ],
+    "unit": "백만 원(기업체당 창업비용)",
+    "source": "중소벤처기업부 소상공인실태조사 · 시도/산업중분류별/창업비용 (KOSIS DT_3ME0126, 전국)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126",
+    "grade": "A",
+    "note": "2023년 값: 전산업 89, 소매 64, 음식점 80, 숙박 201, 교육 85, 수리 96, 기타 개인 서비스 67. 산업 중분류라 미용실, 펜션처럼 세세한 업종 값은 아니다. 조회일 2026-11-16."
   }
 ]

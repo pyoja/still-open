@@ -1427,5 +1427,154 @@
     "year": 2026,
     "url": "https://www.wikitree.co.kr/articles/1115572",
     "note": "전년 3,961만 원. 알리오 전체 평균은 찾지 못함"
+  },
+  {
+    "id": "money.gold.avg_price",
+    "values": [
+      {
+        "label": "2014",
+        "value": 42483
+      },
+      {
+        "label": "2015",
+        "value": 42413
+      },
+      {
+        "label": "2016",
+        "value": 46885
+      },
+      {
+        "label": "2017",
+        "value": 45835
+      },
+      {
+        "label": "2018",
+        "value": 44975
+      },
+      {
+        "label": "2019",
+        "value": 55255
+      },
+      {
+        "label": "2020",
+        "value": 68752
+      },
+      {
+        "label": "2021",
+        "value": 66503
+      },
+      {
+        "label": "2022",
+        "value": 74744
+      },
+      {
+        "label": "2023",
+        "value": 81832
+      },
+      {
+        "label": "2024",
+        "value": 111165
+      },
+      {
+        "label": "2025",
+        "value": 175551
+      }
+    ],
+    "unit": "원/g(해마다 거래 가중 평균)",
+    "source": "한국거래소 금시장 금 거래실적(KOSIS 원표, 거래량과 거래대금 합계)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0170",
+    "grade": "A",
+    "note": "연간 거래대금 합계를 거래량 합계로 나눈 값(계산). 연말 종가가 아니라 그해 거래된 금의 평균 가격이다. 2017년부터 상장 종목 2개(1kg, 100g)를 합친 값. 조회일 2026-11-16."
+  },
+  {
+    "id": "money.return.gold",
+    "values": [
+      {
+        "label": "2015",
+        "value": -0.2
+      },
+      {
+        "label": "2016",
+        "value": 10.5
+      },
+      {
+        "label": "2017",
+        "value": -2.2
+      },
+      {
+        "label": "2018",
+        "value": -1.9
+      },
+      {
+        "label": "2019",
+        "value": 22.9
+      },
+      {
+        "label": "2020",
+        "value": 24.4
+      },
+      {
+        "label": "2021",
+        "value": -3.3
+      },
+      {
+        "label": "2022",
+        "value": 12.4
+      },
+      {
+        "label": "2023",
+        "value": 9.5
+      },
+      {
+        "label": "2024",
+        "value": 35.8
+      },
+      {
+        "label": "2025",
+        "value": 57.9
+      }
+    ],
+    "unit": "%(평균 가격의 전년 대비)",
+    "source": "한국거래소 금시장 금 거래실적(KOSIS 원표, 거래량과 거래대금 합계)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0170",
+    "grade": "A",
+    "note": "money.gold.avg_price의 해마다 변화율(계산). 연말 종가 기준 등락률과 다르다(예: 2024 연말 대비 기사값과 차이). 연말 종가 원표는 정보데이터시스템에 있으나 이 환경에서 못 엶."
+  },
+  {
+    "id": "money.tenure.detail_khfc",
+    "values": [
+      {
+        "label": "자가",
+        "value": 59.9
+      },
+      {
+        "label": "전세",
+        "value": 23.9
+      },
+      {
+        "label": "보증금 있는 월세",
+        "value": 13.6
+      },
+      {
+        "label": "보증금 없는 월세",
+        "value": 0.3
+      },
+      {
+        "label": "사글세 또는 연세",
+        "value": 0.3
+      },
+      {
+        "label": "무상",
+        "value": 2.0
+      }
+    ],
+    "unit": "%(표본 5,000)",
+    "source": "한국주택금융공사 주택금융 및 보금자리론 수요실태조사 · 점유형태 (KOSIS DT_KHFC_026)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=321&tblId=DT_KHFC_026",
+    "grade": "A",
+    "note": "국토교통부 주거실태조사가 아닌 다른 조사(표본 5,000)라 대상이 다르다. 전세 비중이 주거실태조사 2019 세부값(15.1%)보다 높게 나온다. 2024 주거실태조사 세부 분리값이 없어 참고용으로 둔다. 2025 값은 자가 60.0, 전세 22.2, 보증금 있는 월세 14.9. 조회일 2026-11-16."
   }
 ]
