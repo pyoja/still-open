@@ -153,5 +153,221 @@
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28",
     "grade": "A",
     "note": "시·도별 어머니의 평균 출산 나이(모의 평균). 서울이 가장 높다."
+  },
+  {
+    "id": "birth.surname.top20",
+    "values": [
+      {
+        "label": "김",
+        "value": 21.5
+      },
+      {
+        "label": "이",
+        "value": 14.7
+      },
+      {
+        "label": "박",
+        "value": 8.4
+      },
+      {
+        "label": "정",
+        "value": 4.8
+      },
+      {
+        "label": "최",
+        "value": 4.7
+      },
+      {
+        "label": "조",
+        "value": 2.9
+      },
+      {
+        "label": "강",
+        "value": 2.6
+      },
+      {
+        "label": "장",
+        "value": 2.1
+      },
+      {
+        "label": "윤",
+        "value": 2.1
+      },
+      {
+        "label": "임",
+        "value": 2.0
+      },
+      {
+        "label": "신",
+        "value": 2.0
+      },
+      {
+        "label": "유",
+        "value": 1.9
+      },
+      {
+        "label": "한",
+        "value": 1.6
+      },
+      {
+        "label": "오",
+        "value": 1.5
+      },
+      {
+        "label": "서",
+        "value": 1.5
+      },
+      {
+        "label": "전",
+        "value": 1.5
+      },
+      {
+        "label": "권",
+        "value": 1.4
+      },
+      {
+        "label": "황",
+        "value": 1.4
+      },
+      {
+        "label": "안",
+        "value": 1.4
+      },
+      {
+        "label": "송",
+        "value": 1.4
+      }
+    ],
+    "unit": "%(내국인 인구)",
+    "source": "국가데이터처 인구주택총조사 · 성씨, 본관별 인구(5인 이상) - 전국 (KOSIS DT_1IN15SD)",
+    "year": 2015,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1IN15SD",
+    "grade": "A",
+    "note": "한글 성씨 기준으로 한자가 다른 성을 합쳤다(정은 鄭과 丁, 조는 趙와 曺, 강은 姜과 康 등). 내국인 4,970만 5,663명 중 비율. 534개 성 코드 합이 전체와 같음을 확인. 조회일 2026-11-16."
+  },
+  {
+    "id": "birth.name.top5_2025",
+    "values": [
+      {
+        "label": "남아 도윤",
+        "value": 2083
+      },
+      {
+        "label": "남아 이준",
+        "value": 1907
+      },
+      {
+        "label": "남아 시우",
+        "value": 1698
+      },
+      {
+        "label": "남아 하준",
+        "value": 1662
+      },
+      {
+        "label": "남아 태오",
+        "value": 1595
+      },
+      {
+        "label": "여아 서윤",
+        "value": 1812
+      },
+      {
+        "label": "여아 서아",
+        "value": 1709
+      },
+      {
+        "label": "여아 아린",
+        "value": 1585
+      },
+      {
+        "label": "여아 이서",
+        "value": 1535
+      },
+      {
+        "label": "여아 지안",
+        "value": 1480
+      }
+    ],
+    "unit": "명(출생신고 건수)",
+    "source": "대법원 전자가족관계등록시스템 상위 출생신고 이름 현황(메인타임스 기사 인용)",
+    "year": 2025,
+    "url": "https://v.daum.net/v/KVYCHLd8Gf",
+    "grade": "C",
+    "note": "기사가 인용한 잠정치(등록일 기준)로 연말 전 집계일 수 있다. 원표 화면은 efamily.scourt.go.kr 통계 메뉴(자바스크립트 화면이라 직접 확인 못 함)."
+  },
+  {
+    "id": "birth.name.top_by_decade",
+    "values": [
+      {
+        "label": "1980년대 남 지훈, 여 지혜",
+        "value": 1980
+      },
+      {
+        "label": "1990년대 남 지훈, 여 유진",
+        "value": 1990
+      },
+      {
+        "label": "2000년대 남 민준, 여 유진",
+        "value": 2000
+      },
+      {
+        "label": "2010~2015년 남 민준, 여 서연",
+        "value": 2010
+      }
+    ],
+    "unit": "연대(값은 연대 시작 연도)",
+    "source": "세계일보, 대법원 출생신고 자료 분석 인용",
+    "year": 2016,
+    "url": "https://www.segye.com/newsView/20160509000370",
+    "grade": "C",
+    "note": "연대 전체의 1위 이름만 있다. 기준 연도 대신 보도 연도(2016). 연도별 순위표는 못 찾음."
+  },
+  {
+    "id": "birth.parent_occupation.age30_49",
+    "values": [
+      {
+        "label": "관리자",
+        "value": 1.0
+      },
+      {
+        "label": "전문가 및 관련 종사자",
+        "value": 31.9
+      },
+      {
+        "label": "사무 종사자",
+        "value": 25.2
+      },
+      {
+        "label": "서비스 종사자",
+        "value": 9.7
+      },
+      {
+        "label": "판매 종사자",
+        "value": 8.0
+      },
+      {
+        "label": "농림어업 숙련 종사자",
+        "value": 1.0
+      },
+      {
+        "label": "기능원 및 관련 기능 종사자",
+        "value": 7.2
+      },
+      {
+        "label": "장치, 기계 조작 및 조립 종사자",
+        "value": 9.0
+      },
+      {
+        "label": "단순 노무 종사자",
+        "value": 7.1
+      }
+    ],
+    "unit": "%(30~49세 취업자)",
+    "source": "국가데이터처 지역별고용조사 · 전국 직업/연령/교육정도/종사상지위별 취업자 (KOSIS DT_1ES3B28J)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ES3B28J",
+    "grade": "A",
+    "note": "2026년 상반기. 30~39세(562만 1천 명)와 40~49세(613만 5천 명) 취업자를 합친 직업 대분류 비율. 자녀가 있는 부모만 따로 본 표는 없어 같은 나이대 취업자로 대신한다. 조회일 2026-11-16."
   }
 ]

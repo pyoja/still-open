@@ -471,7 +471,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let prevJobIncome = 0; // 지난해 월급(최저임금에 묶여 그대로인지 보려고)
   const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
   let minLineAt = -9; // 최저임금 줄을 마지막으로 쓴 나이(해마다 반복하지 않게 세 해에 한 번)
-  let offerAt = -1; // 일하는 마음 카드에서 이직 준비가 통하면 다음 해에 이직 제안 카드를 연다
   let careerYears = 0; // 직장인으로 일한 햇수(직급 기준)
   let lastJob: Job | null = null; // 가게를 열며 그만둔 직장(끝난 인생의 직장 기록용)
   let noticed = false; // 첫 일자리 통지서를 띄웠는지
@@ -1352,7 +1351,6 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < askMax(e.id) && topicOk(e.id, age) && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
     let ev: LifeEvent | null = null;
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
-    if (offerAt === age) { offerAt = -1; if (status === "job" && job && canAsk) ev = EVENTS.find((e) => e.id === "job_offer") ?? ev; } // 준비해 둔 이직: 올해는 이직 제안이 온다
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     let cd = canAsk ? pickChoice(rs, sctx, ss, CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
@@ -1447,8 +1445,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (cash) bank += cash;
         applyOut(o.out, age);
         if (cd.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
-        if (cd.id === "sal_mind" && pick === 2) offerAt = age + 1; // 이직 준비가 통했다: 회사는 다음 해 이직 제안 카드에서 바뀐다
-        else if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터
+        if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터
         if (o.later) laters.push({ due: age + o.later.after, id: `${cd.id}_later`, tags: cd.tags.filter((t) => DOMAINS.includes(t)), from: `${age}세에 고른 ${cd.title}에서 이어진 일`, ...o.later });
         story.splice(decAt++, 0, { text: ce.options[pick].line, tone: o.tone, note: ce.note?.(ctx), id: cd.id, tags: cd.tags, fx: chShown, cash, roll: r, help });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };

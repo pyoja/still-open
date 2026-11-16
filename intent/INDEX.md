@@ -9,6 +9,7 @@
 | [result-share-memorial.md](result-share-memorial.md) | 결과 화면·공유·추모관·도감 | 완료 |
 | [ui-and-content-polish.md](ui-and-content-polish.md) | 사용자 피드백 반영(랜딩·진행화면·밸런스) | 진행 |
 | [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구상 |
+| [start-flow-and-play-ui.md](start-flow-and-play-ui.md) | 랜딩, 출생 신고서, 진행 화면 개편, 19세 갈림길 | 끝 |
 | [landing-redesign.md](landing-redesign.md) | 첫 화면 버튼 줄·업데이트 기록 새로 짜기 | 완료(점 지도 제외) |
 | [pixel-art-style.md](pixel-art-style.md) | 그림체를 둥글고 디테일 있게(버블 지도·사람·방·결말 방) | 완료(1~4단계) |
 | [balance-and-causality.md](balance-and-causality.md) | 선택의 대가·이야기-효과 일치·자산 정합·한국 공감(군대·수능) 개편 | 구상 |
@@ -19,7 +20,7 @@
 | [play-ready-expansion.md](play-ready-expansion.md) | 플레이 전 확장: 집 매매·전세·월세, 노년·직무별 이야기, 줄기 20, 가게 업종, R16 통계 | 끝(가게 업종 보류) |
 | [story-overhaul.md](story-overhaul.md) | 이야기 전면 수정: 문장과 숫자 일치, 처지 순서 줄기, 선택 숫자, 돈 현실화 | 1단계 끝 |
 - [story-empathy](story-empathy.md) — 이야기 공감 개편(포크 1~4)
-- [career-money-realism](career-money-realism.md) — 취업 뒤 이야기와 돈 현실화, 랜덤입사게임 30판 분석(구현, 세후, 생활비, 돈 굴리기, 퇴직금, 회사 이름, 연봉 통지서, 일하는 마음, 회상)
+- [career-money-realism](career-money-realism.md) — 취업 뒤 이야기와 돈 현실화, 랜덤입사게임 30판 분석(구현, 세후, 생활비, 돈 굴리기, 퇴직금, 회사 이름, 연봉 통지서, 회상)
 - [story-flow-rework](story-flow-rework.md) — 선택 간격, 처지 줄기, 취업과 창업 인과, 군대 이야기(기획, 결정 대기)
 | [play-ui-names](play-ui-names.md) | 이름 있는 가족, 첫 소개, 간결한 문장, 속도, 결정창, 기록 색, 인생 지도 | 끝 |
 | [choice-payoff-share-rare](choice-payoff-share-rare.md) | 고른 것이 보이게, 공유 카드 후크, 희귀 성장 결말 | 끝 |
