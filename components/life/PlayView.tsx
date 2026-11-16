@@ -2,7 +2,8 @@
 // 게임 화면: 왼쪽 사람·가족·돈 / 가운데 올해와 인생 기록 / 오른쪽 인생 지도·생존 곡선 (docs/LIFE-PLAN.md 4·6절)
 import { causeLabel } from "@/lib/life/cause";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cite, Meter, Panel } from "@/components/ui";
+import { Chevron, Cite, Meter, Panel } from "@/components/ui";
+import { STATE_HELP } from "@/lib/life/stateFx";
 import { cite, num, share } from "@/lib/engine/data";
 import { sameDay } from "@/lib/life/cohort";
 import { LE } from "@/lib/life/tables";
@@ -321,12 +322,16 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   const meters = cur && (
     <div className="grid grid-cols-2 gap-2">
-      <Meter label={STATE_LABEL.health} value={cur.state.health} />
-      <Meter label={STATE_LABEL.mind} value={cur.state.mind} />
-      <Meter label={STATE_LABEL.skill} value={cur.state.skill} />
-      <Meter label={STATE_LABEL.bond} value={cur.state.bond} />
+      <Meter label={STATE_LABEL.health} value={cur.state.health} help={STATE_HELP.health} />
+      <Meter label={STATE_LABEL.mind} value={cur.state.mind} help={STATE_HELP.mind} />
+      <Meter label={STATE_LABEL.skill} value={cur.state.skill} help={STATE_HELP.skill} />
+      <Meter label={STATE_LABEL.bond} value={cur.state.bond} help={STATE_HELP.bond} />
     </div>
   );
+  // 상태 칸 접기(2026-11-17 D): 기본은 펼침, 접은 것은 이 브라우저에 기억한다
+  const [statesOpen, setStatesOpen] = useState(true);
+  useEffect(() => { try { if (localStorage.getItem("life.statesOpen") === "0") setStatesOpen(false); } catch {} }, []);
+  const toggleStates = () => setStatesOpen((o) => { try { localStorage.setItem("life.statesOpen", o ? "0" : "1"); } catch {} return !o; });
 
   // 80억분의 1처럼: 페이지 전체에 세로 스크롤 하나, 가운데 칸(컨트롤과 인생 기록)은 화면에 붙어 있고 기록만 안에서 따로 스크롤
   return (
@@ -365,7 +370,15 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               )}
             </dl>
           </Panel>
-          {meters && <Panel title="상태">{meters}</Panel>}
+          {meters && (
+            <Panel>
+              <button type="button" onClick={toggleStates} aria-expanded={statesOpen} className={`flex w-full items-center justify-between gap-2 text-left ${statesOpen ? "mb-2" : ""}`}>
+                <h3 className="text-sm font-bold">상태 <span className="font-normal text-[13px] text-ink-2">{statesOpen ? "막대에 마우스를 올리면 하는 일이 보여요" : "접힘"}</span></h3>
+                <Chevron open={statesOpen} />
+              </button>
+              {statesOpen && meters}
+            </Panel>
+          )}
           <Panel title="같은 날 태어난 4명">
             <ul className="flex flex-col gap-1.5 text-sm">
               {peers.map((p) => {

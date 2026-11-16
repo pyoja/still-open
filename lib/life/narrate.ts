@@ -112,6 +112,7 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
       "일에서 물러납니다. 아침 알람을 끄고 나니 하루가 낯설게 길어졌습니다.",
     ], key + "t"), "plain", { text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이 53세(55~79세 조사)", id: "work.longest_job.leave_age.avg" }, "n_retire", ["일"]);
   }
+  if (row.mileFx?.retire && out.at(-1)?.id === "n_retire") out.at(-1)!.fx = row.mileFx.retire;
 
   for (const e of row.events) {
     if (e === "결혼") {
@@ -150,6 +151,8 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
       "내 집을 마련했습니다. 대출이 남았지만 현관 열쇠가 묵직하게 느껴졌습니다.",
     ], key + "h"), "good", { text: `이 나이대에서 집을 가진 사람은 ${OWN(row.age)}%`, id: "money.homeownership.by_age" }, "n_home", ["돈"]);
   }
+  const kidLine = out.find((l) => l.id === "n_kid");
+  if (row.mileFx?.kid && kidLine) kidLine.fx = row.mileFx.kid;
   for (const st of row.story.filter((x) => !PRE(x))) out.push(storyLine(row.age, st));
   return out;
 }

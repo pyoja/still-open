@@ -245,7 +245,7 @@ export const EVENTS: LifeEvent[] = [
     when: (c) => c.status === "retired" && between(c, 58, 72),
     options: [
       { label: "일자리를 구한다", line: "은퇴 뒤에도 일자리를 구해 일했습니다.", tone: "plain", fx: { bond: 2, health: -1 }, desc: "용돈과 사람이 생기지만 몸이 고단합니다." },
-      { label: "쉰다", line: "일을 내려놓고 쉬었습니다.", tone: "plain", fx: { health: 2, bond: -1 }, desc: "몸은 편하지만 하루가 길고 사람 만날 일이 줄어듭니다." },
+      { label: "쉰다", line: "일을 내려놓고 쉬었습니다.", tone: "plain", fx: { health: 1, mind: 2, bond: -1 }, desc: "몸은 편하지만 하루가 길고 사람 만날 일이 줄어듭니다." },
       { label: "동네 노인 일자리에 신청한다", line: "구청 노인 일자리 사업에 신청해 아침마다 골목 청소와 안내를 맡았습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "가볍게 움직이고 사람을 만나지만 수입은 크지 않습니다." },
     ], def: 1,
   },
@@ -695,7 +695,7 @@ export const STARTUP_EVENT = big({
 export const RETIRE_EVENT = big({
   id: "retire", major: true, title: "은퇴할 때가 됐습니다", body: "일터를 떠날 나이가 됐습니다. 조금 더 일할 수도 있습니다.",
   options: [
-    { label: "은퇴한다", line: "일에서 물러나기로 했습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+    { label: "은퇴한다", line: "일에서 물러나기로 했습니다.", tone: "plain", fx: { health: 1, mind: 2, skill: -1 } },
     { label: "3년 더 일한다", line: "3년 더 일하기로 했습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
   ], def: 0,
   note: () => ({ text: "평생 가장 오래 일한 일자리를 그만둔 평균 나이는 53세입니다(55~79세 조사)", id: "work.longest_job.leave_age.avg" }),
@@ -706,7 +706,7 @@ export const TEINEN_EVENT = big({
   id: "teinen", major: true, title: "정년이 됐습니다", body: "60세 정년입니다. 계약직으로 몇 해 더 일할 수도, 여기서 일을 마칠 수도 있습니다. 계약직 월급은 정년 전보다 적고 더 오르지 않습니다. 계약은 길어야 70세 무렵까지입니다.",
   options: [
     { label: "계약직으로 더 일한다", line: "정년 뒤에도 계약직으로 일하기로 했습니다.", tone: "plain", fx: { skill: 1, health: -1 } },
-    { label: "은퇴한다", line: "정년에 맞춰 일에서 물러나기로 했습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+    { label: "은퇴한다", line: "정년에 맞춰 일에서 물러나기로 했습니다.", tone: "plain", fx: { health: 1, mind: 2, skill: -1 } },
   ], def: 0,
   note: () => ({ text: `법정 정년은 ${num("work.retire.legal_age")}세 이상이고, 60세 이상 월임금총액은 55~59세의 약 ${Math.round((share("work.wage.total.55_59_60plus", "60세 이상") / share("work.wage.total.55_59_60plus", "55~59세")) * 100) / 100}배입니다`, id: "work.wage.total.55_59_60plus" }),
 });

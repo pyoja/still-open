@@ -9,6 +9,7 @@ import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
 import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
+import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
 import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
@@ -56,8 +57,10 @@ export interface YearRow {
   houseValue: number;
   loan: number;
   events: string[];
-  /** 상태 4개(건강·마음·역량·관계 0~100). 지금은 보여 주기용이며 소득·수명에는 영향이 없다 */
+  /** 상태 4개(건강·마음·역량·관계 0~100). 확률을 조금 바꾼다(stateFx.ts: 체력은 사망, 관계와 행복은 이혼과 이별, 행복은 번아웃, 역량은 확률 선택과 수능) */
   state: States;
+  /** 이정표 줄(은퇴한 첫해, 아이가 태어난 해)이 상태에 준 변화. 화면 칩용(narrate가 그 줄에 붙인다) */
+  mileFx?: { retire?: Partial<States>; kid?: Partial<States> };
   /** 이 해의 사건과 선택의 결과 문장 */
   story: StoryLine[];
   /** 다니는 회사 이름(지어낸 이름) */
@@ -722,7 +725,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 올해 몫에서는 그만큼을 뺀다. 죽는 나이의 분포는 생명표 그대로이고 기록에 진단과 치료의 해가 앞에 생긴다. 진단 뒤에는 주사위를 굴리지 않는다
     if (dieAt < 0) {
       const dzEx = excessHazard(dz, age); // 미룬 정밀검사의 숨은 병이 얹는 사망 확률(health.ts). 제때 받았거나 병이 없으면 0이라 통계 그대로
-      const qb = (x: number) => QX[sex][Math.min(x, 100)] * mortMult * modMult("mort", x);
+      const qb = (x: number) => QX[sex][Math.min(x, 100)] * mortMult * modMult("mort", x) * mortMultOf(st.health); // 체력 효과(D4): 중심 체력에서 평균 1배
       const chronicOf = (cd: { label: string; value: number }[]) => cd.reduce((s, d) => s + (CHRONIC_CAUSES.has(d.label) ? d.value : 0), 0) / cd.reduce((s, d) => s + d.value, 0);
       const k = age >= P.dxMinAge && age < P.maxAge ? Math.min(1 + Math.floor(root.fork(`dxlead${age}`).next() * 2), P.maxAge - age) : 0;
       const cdNow = causeDist(sex, age);
@@ -874,11 +877,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (age === retireAge && retireAsks < 2 && workingNow && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       markAsk(age, true);
-      if (interactive) {
-        const v = yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } };
-        if (v !== 1) retireAsks = 2;
-        if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
-      }
+      const v = interactive ? yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } } : undefined;
+      // 은퇴를 고르면(자동 인생의 기본도 은퇴) 카드에 보인 효과도 적용한다(전에는 빠져 있었다)
+      if (v !== 1) { retireAsks = 2; extra.push({ text: RETIRE_EVENT.options[0].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[0].fx)) }); }
+      if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
     }
 
     // ── 대기업 공채 결과(P6): 준비가 끝나 일자리를 구할 해에 굴린다 ──
@@ -1128,7 +1130,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         events.push("사별");
       } else {
         const yrs = age - marriedAt;
-        if (rm.chance(P.divorceHaz[Math.min(4, Math.floor(yrs / 5))]) && lastStartup !== age) { // 가게를 연 해에는 이혼이 겹치지 않는다(다음 해 위험으로 넘어간다)
+        if (rm.chance(P.divorceHaz[Math.min(4, Math.floor(yrs / 5))] * sepMultOf(st.bond, st.mind)) && lastStartup !== age) { // 관계와 행복 효과(D4): 중심값에서 평균 1배 // 가게를 연 해에는 이혼이 겹치지 않는다(다음 해 위험으로 넘어간다)
           marital = "divorced";
           divorces.push({ age, years: yrs });
           endSpouse(age, "이혼");
@@ -1137,7 +1139,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         }
       }
     } else {
-      if (loverP && chosen && age > loverP.since && age < marryAge && root.fork("lovebreak" + age).chance(P.loveBreakup)) {
+      if (loverP && chosen && age > loverP.since && age < marryAge && root.fork("lovebreak" + age).chance(P.loveBreakup * sepMultOf(st.bond, st.mind))) {
         // 직접 고른 만남이 결혼 전에 끝난다(D 등급 가정). 존중하는 말투로 담담히
         extra.push({ text: `${loverP.name.slice(1)}${jong(loverP.name) ? "과" : "와"} 오래 이야기한 끝에 서로의 길을 응원하며 헤어졌습니다.`, tone: "plain", id: "love_end", tags: ["사람", "연애"], fx: sr({ mind: -2 }) });
         endLover(age, "헤어짐");
@@ -1413,6 +1415,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 나이만 먹었다고 오르내리는 몫은 없다(2026-11-05 사용자)
+    // 예외 하나(2026-11-17 D4 사용자): 행복은 해마다 50 쪽으로 조금씩 돌아온다(0에 붙지 않게). 상태 칸 설명에 적어 둔다
+    st = { ...st, mind: st.mind + mindPull(st.mind) };
+    // 쉬는 해와 아이(D4): 은퇴한 첫해와 아이가 태어난 해는 행복이 오른다. 칩은 그 이정표 줄(narrate)에 붙는다
+    const mileFx: YearRow["mileFx"] = {};
+    if (status === "retired" && prevStatus !== "retired") mileFx.retire = sr({ mind: P.restMind });
+    if (kid) mileFx.kid = sr(P.birthFx);
     const focus = interactive ? opts.focus?.() : undefined;
     if (focus === "prep") prepAt = age;
     prepOn = age - prepAt <= 1;
@@ -1538,7 +1546,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const canAsk: boolean = askAllowed(age) && !soon;
     const eligible: LifeEvent[] = canAsk ? EVENTS.filter((e) => (status !== "military" || e.id === "military_year") && (askN.get(e.id) ?? 0) < askMax(e.id) && topicOk(e.id, age) && e.when(ctx) && (ss.last.get(e.id) === undefined || age - ss.last.get(e.id)! >= (e.cooldown ?? 3)) && recentTag(ss, e.tags ?? [], age) < 2) : [];
     let ev: LifeEvent | null = null;
-    if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + e.p, 0)))) ev = rv.pickWeighted(eligible, eligible.map((e) => e.p));
+    const evW = (e: LifeEvent) => (e.id === "burnout" && st.mind < P.mindLow ? e.p * P.mindLowBurnout : e.p); // 행복이 아주 낮으면 번아웃 카드가 잦다(D4)
+    if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + evW(e), 0)))) ev = rv.pickWeighted(eligible, eligible.map(evW));
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     let cd = canAsk ? pickChoice(rs, sctx, ss, LIFE_CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
@@ -1700,6 +1709,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined } };
     row.people = peopleRows(age, status === "job");
+    if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;
     rows.push(row);
     if (interactive) {
       const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1))]);

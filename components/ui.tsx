@@ -1,6 +1,6 @@
 "use client";
 // 화면 공통 부품. 모양은 docs/DESIGN.md 5절을 따른다.
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from "react";
 import { cite } from "@/lib/engine/data";
 import { chipTone } from "@/lib/game/tone";
 import { formatWon } from "@/lib/game/format";
@@ -155,11 +155,16 @@ export function Stat({ label, value, delta, tone }: { label: string; value: stri
   );
 }
 
-/** 체력 막대. 낮아질수록 노랑 → 빨강. 숫자도 같이 쓴다. */
-export function Meter({ label, value, delta }: { label: string; value: number; delta?: number }) {
+/** 체력 막대. 낮아질수록 노랑 → 빨강. 숫자도 같이 쓴다. help가 있으면 마우스를 올리거나 누르면 "이 막대가 하는 일" 한 줄이 뜬다 */
+export function Meter({ label, value, delta, help }: { label: string; value: number; delta?: number; help?: string }) {
+  const [show, setShow] = useState(false);
   const color = value > 50 ? "bg-open" : value > 25 ? "bg-warn" : "bg-seal";
+  const tip = help
+    ? { role: "button", tabIndex: 0, "aria-expanded": show, onClick: () => setShow((s) => !s), onKeyDown: (e: RKeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShow((s) => !s); } }, onPointerEnter: (e: RPointerEvent) => { if (e.pointerType === "mouse") setShow(true); }, onPointerLeave: (e: RPointerEvent) => { if (e.pointerType === "mouse") setShow(false); }, onBlur: () => setShow(false) }
+    : {};
   return (
-    <div className="rounded-md bg-sheet-2 px-3 py-2">
+    <div className={`relative rounded-md bg-sheet-2 px-3 py-2 ${help ? "cursor-help" : ""}`} {...tip}>
+      {help && show && <span role="tooltip" className="absolute inset-x-0 top-full z-20 mt-1 rounded border border-rule bg-sheet p-2 text-xs leading-snug text-ink shadow-md">{help}</span>}
       <div className="flex items-baseline justify-between">
         <p className="text-[13px] text-ink-2">{label}</p>
         <p className="font-mono text-sm font-bold">{Math.round(value)}</p>

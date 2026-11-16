@@ -341,14 +341,14 @@ export const LATER_CHOICES: ChoiceDef[] = [
   ], 1, { p: 0.22, cooldown: 12, heavy: true, note: NOTE_CARE }),
   choice("L3", "l_retire_next", ["일", "은퇴선택"], [54, 62], "퇴직을 앞두고 다음 길을 정합니다", "퇴직이 가까워졌습니다. 앞으로의 삶을 어떻게 이어 가시겠어요?", [
     { label: "재취업 교육을 받고 일을 이어 간다", line: "직업훈련 과정을 듣고 새 일자리를 찾기 시작했습니다. 월급은 줄었지만 나갈 곳이 있어 든든했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, mem: ["l_rework"] },
-    { label: "당분간 푹 쉬며 계획을 세운다", line: "먼저 몸과 마음을 쉬기로 했습니다. 느긋한 아침이 처음엔 낯설다가 곧 익숙해졌습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+    { label: "당분간 푹 쉬며 계획을 세운다", line: "먼저 몸과 마음을 쉬기로 했습니다. 느긋한 아침이 처음엔 낯설다가 곧 익숙해졌습니다.", tone: "plain", fx: { health: 1, mind: 2, skill: -1 } },
     { label: "시골로 내려가 새 삶을 시작한다", line: "오래 꿈꾼 시골 생활을 시작했습니다. 낯선 곳에서 맞는 첫 아침이 설렜습니다.", tone: "good", fx: { mind: 3, bond: -2 }, mem: ["l_village"] },
     { label: "작은 가게를 열어 본다", line: "퇴직금을 조금 들여 작은 가게를 열었습니다. 배울 일이 많아 하루가 빨리 갔습니다.", tone: "plain", fx: { skill: 3, health: -2 }, mem: ["l_shop_late"] },
   ], 1, { at: 58, major: true, p: 1, when: { status: ["job"] }, note: NOTE_LEAVE }),
   choice("L2", "l_after_retire_work", ["일", "퇴직후일"], [58, 70], "퇴직 뒤 용돈벌이라도 할까요", "퇴직하고 시간이 많아졌지만 생활비도 신경 쓰입니다. 어떻게 하시겠어요?", [
     { label: "경비·청소·주차 같은 일자리를 알아본다", line: "고용센터에서 소개받은 일자리를 시작했습니다. 몸은 고되지만 월급날이 기다려졌습니다.", tone: "plain", fx: { bond: 2, health: -1 }, mem: ["l_parttime"] },
     { label: "노인 일자리 사업에 신청한다", line: "지역 노인 일자리 사업에 신청해 선발됐습니다. 아침마다 갈 곳이 생겼습니다.", tone: "good", fx: { mind: 2, skill: -1 }, mem: ["l_parttime"] },
-    { label: "일하지 않고 쉬기로 한다", line: "연금과 모아 둔 돈으로 지내기로 했습니다. 마음은 편했지만 가계부를 자주 살폈습니다.", tone: "plain", fx: { health: 2, bond: -1 } },
+    { label: "일하지 않고 쉬기로 한다", line: "연금과 모아 둔 돈으로 지내기로 했습니다. 마음은 편했지만 가계부를 자주 살폈습니다.", tone: "plain", fx: { health: 1, mind: 2, bond: -1 } },
   ], 1, { p: 0.35, cooldown: 12, when: { status: ["retired"], yin: [0, 3] } }),
   choice("L3", "l_village_move", ["동네", "귀촌"], [55, 70], "시골로 내려가 살아 볼까요", "나이 들면 조용한 시골에서 지내고 싶다는 마음이 커집니다. 어떻게 하시겠어요?", [
     { label: "작은 집을 마련해 이사한다", line: "시골 작은 집으로 이사했습니다. 이웃이 먼저 찾아와 첫 달이 외롭지 않았습니다.", tone: "good", fx: { mind: 3, bond: -2 }, mem: ["l_village"] },
