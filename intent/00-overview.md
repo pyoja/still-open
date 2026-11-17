@@ -19,9 +19,9 @@
 | 영역 | 내용 | 위치 |
 |---|---|---|
 | 통계 | 410개(A339·B11·C54·D6), 출처·연도 필수 | `data/*.json`, docs/M1-DATA.md |
-| 엔진 | 씨앗값 기반 순수 함수 `lifeRun`, 통계 보정 시험 13가지, 골든 지문 `24a86197`(2026-11-16) | `lib/life/` |
+| 엔진 | 씨앗값 기반 순수 함수 `lifeRun`, 통계 보정 시험 13가지, 골든 지문 `15e6e10a`(2026-11-17, 4차 플레이 반영) | `lib/life/` |
 | 내용 | 선언형 이야기·선택·사건·줄기, 검증기(문장에 숫자 금지·변주 3개 이상) | `lib/life/content/` |
-| 화면 | 랜딩 → `/life`(출생 신고서 → 진행 → 결말) | `app/`, `components/life/` |
+| 화면 | 랜딩 → `/life`(출생 신고서 → 진행 → 결말), 커스텀 모드 `/life/custom` | `app/`, `components/life/` |
 | 결과 | 인생 결산 10구간, 인생 제목 16가지 | `components/life/EndView.tsx` |
 | 공유 | 카드 5종 + 공유 링크 `/life?seed=…`(개인정보 없음) | `lib/life/share.ts` |
 | 기록 | 추모관·훈장 38개·도감 | `/life/records`, `lib/records/` |

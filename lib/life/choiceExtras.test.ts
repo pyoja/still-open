@@ -108,7 +108,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
     const cases: [string, number, string][] = [["wkc_early_retire", 0, "seeking"], ["wkc_unpaid_wage", 2, "seeking"], ["l_retire_next", 3, "selfemp"]];
     for (const [id, pick, want] of cases) {
       let hit = 0;
-      for (let s = 1; s <= 1500 && hit < 5; s++) { // 희망퇴직 카드는 실직 카드(40~58세)와 겹쳐 드물다(2026-11-14)
+      for (let s = 1; s <= 4000 && hit < 5; s++) { // 희망퇴직 카드는 실직 카드(40~58세)와 겹쳐 드물다(2026-11-14). 60세 정년 뒤 더 드물어 범위를 넓힘(2026-11-17)
         const l = playWith(s, { [id]: pick });
         const a = okAt(l, id);
         if (a === undefined) continue;

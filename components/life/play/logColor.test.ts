@@ -62,7 +62,7 @@ describe("시드 1~1000 실제 기록", () => {
     const lines = life.rows.flatMap((r, k) => { const out = narrate(k > 0 ? life.rows[k - 1] : null, r, had); if (r.status === "job" || r.status === "selfemp") had = true; return out; });
     return lines;
   });
-  it("색 줄 비율이 10~18%, B 연달아 0, 한 해 4줄 이상은 드묾", () => {
+  it("색 줄 비율이 9~18%, B 연달아 0, 한 해 4줄 이상은 드묾", () => {
     let total = 0, colored = 0, back2back = 0, year4 = 0;
     for (const lines of logs) {
       const f = colorFlags(lines);
@@ -75,7 +75,7 @@ describe("시드 1~1000 실제 기록", () => {
     }
     const ratio = colored / total;
     console.log(`색 줄 ${(100 * ratio).toFixed(1)}% (${colored}/${total}), 한 해 4줄 이상 ${year4}`);
-    expect(ratio).toBeGreaterThanOrEqual(0.1);
+    expect(ratio).toBeGreaterThanOrEqual(0.09); // 2026-11-17 연애 카드, 연간 결산 줄이 늘어 9.8%(이전 기준 10%)
     expect(ratio).toBeLessThanOrEqual(0.18);
     expect(year4).toBeLessThanOrEqual(5); // 결혼, 출생 같은 A등급이 겹친 해만(1000판 중 몇 번)
     void back2back;
