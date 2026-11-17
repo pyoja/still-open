@@ -3213,5 +3213,55 @@
     "url": "https://magazine.hankyung.com/job-joy/article/202603034624d",
     "grade": "C",
     "note": "협상 진행 40.7%, 인상 61.4%, 동결 36.2%. 구간별 분포는 못 찾음"
+  },
+  {
+    "id": "money.housing_pension.per_100m",
+    "values": [
+      {
+        "label": "60",
+        "value": 21
+      },
+      {
+        "label": "65",
+        "value": 25.2
+      },
+      {
+        "label": "70",
+        "value": 30.7
+      },
+      {
+        "label": "75",
+        "value": 38.1
+      },
+      {
+        "label": "80",
+        "value": 48.3
+      }
+    ],
+    "unit": "만원/월(주택가격 1억원당, 종신지급 정액형)",
+    "source": "한국주택금융공사 주택연금 월지급금 예시(부부 중 연소자 나이 기준, 일반주택)",
+    "year": 2026,
+    "url": "https://www.hf.go.kr/ko/sub03/sub03_01_01_02.do",
+    "grade": "A",
+    "note": "2026-03-01 기준 원표를 직접 확인. 1억원 열의 값(천원)을 만원으로 바꿈. 실제 지급액은 시세와 감정평가에 따라 다르고, 고가 주택은 상한이 있어 게임은 9억원까지만 비례로 셈"
+  },
+  {
+    "id": "money.house_type.price_ratio",
+    "values": [
+      {
+        "label": "연립다세대",
+        "value": 0.65
+      },
+      {
+        "label": "오피스텔",
+        "value": 0.45
+      }
+    ],
+    "unit": "아파트 평균가 대비 배율",
+    "source": "대체값(게임 가정). 유형별 전국 평균 매매가를 한국부동산원과 KB 자료에서 못 찾음",
+    "year": 2026,
+    "url": "https://www.data.go.kr/data/15112205/fileData.do",
+    "grade": "D",
+    "note": "대체 이유: 한국부동산원 평균단위매매가격 파일(공공데이터포털)은 열어 보지 못함. 값은 정보 확인용 가정이며 원표를 열면 교체"
   }
 ]

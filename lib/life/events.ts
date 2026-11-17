@@ -32,6 +32,7 @@ export interface Ctx {
   /** 가장 어린 자녀의 나이(자녀가 없으면 없음) */
   kidAge?: number;
 }
+export const PROMO_SHORT_LABEL = "근무 시간을 줄여 맡는다";
 /** 한 인생에 이 사건이 나오는 최대 횟수(기본 2). 같은 일이 되풀이돼 지겹다는 사용자 플레이(2026-11-13)로, 술자리 같은 생활 습관 사건은 한 번만 묻는다 */
 export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1, pay_talk: 3 };
 /** 같은 주제의 사건·선택 묶음: 묶음 안에서 한 인생에 max번, 한 번 물은 뒤 gap해는 다른 것도 묻지 않는다. 건강 검사류(checkup)는 묶지 않아 나이가 들수록 반복된다 */
@@ -148,7 +149,7 @@ export const EVENTS: LifeEvent[] = [
       { label: "받는다", line: "새 직함이 적힌 명함 상자가 책상 위에 놓여 첫 장은 가족에게 보여 주었습니다.", alt: ["인사 발표 날 메신저 알림이 쉴 새 없이 울려, 퇴근길 편의점에서 평소보다 좋은 맥주를 샀습니다.", "승진 면담을 마치고 새 자리로 짐을 옮기는데 서랍 정리가 가장 오래 걸렸습니다.", "승진했지만 월급 명세서의 숫자보다 늘어난 회의 일정이 먼저 눈에 들어왔습니다."], tone: "good", fx: { skill: 4, health: -2, mind: -1 }, desc: "연봉이 오르지만 책임과 야근이 늘고 저녁이 줄어듭니다." },
       { label: "한 해 미룬다", line: "승진을 한 해 미루고 지금 맡은 일부터 마무리하기로 했습니다. 다음 인사철까지 책상 서랍에 계획표를 넣어 두었습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "숨 돌릴 틈은 생기지만 다음 기회가 온다는 보장은 없습니다." },
       { label: "실무 전문가로 남는다", line: "관리 자리 대신 실무 전문가로 남기로 했습니다. 직함은 그대로인데 맡은 일은 더 깊어졌습니다.", tone: "plain", fx: { skill: 3, bond: -2 }, desc: "하던 일을 깊게 하지만 직급 인상이 없어 연봉은 천천히 오릅니다." },
-      { when: (c) => c.kidAge !== undefined && c.kidAge <= 8, label: "근무 시간을 줄여 맡는다", line: "단축 근무를 조건으로 승진을 받아들였습니다. 퇴근 시간은 지켰고 회의 일정은 오전으로 몰렸습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "저녁은 지키지만 연봉 인상 폭이 줄어듭니다." },
+      { when: (c) => c.kidAge !== undefined && c.kidAge <= 8, label: PROMO_SHORT_LABEL, line: "단축 근무를 조건으로 승진을 받아들였습니다. 퇴근 시간은 지켰고 회의 일정은 오전으로 몰렸습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "저녁은 지키지만 연봉 인상 폭이 줄어듭니다." },
     ], def: 0,
   },
   {
@@ -635,6 +636,13 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
         { label: "작은 일을 함께 한다", line: "동네에서 하루 몇 시간짜리 일을 구해 연금 통장과 월급 통장을 따로 만들었습니다.", tone: "plain", fx: { skill: 1, health: -1 }, cash: 300 },
       ], def: 0,
       note: () => ({ text: `국민연금 노령연금 월평균은 약 ${Math.round(share("life.pension.avg", "노령연금 전체 월평균(2025-12)") / 10000)}만 원입니다(2025년 말)`, id: "life.pension.avg" }),
+    }),
+    arc({
+      id: "housing_pension", title: "집을 담보로 연금을 받을 수 있습니다", body: "살고 있는 집에 계속 살면서, 집을 담보로 죽을 때까지 매달 연금을 받는 주택연금에 가입할 수 있습니다. 가입하면 집은 자식에게 그대로 물려주기 어려워집니다.",
+      options: [
+        { label: "가입하지 않는다", line: "집은 그대로 두기로 했고, 등기부 등본은 서랍에 다시 넣어 두었습니다.", tone: "plain", fx: { mind: 1 }, desc: "연금은 없지만 집이 온전히 남습니다." },
+        { label: "주택연금에 가입한다", line: "공사 창구에서 서류에 도장을 찍었고, 그 달부터 연금 통장에 돈이 들어왔습니다.", tone: "plain", fx: { mind: -1, health: 1 }, desc: "살던 집에 그대로 살면서 매달 연금이 들어옵니다. 집 값어치가 높을수록 많이 받고, 이 몫은 죽을 때까지 이어집니다(한국주택금융공사 2026 예시표)." },
+      ], def: 0,
     }),
     arc({
       id: "shop_first_year", title: "가게의 첫해", body: "가게를 연 지 한 해가 지나 단골도 생기고 빚도 생겼습니다.",

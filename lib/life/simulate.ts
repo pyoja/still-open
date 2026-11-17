@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { PROMO_SHORT_LABEL, optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
@@ -193,7 +193,7 @@ function homeEvent(age: number, price: number, deposit: number, inJeonse: boolea
   return {
     id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
-    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec}`,
+    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값으로 잡습니다(게임 가정).`,
     options: [
       { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
       { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
@@ -251,6 +251,9 @@ const PENSION_AGE = num("life.pension.start_age");
 const pensionOf = (years: number): number => (years >= 20 ? share("life.pension.by_years", "가입 20년 이상") : years >= 10 ? share("life.pension.by_years", "가입 10~19년") : 0) / 10000;
 // 학생 수입: 대학생은 해마다 재학 중 일 경험 비율(A)로 아르바이트(최저임금 x 월 가정 시간 D), 대학원생은 연구생활장려금 최소 보장액(B)
 const STUDENT_WORK = num("edu.student.work_experience") / 100;
+/** 주택가격 1억원당 월 지급액(만원): 나이 사이는 가까운 쪽 아래 구간 값(HF 원표, A) */
+const HOUSING_PENSION_TABLE = dist("money.housing_pension.per_100m").map((d) => [Number(d.label), d.value] as const);
+const HOUSING_PENSION = (age: number) => (HOUSING_PENSION_TABLE.filter(([a]) => a <= age).pop() ?? HOUSING_PENSION_TABLE[0])[1];
 const OLD_WORK_YEAR = num("work.senior_job.monthly") * 12; // 노인 일자리 공익활동 월 활동비(C등급)
 const MOVE_COST = 300; // 이사비와 중개 비용(만원, 게임 가정 D)
 const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
@@ -742,6 +745,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     lastSeverance = amt;
     out.push({ text: `${SEVERANCE_HEAD[(seed + atAge) % SEVERANCE_HEAD.length]} ${tenure}년 일한 퇴직금 ${formatMan(amt)}이 통장에 들어왔습니다.`, tone: "plain", id: "severance", tags: ["돈"], cash: amt });
   };
+  let housingPension = 0; // 주택연금 연 수령액(만원). 가입하면 죽을 때까지
   let oldWorkUntil = -1; // 연금 카드에서 작은 일을 고르면 이 나이까지 월 활동비를 번다
   let refusedCutAt = -9; // 감봉을 거절한 나이(다음 해 정리 대상이 될 가능성이 커진다, D)
   /** 그 나이에 일자리를 잃는가. 해마다 따로 갈라낸 줄기라 한 해 앞서 미리 알 수 있다(전조 카드용, 2026-11-17 5차) */
@@ -1380,7 +1384,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
     if (status === "job" || status === "selfemp") paidYears++;
     // 학생 수입: 대학원생은 연구생활장려금, 대학생은 해마다 재학 중 일 경험 비율로 아르바이트(전용 줄기)
-    const side = (age <= oldWorkUntil && status !== "military" ? OLD_WORK_YEAR : 0) + (status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0);
+    const side = housingPension + (age <= oldWorkUntil && status !== "military" ? OLD_WORK_YEAR : 0) + (status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0);
     const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0, pension: pensionOf(paidYears), side, cpi, wealth: bank + (owner ? houseValue : 0) + jeonse - loan });
     if (status === "military") milSaved += Math.round(milPayOf(2 - milLeft) * num("military.savings.game_rate") / 100);
     bank = led.bank;
@@ -1613,8 +1617,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (!useCd) cd = null;
     // 연금 카드는 65세가 되는 해에 나온다(2026-11-16 15차: 은퇴한 다음 해에만 나와 86세에 뜨던 것). 아직 일하고 있어도 나온다. 진단 뒤 마지막 해들에는 묻지 않는다
     // 같은 해에 이미 다른 카드(결혼, 집, 은퇴 등)를 물었으면 한 해 한 장 규칙대로 다음 해로 미룬다
+    if (age === PENSION_AGE && dieAt < 0 && owner && houseValue > 0) pushArc(age + 3, "housing_pension"); // 집이 있으면 연금 카드 뒤에 주택연금도 묻는다
     if (age === PENSION_AGE && dieAt < 0 && lastAsk !== age) { cd = null; ev = pensionEvent(pensionOf(paidYears), paidYears); }
-    else if (age === PENSION_AGE && dieAt < 0) pushArc(age + 2, "pension_start");
+    else if (age === PENSION_AGE && dieAt < 0) { pushArc(age + 2, "pension_start"); }
     else if (cd === null) {
       const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
       if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
@@ -1656,8 +1661,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (ev.id === "home_loan" && cash) loan = Math.max(0, loan + cash); // 앞당겨 갚은 만큼 대출이 줄고, 해마다 갚는 원리금은 그대로라 더 일찍 끝난다
         if (pick !== ev.def) applyOut(o.out, age);
         if (ev.id === "pay_cut" && pick === 0) refusedCutAt = age;
+        if (ev.id === "housing_pension" && pick === 1 && houseValue > 0) { housingPension = Math.round((Math.min(houseValue, 90000) / 10000) * HOUSING_PENSION(age)) * 12; } // 연금 가입: 집은 그대로 살고(담보), 죽을 때까지 매달 받는다
         if (ev.id === "pension_start" && pick === 1) oldWorkUntil = Math.min(75, age + 5); // 노인 일자리(월 활동비)로 몇 해 번다
-        if (ev.id === "promotion" && (pick === 0 || o.label.startsWith("근무 시간"))) careerYears = nextRankYears(careerYears); // 승진을 받으면 직급이 실제로 오른다
+        if (ev.id === "promotion" && (pick === 0 || o.label === PROMO_SHORT_LABEL)) careerYears = nextRankYears(careerYears); // 승진을 받으면 직급이 실제로 오른다
         let moveLine = "";
         if (ev.id === "newlywed_home" && pick > 0 && age >= 19) {
           // 신혼집을 옮기면 이사비가 들고 집값이 달라진다(2026-11-17 5차 7번): 부모님 동네(비교적 싼 곳) 0.9배, 직장 가까운 곳(비싼 곳) 1.1배, 게임 가정 D. 차액은 대출이나 통장에서 맞춘다
