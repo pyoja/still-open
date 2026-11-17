@@ -186,11 +186,14 @@ const JEONSE_SIDO = new Map(dist("money.jeonse_ratio.sido").map((d) => [d.label,
 const TENURE_2019 = new Map(dist("money.tenure.detail_2019").map((d) => [d.label, d.value]));
 export type HomePick = "buy" | "jeonse" | "rent";
 /** 집 갈림길(2026-11-04): 매매 · 전세 · 월세. 기본은 매매라 자동 인생은 예전과 같다 */
-function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0): LifeEvent {
+function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0, where = "", hh = 0, cash = 0): LifeEvent {
+  // 추천(2026-11-17 5차 3번): 집값이 가구 연소득의 몇 배인지로 말한다. 기준 6배와 10배는 게임 가정(D), 계산은 모은 돈을 뺀 값
+  const ratio = hh > 0 ? Math.max(0, price - cash) / hh : 0;
+  const rec = hh <= 0 ? "" : ratio <= 6 ? " 지금 소득이면 무리 없는 편이라 사는 쪽을 권합니다." : ratio <= 10 ? " 대출 부담이 큰 편입니다. 사더라도 갚을 계획을 세우고, 전세로 더 모은 뒤 사는 길도 있습니다." : " 소득에 비해 집값이 많이 높습니다. 지금은 전세나 월세로 시작하는 쪽을 권합니다.";
   return {
     id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
-    body: `${age}세, 마음에 드는 집이 나왔습니다. 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.`,
+    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec}`,
     options: [
       { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
       { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
@@ -391,11 +394,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   }
   /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
   // keep: 결혼 1~3년 차 "살까 말까" 카드처럼 통계상 살 마음이 없던 해면 기본은 지금 사는 대로(자동 판과 같게)
-  function* askHome(age: number, price: number, keep = false): Generator<Step, HomePick, Answer> {
+  function* askHome(age: number, price: number, keep = false, hh = 0): Generator<Step, HomePick, Answer> {
     const def = keep ? (jeonse > 0 ? 1 : 2) : 0;
     if (!interactive) return (["buy", "jeonse", "rent"] as const)[def];
     const deposit = Math.round(price * (JEONSE_SIDO.get(sido) ?? JEONSE_SIDO.get("전국")!) / 100);
-    const ev = homeEvent(age, price, deposit, jeonse > 0, def);
+    const ev = homeEvent(age, price, deposit, jeonse > 0, def, birthRegion, hh, Math.max(0, bank));
     const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "job", marital, children, owner, sido } };
     const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : def;
     const pick: HomePick = i === 1 ? "jeonse" : i === 2 ? "rent" : "buy";
@@ -1339,7 +1342,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         // 55세 이후이거나 이미 세 번 카드를 봤으면 카드 없이 조용히 처리한다(사기 카드 방지, 소유율은 그대로)
         const quietHome = wantHome && !homeBlocked && (age >= 55 || houseCards >= 3);
         if (homeAsk && !quietHome) houseCards++;
-        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx), wedDue && !wantRaw)) === "buy") {
+        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx), wedDue && !wantRaw, income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0))) === "buy") {
           owner = true;
           events.push("집 장만");
           const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx);
