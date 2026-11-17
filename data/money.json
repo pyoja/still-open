@@ -3173,5 +3173,45 @@
     "url": "https://nps.or.kr/pbcpgdnc/mainbiz/getOHAG0058M0.do?menuId=MN24001568",
     "grade": "B",
     "note": "1969년생 이후는 65세부터 받는다. 가입 기간 10년 이상이 필요하다. 조기(최대 5년, 연 6% 감액)와 연기(최대 5년, 월 0.6% 가산)는 게임에 넣지 않았다."
+  },
+  {
+    "id": "work.senior_job.monthly",
+    "value": 29,
+    "unit": "만원/월",
+    "source": "노인일자리 공익활동형 월 활동비(월 30시간 기준). 복지부 운영안내 원문은 못 찾아 정보 사이트로 확인",
+    "year": 2026,
+    "url": "https://www.make2t.kr/2026/09/senior-job-pay-2026.html",
+    "grade": "C",
+    "note": "사회서비스형은 59만~76만원으로 자료마다 다름. 게임은 가장 낮은 공익활동형 값을 씀. 2027년 확정액 미확인"
+  },
+  {
+    "id": "work.exec.share",
+    "value": 0.83,
+    "unit": "%",
+    "source": "한국CXO연구소 100대 상장사 직원 대비 임원 비율(한국경제 보도)",
+    "year": 2025,
+    "url": "https://www.hankyung.com/article/202610199421g",
+    "grade": "C",
+    "note": "전체 상용근로자 대비 임원 비율은 못 찾아 대기업 값으로 대체. 보도마다 0.82~0.83%"
+  },
+  {
+    "id": "work.exec.pay",
+    "value": 41717,
+    "unit": "만원/년",
+    "source": "한국CXO연구소 주요 대기업 120사 임원 평균 보수(2024년 사업보고서, 다음 뉴스 보도)",
+    "year": 2024,
+    "url": "https://v.daum.net/v/20250428005123873",
+    "grade": "C",
+    "note": "직원 평균 1억399만원. 미등기임원 기준으로 보이나 본문 미확인"
+  },
+  {
+    "id": "work.raise.avg",
+    "value": 7.5,
+    "unit": "%",
+    "source": "인크루트 2026년 연봉협상 조사(직장인 1,305명, 인상자 평균 인상률)",
+    "year": 2026,
+    "url": "https://magazine.hankyung.com/job-joy/article/202603034624d",
+    "grade": "C",
+    "note": "협상 진행 40.7%, 인상 61.4%, 동결 36.2%. 구간별 분포는 못 찾음"
   }
 ]

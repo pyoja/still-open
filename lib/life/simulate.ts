@@ -248,7 +248,7 @@ const PENSION_AGE = num("life.pension.start_age");
 const pensionOf = (years: number): number => (years >= 20 ? share("life.pension.by_years", "가입 20년 이상") : years >= 10 ? share("life.pension.by_years", "가입 10~19년") : 0) / 10000;
 // 학생 수입: 대학생은 해마다 재학 중 일 경험 비율(A)로 아르바이트(최저임금 x 월 가정 시간 D), 대학원생은 연구생활장려금 최소 보장액(B)
 const STUDENT_WORK = num("edu.student.work_experience") / 100;
-const OLD_WORK_YEAR = 29 * 12; // 노인 일자리 공익활동 월 29만원(연 348만원, B·2026 복지부 운영안내, 금액은 정보 사이트 확인)
+const OLD_WORK_YEAR = num("work.senior_job.monthly") * 12; // 노인 일자리 공익활동 월 활동비(C등급)
 const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
 const STIPEND: Record<1 | 2, number> = { 1: share("edu.grad.stipend_min", "석사") * 12, 2: share("edu.grad.stipend_min", "박사") * 12 };
 // 박사 학위를 받을 무렵 재직 중이거나 취업이 확정된 비율(A). 나머지는 한 해 일자리를 찾는다
