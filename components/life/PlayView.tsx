@@ -85,7 +85,7 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
     ...lovers.filter((p) => p.gone).map((p) => ({ who: "옛 연인", name: p.name, v: `${p.age}세 · ${p.gone}`, gone: true })),
     ...(bl.friend ? [{ who: "친구", name: bl.friend.name, v: `${age}세 · ${FR[bl.friend.stage]}`, gone: bl.friend.stage === "drift" }] : []),
     ...ppl.filter((p) => p.rel === "상사" || p.rel === "선배").map((p) => ({ who: p.rel === "상사" ? `상사(${p.job})` : "일터 선배", name: p.name, v: `${p.age}세${p.gone ? ` · ${p.gone}` : ""}`, gone: !!p.gone })),
-    ...(bl.pet ? [{ who: "반려동물", name: bl.pet.name, v: bl.pet.goneAt !== undefined ? `${bl.pet.goneAt}세에 떠남` : `${age - bl.pet.since + 1}년째`, gone: bl.pet.goneAt !== undefined }] : []),
+    ...ppl.filter((p) => p.rel === "동기" || p.rel === "전우").map((p) => ({ who: p.rel === "동기" ? "입사 동기" : "군대 동기", name: p.name, v: `${p.age}세` })),    ...(bl.pet ? [{ who: "반려동물", name: bl.pet.name, v: bl.pet.goneAt !== undefined ? `${bl.pet.goneAt}세에 떠남` : `${age - bl.pet.since + 1}년째`, gone: bl.pet.goneAt !== undefined }] : []),
     ...bl.hobbies.map((h) => ({ who: "취미", name: h.name, v: `Lv.${h.lv}` })),
     ...(bl.items.length ? [{ who: "가진 것", v: bl.items.map((t) => t.name).join(", ") }] : []),
   ];
@@ -247,7 +247,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const resume = (v?: number, name?: string) => {
     const ev = pending?.kind === "event" ? pending.event : undefined;
     const nm = ev?.nameField && v !== undefined && name !== undefined ? name.trim() : undefined;
-    if (ev && v !== undefined) addPick(pending!.age, `${ev.options[v].label}${nm ? ` (이름: ${nm})` : ""}`);
+    if (ev && v !== undefined) addPick(pending!.age, `${ev.title} → ${ev.options[v].label}${nm ? ` (이름: ${nm})` : ""}`);
     blockedRef.current = false; setPending(null);
     advance(ev?.nameField && v !== undefined ? { i: v, name: nm } : v);
   };

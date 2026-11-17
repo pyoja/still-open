@@ -17,7 +17,7 @@ export const JOB_EVENTS: LifeEvent[] = [
     ], def: 0, tags: ["일", "실직전"], cooldown: 8, layer: "L2",
   },
   {
-    id: "pay_cut", title: "월급을 줄이자는 제안", body: "회사가 어려워져 한 해 동안 월급을 줄이자는 제안이 왔습니다. 받아들이면 회사는 버티지만 내 월급은 줄어듭니다.", p: 0.04,
+    id: "pay_cut", title: "월급을 줄이자는 제안", body: "회사가 어려워져 3년 동안 월급을 줄이자는 제안이 왔습니다. 받아들이면 회사는 버티지만 내 월급은 줄어듭니다.", p: 0.04,
     when: (c) => working(c) && c.age >= 40 && c.age <= 58,
     options: [
       { label: "거절하고 지금 조건을 지킨다", line: "감봉 동의서에 서명하지 않고 면담실을 나왔고, 그 뒤로 팀장의 인사가 짧아졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "월급은 지키지만 회사 안에서 눈치가 따라옵니다." },

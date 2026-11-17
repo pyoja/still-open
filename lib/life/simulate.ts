@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine } from "./cause";
 import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
@@ -93,7 +93,7 @@ export interface YearRow {
 }
 
 interface Person { name: string; gap: number; job: string; trait: string; rel: "연인" | "배우자"; since: number; end?: number; why?: string }
-export interface PersonRow { name: string; rel: "연인" | "배우자" | "친구" | "상사" | "선배"; age: number; job?: string; gone?: string }
+export interface PersonRow { name: string; rel: "연인" | "배우자" | "친구" | "상사" | "선배" | "동기" | "전우"; age: number; job?: string; gone?: string }
 
 export interface YearMoney { earn: number; tax: number; spend: number; interest: number; loanPay: number; other: number; change: number; /** 예금 대신 굴린 몫이 더 벌거나 잃은 돈(첫 월급 카드에서 고른 사람만) */ invest?: number; /** 번 돈(earn) 가운데 내 국민연금(연, 65세부터)과 학생 수입, 병 봉급(평생 가계부 나누기용, 2026-11-17 E) */ pension?: number; side?: number }
 
@@ -714,15 +714,21 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const cur = bosses.length > 0 && working && job === bosses[bosses.length - 1].job ? bosses.length - 1 : -1;
     bosses.forEach((b, i) => out.push({ name: b.name, rel: "상사", age: b.age0 + age - b.at, job: b.title, ...(i !== cur ? { gone: "일터가 바뀜" } : {}) }));
     if (met.has("선배")) out.push({ name: cast.선배.replace(/ 선배$/, ""), rel: "선배", age: age + seniorAge });
+    // 이야기에 이름이 굵게 나오는 사람은 오른쪽 칸에도 있어야 한다(2026-11-17 5차). 동기와 전우는 나이가 비슷하다(연출)
+    if (met.has("동기")) out.push({ name: cast.동기, rel: "동기", age: age + (seed % 3) - 1 });
+    if (met.has("전우")) out.push({ name: cast.전우, rel: "전우", age: age + (seed % 2) });
     return out;
   };
   /** 상용 직장을 떠날 때 퇴직금(2026-11-15 B4): 근속 1년마다 30일분 평균임금(법정 최소, C). 게임은 지난해 세전 월급 x 근속 햇수로 셈한다 */
+  let lastSeverance = 0; // 방금 받은 퇴직금(실직 카드에 금액을 보이려고)
   const severancePay = (atAge: number, out: StoryLine[]) => {
+    lastSeverance = 0;
     const last = rows[rows.length - 1];
     // 정년 뒤 계약직은 정년 때 퇴직금을 이미 받았다. 계약 첫 두 해 안에 끝나면 따로 셈하지 않는다(D: 퇴직금 줄이 두 해 잇달아 나오지 않게)
     if (!job || job.type !== "상용" || tenure < (contract ? 2 : 1) || !last || last.status !== "job" || last.income <= 0) return;
     const amt = Math.round(last.income * tenure * (num("work.severance.days") / 30));
     bank += amt;
+    lastSeverance = amt;
     out.push({ text: `${SEVERANCE_HEAD[(seed + atAge) % SEVERANCE_HEAD.length]} ${tenure}년 일한 퇴직금 ${formatMan(amt)}이 통장에 들어왔습니다.`, tone: "plain", id: "severance", tags: ["돈"], cash: amt });
   };
   const marriages: Life["marriages"] = [];
@@ -894,7 +900,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (age === retireAge && retireAsks < 2 && workingNow && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       markAsk(age, true);
-      const v = interactive ? yield { kind: "event", age, event: RETIRE_EVENT, ctx: { age, sex, status: "job", marital, children, owner, sido } } : undefined;
+      const v = interactive ? yield { kind: "event", age, event: retireEvent(netMonthly(lastRow?.income ?? 0), pensionOf(paidYears), paidYears), ctx: { age, sex, status: "job", marital, children, owner, sido } } : undefined;
       // 은퇴를 고르면(자동 인생의 기본도 은퇴) 카드에 보인 효과도 적용한다(전에는 빠져 있었다)
       if (v !== 1) { retireAsks = 2; extra.push({ text: RETIRE_EVENT.options[0].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[0].fx)) }); }
       if (v === 1) { retireAge += 3; extra.push({ text: RETIRE_EVENT.options[1].line, tone: "plain", id: "retire", tags: ["일"], fx: sr(shapeFx(RETIRE_EVENT.options[1].fx)) }); }
@@ -945,7 +951,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         job = null; lossRehire = true; rehire = true; tenure = 0;
         careerYears = Math.max(0, careerYears - 4);
         // 실직 카드 J3~J6: 나이와 씨앗값으로 한 장을 골라 묻는다. 0번(기본)은 예전 인생과 같다
-        const lc = lossCardFor(age, seed, lastJob.name ?? "회사");
+        const lc0 = lossCardFor(age, seed, lastJob.name ?? "회사");
+        const lc = lastSeverance > 0 ? { ...lc0, event: { ...lc0.event, body: `${lc0.event.body} 퇴직금 ${formatMan(lastSeverance)}은 이미 통장에 들어왔습니다.` } } : lc0;
         markAsk(age, true);
         let lp = 0;
         if (interactive) {
@@ -1404,7 +1411,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         const pay = income > 0 ? ` 연봉은 ${formatMan(income * 12)}으로, 이전보다 낮아졌습니다.` : "";
         extra.push({ text: REHIRE_LINES[kind][k]!.replace("{회사}", job.name ?? "회사") + pay, tone: "plain", id: "rehire_" + kind, tags: ["일"] });
         lossRehire = false;
-      } else extra.push({ text: `${job.name}에 새로 출근했습니다. ${job.industry}, ${job.size} 규모의 일터입니다. ${bossLine(job, age)}`, tone: "plain", id: "rehire", tags: ["일"] });
+        if (interactive) yield { kind: "notice", age, job, income }; // 새 일터 정보 팝업(2026-11-17 5차)
+      } else { if (interactive) yield { kind: "notice", age, job, income }; extra.push({ text: `${job.name}에 새로 출근했습니다. ${job.industry}, ${job.size} 규모의 일터입니다. ${bossLine(job, age)}`, tone: "plain", id: "rehire", tags: ["일"] }); }
     }
     // 입사 동기 소식(첫 직장에서 5, 12, 20년째) 과 은퇴 준비(55세, 일하는 중)(2026-11-15 D)
     if (status === "job" && job && firstJobName === job.name && (tenure === 5 || tenure === 12 || tenure === 20)) {
@@ -1593,7 +1601,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (interactive) {
         // 조건(when)이 맞는 선택지만 보인다. 화면이 돌려주는 번호는 보인 목록의 번호라 원래 번호로 되돌린다
         const avail = ev.options.map((_, i) => i).filter((i) => !ev!.options[i].when || ev!.options[i].when!(ctx));
-        const asked = withPct({ ...ev, options: avail.map((i) => ev!.options[i]) });
+        let asked = withPct({ ...ev, options: avail.map((i) => ev!.options[i]) });
+        if (ev.id === "pay_cut") {
+          // 줄어드는 월급 숫자를 보인다(2026-11-17 5차). 선택지 번호는 job_cards.ts의 순서(거절, 수락, 조건 요구)
+          const li = rows[rows.length - 1]?.income ?? 0, n0 = netMonthly(li);
+          const cut = (m: number) => `세후 월급 ${formatMan(n0)} → 약 ${formatMan(netMonthly(Math.round(li * m)))}(3년간)`;
+          asked = { ...asked, options: asked.options.map((o, k) => ({ ...o, desc: k === 1 ? `${cut(0.9)}. ${o.desc}` : k === 2 ? `${cut(0.95)}. ${o.desc}` : `월급은 ${formatMan(n0)} 그대로입니다. ${o.desc}` })) };
+        }
         if (ev.id === "job_offer" && job) offer = makeJobOffer(root.fork(`joboffer${age}`), seed, job);
         const v = yield { kind: "event", age, event: age < 19 ? noCash(asked) : offer ? { ...asked, body: offer.body } : asked, ctx };
         if (typeof v === "number" && avail[v] !== undefined) pick = avail[v];
@@ -1733,7 +1747,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;
     rows.push(row);
     if (interactive) {
-      const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1))]);
+      const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1)), spouseName, ...births.map((b) => b.name), ...people.map((x) => x.name), ...bosses.map((b) => b.name)]); // 성까지 붙은 이름도 굵게(2026-11-17 5차)
       for (const r of CAST_ROLES) if (met.has(r) && cast[r] && !/ (팀장|과장|실장|부장|사장님)$/.test(cast[r])) nm.add(cast[r].replace(/ 선배$/, ""));
       for (const r of ["연인", "배우자", "첫째", "막내"] as const) if (cast[r]) nm.add(cast[r]!);
       yield { kind: "year", row, life: { region, sex, names: [...nm].filter((x) => x.length >= 2) } };

@@ -48,6 +48,7 @@ export function ruleOf(l: ColorInput): ColorRule | null {
   const id = l.id ?? "";
   const r = COLOR_TABLE[id];
   if (r) return !r.when || r.when(l) ? r : null;
+  if (id === "invest_year") return A(l.tone === "bad" ? "bad" : "good"); // 크게 오르거나 떨어진 해(2026-11-17 5차)
   if (id.startsWith("shock_")) return l.tone === "bad" ? B("bad") : l.tone === "good" ? B("good") : null;
   if (l.tone === "bad" && DEATH.test(l.text) && !id.startsWith("pet_")) return A("bad"); // 마지막 해
   return null;

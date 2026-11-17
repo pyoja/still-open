@@ -102,7 +102,7 @@ describe("사람 명부", () => {
       for (const c of l.cast) if (!["상사", "거래처", "반려"].includes(c.role)) add(c.name.replace(/ 선배$/, ""), "조연 " + c.role);
       for (const b of l.births) add(b.name.slice(1), "아이 " + b.order);
       const last = l.rows[l.rows.length - 1].people ?? [];
-      for (const p of last) if (p.rel !== "친구" && p.rel !== "선배") add(p.name.slice(1), `${p.rel === "배우자" ? "연인" : p.rel} ${p.name}`);
+      for (const p of last) if (p.rel !== "친구" && p.rel !== "선배" && p.rel !== "동기" && p.rel !== "전우") add(p.name.slice(1), `${p.rel === "배우자" ? "연인" : p.rel} ${p.name}`);
     }
   });
 

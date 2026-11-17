@@ -98,9 +98,9 @@ describe("한 해씩 굴리는 인생", () => {
     expect(stories.every((x) => x.text.length > 3)).toBe(true);
   });
 
-  it("첫 일자리 통지서는 한 인생에 한 번이고, 업종·규모 분포가 통계와 ±5%p다", () => {
+  it("일터 통지서는 새 일터마다 뜨고(첫 일자리는 반드시), 업종·규모 분포가 통계와 ±5%p다", () => {
     const seed = Array.from({ length: 80 }, (_, i) => i + 1).find((s) => simulateLife(s).job)!;
-    expect(drive(seed, (_, d) => d).notices).toBe(1);
+    expect(drive(seed, (_, d) => d).notices).toBeGreaterThanOrEqual(1);
     const jobs = Array.from({ length: 2000 }, (_, i) => simulateLife(i + 1)).map((l) => l.job).filter((j) => j !== null);
     expect(jobs.length).toBeGreaterThan(1200);
     const mfg = (100 * jobs.filter((j) => j.industry === "제조업").length) / jobs.length;

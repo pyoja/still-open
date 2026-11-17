@@ -485,10 +485,11 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       note: (c) => ({ text: `${c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세"} 가구의 ${share("money.debt.holding_rate.by_age", c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세")}%가 빚이 있습니다`, id: "money.debt.holding_rate.by_age" }),
     }),
     arc({
-      id: "child_school", title: "아이가 학교에 갑니다", body: "첫째가 초등학교에 입학합니다. 학원과 돌봄을 정해야 합니다.",
+      id: "child_school", title: "아이가 학교에 들어갑니다", body: "첫째가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
-        { label: "방과후 돌봄 위주로 한다", line: "방과후 돌봄으로 아이를 학교에 보냈습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
-        { label: "학원을 알아본다", line: "아이의 학원을 알아보기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
+        { label: "학교 돌봄교실에 맡긴다", line: "수업이 끝나면 학교 돌봄교실에서 아이를 돌봐 주기로 했습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "비용 부담은 적고 안심이 되지만, 아이와 보내는 시간은 줄어듭니다." },
+        { label: "학원과 학습지를 알아본다", line: "아이가 다닐 학원과 학습지를 알아보기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "배움의 기회는 늘지만 학원비가 들고 아이도 바빠집니다." },
+        { label: "따로 정하지 않고 집에서 같이 지낸다", line: "학원도 돌봄도 정하지 않고, 수업이 끝나면 집에서 아이와 함께 지내기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
     }),
@@ -517,10 +518,10 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       note: (c) => ({ text: `${c.age < 30 ? "15~29세" : c.age < 40 ? "30~39세" : "40~49세"}의 한 해 이직(일터 이동) 비율은 ${share("work.job_move.rate.by_age", c.age < 30 ? "15-29세" : c.age < 40 ? "30-39세" : "40-49세")}%입니다`, id: "work.job_move.rate.by_age" }),
     }),
     arc({
-      id: "lead_weight", title: "자리의 무게", body: "승진하고 두 해, 팀원들의 사정이 내 책상으로 모입니다.",
+      id: "lead_weight", title: "맡은 일이 쌓입니다", body: "승진하고 두 해가 지났습니다. 팀원 둘이 그만두면서 남은 일이 내 책상으로 쌓이고 있습니다.",
       options: [
-        { label: "일을 직접 끌어안는다", line: "팀원 몫까지 밤늦게 마무리하다 보니 책상 위 커피 잔이 늘었습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
-        { label: "팀원에게 나눠 맡긴다", line: "회의에서 일을 나눠 적었지만 처음엔 불안해 메신저를 자주 들여다봤습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
+        { label: "야근하며 내가 다 처리한다", line: "그만둔 팀원 몫까지 밤늦게 마무리하다 보니 책상 위 커피 잔이 늘었습니다.", tone: "plain", fx: { skill: 2, health: -1 }, desc: "일은 빨리 끝나지만 체력이 닳습니다." },
+        { label: "팀원들에게 나눠 맡긴다", line: "회의에서 일을 나눠 적었지만 처음엔 불안해 메신저를 자주 들여다봤습니다.", tone: "good", fx: { bond: 2, mind: -1 }, desc: "팀이 가까워지지만 마음이 쓰이고 일이 더딥니다." },
       ], def: 0,
     }),
     arc({
@@ -711,6 +712,16 @@ export const TEINEN_EVENT = big({
   ], def: 0,
   note: () => ({ text: `법정 정년은 ${num("work.retire.legal_age")}세 이상이고, 60세 이상 월임금총액은 55~59세의 약 ${Math.round((share("work.wage.total.55_59_60plus", "60세 이상") / share("work.wage.total.55_59_60plus", "55~59세")) * 100) / 100}배입니다`, id: "work.wage.total.55_59_60plus" }),
 });
+/** 은퇴 카드에 숫자를 붙인다(2026-11-17 5차): 그만두면 월급이 끊기고 연금이 시작되는 때까지의 차이, 3년 더 일하면 월급과 체력 */
+export function retireEvent(netNow: number, pensionMonthly: number, years: number): LifeEvent {
+  return {
+    ...RETIRE_EVENT,
+    options: [
+      { ...RETIRE_EVENT.options[0], desc: `월급 ${formatMan(netNow)}이 끊기고 퇴직금을 받습니다. ${pensionMonthly > 0 ? `국민연금은 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `국민연금 가입 ${years}년으로 10년이 안 되어 노령연금이 없습니다`}. 몸은 한결 쉽니다.` },
+      { ...RETIRE_EVENT.options[1], desc: `세후 월급 ${formatMan(netNow)}을 3년 더 받고 연금 시작도 그만큼 든든해집니다. 대신 체력이 더 듭니다.` },
+    ],
+  };
+}
 /** 집 대출 카드(2026-11-17 E): 0 정해진 대로(기본, 돈 변화 없음), 1 통장의 절반까지 앞당겨 갚는다(대출과 통장이 같이 줄고 이자가 준다).
  *  통장에 갚을 돈이 없으면 1은 예전처럼 일을 더 하는 선택(3년 소득 +3%)이다. 숫자는 선택지 아래에 보인다 */
 export function homeLoanPrepay(loan: number, bank: number): number {
