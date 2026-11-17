@@ -90,7 +90,7 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
           </button>
         ))}
       </div>
-      <div id="share-panel" role="tabpanel" aria-labelledby={`share-tab-${kind}`} className="mx-auto w-full max-w-md">
+      <div id="share-panel" role="tabpanel" aria-labelledby={`share-tab-${kind}`} className="mx-auto w-full max-w-2xl">
         <canvas
           ref={ref}
           width={CARD_W}

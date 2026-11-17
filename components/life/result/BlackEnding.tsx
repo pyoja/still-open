@@ -7,7 +7,7 @@ import { num } from "@/lib/engine/data";
 import { BIRTH_YEAR } from "@/lib/life/facts";
 import { daysLived, farewellLine, funeralLine, goodMoments, lastYearLine } from "@/lib/life/result";
 import type { Life } from "@/lib/life/simulate";
-import { FamilyDots, OneDot } from "./EndingPixels";
+import { FamilyDots, LifeMap } from "./EndingPixels";
 import { splitSentences } from "./sentences";
 
 const BIG = "text-3xl font-bold leading-relaxed sm:text-4xl break-keep text-balance";
@@ -37,7 +37,7 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
       {life.deathAge >= 1 && <p className="mt-2 text-base text-white/60 break-keep">{life.deathAge}년, 날로 치면 약 {daysLived(life).toLocaleString("ko-KR")}일을 살았습니다.</p>}
     </div>,
     <div key="d">
-      <OneDot total={total} seed={life.seed} />
+      <LifeMap life={life} />
       <p className={BIG}><span className="block">{total.toLocaleString("ko-KR")}명 가운데,</span><span className="mt-4 block">단 한 번뿐인 인생이었습니다.</span></p>
       <p className="mt-4"><Cite id="region.pop.total" dark /></p>
     </div>,

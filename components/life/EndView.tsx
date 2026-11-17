@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SignButton } from "@/components/ui";
 
-const OUTLINE = "min-h-12 rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-2.5 text-[15px] font-extrabold leading-tight text-ink shadow-[3px_3px_0_#1a1f26] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26] dark:border-ink dark:shadow-[3px_3px_0_var(--ink)]";
+const SMALL = "rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-1.5 text-sm font-bold leading-tight text-ink shadow-[3px_3px_0_#1a1f26] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26] dark:border-ink dark:shadow-[3px_3px_0_var(--ink)]";
 import type { BirthFacts } from "@/lib/life/facts";
 import type { LogLine } from "@/lib/life/narrate";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
@@ -31,12 +31,12 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
   if (!shown) return <BlackEnding life={life} name={name} onDone={() => setShown(true)} />;
 
   return (
-    <div className="mx-auto w-full max-w-xl px-5 py-8 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 flex flex-col gap-4">
+    <div className="mx-auto w-full max-w-xl px-5 py-8 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-8 flex flex-col gap-4">
       <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
         {facts.custom && <CustomNote />}
         <TitleRecord life={life} facts={facts} />
       </div>
-      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <LeftBehindRoom life={life} />
         <TurningDoc life={life} />
         <AssetDoc life={life} />
@@ -48,16 +48,16 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
         <CastDoc life={life} />
         <UnlivedDoc life={life} />
       </div>
-      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2 lg:mt-4">
+      {/* 카드와 마지막 버튼은 화면 맨 아래 가로 전체에(2026-11-18 6차 C11): 미리보기를 크게, 버튼은 그 아래, 새로 태어나기와 작은 버튼 둘은 맨 끝 가운데 */}
+      <div className="flex flex-col gap-4 lg:col-span-2 lg:mt-4">
         {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
-        {/* 마지막 버튼(2026-11-17 D7): 큰 버튼 하나와 같은 크기 테두리 버튼 둘 */}
-        <div className="mt-2 flex flex-col gap-3">
+        <div className="mx-auto mt-2 flex w-full max-w-sm flex-col items-center gap-3">
           <SignButton onClick={onAgain}>새로 태어나기</SignButton>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-wrap justify-center gap-2">
             {onSameDay
-              ? <button type="button" onClick={onSameDay} className={OUTLINE}>같은 날 태어난<br className="sm:hidden" /> 사람으로</button>
-              : <button type="button" onClick={() => router.push("/life/records")} className={OUTLINE}>내 기록 보기</button>}
-            <button type="button" onClick={() => router.push("/")} className={OUTLINE}>처음 화면으로</button>
+              ? <button type="button" onClick={onSameDay} className={SMALL}>같은 날 태어난 사람으로</button>
+              : <button type="button" onClick={() => router.push("/life/records")} className={SMALL}>내 기록 보기</button>}
+            <button type="button" onClick={() => router.push("/")} className={SMALL}>처음 화면으로</button>
           </div>
         </div>
       </div>
