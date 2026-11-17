@@ -31,7 +31,7 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
   if (!shown) return <BlackEnding life={life} name={name} onDone={() => setShown(true)} />;
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 py-8">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 py-8">
       {facts.custom && <CustomNote />}
       <TitleRecord life={life} facts={facts} />
       <LeftBehindRoom life={life} />
