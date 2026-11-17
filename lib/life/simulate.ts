@@ -249,6 +249,7 @@ const pensionOf = (years: number): number => (years >= 20 ? share("life.pension.
 // 학생 수입: 대학생은 해마다 재학 중 일 경험 비율(A)로 아르바이트(최저임금 x 월 가정 시간 D), 대학원생은 연구생활장려금 최소 보장액(B)
 const STUDENT_WORK = num("edu.student.work_experience") / 100;
 const OLD_WORK_YEAR = num("work.senior_job.monthly") * 12; // 노인 일자리 공익활동 월 활동비(C등급)
+const MOVE_COST = 300; // 이사비와 중개 비용(만원, 게임 가정 D)
 const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
 const STIPEND: Record<1 | 2, number> = { 1: share("edu.grad.stipend_min", "석사") * 12, 2: share("edu.grad.stipend_min", "박사") * 12 };
 // 박사 학위를 받을 무렵 재직 중이거나 취업이 확정된 비율(A). 나머지는 한 해 일자리를 찾는다
@@ -1650,6 +1651,24 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (ev.id === "pay_cut" && pick === 0) refusedCutAt = age;
         if (ev.id === "pension_start" && pick === 1) oldWorkUntil = Math.min(75, age + 5); // 노인 일자리(월 활동비)로 몇 해 번다
         if (ev.id === "promotion" && (pick === 0 || o.label.startsWith("근무 시간"))) careerYears = nextRankYears(careerYears); // 승진을 받으면 직급이 실제로 오른다
+        let moveLine = "";
+        if (ev.id === "newlywed_home" && pick > 0 && age >= 19) {
+          // 신혼집을 옮기면 이사비가 들고 집값이 달라진다(2026-11-17 5차 7번): 부모님 동네(비교적 싼 곳) 0.9배, 직장 가까운 곳(비싼 곳) 1.1배, 게임 가정 D. 차액은 대출이나 통장에서 맞춘다
+          const f = pick === 1 ? 0.9 : 1.1;
+          bank -= MOVE_COST;
+          moveLine = `이사비와 중개 비용으로 ${formatMan(MOVE_COST)}을 썼습니다.`;
+          if (houseValue > 0) {
+            const nv = Math.round(houseValue * f), d = nv - houseValue, oldLoan = loan;
+            if (d > 0) loan += d; else { const pay = Math.min(loan, -d); loan -= pay; bank += -d - pay; }
+            if (oldLoan > 0) loanAnnual = Math.round(loanAnnual * (loan / oldLoan));
+            moveLine += ` 살던 집(${formatMan(houseValue)})을 팔고 ${formatMan(nv)}짜리 집으로 옮겼습니다. ${d > 0 ? `모자라는 ${formatMan(d)}은 대출로 맞췄습니다.` : `남은 ${formatMan(-d)}은 대출을 갚거나 통장에 넣었습니다.`} 대출 잔액은 ${formatMan(loan)}입니다.`;
+            houseValue = nv;
+          } else if (jeonse > 0) {
+            const nj = Math.round(jeonse * f), d = nj - jeonse;
+            bank -= d; jeonse = nj;
+            moveLine += ` 전세 보증금이 ${formatMan(nj)}이 되었습니다.`;
+          }
+        }
         if (ev.id === "first_pay") { investMix = MIXES[pick] ?? {}; investIdx = pick; investWay = INVEST_WAYS[pick]?.label ?? investWay; }
         if (ev.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
         const next = ev.followUp?.(pick);
@@ -1662,6 +1681,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터(직급을 정하는 경력 햇수는 이어진다)
         story.splice(decAt++, 0, { text: moved ? `새 직장 ${moved.name}에 첫 출근을 했습니다. ${moved.industry}, ${moved.size} 규모의 일터입니다.${income > 0 ? ` 세후 월급은 약 ${formatMan(netMonthly(income))}에서 ${formatMan(netMonthly(Math.round(income * 1.05)))}이 됩니다.` : ""} ${bossLine(moved, age)}` : optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         for (const x of sev) story.splice(decAt++, 0, x);
+        if (moveLine) story.splice(decAt++, 0, { text: moveLine, tone: "plain", id: "move_home", tags: ["돈", "집"] });
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
         if (CHECKUP_IDS.has(ev.id)) {
           // 정밀검사를 받으면 병 이름과 치료 길이 그 자리에서 드러난다. 미루면 숨은 병으로 남는다(같은 병이 선택과 무관하게 정해져 있다)
