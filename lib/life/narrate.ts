@@ -103,7 +103,7 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (row.status === "job" && !hadJob)
       add(`${row.story.some((x) => x.id === "bigco_fail") ? "대기업 대신 " : ""}${row.company ?? "첫 일자리"}에 들어갔습니다. 첫 월급 ${won(row.income)}.`, "good", { text: `같은 나이대 임금근로 일자리의 월 중위소득 ${won(bandTable("work.wage.median.by_age")(row.age))}`, id: "work.wage.median.by_age" }, "n_firstjob", ["일"]);
     else if (row.status === "selfemp") add("자영업을 시작합니다.", "plain", undefined, "n_selfemp", ["일"]);
-    else if (row.status === "job" && was === "seeking") add(`다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", undefined, "n_rehire", ["일"]);
+    else if (row.status === "job" && was === "seeking") add(row.company ? (prev?.company === row.company ? `${row.company}에서 예전 상사가 일손이 모자란다며 다시 불러 돌아갔습니다. 월 ${won(row.income)}.` : `면접을 몇 번 본 끝에 ${row.company}에 새로 들어갔습니다. 월 ${won(row.income)}.`) : `다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", undefined, "n_rehire", ["일"]);
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" }, "n_jobloss", ["일"]);
     else if (row.status === "leave") add("육아휴직에 들어갑니다.", "plain", undefined, "n_leave", ["일"]);
     else if (row.status === "retired") add(scene([

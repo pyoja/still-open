@@ -43,13 +43,19 @@ export function farewellLine(l: Life): string {
 /** 살아온 날수(대략) */
 export const daysLived = (l: Life) => l.deathAge * 365 + Math.floor(l.deathAge / 4);
 
+const BIG_GOOD = new Set(["n_marry", "n_remarry", "n_kid", "n_firstjob", "house_buy", "sal_promo", "shop_open", "date_start", "partner"]);
 /** 스쳐 지나가는 좋은 날들: 나이가 고르게 퍼지도록 좋은 줄 4~6개(2026-11-17 5차) */
 export function goodMoments(l: Life, max = 5): { age: number; text: string }[] {
   const all: { age: number; text: string }[] = [];
+  const big: { age: number; text: string }[] = [];
   for (const r of l.rows) {
     const g = r.story.find((s) => s.tone === "good" && s.text.length <= 60) ?? r.story.find((s) => s.tone === "good");
     if (g) all.push({ age: r.age, text: g.text });
+    const b = r.story.find((s) => s.tone === "good" && BIG_GOOD.has((s as { id?: string }).id ?? ""));
+    if (b) big.push({ age: r.age, text: b.text });
   }
+  // 큰 장면(결혼, 출생, 첫 직장, 집, 승진, 가게 열기 등)이 3개 이상이면 그것들로 고른다
+  if (big.length >= 3) return big.length <= max ? big : Array.from({ length: max }, (_, i) => big[Math.round((i * (big.length - 1)) / (max - 1))]);
   if (all.length <= max) return all;
   return Array.from({ length: max }, (_, i) => all[Math.round((i * (all.length - 1)) / (max - 1))]);
 }

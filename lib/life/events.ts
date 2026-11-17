@@ -284,8 +284,8 @@ export const EVENTS: LifeEvent[] = [
     when: (c) => between(c, 22, 55),
     options: [
       { label: "줄인다", line: "술자리를 줄였습니다.", tone: "good", fx: { health: 3, bond: -2 }, desc: "몸과 아침이 나아지지만 모임에서 멀어질 수 있습니다." },
-      { label: "그대로 어울린다", line: "술자리가 이어진 한 해였습니다.", tone: "plain", fx: { bond: 3, health: -2 }, desc: "관계는 이어지지만 몸이 더 상합니다." },
-      { label: "한 잔만 하고 일어선다", line: "술자리에는 가되 한 잔만 하고 먼저 일어났습니다. 아쉬워하는 인사가 따라왔습니다.", tone: "plain", fx: { health: 2, bond: -1 }, desc: "관계는 이어 가지만 자리의 분위기를 놓칠 수 있습니다." },
+      { label: "끝까지 어울린다 (2차, 3차까지)", line: "술자리가 2차, 3차까지 이어진 한 해였습니다.", tone: "plain", fx: { bond: 3, health: -2 }, desc: "끝까지 남아 가까워지지만 몸이 더 상합니다." },
+      { label: "1차만 하고 먼저 일어선다", line: "술자리에는 가되 1차만 하고 먼저 일어났습니다. 아쉬워하는 인사가 따라왔습니다.", tone: "plain", fx: { health: 2, bond: -1 }, desc: "몸은 지키지만 2차에서 오가는 이야기를 놓칩니다." },
     ], def: 1,
     note: (c) => ({ text: `${c.sido}의 고위험음주율은 ${dist("health.high_risk_drinking.sido").find((d) => d.label === c.sido)!.value}%입니다`, id: "health.high_risk_drinking.sido" }),
   },
@@ -488,9 +488,10 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "child_school", title: "아이가 학교에 들어갑니다", body: "첫째가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
-        { label: "학교 돌봄교실에 맡긴다", line: "수업이 끝나면 학교 돌봄교실에서 아이를 돌봐 주기로 했습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "비용 부담은 적고 안심이 되지만, 아이와 보내는 시간은 줄어듭니다." },
-        { label: "학원과 학습지를 알아본다", line: "아이가 다닐 학원과 학습지를 알아보기 시작했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "배움의 기회는 늘지만 학원비가 들고 아이도 바빠집니다." },
-        { label: "따로 정하지 않고 집에서 같이 지낸다", line: "학원도 돌봄도 정하지 않고, 수업이 끝나면 집에서 아이와 함께 지내기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
+        { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "정해진 시간에 배우고 돌봄도 되지만 학원비가 들고 아이도 바빠집니다." },
+        { label: "과외를 시킨다 (학원보다 비쌈)", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: "아이에게 맞춰 가르치지만 학원보다 훨씬 비쌉니다." },
+        { label: "학습지로 시작한다 (저렴)", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, desc: "비용이 적게 들지만 아이가 스스로 해야 합니다." },
+        { label: "스스로 공부하게 둔다", line: "따로 정하지 않고 아이가 알아서 공부하도록 믿고 지켜보기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "돈은 들지 않고 아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
     }),

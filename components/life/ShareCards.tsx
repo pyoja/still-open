@@ -107,7 +107,6 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
         {canShare && <button type="button" onClick={share} className="rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold">공유하기</button>}
       </div>
       <p role="status" className="min-h-5 text-xs text-ink-2">{note}</p>
-      <p className="break-all text-xs text-ink-2">{link}</p>
     </section>
   );
 }

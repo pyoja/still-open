@@ -23,7 +23,7 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
     <Sentences key="a" text={lastYearLine(life)} />,
     <div key="s">
       <p className="text-sm text-white/60">마지막 장면</p>
-      {life.deathLines.map((t, k) => <p key={k} className="mt-4 text-xl leading-relaxed break-keep text-white/90">{t}</p>)}
+      {life.deathLines.map((t, k) => <p key={k} className="mt-4 text-xl leading-relaxed break-keep text-balance text-white/90">{t}</p>)}
     </div>,
     <div key="f">
       <p className="text-sm text-white/60">스쳐 지나가는 날들</p>
@@ -33,7 +33,7 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
     <div key="c">
       <p className="font-sign text-6xl text-sign">{name}</p>
       <p className="mt-4 font-mono text-xl text-white/90">{BIRTH_YEAR} — {BIRTH_YEAR + life.deathAge}</p>
-      <p className="mt-2 text-lg text-white/70 break-keep">{life.region}에서 태어나 {life.deathAge}세에 {causePhrase(life.cause, life.deathAge)} 세상을 떠났습니다.</p>
+      <p className="mt-2 text-lg text-white/70 break-keep text-balance"><span className="block">{life.region}에서 태어나</span><span className="block">{life.deathAge}세에 {causePhrase(life.cause, life.deathAge)} 세상을 떠났습니다.</span></p>
       {life.deathAge >= 1 && <p className="mt-2 text-base text-white/60 break-keep">{life.deathAge}년, 날로 치면 약 {daysLived(life).toLocaleString("ko-KR")}일을 살았습니다.</p>}
     </div>,
     <div key="d">

@@ -188,7 +188,7 @@ describe("한 해씩 굴리는 인생", () => {
     const sh = l.shops[0];
     for (let a = sh.age; a < sh.age + sh.years; a++) expect(l.rows[a].status).toBe("selfemp");
     expect(l.rows[sh.age].story.some((x) => x.text.includes("열었습니다"))).toBe(true);
-    expect(l.rows[sh.age + sh.years - 1].story.some((x) => x.text.includes(sh.ending))).toBe(true);
+    expect(l.rows[sh.age + sh.years - 1].story.some((x) => x.text.includes(sh.closed ? "폐업 이유" : sh.ending))).toBe(true);
   });
 
   it("희망퇴직을 받아들이면 두 해 구직 중이고, 그 뒤 작은 가게를 열 수 있다", () => {

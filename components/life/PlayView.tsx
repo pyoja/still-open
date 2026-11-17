@@ -285,6 +285,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const dText = decision ? decisionText(decision.id, decision.age, facts) : null;
   const eventMajor = pending?.kind === "event" && (pending.event.major ?? MAJOR_EVENTS.has(pending.event.id));
   const noAuto = !autoAllowed(auto, !!decision || !!eventMajor || pending?.kind === "notice"); // 큰 갈림길·결정·합격 통지서는 자동 없음
+  const curWay = cur?.investWay ?? INVEST_WAYS[0].label;
+  const otherWays = INVEST_WAYS.map((w, idx) => ({ w, idx })).filter((x) => x.w.label !== curWay); // 지금 방식은 고를 수 없게 뺀다(원래 번호는 idx로 지킨다)
   const modalTitle = decision ? dText!.title : pending?.kind === "event" ? pending.event.title : pending?.kind === "notice" ? "합격 통지서" : "";
   const isModal = !!decision || !!pending;
 
@@ -364,8 +366,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               {cur?.money && <MoneyFold m={cur.money} />}
               {cur && cur.age >= 19 && (
                 <div className="flex items-center justify-between gap-2 rounded bg-sheet-2 px-2 py-1.5 text-sm">
-                  <span className="min-w-0 text-[13px] text-ink-2">굴리는 법 <b className="text-ink">{cur.investWay ?? INVEST_WAYS[0].label}</b></span>
-                  <button type="button" onClick={() => { setInvestOpen(true); setFf(false); }} disabled={!!(decision || pending)} className="shrink-0 rounded border border-rule bg-sheet px-2 py-0.5 text-[13px] font-bold disabled:opacity-50">굴리는 법 바꾸기</button>
+                  <span className="min-w-0 text-[13px] text-ink-2">투자 방식 <b className="text-ink">{cur.investWay ?? INVEST_WAYS[0].label}</b></span>
+                  <button type="button" onClick={() => { setInvestOpen(true); setFf(false); }} disabled={!!(decision || pending)} className="shrink-0 rounded border border-rule bg-sheet px-2 py-0.5 text-[13px] font-bold disabled:opacity-50">투자 방식 바꾸기</button>
                 </div>
               )}
             </dl>
@@ -445,9 +447,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {investOpen && (
-        <ChoiceModal key="invest-switch" kicker="돈 굴리는 법" when={`${age}세 · ${BIRTH_YEAR + age}년`} title="남는 돈을 어떻게 굴릴까요?" body={`지금은 ${cur?.investWay ?? INVEST_WAYS[0].label}입니다. 고르면 다음 해부터 적용합니다.`}
-          options={[...INVEST_WAYS.map((w) => ({ label: w.label, out: w.desc })), { label: "바꾸지 않는다" }]} defIndex={INVEST_WAYS.length} auto={false}
-          onPick={(i) => { if (i < INVEST_WAYS.length) { investReq.current = i; addPick(age, `굴리는 법을 ${investTo(INVEST_WAYS[i].label)} 바꾼다(다음 해부터)`); } setInvestOpen(false); }} />
+        <ChoiceModal key="invest-switch" kicker="투자 방식" when={`${age}세 · ${BIRTH_YEAR + age}년`} title="남는 돈을 어떻게 굴릴까요?" body={`지금은 ${curWay}입니다. 고르면 다음 해부터 적용합니다.`}
+          options={[...otherWays.map((x) => ({ label: x.w.label, out: x.w.desc })), { label: "바꾸지 않는다" }]} defIndex={otherWays.length} auto={false}
+          onPick={(i) => { if (i < otherWays.length) { investReq.current = otherWays[i].idx; addPick(age, `투자 방식을 ${investTo(otherWays[i].w.label)} 바꾼다(다음 해부터)`); } setInvestOpen(false); }} />
       )}
       {decision && dText && !folded && (
         <ChoiceModal key={`${decision.id}-${decision.age}`} kicker="중대 결정" when={`${decision.age}세 · ${BIRTH_YEAR + decision.age}년`} title={dText.title} body={dText.body} note={dText.note} options={[{ label: dText.yes }, { label: dText.no }]} defIndex={decision.default ? 0 : 1} auto={false} onPick={(i) => pick(i === 0)} onFold={() => setFolded(true)} />
@@ -488,7 +490,7 @@ function Row({ k, v, sub }: { k: string; v: string; sub?: string | string[] }) {
 
 /** 통장 칸 아래 "지난 1년" 결산 펼치기(2026-11-05 사용자: 80억분의 1처럼) */
 function MoneyFold({ m }: { m: NonNullable<YearRow["money"]> }) {
-  const items: [string, number][] = [["번 돈", m.earn], ["세금, 보험", -m.tax], ["생활비, 방값", -m.spend], ["이자", m.interest], ["투자", m.invest ?? 0], ["대출 갚음", -m.loanPay], ["한 번에 오간 돈", m.other]];
+  const items: [string, number][] = [["번 돈", m.earn], ["세금, 보험", -m.tax], ["생활비, 방값", -m.spend], ["이자", m.interest], ["투자", m.invest ?? 0], ["대출 상환", -m.loanPay], ["목돈(결혼, 집, 가게 등)", m.other]];
   const cls = (v: number) => (v > 0 ? "text-open" : v < 0 ? "text-seal" : "text-ink-2");
   return (
     <details className="rounded bg-sheet-2 px-2 py-1.5 text-sm">

@@ -193,7 +193,7 @@ function homeEvent(age: number, price: number, deposit: number, inJeonse: boolea
   return {
     id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
-    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값으로 잡습니다(게임 가정).`,
+    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값 정도입니다.`,
     options: [
       { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
       { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
@@ -255,6 +255,13 @@ const STUDENT_WORK = num("edu.student.work_experience") / 100;
 const HOUSING_PENSION_TABLE = dist("money.housing_pension.per_100m").map((d) => [Number(d.label), d.value] as const);
 const HOUSING_PENSION = (age: number) => (HOUSING_PENSION_TABLE.filter(([a]) => a <= age).pop() ?? HOUSING_PENSION_TABLE[0])[1];
 const OLD_WORK_YEAR = num("work.senior_job.monthly") * 12; // 노인 일자리 공익활동 월 활동비(C등급)
+/** 폐업 결말 이름 → 폐업 이유 문장(2026-11-17 6차). 건강만이라고 단정하지 않는다(근거 칸이 "건강악화 등 개인적인 사정") */
+function closeReason(ending: string): string {
+  if (ending === "건강 때문에 멈춘 가게") return "건강이 나빠지고 집안 사정이 겹쳐 더 이어 가기 어려웠습니다";
+  if (ending.includes("빚이 남은") || ending === "3년 고비에 꺾인 가게") return "장사가 잘 안 되어 빚이 남은 채 접게 됐습니다";
+  if (ending === "첫해를 못 넘긴 가게") return "첫해를 넘기지 못할 만큼 장사가 잘 안 됐습니다";
+  return "장사를 이어 가기 어려워 정리했습니다";
+}
 const MOVE_COST = 300; // 이사비와 중개 비용(만원, 게임 가정 D)
 const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
 const STIPEND: Record<1 | 2, number> = { 1: share("edu.grad.stipend_min", "석사") * 12, 2: share("edu.grad.stipend_min", "박사") * 12 };
@@ -354,10 +361,10 @@ export function drawBirth(rng: Rng, basis: "births" | "pop" = "births", custom?:
 
 /** 기본 선택으로 끝까지 굴린 인생 */
 const STARTUP_TRIGGER: ((ind: string) => string)[] = [
-  (i) => `${i} 일을 하며 "이건 내가 더 잘할 수 있겠다"는 생각이 자꾸 들었습니다.`,
+  (i) => `${i} 일을 하며 "나도 내 이름으로 장사를 해 보고 싶다"는 생각이 자꾸 들었습니다.`,
   () => "오래 알던 사람이 같이 해 보자고 먼저 말을 꺼냈습니다.",
   () => "월급만으로는 앞이 그려지지 않는다는 생각이 몇 해째 이어졌습니다.",
-  (i) => `${i} 쪽에서 아는 얼굴들이 하나둘 독립하는 걸 보며 마음이 흔들렸습니다.`,
+  (i) => `${i} 쪽에서 아는 얼굴들이 하나둘 자기 가게를 차리는 걸 보며 마음이 흔들렸습니다.`,
   () => "예전부터 접어 둔 꿈이 있었는데, 어느 날 문득 지금이 아니면 안 되겠다 싶었습니다.",
 ];
 const MET_FIRST = ["직장 동료로 만나 가까워졌습니다.", "친구의 소개로 만나 몇 해를 이어 왔습니다.", "학창 시절부터 알던 사이였습니다.", "동네 모임에서 자주 마주치다 가까워졌습니다.", "소개팅에서 만나 천천히 마음을 열었습니다.", "가족의 소개로 만났고, 만날수록 편안했습니다."];
@@ -700,7 +707,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (shop.grownAt !== undefined) {
       bank += P.shopGrowSaleMan;
       extra.push({ cash: settleMan + P.shopGrowSaleMan, id: "shop_grow_end", text: growHandover(formatMan(P.shopGrowSaleMan)), tone: "good" });
-    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다 — ${shop.ending}.${shop.aftermath ? ` (폐업한 사람의 흔한 다음 길: ${shop.aftermath})` : ""}` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다. 폐업 이유: ${closeReason(shop.ending)}.` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
     // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
@@ -1674,7 +1681,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
             const nv = Math.round(houseValue * f), d = nv - houseValue, oldLoan = loan;
             if (d > 0) loan += d; else { const pay = Math.min(loan, -d); loan -= pay; bank += -d - pay; }
             if (oldLoan > 0) loanAnnual = Math.round(loanAnnual * (loan / oldLoan));
-            moveLine += ` 살던 집(${formatMan(houseValue)})을 팔고 ${formatMan(nv)}짜리 집으로 옮겼습니다. ${d > 0 ? `모자라는 ${formatMan(d)}은 대출로 맞췄습니다.` : `남은 ${formatMan(-d)}은 대출을 갚거나 통장에 넣었습니다.`} 대출 잔액은 ${formatMan(loan)}입니다.`;
+            moveLine += ` 살던 집(${formatMan(houseValue)})을 팔고 ${formatMan(nv)}짜리 집으로 옮겼습니다. ${d > 0 ? `모자라는 ${formatMan(d)}은 대출로 맞췄습니다.` : loan > 0 ? `남은 ${formatMan(-d)}은 대출을 갚는 데 썼습니다.` : `남은 ${formatMan(-d)}은 통장에 넣었습니다.`} 대출 잔액은 ${formatMan(loan)}입니다.`;
             houseValue = nv;
           } else if (jeonse > 0) {
             const nj = Math.round(jeonse * f), d = nj - jeonse;

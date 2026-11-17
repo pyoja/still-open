@@ -44,7 +44,7 @@ export function bestWhatIf(seed: number, path: Path, o: PlayOptions, base: LifeR
 const NAMES: Record<Path, string[]> = {
   cafe: ["골목 모퉁이 커피", "느린 오후 커피", "작은 창가 커피", "비 오는 날 커피"],
   chicken: ["달빛 통닭", "바삭한 저녁 치킨", "한 마리 더 치킨", "야식 정류장 치킨"],
-  online: ["작은 상자 상점", "밤샘 포장소", "하루 한 박스 마켓", "서랍 속 선물가게"],
+  online: ["작은 상자 생활잡화점", "밤샘 포장 간식몰", "하루 한 박스 반찬몰", "서랍 속 선물 소품점"],
   ai: ["밤샘 앱 스튜디오", "작은 모델 연구소", "한 줄 프롬프트 랩", "새벽 코드 공방"],
 };
 export function shopName(seed: number, path: Path): string {

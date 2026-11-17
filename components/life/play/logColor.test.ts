@@ -33,7 +33,7 @@ describe("인생 기록 색 규칙(사건 id 표)", () => {
     expect(f).toEqual(["good", "good", "bad"]);
   });
   it("B등급은 연달아 칠하지 않고 10줄에 색이 3줄을 넘지 않으며 한 해에 3줄을 넘지 않는다", () => {
-    const ids = ["n_school6", "c2_sibling_now", "date_start", "cast_friend_meet", "bigco_pass", "sal_promo"];
+    const ids = ["n_school6", "c2_sibling_now", "edu_in", "cast_friend_meet", "bigco_pass", "n_college_in"];
     const lines = Array.from({ length: 40 }, (_, i) => L(ids[i % ids.length], "good", 6 + Math.floor(i / 2) * 6));
     const f = colorFlags(lines);
     for (let i = 1; i < f.length; i++) expect(f[i] && f[i - 1]).toBeFalsy();
@@ -41,12 +41,16 @@ describe("인생 기록 색 규칙(사건 id 표)", () => {
     expect(f.filter(Boolean).length).toBeGreaterThan(0);
   });
   it("같은 id는 5년 안에 한 번만 칠한다", () => {
-    const f = colorFlags([L("sal_promo", "good", 30), L("x", "plain", 31), L("sal_promo", "good", 33), L("x", "plain", 34), L("sal_promo", "good", 36)]);
+    const f = colorFlags([L("cast_friend_meet", "good", 30), L("x", "plain", 31), L("cast_friend_meet", "good", 33), L("x", "plain", 34), L("cast_friend_meet", "good", 36)]);
     expect(f).toEqual(["good", null, null, null, "good"]);
   });
   it("우선 표시(첫 취업)는 창이 꽉 차도 한 칸 더 받는다", () => {
     const f = colorFlags([L("n_marry", "good", 20), L("x", "plain", 20), L("n_kid", "good", 21), L("x", "plain", 21), L("n_widow", "bad", 22), L("x", "plain", 22), L("n_firstjob", "good", 23)]);
     expect(f[6]).toBe("good");
+  });
+  it("큰 인생 장면(연애 시작과 이별, 승진, 집, 가게 열고 닫기, 첫 직장, 실직)은 언제나 칠한다(6차 C8)", () => {
+    for (const [id, tone] of [["date_start", "good"], ["love_end", "bad"], ["sal_promo", "good"], ["house_buy", "good"], ["shop_open", "good"], ["n_firstjob", "good"], ["n_jobloss", "bad"]] as const)
+      expect(colorFlags([L("n_marry", "good", 30), L("n_kid", "good", 30), L("n_widow", "bad", 30), L(id, tone, 30, { text: "가게가 문을 닫았습니다." })])[3], id).toBe(tone);
   });
   it("고른 줄(pick)은 색이 없다", () => {
     const f = colorFlags([L("n_marry", "good"), { ...L("n_marry", "plain"), pick: true }]);

@@ -29,7 +29,7 @@ export function causeShare(cause: string, sex: "male" | "female", age: number): 
   return { text: `${groupOf(age)[3]} ${sex === "male" ? "남성" : "여성"} 사망 가운데 ${n}${batchim(n) ? "은" : "는"} ${p}`, id };
 }
 
-export type CauseKind = "cancer" | "heart" | "brain" | "lung" | "metabolic" | "dementia" | "mind" | "organ" | "accident" | "newborn" | "unknown" | "old";
+export type CauseKind = "cancer" | "heart" | "brain" | "nerve" | "lung" | "metabolic" | "dementia" | "mind" | "organ" | "accident" | "newborn" | "unknown" | "old";
 
 /** 데이터 사인 이름 → 읽히는 이름과 종류 */
 const TABLE: Record<string, { noun: string; kind: CauseKind }> = {
@@ -40,7 +40,7 @@ const TABLE: Record<string, { noun: string; kind: CauseKind }> = {
   "고혈압성 질환": { noun: "고혈압성 질환", kind: "heart" },
   "순환계 질환": { noun: "순환계 질환", kind: "heart" },
   "뇌혈관 질환": { noun: "뇌혈관 질환", kind: "brain" },
-  "신경계 질환": { noun: "신경계 질환", kind: "brain" },
+  "신경계 질환": { noun: "신경계 질환", kind: "nerve" },
   폐렴: { noun: "폐렴", kind: "lung" },
   "만성 하기도 질환": { noun: "만성 폐 질환", kind: "lung" },
   "호흡기 질환": { noun: "호흡기 질환", kind: "lung" },
@@ -100,6 +100,10 @@ const SCENES: Record<CauseKind | "child", [string[], string[]]> = {
   brain: [
     ["손끝이 저리고 말이 가끔 꼬이는 날이 있었지만 잠깐이라 대수롭지 않게 넘겼습니다.", "갑자기 어지럽고 머리가 깨질 듯 아픈 날이 늘었습니다.", "한쪽 팔에 힘이 빠지는 느낌이 들어 놀랐지만 곧 괜찮아져 그냥 지나쳤습니다."],
     ["어느 아침 갑자기 쓰러져 뇌혈관 질환으로 의식을 되찾지 못한 채 세상을 떠났습니다.", "뇌졸중이 찾아왔고, 병원에 옮겨졌지만 끝내 눈을 뜨지 못했습니다.", "머리가 아프다며 자리에 누운 뒤 다시 일어나지 못했습니다."],
+  ],
+  nerve: [
+    ["손이 떨리고 걸음이 점점 굳어 가는데도 나이 탓이려니 하고 넘겼습니다.", "물건을 자꾸 떨어뜨리고 몸의 균형이 흔들려 외출이 조심스러워졌습니다.", "말이 어눌해지고 몸이 뜻대로 움직이지 않는 날이 늘었습니다."],
+    ["신경계 질환이 깊어져 병원과 집을 오가다 가족 곁에서 조용히 눈을 감았습니다.", "서서히 몸의 기능이 줄다가 끝내 병을 이기지 못하고 세상을 떠났습니다.", "오랜 병치레 끝에 가족이 지켜보는 가운데 숨을 거두었습니다."],
   ],
   lung: [
     ["기침이 몇 주째 떨어지지 않고 숨이 차서 말을 잇기가 힘들었습니다.", "감기가 길게 가더니 열이 오르내리고 가슴에서 쇳소리가 났습니다.", "숨 쉬는 일이 점점 버거워져 밤에는 앉은 채로 쉬는 날이 많았습니다."],

@@ -32,7 +32,7 @@ export function TitleRecord({ life, facts }: { life: Life; facts: BirthFacts }) 
         <div className="flex justify-between gap-3"><dt className="text-ink-2">최종 학력</dt><dd className="text-right font-bold">{eduSummary(life.edu)}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-ink-2">수명</dt><dd className="text-right font-bold">{life.deathAge}세</dd></div>
       </dl>
-      {cs && <p className="mt-3 text-sm">{cs.text}. <span className="text-xs text-ink-2">(게임에서 다루는 사인 기준)</span> <Cite id={cs.id} /></p>}
+      {cs && <p className="mt-3 text-sm">{cs.text}. <Cite id={cs.id} /></p>}
       <p className="mt-3 text-sm">같은 해 태어난 한국인 중 <b>{longer.toFixed(0)}%</b>가 {life.deathAge}세보다 더 오래 살았습니다. <Cite id={`life.lx.${life.sex}`} /></p>
       <p className="mt-1 text-xs text-ink-2">{facts.region}에서 태어난 {SEX[life.sex]}의 기대수명은 {facts.lifeExpectancy.mine}세였습니다. <Cite id={facts.lifeExpectancy.id} /></p>
     </Doc>
