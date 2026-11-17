@@ -248,10 +248,13 @@ const PENSION_AGE = num("life.pension.start_age");
 const pensionOf = (years: number): number => (years >= 20 ? share("life.pension.by_years", "가입 20년 이상") : years >= 10 ? share("life.pension.by_years", "가입 10~19년") : 0) / 10000;
 // 학생 수입: 대학생은 해마다 재학 중 일 경험 비율(A)로 아르바이트(최저임금 x 월 가정 시간 D), 대학원생은 연구생활장려금 최소 보장액(B)
 const STUDENT_WORK = num("edu.student.work_experience") / 100;
+const OLD_WORK_YEAR = 29 * 12; // 노인 일자리 공익활동 월 29만원(연 348만원, B·2026 복지부 운영안내, 금액은 정보 사이트 확인)
 const ALBA_YEAR = (num("events.wage.minimum") * num("edu.student.parttime_hours") * 12) / 10000;
 const STIPEND: Record<1 | 2, number> = { 1: share("edu.grad.stipend_min", "석사") * 12, 2: share("edu.grad.stipend_min", "박사") * 12 };
 // 박사 학위를 받을 무렵 재직 중이거나 취업이 확정된 비율(A). 나머지는 한 해 일자리를 찾는다
 const PHD_READY = (share("edu.phd.status", "재직중") + share("edu.phd.status", "취업확정")) / 100;
+const RANK_AT = [4, 8, 13, 17];
+const nextRankYears = (y: number) => RANK_AT.find((t) => t > y) ?? y;
 const rankOf = (years: number) => (years >= 17 ? "부장" : years >= 13 ? "차장" : years >= 8 ? "과장" : years >= 4 ? "대리" : "사원");
 const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
 const AVG_ASSET = bandTable("money.asset.avg.by_age");
@@ -491,9 +494,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const newPerson = (age: number, re = false): Person => {
     const r = root.fork("person" + pn++); // 사람마다 따로 된 줄기: 다른 굴림을 건드리지 않는다
     const g = (re ? P.remarryGap : P.spouseAgeGap) + r.normal(0, re ? P.spouseAgeSd + 1 : P.spouseAgeSd); // 배우자 나이 차 분포 그대로
-    const gap = Math.max(19 - age, Math.round(sex === "male" ? -g : g));
+    const gap = Math.round(sex === "male" ? -g : g); // 성인 조건(상대가 19세 이상)은 쓰는 때의 나이로 맞춘다(2026-11-17 5차: 0살에 정한 간격이 평생 19살 차이가 되던 문제)
     return { name: uniqueName(Math.floor(r.next() * 2_000_000_000) + 1, oppo, used), gap, job: LOVE_JOBS[r.int(0, LOVE_JOBS.length - 1)], trait: LOVE_TRAITS[r.int(0, LOVE_TRAITS.length - 1)], rel: "연인", since: age };
   };
+  /** 상대가 쓰이는 때의 나이로 간격을 맞춘다: 상대는 19세 이상, lim 안(소개는 ±5, 재혼은 ±8) */
+  const fitGap = (p: Person, at: number, lim = Infinity) => { p.gap = Math.max(19 - at, Math.min(lim, Math.max(-lim, p.gap))); return p; };
   const people: Person[] = []; // 사귄 사람과 배우자(헤어지거나 떠나도 남는다)
   let loverP: Person | null = null; // 지금 사귀는 사람
   let prospect: Person | null = null; // 다음에 만날 사람(이야기 줄의 {연인}, 다음 연애 카드의 상대)
@@ -731,6 +736,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     lastSeverance = amt;
     out.push({ text: `${SEVERANCE_HEAD[(seed + atAge) % SEVERANCE_HEAD.length]} ${tenure}년 일한 퇴직금 ${formatMan(amt)}이 통장에 들어왔습니다.`, tone: "plain", id: "severance", tags: ["돈"], cash: amt });
   };
+  let oldWorkUntil = -1; // 연금 카드에서 작은 일을 고르면 이 나이까지 월 활동비를 번다
+  let refusedCutAt = -9; // 감봉을 거절한 나이(다음 해 정리 대상이 될 가능성이 커진다, D)
+  /** 그 나이에 일자리를 잃는가. 해마다 따로 갈라낸 줄기라 한 해 앞서 미리 알 수 있다(전조 카드용, 2026-11-17 5차) */
+  const layoffAt = (a: number) => root.fork("lay" + a).chance(Math.min(1, (UNEMPLOY(a) * P.unemployScale * (a === refusedCutAt + 1 ? 1.5 : 1)) / 100));
   const marriages: Life["marriages"] = [];
   const divorces: Life["divorces"] = [];
   const births: Life["births"] = [];
@@ -937,10 +946,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (studyLeft > 0) { status = "college"; studyLeft--; }
     else if (age >= retireAge) { status = "retired"; severancePay(age, extra); }
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
-    else if (leave > 0) { status = "leave"; leave--; }
+    else if (leave > 0 && shopLeft === 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
-    else if (age >= 30 && rw.chance((UNEMPLOY(age) * P.unemployScale) / 100) && !(contract && age === TEINEN_AGE)) { // 정년에 계약직으로 다시 고용된 해에는 일자리를 잃지 않는다
+    else if (age >= 30 && layoffAt(age) && !(contract && age === TEINEN_AGE)) { // 정년에 계약직으로 다시 고용된 해에는 일자리를 잃지 않는다
       status = "seeking";
       // 일자리를 잃은 것으로 본다: 다니던 회사 기록은 남기고 다음 해에 복귀 줄과 함께 돌아온다
       if (job) {
@@ -1172,7 +1181,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
       if (marital === "single" && !loverP && (age === marryAge - 1 || (age === marryAge - 2 && fateAt < 0))) {
         // 카드 없이 사귀기 시작하는 해(결혼할 운명의 카드가 다른 카드에 밀렸거나 스무 살 전): 다음에 만날 사람과 사귄다
-        const who = prospect ?? newPerson(age);
+        const who = fitGap(prospect ?? newPerson(age), age, 5);
         prospect = null;
         people.push(who); loverP = who; cast.연인 = who.name.slice(1);
         extra.push({ text: `상대는 ${who.name.slice(1)}, ${nativeAge(age + who.gap)} ${who.job}입니다. ` + DATE_START[(seed + age) % DATE_START.length], tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
@@ -1357,7 +1366,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
     if (status === "job" || status === "selfemp") paidYears++;
     // 학생 수입: 대학원생은 연구생활장려금, 대학생은 해마다 재학 중 일 경험 비율로 아르바이트(전용 줄기)
-    const side = status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0;
+    const side = (age <= oldWorkUntil && status !== "military" ? OLD_WORK_YEAR : 0) + (status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0);
     const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0, pension: pensionOf(paidYears), side, cpi, wealth: bank + (owner ? houseValue : 0) + jeonse - loan });
     if (status === "military") milSaved += Math.round(milPayOf(2 - milLeft) * num("military.savings.game_rate") / 100);
     bank = led.bank;
@@ -1477,6 +1486,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 사귀는 사람이 없는 해에도 "올해 만날 사람"의 이름을 미리 정해 둔다. 소개팅 선택 줄이 그 이름으로 상대를 소개하고, 그 선택으로 만남이 시작되면 같은 이름이 이어진다
     if (marital !== "married") {
       if (!loverP && !prospect) prospect = newPerson(age, marital !== "single");
+      if (!loverP) fitGap(prospect!, age, marital !== "single" ? 8 : 5);
       const shown = loverP ?? prospect!;
       cast.연인 = shown.name.slice(1);
       cast.연인정보 = `${nativeAge(age + shown.gap)} ${shown.job}`;
@@ -1507,6 +1517,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       age + 1 === PENSION_AGE ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 1) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 다음 해 안에만(밀려서 5년 뒤에 뜨지 않게)
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "lead_weight" && arcs[i].due <= age && (status !== "job" || age > arcs[i].due + 3)) arcs.splice(i, 1); // 은퇴했거나 일터를 떠난 뒤에는 팀 이야기가 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
     // ── 반려동물(2026-11-14 3차 플레이): 카드로 종류와 이름을 정한다. 별도 난수 줄기만 써서 다른 굴림은 그대로다 ──
     // 자동으로 굴리면 비중대로 뽑은 종류를 기본 이름으로 항상 들인다. 양육비는 통장에서 매년 빠지고(올해의 "그 밖의 돈"), 떠나는 해는 종류별 평균 수명으로 정한다
@@ -1576,6 +1588,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const evW = (e: LifeEvent) => (e.id === "burnout" && st.mind < P.mindLow ? e.p * P.mindLowBurnout : e.p); // 행복이 아주 낮으면 번아웃 카드가 잦다(D4)
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + evW(e), 0)))) ev = rv.pickWeighted(eligible, eligible.map(evW));
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
+    // 일자리를 잃기 한 해 전에 3분의 2는 전조 카드(소문 또는 감봉 제안)가 온다. 나머지는 갑자기 온다(2026-11-17 5차, 비율은 D)
+    const warnId: string | null = canAsk && status === "job" && job && age >= 29 && layoffAt(age + 1) && root.fork("warn" + age).chance(2 / 3) ? (age >= 40 && age <= 58 && root.fork("warnk" + age).chance(0.4) ? "pay_cut" : "job_rumor") : null;
+    if (warnId && (askN.get(warnId) ?? 0) < askMax(warnId)) ev = EVENTS.find((e) => e.id === warnId) ?? ev;
     let cd = canAsk ? pickChoice(rs, sctx, ss, LIFE_CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
     if (cd && cd.at === undefined && ((askN.get(cd.id) ?? 0) >= askMax(cd.id) || !topicOk(cd.id, age))) cd = null;
@@ -1626,6 +1641,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (cash) bank += cash;
         if (ev.id === "home_loan" && cash) loan = Math.max(0, loan + cash); // 앞당겨 갚은 만큼 대출이 줄고, 해마다 갚는 원리금은 그대로라 더 일찍 끝난다
         if (pick !== ev.def) applyOut(o.out, age);
+        if (ev.id === "pay_cut" && pick === 0) refusedCutAt = age;
+        if (ev.id === "pension_start" && pick === 1) oldWorkUntil = Math.min(75, age + 5); // 노인 일자리(월 활동비)로 몇 해 번다
+        if (ev.id === "promotion" && (pick === 0 || o.label.startsWith("근무 시간"))) careerYears = nextRankYears(careerYears); // 승진을 받으면 직급이 실제로 오른다
         if (ev.id === "first_pay") { investMix = MIXES[pick] ?? {}; investIdx = pick; investWay = INVEST_WAYS[pick]?.label ?? investWay; }
         if (ev.major && age >= 20) recalls.push({ at: age, label: o.label, bank });
         const next = ev.followUp?.(pick);
@@ -1700,7 +1718,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       else if (ss.mem.has("fm_met")) kind = "chance"; // 이야기 줄에서 이미 마주친 사람
       else { const ks: LoveKind[] = ["match", "chance", ...(status === "job" ? ["office" as const] : []), "old"]; kind = ks[rl.int(0, ks.length - 1)]; }
       const old = kind === "old" && past.length > 0 ? past[rl.int(0, past.length - 1)] : null;
-      const who = old ?? prospect ?? newPerson(age, marital !== "single");
+      const who = old ?? fitGap(prospect ?? newPerson(age, marital !== "single"), age, marital !== "single" ? 8 : 5);
       if (!old) prospect = null;
       const scenes: string[] = [];
       if ((kind === "match" || kind === "chance") && met.has("친구") && age >= 26 && age <= 36) scenes.push(`${cast.친구}의 결혼식에서`);
