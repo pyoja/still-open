@@ -66,6 +66,36 @@
     "note": "초·중·고 전체 학생 1인당 월평균 사교육비."
   },
   {
+    "id": "school.tutoring.monthly_cost.participants",
+    "values": [
+      {
+        "label": "초등학교(참여 학생)",
+        "value": 51.2
+      }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 사교육비조사 · 학교급별 사교육 참여학생 1인당 월평균 사교육비",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE201",
+    "grade": "C",
+    "note": "초등 사교육에 참여한 학생만의 월평균(참여율 84.4%). 조사 결과 정리 기사로만 확인해 보도자료 주소와 원표는 못 찾음(C). 전체 43.3만÷참여율 0.844≈51.3으로 맞는 값이다. 게임에서 '학원을 보낸 경우' 비용의 기준으로 쓴다."
+  },
+  {
+    "id": "school.tutoring.cost_by_type",
+    "values": [
+      { "label": "학원", "value": 26.7 },
+      { "label": "개인과외", "value": 3.1 },
+      { "label": "그룹과외", "value": 1.8 },
+      { "label": "인터넷·통신", "value": 1.1 }
+    ],
+    "unit": "만원",
+    "source": "국가데이터처 사교육비조사 · 유형별 일반교과 사교육비(초·중·고 전체, 전체 학생 기준)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1PE201",
+    "grade": "D",
+    "note": "초등만의 유형별 표를 못 찾아 초·중·고 전체 값으로 대신함(D). 전체 학생 평균이라 유형마다 쓰는 학생이 적어 낮게 보인다. 게임에서는 유형 사이의 상대 크기(학원이 가장 크고 과외·학습지는 따로)만 참고하고, 실제 차감액은 초등 평균(43.3만, 참여 학생 51.2만)에 맞춘다. 학습지는 이 표에 항목이 없어 별도 값을 못 찾았고, 게임에서는 학원보다 낮은 가정(D)으로 다룬다."
+  },
+  {
     "id": "school.household_income.dist",
     "values": [
       {
