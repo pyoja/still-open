@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:deep": "vitest run --mode deep --no-file-parallelism --testTimeout=900000",
     "data:status": "vitest run data/data.test.ts -t 현황 --silent=false"
   },
   "dependencies": {

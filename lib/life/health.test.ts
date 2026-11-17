@@ -90,7 +90,7 @@ function play(seed: number, policy: Policy) {
 
 describe("미룬 정밀검사 사망 위험(시드 1~3000, 선택만 바꾼 같은 인생 쌍)", () => {
   it("이상 소견을 미룬 쪽이 받은 쪽보다 15년 안에 더 많이 죽고 더 늦게 죽는 인생은 거의 없다", () => {
-    const N = Number(process.env.HEALTH_SEEDS ?? 3000);
+    const N = Number(process.env.HEALTH_SEEDS ?? (process.env.DEEP_TEST ? 3000 : 800)); // 2026-11-17 평소엔 800쌍, 깊은 시험은 3000쌍
     let pairs = 0, diedRecv = 0, diedPost = 0, earlier = 0, later = 0, sumDiff = 0, cancerCause = 0, cancerCauseRecv = 0, sumRecv = 0, sumPost = 0;
     for (let seed = 1; seed <= N; seed++) {
       const a = play(seed, "receive");

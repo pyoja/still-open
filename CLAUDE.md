@@ -37,6 +37,8 @@
 - 게임 로직은 `lib/engine/`의 순수 함수, 씨앗값 기반 난수 하나만. 화면과 분리해 테스트한다.
 - 스캐폴딩 주의: 이 폴더에 이미 `CLAUDE.md`·`docs/`가 있어 `create-next-app .`이 거절할 수 있다. 그러면 임시 폴더에 만든 뒤 옮긴다.
 - 유료 호출(이미지 생성 AI 등)은 쓰기 전에 사용자에게 묻는다.
+- 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다.
+- 시험 두 가지(2026-11-17): 평소엔 `npm test`(빠른 시험, 대량 시뮬레이션을 1천 명 안팎으로 줄여 돎). 엔진을 크게 바꿨거나 푸시 전 큰 작업을 마쳤을 땐 `npm run test:deep`(깊은 시험, 1만 명, 오래 걸림). 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다.
 
 ## 커밋·푸시 (클린카피와 같은 규칙)
 작업이 끝나고 `npm test`와 `npm run build`가 통과하면 한글 커밋 메시지로 커밋하고 `master`에 푸시한다. 강제 푸시 금지. 실패하면 커밋하지 않고 보고. `.env*`와 비밀 키는 커밋하지 않는다. 일을 시작하기 전과 커밋 직전에 `git pull --rebase origin master`. 푸시 뒤 `git log origin/master -1`로 확인하고 보고한다.
