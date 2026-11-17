@@ -33,7 +33,7 @@ export interface Ctx {
   kidAge?: number;
 }
 /** 한 인생에 이 사건이 나오는 최대 횟수(기본 2). 같은 일이 되풀이돼 지겹다는 사용자 플레이(2026-11-13)로, 술자리 같은 생활 습관 사건은 한 번만 묻는다 */
-export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1 };
+export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1, pay_talk: 3 };
 /** 같은 주제의 사건·선택 묶음: 묶음 안에서 한 인생에 max번, 한 번 물은 뒤 gap해는 다른 것도 묻지 않는다. 건강 검사류(checkup)는 묶지 않아 나이가 들수록 반복된다 */
 export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
   { ids: ["drinking", "wkc_hoesik", "y_c_dinner_second"], max: 1, gap: 10 },

@@ -560,6 +560,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let prevJobIncome = 0; // 지난해 월급(최저임금에 묶여 그대로인지 보려고)
   const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
   let minLineAt = -9; // 최저임금 줄을 마지막으로 쓴 나이(해마다 반복하지 않게 세 해에 한 번)
+  let isExec = false; // 임원이 되었는가(22년차 이후 직급 표시)
   let careerYears = 0; // 직장인으로 일한 햇수(직급 기준)
   let paidYears = 0; // 일한 햇수(직장, 가게). 국민연금 가입 기간으로 본다
   let contract = false; // 60세 넘어 계약직으로 일하는 중(월급 고정, 직급 "계약직")
@@ -1122,6 +1123,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           // 연봉 사건: 직급이 바뀌는 해엔 승진(추가 인상), 그 밖엔 동결이나 삭감이 가끔 있다. 임시·일용직과 임금 정체 나이 이후는 제외
           if (job?.type !== "임시·일용" && age === wageAge + 1 && age < P.wageFlatAge) {
             const promoYear = rankOf(careerYears) !== rankOf(careerYears - 1);
+            // 임원(상무 이상): 22년차에 대기업 재직자 가운데 아주 일부(게임 가정, D). 월급이 크게 오른다(임원 평균 보수는 직원의 약 4배, work.exec.pay)
+            if (careerYears === 22 && job?.size === "300인 이상" && root.fork("exec" + age).chance(P.execChance)) {
+              isExec = true; wage *= P.execRaise;
+              extra.push({ text: "임원 인사 명단에 이름이 올랐습니다. 사원증 색이 바뀌고, 월급과 함께 책임도 한 단계 달라졌습니다.", tone: "good", id: "sal_exec", tags: ["돈", "일"] });
+            }
             let kind: SalaryKind = "raise";
             if (promoYear && uSal < P.promoChance) { kind = "promo"; wage *= 1 + P.promoRaise; }
             else if (!promoYear && uSal > 1 - P.wageCutP) { kind = "cut"; wage = Math.max(wage0, wPrev * (1 - P.wageCutRate)); }
@@ -1759,7 +1765,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const assets = age < 19 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 19 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 19 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
-      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, shop: status === "selfemp" ? (shop as ShopRecord | null)?.name : undefined, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : rankOf(careerYears)) : undefined,
+      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, shop: status === "selfemp" ? (shop as ShopRecord | null)?.name : undefined, rank: status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : isExec && careerYears >= 22 ? "임원" : rankOf(careerYears)) : undefined,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined, pension: ownPension || undefined, side: ownSide || undefined } };
     row.people = peopleRows(age, status === "job");
     if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;
