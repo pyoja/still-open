@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lifeTitle } from "./ending";
-import { assetCurve, assetQuintile, compareTable, ENDING_RATE, endingRarity, funeralLine, ledger, lifetimeIncome, lostThings, pickScenes, rankAmong, shareHook, traitChips, turningPoints, unlivedLives } from "./result";
+import { daysLived, farewellLine, goodMoments, assetCurve, assetQuintile, compareTable, ENDING_RATE, endingRarity, funeralLine, ledger, lifetimeIncome, lostThings, pickScenes, rankAmong, shareHook, traitChips, turningPoints, unlivedLives } from "./result";
 import { simulateLife } from "./simulate";
 import { narrate, type LogLine } from "./narrate";
 
@@ -100,6 +100,18 @@ describe("공유 후크: 출발선 → 도착선 → 희귀도", () => {
       expect(h.end).toMatch(l.deathAge < 20 ? /세에 떠남$/ : /^(내 집에서 )?자산 .+로 마침$/);
       expect(h.text).not.toMatch(/NaN|undefined/);
       expect(h.text.length).toBeLessThanOrEqual(80);
+    }
+  });
+});
+
+describe("마지막 장면(2026-11-17 5차)", () => {
+  it("좋은 날은 5개 이하이고 나이 순서이며, 마지막 인사와 살아온 날수가 비지 않는다", () => {
+    for (const l of lives) {
+      const m = goodMoments(l);
+      expect(m.length).toBeLessThanOrEqual(5);
+      expect(m.map((x) => x.age)).toEqual([...m.map((x) => x.age)].sort((a, b) => a - b));
+      expect(farewellLine(l).length).toBeGreaterThan(5);
+      expect(daysLived(l)).toBeGreaterThanOrEqual(0);
     }
   });
 });

@@ -28,6 +28,32 @@ export function funeralLine(l: Life): string {
   return `${l.deathAge < 20 ? "가족과 친구들" : "친구와 이웃들"}이 ${tail}`;
 }
 
+/** 마지막 길에 곁에 있던 사람을 이름으로 부른 한 줄(2026-11-17 5차: 마지막 장면을 더 뭉클하게). 씨앗으로 문장을 고른다 */
+export function farewellLine(l: Life): string {
+  const r = lastRow(l);
+  const spouse = l.marriages[l.marriages.length - 1]?.spouseName;
+  const kid = l.births[0]?.name;
+  if (r?.marital === "married" && spouse) return `배우자 ${spouse}의 손은 오래도록 놓이지 않았습니다.`;
+  if (kid) return `${kid}의 어릴 적 이야기가 빈소에서 오래 이어졌습니다.`;
+  const friend = l.cast.find((c) => c.role === "친구")?.name;
+  if (friend) return `친구 ${friend}의 손에는 오래된 사진이 들려 있었습니다.`;
+  return "조용한 방에 오래 불이 켜져 있었습니다.";
+}
+
+/** 살아온 날수(대략) */
+export const daysLived = (l: Life) => l.deathAge * 365 + Math.floor(l.deathAge / 4);
+
+/** 스쳐 지나가는 좋은 날들: 나이가 고르게 퍼지도록 좋은 줄 4~6개(2026-11-17 5차) */
+export function goodMoments(l: Life, max = 5): { age: number; text: string }[] {
+  const all: { age: number; text: string }[] = [];
+  for (const r of l.rows) {
+    const g = r.story.find((s) => s.tone === "good" && s.text.length <= 60) ?? r.story.find((s) => s.tone === "good");
+    if (g) all.push({ age: r.age, text: g.text });
+  }
+  if (all.length <= max) return all;
+  return Array.from({ length: max }, (_, i) => all[Math.round((i * (all.length - 1)) / (max - 1))]);
+}
+
 export function lastYearLine(l: Life): string {
   const r = lastRow(l);
   const st = r?.status;

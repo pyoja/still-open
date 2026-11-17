@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Cite } from "@/components/ui";
 import { num } from "@/lib/engine/data";
 import { BIRTH_YEAR } from "@/lib/life/facts";
-import { funeralLine, lastYearLine } from "@/lib/life/result";
+import { daysLived, farewellLine, funeralLine, goodMoments, lastYearLine } from "@/lib/life/result";
 import type { Life } from "@/lib/life/simulate";
 import { FamilyDots, OneDot } from "./EndingPixels";
 import { splitSentences } from "./sentences";
@@ -25,11 +25,16 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
       <p className="text-sm text-white/60">마지막 장면</p>
       {life.deathLines.map((t, k) => <p key={k} className="mt-4 text-xl leading-relaxed break-keep text-white/90">{t}</p>)}
     </div>,
-    <div key="b"><Sentences text={funeralLine(life)} /><FamilyDots life={life} seed={life.seed} /></div>,
+    <div key="f">
+      <p className="text-sm text-white/60">스쳐 지나가는 날들</p>
+      {goodMoments(life).map((m, k) => <p key={k} className="reveal mt-4 text-lg leading-relaxed break-keep text-[#9be3a8]" style={{ animationDelay: `${k * 0.6}s` }}>{m.age}세, {m.text}</p>)}
+    </div>,
+    <div key="b"><Sentences text={funeralLine(life)} /><p className="mt-4 text-lg break-keep text-white/80">{farewellLine(life)}</p><FamilyDots life={life} seed={life.seed} /></div>,
     <div key="c">
       <p className="font-sign text-6xl text-sign">{name}</p>
       <p className="mt-4 font-mono text-xl text-white/90">{BIRTH_YEAR} — {BIRTH_YEAR + life.deathAge}</p>
       <p className="mt-2 text-lg text-white/70 break-keep">{life.region}에서 태어나 {life.deathAge}세에 {causePhrase(life.cause, life.deathAge)} 세상을 떠났습니다.</p>
+      {life.deathAge >= 1 && <p className="mt-2 text-base text-white/60 break-keep">{life.deathAge}년, 날로 치면 약 {daysLived(life).toLocaleString("ko-KR")}일을 살았습니다.</p>}
     </div>,
     <div key="d">
       <OneDot total={total} seed={life.seed} />

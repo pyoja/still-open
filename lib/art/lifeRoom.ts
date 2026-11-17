@@ -33,6 +33,8 @@ export interface RoomItems {
   lover: boolean;
   /** 이름 있는 친구가 있었다(친구와 찍은 사진) */
   friend: boolean;
+  /** 같이 일한 동료나 군대 전우가 있었다(단체 사진) */
+  coworker: boolean;
   pet: { kind: PetArt; gone: boolean } | null;
   hobbies: HobbyKind[];
   retired: boolean;
@@ -81,6 +83,7 @@ export function roomItems(life: Life): RoomItems {
     shops: life.shops.slice(-3).map((s) => ({ color: nameColor(s.name), closed: s.closed })),
     lover: life.marriages.length === 0 && life.rows.some((r) => r.people?.some((p) => p.rel === "연인")),
     friend: life.cast.some((c) => c.role === "친구"),
+    coworker: life.cast.some((c) => c.role === "동기" || c.role === "전우" || c.role === "선배"),
     pet: life.pet && PET_ART[life.pet] ? { kind: PET_ART[life.pet], gone: b.pet?.goneAt !== undefined } : null,
     hobbies,
     retired: last?.status === "retired",
@@ -99,6 +102,7 @@ export function roomCaption(it: RoomItems): string {
     it.lover ? "옛 연인과 찍은 사진" : "",
     it.kids ? `자녀 ${it.kids}명의 가족사진` : "",
     it.friend ? "친구와 찍은 사진" : "",
+    it.coworker ? "동료들과 찍은 단체 사진" : "",
     it.companies.length ? `다닌 회사 ${it.companies.length}곳의 사원증` : "",
     it.shops.length ? `가게 ${it.shops.length}곳의 간판${it.shops.some((s) => s.closed) ? "(불 꺼진 간판 포함)" : ""}` : "",
     it.college ? "졸업장" : "",
@@ -240,6 +244,12 @@ export function drawLifeRoom(p: Painter, it: RoomItems): void {
     frame(p, wx, 18, 22, 22, "#DCEBF2");
     twoPeople(p, wx + 1, 19, "#E08A2E", "#2FA37A");
     wx += 27;
+  }
+  if (it.coworker && room(24)) {
+    frame(p, wx, 20, 24, 20, "#E4E6D4");
+    for (let i = 0; i < 4; i++) disc(p, wx + 6 + i * 4, 28, 2, tone(SKIN[i % 3]));
+    p.rect(wx + 4, 32, 16, 4, "#5A6B2E");
+    wx += 29;
   }
   if (it.pet?.gone && room(18)) {
     frame(p, wx, 22, 18, 18, "#EDE3CF");

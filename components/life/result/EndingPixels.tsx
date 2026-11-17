@@ -96,6 +96,7 @@ export function OneDot({ total, seed }: { total: number; seed: number }) {
       <div className="relative" role="img" aria-label={`${total.toLocaleString("ko-KR")}명을 점 ${cells}개로 나타낸 그림. 다른 불빛이 꺼지고 나를 뜻하는 한 점만 밝게 남습니다.`}>
         <canvas ref={ref} width={COLS * CELL} height={ROWS * CELL} style={{ width: "100%", height: "auto", imageRendering: "pixelated" }} />
         <span className={css.one} style={{ left: `${((cell % COLS) + 0.5) / COLS * 100}%`, top: `${((Math.floor(cell / COLS) + 0.5) / ROWS) * 100}%` }} />
+        <span aria-hidden className="absolute text-[11px] font-bold text-[#ffd36b]" style={{ left: `${((cell % COLS) + 0.5) / COLS * 100}%`, top: `${((Math.floor(cell / COLS) + 0.5) / ROWS) * 100}%`, transform: "translate(14px, -22px)" }}>나</span>
       </div>
       {per > 0 && <figcaption className="mt-2 text-xs text-white/50">점 하나가 약 {per.toLocaleString("ko-KR")}명, 밝은 한 점이 나입니다.</figcaption>}
     </figure>

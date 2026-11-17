@@ -31,32 +31,38 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
   if (!shown) return <BlackEnding life={life} name={name} onDone={() => setShown(true)} />;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 py-8">
-      {facts.custom && <CustomNote />}
-      <TitleRecord life={life} facts={facts} />
-      <LeftBehindRoom life={life} />
-      <TurningDoc life={life} />
-      <AssetDoc life={life} />
-      <LedgerDoc life={life} />
-      {seed !== undefined && <PeersDoc life={life} seed={seed} basis={basis} />}
-      <LostDoc life={life} />
-      <CompareDoc life={life} />
-      <ScenesDoc log={log} />
-      <CastDoc life={life} />
-      <UnlivedDoc life={life} />
-      {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
-      {/* 마지막 버튼(2026-11-17 D7): 큰 버튼 하나와 같은 크기 테두리 버튼 둘 */}
-      <div className="mt-2 flex flex-col gap-3">
-        <SignButton onClick={onAgain}>새로 태어나기</SignButton>
-        <div className="grid grid-cols-2 gap-3">
-          {onSameDay
-            ? <button type="button" onClick={onSameDay} className={OUTLINE}>같은 날 태어난<br className="sm:hidden" /> 사람으로</button>
-            : <button type="button" onClick={() => router.push("/life/records")} className={OUTLINE}>내 기록 보기</button>}
-          <button type="button" onClick={() => router.push("/")} className={OUTLINE}>처음 화면으로</button>
+    <div className="mx-auto w-full max-w-xl px-5 py-8 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
+        {facts.custom && <CustomNote />}
+        <TitleRecord life={life} facts={facts} />
+      </div>
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+        <LeftBehindRoom life={life} />
+        <TurningDoc life={life} />
+        <AssetDoc life={life} />
+        <LedgerDoc life={life} />
+        {seed !== undefined && <PeersDoc life={life} seed={seed} basis={basis} />}
+        <LostDoc life={life} />
+        <CompareDoc life={life} />
+        <ScenesDoc log={log} />
+        <CastDoc life={life} />
+        <UnlivedDoc life={life} />
+      </div>
+      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2 lg:mt-4">
+        {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
+        {/* 마지막 버튼(2026-11-17 D7): 큰 버튼 하나와 같은 크기 테두리 버튼 둘 */}
+        <div className="mt-2 flex flex-col gap-3">
+          <SignButton onClick={onAgain}>새로 태어나기</SignButton>
+          <div className="grid grid-cols-2 gap-3">
+            {onSameDay
+              ? <button type="button" onClick={onSameDay} className={OUTLINE}>같은 날 태어난<br className="sm:hidden" /> 사람으로</button>
+              : <button type="button" onClick={() => router.push("/life/records")} className={OUTLINE}>내 기록 보기</button>}
+            <button type="button" onClick={() => router.push("/")} className={OUTLINE}>처음 화면으로</button>
+          </div>
         </div>
       </div>
       {/* 면책 문구는 결과 맨 아래 두 줄 하나만(2026-11-17 D8, CLAUDE.md 규칙) */}
-      <footer className="mt-2 border-t border-rule pt-3 text-center text-xs leading-relaxed text-ink-2">
+      <footer className="lg:col-span-2 mt-2 border-t border-rule pt-3 text-center text-xs leading-relaxed text-ink-2">
         <p>게임이며 창업, 투자 조언이 아닙니다. 이름과 회사, 가게, 사건은 지어낸 것입니다.</p>
         <p>숫자의 출처는 <a className="underline" href="/sources">출처 페이지</a>에 있고, 결말 비율과 🎲 확률은 게임 속 값입니다.</p>
       </footer>
