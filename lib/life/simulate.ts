@@ -565,6 +565,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
   let minLineAt = -9; // 최저임금 줄을 마지막으로 쓴 나이(해마다 반복하지 않게 세 해에 한 번)
   let isExec = false; // 임원이 되었는가(22년차 이후 직급 표시)
+  let execTried = false; // 임원 심사를 이미 보았는가
   let careerYears = 0; // 직장인으로 일한 햇수(직급 기준)
   let paidYears = 0; // 일한 햇수(직장, 가게). 국민연금 가입 기간으로 본다
   let contract = false; // 60세 넘어 계약직으로 일하는 중(월급 고정, 직급 "계약직")
@@ -1128,9 +1129,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           if (job?.type !== "임시·일용" && age === wageAge + 1 && age < P.wageFlatAge) {
             const promoYear = rankOf(careerYears) !== rankOf(careerYears - 1);
             // 임원(상무 이상): 22년차에 대기업 재직자 가운데 아주 일부(게임 가정, D). 월급이 크게 오른다(임원 평균 보수는 직원의 약 4배, work.exec.pay)
-            if (careerYears === 22 && job?.size === "300인 이상" && root.fork("exec" + age).chance(P.execChance)) {
-              isExec = true; wage *= P.execRaise;
-              extra.push({ text: "임원 인사 명단에 이름이 올랐습니다. 사원증 색이 바뀌고, 월급과 함께 책임도 한 단계 달라졌습니다.", tone: "good", id: "sal_exec", tags: ["돈", "일"] });
+            if (careerYears >= 22 && !execTried && job?.size === "300인 이상") {
+              execTried = true; // 임원 심사는 한 판에 한 번만 본다
+              if (root.fork("exec" + age).chance(P.execChance)) {
+                isExec = true; wage *= P.execRaise;
+                extra.push({ text: "임원 인사 명단에 이름이 올랐습니다. 사원증 색이 바뀌고, 월급과 함께 책임도 한 단계 달라졌습니다.", tone: "good", id: "sal_exec", tags: ["돈", "일"] });
+              }
             }
             let kind: SalaryKind = "raise";
             if (promoYear && uSal < P.promoChance) { kind = "promo"; wage *= 1 + P.promoRaise; }

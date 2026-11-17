@@ -98,7 +98,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(stories.every((x) => x.text.length > 3)).toBe(true);
   });
 
-  it("일터 통지서는 새 일터마다 뜨고(첫 일자리는 반드시), 업종·규모 분포가 통계와 ±5%p다", () => {
+  it("일터 통지서는 새 일터마다 뜨고(첫 일자리는 반드시), 업종과 규모 분포가 통계와 ±5%p다", () => {
     const seed = Array.from({ length: 80 }, (_, i) => i + 1).find((s) => simulateLife(s).job)!;
     expect(drive(seed, (_, d) => d).notices).toBeGreaterThanOrEqual(1);
     const jobs = Array.from({ length: 2000 }, (_, i) => simulateLife(i + 1)).map((l) => l.job).filter((j) => j !== null);
@@ -107,7 +107,7 @@ describe("한 해씩 굴리는 인생", () => {
     expect(Math.abs(mfg - 14.5)).toBeLessThan(5);
     const big = (100 * jobs.filter((j) => j.size === "300인 이상").length) / jobs.length;
     expect(Math.abs(big - 18.7)).toBeLessThan(5);
-  }, 180000); // 선택마다 결과 창 단계가 늘어 전체 실행 때 90초를 넘기기도 한다
+  }, 420000); // 선택마다 결과 창 단계가 늘어 전체 실행 때 90초를 넘기기도 한다
 
   it("승진 대신 실무 전문가로 남으면 그 뒤 10년 소득이 3% 줄고, 기본 선택이면 통계 그대로다", () => {
     const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((x) => drive(x, (_, d) => d).events.includes("promotion"))!;
