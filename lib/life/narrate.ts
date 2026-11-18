@@ -49,6 +49,8 @@ export function storyLine(age: number, st: YearRow["story"][number]): LogLine {
   return { age, text: st.text, tone: st.tone, note: st.note, fx: st.fx, cash: st.cash, help: st.help, roll: st.roll, back: st.back, id: st.id, tags: st.tags, mood: lineMood(st) };
 }
 
+/** 대학원 과정이면 "대학생(석사)", "대학생(박사)"(2026-11-18 7차 7번) */
+export const statusOf = (r: { status: Status; degree?: number }) => (r.status === "college" && r.degree ? `${STATUS_NAME.college}(${r.degree === 1 ? "석사" : "박사"})` : STATUS_NAME[r.status]);
 export const STATUS_NAME: Record<Status, string> = {
   baby: "아기",
   school: "학생",

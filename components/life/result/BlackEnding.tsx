@@ -16,11 +16,24 @@ const Sentences = ({ text }: { text: string }) => (
   <p className={BIG}>{splitSentences(text).map((t, k) => <span key={k} className="block mt-3 first:mt-0">{t}</span>)}</p>
 );
 
+/** "98세. 일에서 물러난 채 마지막 해를 맞았습니다." → 나이는 마침표 없이 크고 다른 색, 뒷문장은 "채" 뒤에서 줄바꿈 */
+const LastYear = ({ text }: { text: string }) => {
+  const m = text.match(/^(\d+세)\.\s*(.*)$/);
+  if (!m) return <Sentences text={text} />;
+  const rest = m[2].replace(/채 /, "채\n").split("\n");
+  return (
+    <div>
+      <p className="text-6xl font-bold text-sign sm:text-7xl">{m[1]}</p>
+      <p className={BIG + " mt-4"}>{rest.map((t, k) => <span key={k} className="block">{t}</span>)}</p>
+    </div>
+  );
+};
+
 export function BlackEnding({ life, name, onDone }: { life: Life; name: string; onDone: () => void }) {
   const [i, setI] = useState(0);
   const total = num("region.pop.total");
   const scenes = [
-    <Sentences key="a" text={lastYearLine(life)} />,
+    <LastYear key="a" text={lastYearLine(life)} />,
     <div key="s">
       <p className="text-sm text-white/60">마지막 장면</p>
       {life.deathLines.map((t, k) => <p key={k} className="mt-4 text-xl leading-relaxed break-keep text-balance text-white/90">{t}</p>)}

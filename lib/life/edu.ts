@@ -43,11 +43,22 @@ export function csatEvent(band: Tier, def: number): LifeEvent {
   };
 }
 
+/** 계열별로 많이 가는 길(대략적인 안내, 확률이 아님. 2026-11-18 7차 5번) */
+const MAJOR_JOBS: Record<Major, string> = {
+  인문: "출판, 교육, 공공기관, 일반 사무직으로 많이 갑니다.",
+  사회: "금융, 일반 사무직, 공공기관, 영업과 관리직으로 많이 갑니다.",
+  공학: "제조업과 정보통신 회사의 기술직과 연구직으로 많이 갑니다.",
+  자연: "연구소, 제조업, 교육, 정보통신 쪽으로 많이 갑니다.",
+  의약: "의사, 약사, 간호사 같은 면허직과 보건 분야로 많이 갑니다.",
+  예체능: "디자인, 공연과 체육, 교육, 프리랜서로 많이 갑니다.",
+  교육: "학교와 학원 같은 교육 분야로 많이 갑니다.",
+};
+
 export function majorEvent(tier: Tier, offered: Major[], def: number): LifeEvent {
   return {
     id: "major", major: true, title: "어느 학과로 갈까요?", p: 0, when: () => true, layer: "L3",
     body: `${TIER_NAME[tier]} 대학의 학과를 정할 차례입니다. 졸업한 뒤의 일자리와 월급이 학과마다 조금씩 다릅니다.`,
-    options: offered.map((m) => ({ label: `${m} 계열`, line: `${m} 계열 학과에 들어갔습니다.`, tone: "plain" as const, fx: { skill: 2, mind: -1 } })),
+    options: offered.map((m) => ({ label: m === "의약" ? "의약" : `${m} 계열`, line: m === "의약" ? "의약 학과에 들어갔습니다." : `${m} 계열 학과에 들어갔습니다.`, tone: "plain" as const, fx: { skill: 2, mind: -1 }, desc: MAJOR_JOBS[m] })),
     def,
   };
 }

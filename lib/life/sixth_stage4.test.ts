@@ -12,7 +12,7 @@ describe("6차 4단계 엔진", () => {
   });
   it("집을 산 줄에는 지역과 유형이 붙는다(C5)", () => {
     let n = 0;
-    for (const l of lives) for (const row of l.rows) for (const x of row.story ?? []) if (x.id === "house_buy") { n++; expect(x.text).toMatch(/(아파트|연립·다세대|오피스텔 등 작은 집) /); }
+    for (const l of lives) for (const row of l.rows) for (const x of row.story ?? []) if (x.id === "house_buy") { n++; expect(x.text).toMatch(/(아파트|연립·다세대|오피스텔의 작은 집)(를| 집을)? /); }
     expect(n).toBeGreaterThan(0);
   });
 });

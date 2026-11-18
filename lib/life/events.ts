@@ -201,9 +201,9 @@ export const EVENTS: LifeEvent[] = [
     id: "burnout", title: "번아웃", body: "아침에 일어나기가 힘듭니다.", p: 0.04,
     when: (c) => working(c) && between(c, 30, 55),
     options: [
-      { label: "잠시 쉰다", line: "한동안 쉬며 마음을 돌봤습니다.", tone: "good", fx: { mind: 4, skill: -3 }, desc: "몸과 마음이 돌아오지만 일의 흐름이 끊깁니다." },
+      { label: "휴직하고 쉰다(1년 뒤 복귀)", line: "휴직하고 한동안 쉬며 마음을 돌봤습니다.", tone: "good", fx: { mind: 4, skill: -3 }, desc: "회사는 그만두지 않고 휴직합니다. 마음은 돌아오지만 일의 흐름이 끊기고 일 감각이 조금 무뎌집니다." },
       { label: "그냥 버틴다", line: "쉬지 못하고 버텼습니다.", tone: "bad", fx: { skill: 3, mind: -2 }, desc: "일은 이어지지만 몸과 마음이 더 닳습니다." },
-      { label: "일을 줄이고 상담을 받는다", line: "맡은 일을 줄이고 상담을 받기 시작했습니다. 상담실 의자에 앉는 데 몇 번이 걸렸습니다.", tone: "good", fx: { mind: 3, skill: -2 }, desc: "마음은 돌보지만 상담 비용이 들고 일이 느려집니다." },
+      { label: "계속 출근하며 일을 줄이고 상담을 받는다", line: "맡은 일을 줄이고 상담을 받기 시작했습니다. 상담실 의자에 앉는 데 몇 번이 걸렸습니다.", tone: "good", fx: { mind: 3, skill: -2 }, desc: "휴직 없이 출근하며 맡은 일을 줄입니다. 마음은 돌보지만 상담 비용이 들고 일이 느려집니다." },
     ], def: 0,
   },
   {
@@ -356,7 +356,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "거절하고 남는다", line: "희망퇴직 권유를 거절하고 회사에 남았습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "월급은 이어지지만 회사 안에서 눈치가 보일 수 있습니다." },
       { label: "퇴직금을 받고 나온다", line: "희망퇴직을 받아들이고 회사를 떠났습니다.", tone: "bad", fx: { mind: 2, skill: -1 }, desc: "목돈과 시간이 생기지만 다음 일자리가 정해지지 않았습니다." },
-      { label: "조건을 자세히 물어보고 미룬다", line: "인사팀에 퇴직금과 조건을 자세히 물어보고 가족과 상의하며 결정을 미뤘습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "선택지를 지키지만 마음이 오래 불편합니다." },
+      { label: "일단 남고 조건만 알아 둔다", line: "인사팀에 퇴직금과 조건을 자세히 물어본 뒤 가족과 상의해, 이번에는 회사에 남기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이번에는 회사에 남는 것과 같습니다. 조건을 알아 두지만 결정을 나중으로 넘기는 건 아니고, 마음이 조금 불편합니다." },
     ], def: 0,
     note: () => ({ text: `평생 가장 오래 일한 일자리를 그만둔 이유 가운데 권고사직·명예퇴직·정리해고가 ${share("work.longest_job.leave_reason.dist", "권고사직·명예퇴직·정리해고")}%입니다`, id: "work.longest_job.leave_reason.dist" }),
   },
@@ -533,8 +533,8 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "back_from_rest", title: "쉬고 돌아온 자리", body: "잠시 쉬고 돌아오니 책상은 그대로인데 일이 조금 바뀌어 있습니다.",
       options: [
-        { label: "예전처럼 일한다", line: "예전 속도로 일을 다시 잡고, 휴가 때 산 화분을 모니터 옆에 두었습니다.", tone: "plain", fx: { skill: 1, mind: -1 } },
-        { label: "일하는 방식을 바꾼다", line: "퇴근 시간을 달력에 먼저 적었습니다. 저녁 약속이 생겼습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
+        { label: "예전 속도로 바짝 일한다", line: "예전 속도로 일을 다시 잡고, 휴가 때 산 화분을 모니터 옆에 두었습니다.", tone: "plain", fx: { skill: 1, mind: -1 }, desc: "일은 빨리 따라잡지만 마음이 다시 닳을 수 있습니다." },
+        { label: "칼퇴근하며 천천히 일한다", line: "퇴근 시간을 달력에 먼저 적었습니다. 저녁 약속이 생겼습니다.", tone: "good", fx: { mind: 2, skill: -1 }, desc: "마음은 편해지지만 성과와 승진은 더딜 수 있습니다." },
       ], def: 0,
     }),
     arc({
@@ -630,8 +630,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       id: "newlywed_home", title: "신혼집을 어디에 둘까요?", body: "결혼하고 한 해가 지났습니다. 지금 사는 곳을 그대로 둘지, 생활이 편한 곳으로 옮길지 이야기가 오갑니다.",
       options: [
         { label: "지금 사는 곳에 그대로 산다", line: "이사 대신 지금 집에 살림을 맞추고 현관 신발장부터 새로 정리했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "돈과 품이 들지 않지만 출퇴근이 길 수 있습니다." },
-        { label: "부모님 가까운 곳으로 옮긴다", line: "부모님 집에서 걸어갈 만한 동네로 옮겨 주말마다 반찬 통이 오가기 시작했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 낮은 집으로 옮겨 차액이 통장이나 대출에 반영됩니다. 손 닿는 도움이 생기지만 간섭도 함께 가까워집니다." },
+        { when: (c) => c.parents !== 0, label: "부모님 가까운 곳으로 옮긴다", line: "부모님 집에서 걸어갈 만한 동네로 옮겨 주말마다 반찬 통이 오가기 시작했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 낮은 집으로 옮겨 차액이 통장이나 대출에 반영됩니다. 손 닿는 도움이 생기지만 간섭도 함께 가까워집니다." },
         { label: "직장이 가까운 곳으로 옮긴다", line: "출퇴근 시간을 줄이려 직장 가까운 동네로 옮겼고 이삿짐 상자에서 아침 시간이 먼저 풀렸습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 높은 집으로 옮겨 모자란 돈은 대출로 맞춥니다. 하루가 넉넉해지지만 가까운 사람들과 멀어집니다." },
+        { when: (c) => c.parents === 0, label: "고향 근처로 옮긴다", line: "어릴 때 자란 동네 가까이로 옮겨 오랜 친구들과 다시 얼굴을 보게 됐습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 낮은 집으로 옮겨 차액이 통장이나 대출에 반영됩니다. 익숙한 사람들이 가까워지지만 일자리는 줄어듭니다." },
       ], def: 0,
     }),
     arc({

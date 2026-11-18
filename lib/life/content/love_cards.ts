@@ -33,7 +33,7 @@ export function loveEvent(kind: LoveKind, who: LoveWho, scene: string, def: 0 | 
   const n = who.name;
   const info = `${nativeAge(who.age)} ${who.job}이고 ${who.trait} 사람입니다.`;
   const T: Record<LoveKind, { title: string; lead: string; yes: string; yesLine: string; noLine: string }> = {
-    match: { title: "소개가 들어왔습니다", lead: `${ga(by)} ${eul(n)} 소개해 주겠다고 합니다.`, yes: "한번 만나 본다", yesLine: `${wa(n)} 카페에서 마주 앉았고, 헤어질 때 다음 약속을 잡았습니다. 그렇게 사귀기 시작했습니다.`, noLine: "고맙지만 이번 소개는 정중히 넘기고, 그 주말엔 혼자 극장에 갔습니다." },
+    match: { title: "소개가 들어왔습니다", lead: `${ga(by)} ${eul(n)} 소개해 주겠다고 합니다.`, yes: "한번 만나 본다", yesLine: [`${wa(n)} 카페에서 마주 앉았고, 헤어질 때 다음 약속을 잡았습니다. 그렇게 사귀기 시작했습니다.`, `${wa(n)} 저녁을 먹으며 시간 가는 줄 모르고 이야기했고, 며칠 뒤 먼저 연락이 왔습니다. 그렇게 사귀기 시작했습니다.`, `${wa(n)} 영화를 보고 근처 공원을 함께 걸었고, 헤어지기 아쉬워 다음 주말을 약속했습니다. 그렇게 사귀기 시작했습니다.`][(n.charCodeAt(0) + n.length) % 3], noLine: "고맙지만 이번 소개는 정중히 넘기고, 그 주말엔 혼자 극장에 갔습니다." },
     chance: { title: "사랑이 찾아왔습니다", lead: `요즘 ${ira(n)} 사람과 자꾸 마주칩니다.`, yes: "만나 본다", yesLine: `${n}에게 먼저 밥을 먹자고 했고, 몇 번의 저녁 끝에 사귀는 사이가 됐습니다.`, noLine: `${n}에게 인사만 건네고, 마음은 서랍에 넣어 두었습니다.` },
     office: { title: "같은 회사에 마음이 가는 사람이 있습니다", lead: `다른 팀 ${wa(n)} 점심을 같이 먹는 날이 늘었습니다.`, yes: "마음을 전해 본다", yesLine: `퇴근길에 ${n}에게 마음을 전했고, 둘만 아는 사내 연애가 시작됐습니다.`, noLine: "일과 마음은 섞지 않기로 하고, 점심은 다시 동료들과 먹었습니다." },
     old: { title: "옛 인연에게서 연락이 왔습니다", lead: `${prev} ${n}에게서 오랜만에 연락이 왔습니다.`, yes: "다시 만나 본다", yesLine: `${wa(n)} 예전에 자주 가던 골목에서 다시 만났고, 그 뒤로 주말마다 연락이 이어졌습니다.`, noLine: `${n}에게 반가웠다는 답장만 보내고, 옛 일은 옛 일로 두었습니다.` },

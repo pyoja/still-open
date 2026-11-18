@@ -1,7 +1,7 @@
 // 게임 진행 화면의 순수 함수: 처지 한 줄, 직위, 효과 칩, 이야기 줄 순차 표시, 자동 결정 규칙.
 import type { States } from "@/lib/life/events";
 import type { Status, YearRow } from "@/lib/life/simulate";
-import { formatMan, STATUS_NAME } from "@/lib/life/narrate";
+import { formatMan, STATUS_NAME, statusOf } from "@/lib/life/narrate";
 
 /** 화면에 쓰는 상태 이름(엔진의 '건강'은 화면에서 '체력') */
 export const STATE_LABEL: Record<keyof States, string> = { health: "체력", mind: "행복", skill: "역량", bond: "관계" };
@@ -144,6 +144,6 @@ export function yearSum(x: YearRow): string | undefined {
 export function workLines(x: YearRow | undefined): string[] {
   if (!x) return ["—"];
   if (x.status === "job") return [[STATUS_NAME.job, x.company, x.rank].filter(Boolean).join(", "), x.income > 0 ? `연봉 ${formatMan(x.annual ?? x.income * 12)}` : "", x.net ? `세후 월급 ${formatMan(x.net)}` : ""].filter(Boolean);
-  const head = x.status === "selfemp" ? [STATUS_NAME.selfemp, x.shop].filter(Boolean).join(", ") : STATUS_NAME[x.status];
+  const head = x.status === "selfemp" ? [STATUS_NAME.selfemp, x.shop].filter(Boolean).join(", ") : statusOf(x);
   return [head, x.income > 0 ? `한 해 수입 ${formatMan(x.income * 12)}` : "", x.income > 0 ? `월 수입 ${formatMan(x.income)}` : ""].filter(Boolean);
 }

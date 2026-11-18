@@ -38,7 +38,7 @@ export const COLOR_TABLE: Record<string, ColorRule> = {
   l1_parent_farewell: A("bad"), l1_parent_farewell_child: A("bad"), // 부모 별세
   csat_pick: B("good", (l) => !!l.roll?.ok),
   // 3차 플레이(2026-11-14): 감동과 아픔을 조금 더 칠한다. 졸업식, 출생, 부부, 단짝
-  c5_graduate_kinder: B("good"), c12_graduate: B("good"), s18_graduation: B("good"), partner: B("good"), cast_friend_best: B("good"),
+  c5_graduate_kinder: B("good"), c12_graduate: B("good"), s18_graduation: B("good"), partner: B("good"), early_sick_road: B("good"), love_card: A("good", (l) => l.tone === "good"), cast_friend_best: B("good"),
 };
 
 /** shock_ 계열(뜻밖의 일)은 말투(좋음, 나쁨)대로 칠한다. 칠하는 양은 logColor.ts의 간격 규칙이 줄인다 */

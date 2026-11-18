@@ -32,12 +32,12 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
 
   return (
     <div className="mx-auto w-full max-w-xl px-5 py-8 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-8 flex flex-col gap-4">
-      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
+      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-4 lg:self-start">
         {facts.custom && <CustomNote />}
         <TitleRecord life={life} facts={facts} />
+        <LeftBehindRoom life={life} />
       </div>
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <LeftBehindRoom life={life} />
         <TurningDoc life={life} />
         <AssetDoc life={life} />
         <LedgerDoc life={life} />
@@ -53,11 +53,11 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
         {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
         <div className="mx-auto mt-2 flex w-full max-w-sm flex-col items-center gap-3">
           <SignButton onClick={onAgain}>새로 태어나기</SignButton>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2">
             {onSameDay
-              ? <button type="button" onClick={onSameDay} className={SMALL}>같은 날 태어난 사람으로</button>
-              : <button type="button" onClick={() => router.push("/life/records")} className={SMALL}>내 기록 보기</button>}
-            <button type="button" onClick={() => router.push("/")} className={SMALL}>처음 화면으로</button>
+              ? <button type="button" onClick={onSameDay} className={`${SMALL} w-full`}>같은 날 태어난 사람으로</button>
+              : <button type="button" onClick={() => router.push("/life/records")} className={`${SMALL} w-full`}>내 기록 보기</button>}
+            <button type="button" onClick={() => router.push("/")} className={`${SMALL} w-full`}>처음 화면으로</button>
           </div>
         </div>
       </div>

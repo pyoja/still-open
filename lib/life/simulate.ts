@@ -41,6 +41,8 @@ export type Status = "baby" | "school" | "college" | "military" | "job" | "selfe
 export type Marital = "single" | "married" | "divorced" | "widowed";
 
 export interface YearRow {
+  /** 대학원 과정이면 1(석사), 2(박사). 화면 머리말 "대학생(석사)"용 */
+  degree?: 1 | 2;
   age: number;
   status: Status;
   marital: Marital;
@@ -189,21 +191,21 @@ export type HomePick = "buy" | "jeonse" | "rent";
 function homeTypeOf(price: number, fullPrice: number): string {
   if (price >= fullPrice * 0.98) return "아파트";
   const row = share("money.house_type.price_ratio", "연립다세대"), off = share("money.house_type.price_ratio", "오피스텔");
-  return price >= fullPrice * (row + off) / 2 ? "연립·다세대" : "오피스텔 등 작은 집";
+  return price >= fullPrice * (row + off) / 2 ? "연립·다세대" : "오피스텔의 작은 집";
 }
 /** 집 갈림길(2026-11-04): 매매 · 전세 · 월세. 기본은 매매라 자동 인생은 예전과 같다 */
 function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0, where = "", hh = 0, cash = 0, buy?: { price: number; type: string; sido: string }): LifeEvent {
   // 추천(2026-11-17 5차 3번): 집값이 가구 연소득의 몇 배인지로 말한다. 기준 6배와 10배는 게임 가정(D), 계산은 모은 돈을 뺀 값
   const ratio = hh > 0 ? Math.max(0, price - cash) / hh : 0;
-  const rec = hh <= 0 ? "" : ratio <= 6 ? " 지금 소득이면 무리 없는 편이라 사는 쪽을 권합니다." : ratio <= 10 ? " 대출 부담이 큰 편입니다. 사더라도 갚을 계획을 세우고, 전세로 더 모은 뒤 사는 길도 있습니다." : " 소득에 비해 집값이 많이 높습니다. 지금은 전세나 월세로 시작하는 쪽을 권합니다.";
+  const rec = hh <= 0 ? "" : ratio <= 6 ? " 지금 소득이면 무리 없는 편입니다." : ratio <= 10 ? " 대출 부담이 큰 편입니다." : " 소득에 비해 집값이 많이 높습니다. 전세나 월세로 시작하는 편이 낫습니다.";
   return {
     id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
-    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, ${buy && buy.price < price * 0.98 ? `지금 형편(모은 돈과 대출 한도)으로 살 수 있는 집은 ${buy.sido} ${buy.type} 약 ${formatMan(buy.price)}입니다. 전세라면` : "전세라면"} 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값 정도입니다.`,
+    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균 아파트는 ${formatMan(price)}${buy && buy.price < price * 0.98 ? `, 지금 형편(모은 돈과 대출 한도)으로 살 수 있는 집은 ${buy.sido} ${buy.type} 약 ${formatMan(buy.price)}` : ""}입니다.${rec}`,
     options: [
-      { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
-      { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
-      { label: inJeonse ? "보증금을 빼서 월세로 옮긴다" : "월세로 계속 산다", line: inJeonse ? "전세 보증금을 돌려받고 월세로 옮겼습니다." : "월세로 계속 살기로 했습니다.", tone: "plain", fx: {} },
+      { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {}, desc: `내 집이 생기고 집값이 오르면 내 몫입니다. 대출 이자와 큰 목돈이 듭니다.` },
+      { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {}, desc: `보증금 ${formatMan(deposit)} 안팎이 묶이고 모자라면 전세 대출을 받습니다. 월세는 나가지 않습니다.` },
+      { label: inJeonse ? "보증금을 빼서 월세로 옮긴다" : "월세로 계속 산다", line: inJeonse ? "전세 보증금을 돌려받고 월세로 옮겼습니다." : "월세로 계속 살기로 했습니다.", tone: "plain", fx: {}, desc: "목돈은 묶이지 않지만 매달 월세가 나가 모이는 돈이 적습니다." },
     ],
     note: () => ({ text: `가구의 ${TENURE_2019.get("전세")}%가 전세, ${Math.round(((TENURE_2019.get("보증금 있는 월세") ?? 0) + (TENURE_2019.get("보증금 없는 월세") ?? 0)) * 10) / 10}%가 월세에 삽니다(2019년)`, id: "money.tenure.detail_2019" }),
   };
@@ -1373,7 +1375,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           houseValue = h.price;
           loan += h.loan; // 창업 대출이 있어도 지워지지 않게 더한다
           loanAnnual += Math.round(h.loan * P.loanAnnualShare);
-          extra.push({ text: `${sido} ${homeTypeOf(h.price, fullPrice)} ${formatMan(h.price)}짜리 집을 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
+          extra.push({ text: `${sido} ${homeTypeOf(h.price, fullPrice)} ${formatMan(h.price)}짜리${homeTypeOf(h.price, fullPrice).endsWith("작은 집") ? "를" : " 집을"} 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
         }
       }
     }
@@ -1679,7 +1681,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         let moveLine = "";
         if (ev.id === "newlywed_home" && pick > 0 && age >= 19) {
           // 신혼집을 옮기면 이사비가 들고 집값이 달라진다(2026-11-17 5차 7번): 부모님 동네(비교적 싼 곳) 0.9배, 직장 가까운 곳(비싼 곳) 1.1배, 게임 가정 D. 차액은 대출이나 통장에서 맞춘다
-          const f = pick === 1 ? 0.9 : 1.1;
+          const f = pick === 1 || pick === 3 ? 0.9 : 1.1;
           bank -= MOVE_COST;
           moveLine = `이사비와 중개 비용으로 ${formatMan(MOVE_COST)}을 썼습니다.`;
           if (houseValue > 0) {
@@ -1819,6 +1821,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       money: age < 19 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined, pension: ownPension || undefined, side: ownSide || undefined } };
     row.people = peopleRows(age, status === "job");
     if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;
+    if (status === "college" && eduNow && eduNow.degree > 0) row.degree = eduNow.degree as 1 | 2;
     rows.push(row);
     if (interactive) {
       const nm = new Set<string>([family.elderName, family.youngerName, spouseName.slice(1), ...births.map((b) => b.name.slice(1)), spouseName, ...births.map((b) => b.name), ...people.map((x) => x.name), ...bosses.map((b) => b.name)]); // 성까지 붙은 이름도 굵게(2026-11-17 5차)

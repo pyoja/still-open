@@ -74,7 +74,7 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
   return (
     <section aria-labelledby="share-h" className="flex flex-col gap-3 rounded-md border border-rule bg-sheet p-4">
       <h3 id="share-h" className="text-base font-bold">이 삶을 카드로 남기기</h3>
-      <div role="tablist" aria-label="공유 카드 종류" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="공유 카드 종류" className="flex gap-1.5">
         {CARD_KINDS.map((k) => (
           <button
             key={k}
@@ -84,7 +84,7 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
             aria-selected={k === kind}
             aria-controls="share-panel"
             onClick={() => setKind(k)}
-            className={`rounded-md border-2 px-3 py-1.5 text-sm font-bold ${k === kind ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule bg-sheet"}`}
+            className={`min-w-0 flex-1 whitespace-nowrap rounded-md border-2 px-1 py-1.5 text-xs font-bold sm:text-sm ${k === kind ? "border-[#1a1f26] bg-sign text-[#1a1f26]" : "border-rule bg-sheet"}`}
           >
             {CARD_LABEL[k]}
           </button>
@@ -101,10 +101,12 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
           style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}
         />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={save} className="rounded-md border-2 border-[#1a1f26] bg-sign px-4 py-2 text-sm font-bold text-[#1a1f26]">이미지 저장</button>
-        <button type="button" onClick={copy} disabled={!link} className="rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold disabled:opacity-50">링크 복사</button>
-        {canShare && <button type="button" onClick={share} className="rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold">공유하기</button>}
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-2">
+        <button type="button" onClick={save} className="w-full rounded-md border-2 border-[#1a1f26] bg-sign px-4 py-3 text-base font-bold text-[#1a1f26]">이미지 저장</button>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={copy} disabled={!link} className="w-full rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold disabled:opacity-50">링크 복사</button>
+          {canShare && <button type="button" onClick={share} className="w-full rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold">공유하기</button>}
+        </div>
       </div>
       <p role="status" className="min-h-5 text-xs text-ink-2">{note}</p>
     </section>

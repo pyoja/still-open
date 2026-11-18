@@ -20,16 +20,18 @@ export function LeftBehindRoom({ life }: { life: Life }) {
   const draw = useCallback((p: Painter) => drawLifeRoom(p, items), [items]);
   return (
     <Doc title="마지막으로 살던 집">
-      <PixelCanvas width={LIFEROOM_W} height={LIFEROOM_H} draw={draw} label={roomCaption(items)} className="rounded-md border border-rule" />
-      <ul className="mt-3 flex flex-wrap items-end justify-center gap-3" aria-label="집에 함께한 사람들">
+      <div className="relative">
+        <PixelCanvas width={LIFEROOM_W} height={LIFEROOM_H} draw={draw} label={roomCaption(items)} className="rounded-md border border-rule" />
+        {/* 방 그림 안에 함께한 사람들(2026-11-18 7차 28번) */}
+        <ul className="absolute inset-x-1 bottom-1 flex flex-wrap items-end justify-center gap-1.5" aria-label="집에 함께한 사람들">
         {people.map((p, i) => (
           <li key={p.key} className={p.gone ? "opacity-40 grayscale" : ""}>
-            <PixelAvatar stage={p.stage} sex={p.sex} seed={life.seed + i * 17} size={44} />
-            {p.name && <span className="mt-1 block text-center text-[11px] leading-tight">{p.name}</span>}
-            <span className="block text-center text-[10px] leading-tight text-ink-2">{p.label}</span>
+            <PixelAvatar stage={p.stage} sex={p.sex} seed={life.seed + i * 17} size={36} />
+            <span className="block rounded bg-sheet/80 px-1 text-center text-[10px] leading-tight">{p.name ? `${p.name} ` : ""}{p.label}</span>
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
       {who.length > 0 && <p className="mt-2 text-sm leading-relaxed text-ink">그 밖에 기억 속에 남은 사람들: {who.join(", ")}</p>}
       <p className="mt-2 text-xs text-ink-2">다닌 회사의 사원증, 가게 간판, 함께한 사람의 사진, 취미와 반려동물까지 이 인생의 기록으로 방을 채웠어요.</p>
     </Doc>

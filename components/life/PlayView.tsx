@@ -9,7 +9,7 @@ import { sameDay } from "@/lib/life/cohort";
 import { LE } from "@/lib/life/tables";
 import { INVEST_WAYS, investTo, shapeFx, type Ctx, type LifeEvent } from "@/lib/life/events";
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
-import { formatMan, narrate, storyLine, STATUS_NAME, type LogLine } from "@/lib/life/narrate";
+import { formatMan, narrate, storyLine, statusOf, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
 import { lifeRun, type Answer, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
@@ -51,12 +51,15 @@ const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "
 function SceneSlot({ age, cur, facts, seed }: { age: number; cur: YearRow | undefined; facts: BirthFacts; seed: number }) {
   const fam = facts.family;
   const siblings = Math.min(3, facts.older.length + (fam.youngerAt !== null && age >= fam.youngerAt ? 1 : 0));
+  // 돌아가신 부모는 그림에서 뺀다(2026-11-18 7차 3번)
+  const ps = parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge, facts.custom?.name);
+  const parents = ps.filter((p) => p.ageAtBirth + age < p.deathAge).length;
   return (
     <StageScene
-      input={{ age, status: cur?.status ?? "baby", marital: cur?.marital ?? "single", children: cur?.children ?? 0, ownerHome: cur?.owner ?? false, siblings, parents: 2, sex: facts.sex }}
+      input={{ age, status: cur?.status ?? "baby", marital: cur?.marital ?? "single", children: cur?.children ?? 0, ownerHome: cur?.owner ?? false, siblings, parents, sex: facts.sex }}
       seed={seed}
       home={facts.home}
-      caption={`${facts.region} · ${HOME_NAME[facts.home]} · ${age}세${cur ? ` · ${STATUS_NAME[cur.status]}` : ""}`}
+      caption={`${facts.region} · ${HOME_NAME[facts.home]} · ${age}세${cur ? ` · ${statusOf(cur)}` : ""}`}
     />
   );
 }
@@ -133,7 +136,7 @@ function LifeMap({ rows, total }: { rows: YearRow[]; total: number }) {
           const now = i === rows.length - 1;
           const bg = r ? (r.status === "school" && m?.school !== undefined ? SCHOOL_SHADE[m.school] : STATUS_COLOR[r.status]) : "transparent";
           return (
-            <div key={i} title={r ? `${r.age}세 ${STATUS_NAME[r.status]}${m?.marks.length ? ` · ${m.marks.join(" ")}` : ""}` : `${i}세`} className={`relative grid aspect-square place-items-center rounded-[3px] text-[12px] font-bold leading-none ${r && DARK_CELL.has(r.status) ? "text-white" : "text-[#1a1f26]"}`}
+            <div key={i} title={r ? `${r.age}세 ${statusOf(r)}${m?.marks.length ? ` · ${m.marks.join(" ")}` : ""}` : `${i}세`} className={`relative grid aspect-square place-items-center rounded-[3px] text-[12px] font-bold leading-none ${r && DARK_CELL.has(r.status) ? "text-white" : "text-[#1a1f26]"}`}
               style={{ background: bg, border: now ? "2px solid var(--ink)" : "1px solid var(--rule)" }}>
               {m?.char ?? null}
               {m?.marks.length ? <span className="absolute -bottom-[3px] -right-[3px] rounded-sm bg-[#1a1f26] px-[2px] text-[8px] leading-[10px] text-white">{m.marks.join("")}</span> : null}
@@ -392,7 +395,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
                 return (
                   <li key={p.life.seed} className="rounded bg-sheet-2 px-2 py-1.5">
                     <p className="font-bold">{p.name} <span className="text-[13px] font-normal text-ink-2">{p.life.region} · {p.life.sex === "male" ? "남" : "여"}</span></p>
-                    <p className="text-[13px] text-ink-2">{r ? `${STATUS_NAME[r.status]} · ${{ single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[r.marital]}${r.children ? ` · 자녀 ${r.children}` : ""}` : `† ${p.life.deathAge}세 · ${causeLabel(p.life.cause, p.life.deathAge)}`}</p>
+                    <p className="text-[13px] text-ink-2">{r ? `${statusOf(r)} · ${{ single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[r.marital]}${r.children ? ` · 자녀 ${r.children}` : ""}` : `† ${p.life.deathAge}세 · ${causeLabel(p.life.cause, p.life.deathAge)}`}</p>
                   </li>
                 );
               })}

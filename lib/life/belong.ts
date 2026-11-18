@@ -21,7 +21,7 @@ const FRIEND_STAGE: Record<string, FriendStage> = {
 };
 const PET_GONE = new Set(["pet_leave", "fm_pet_farewell", "pet_gone"]);
 /** 연애가 이어지는 중임을 보이는 사건 */
-const LOVE_ON = new Set(["fmc_second_date", "fm_date_course", "fm_office_love", "fmc_dating_fork", "fm_meet_parents", "fm_before_wedding_talk", "fm_live_together", "fmc_prop", "fm_date_poor"]);
+const LOVE_ON = new Set(["fmc_second_date", "fm_date_course", "fm_office_love", "fmc_dating_fork", "fm_meet_parents", "fm_before_wedding_talk", "fm_live_together", "fmc_prop", "fm_date_poor", "y_c_confess"]);
 const LOVE_OFF = new Set(["fm_breakup", "fm_lapse"]);
 const HOBBY: Record<string, string> = {
   hobby: "취미 활동", hobby_deep_hike: "등산", hobby_deep_photo: "사진", hobby_deep_futsal: "풋살",
@@ -42,7 +42,7 @@ export function belongOf(rows: YearRow[], cast?: { role: string; name: string; f
   let pet: Belong["pet"];
   const hobbies = new Map<string, number>();
   for (const r of rows) {
-    const ids = r.story.map((s) => s.id ?? "");
+    const ids = r.story.filter((s) => s.id !== "y_c_confess" || /사귀/.test(s.text)).map((s) => s.id ?? "");
     if (r.marital === "married") lover = undefined; // 결혼 중에는 가족 칸의 배우자가 대신한다
     else {
       if (ids.some((i) => LOVE_OFF.has(i))) lover = undefined;
@@ -54,7 +54,12 @@ export function belongOf(rows: YearRow[], cast?: { role: string; name: string; f
       if (st) friend = { name: nameOf("친구", r), stage: st, since: friend?.since ?? r.age };
       if (i === "fm_pet_adopt") pet = { name: nameOf("반려", r), since: r.age };
       if (PET_GONE.has(i) && pet && pet.goneAt === undefined) pet.goneAt = r.age;
-      if (HOBBY[i] && !hobbies.has(HOBBY[i]) && hobbies.size < 3) hobbies.set(HOBBY[i], r.age);
+      if (HOBBY[i]) {
+        // 복지관 수업은 고른 수업 이름으로(2026-11-18 7차 25번: 서예를 골랐으면 서예)
+        const cls = i.startsWith("l3_c_hobby_class") ? r.story.find((s) => s.id === i)?.text.match(/^(.+?)반에 들었습니다/)?.[1] : undefined;
+        const nm = cls ?? HOBBY[i];
+        if (!hobbies.has(nm) && hobbies.size < 3) hobbies.set(nm, r.age);
+      }
     }
   }
   if (lover && cur.marital !== "married") out.lover = lover;
