@@ -284,6 +284,17 @@ const PARENTAL_MOTHER = dist("family.parental_leave.rate.by_parent").find((d) =>
 const PARENTAL_FATHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "아버지")!.value / 100;
 
 const INDUSTRY = dist("work.first_job.industry.dist");
+/** 계열과 학위가 높을수록 그 계열 산업으로 가는 쪽으로 기운다(7차 5, 12번). 계열별 산업 연결과 배수는 게임 가정 D등급이며 대학을 안 간 사람은 영향이 없다 */
+const MAJOR_IND: Record<string, string[]> = {
+  인문: ["교육", "공공", "전문"], 사회: ["금융", "공공", "전문"], 공학: ["제조", "정보통신", "건설"], 자연: ["전문", "제조", "교육"],
+  의약: ["보건"], 예체능: ["예술"], 교육: ["교육"],
+};
+function majorIndustryMult(e: Edu | null, industry: string): number {
+  if (!e || !e.major) return 1;
+  const hit = (MAJOR_IND[e.major] ?? []).some((k) => industry.includes(k));
+  if (!hit) return 1;
+  return (e.major === "의약" ? 4 : 1.5) * (1 + e.degree);
+}
 const SIZE = dist("work.firm_size.workers.dist");
 // 일터 규모별 임금 배수(2026-11-11): 25~29세 규모별 월임금 ÷ 규모 비중대로 섞은 평균. 평균으로 나눠 사람들을 규모 비중대로 섞으면 평균 배수가 1이라 기존 소득 수준(중위 임금표)은 그대로고, 규모에 따른 차이만 얹힌다.
 // 표는 신규 입사자 초임이 아니라 25~29세 근로자 전체의 값이다(data note 참고)
@@ -1072,7 +1083,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     let newJob = false;
     if (status === "job" && !job) {
       newJob = true;
-      const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value));
+      const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value * majorIndustryMult(eduNow, d.label)));
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
       const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
