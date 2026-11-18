@@ -871,14 +871,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
     }
     // ── 졸업: 취업, 대학원, 대기업 준비 ──
-    if (eduNow && !stageEndAsked && studyLeft === 0 && prevStatus === "college" && eduStage < 2 && age < retireAge) {
+    if (eduNow && !stageEndAsked && studyLeft === 0 && prevStatus === "college" && age < retireAge) {
       const junior = eduNow.tier === 4; // 전문대: 대학원 없이 취업과 공채 준비만 고른다
-      const plan = junior ? false : eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
+      const plan = junior || eduStage === 2 ? false : eduStage === 0 ? uMaster < masterChance(eduNow.tier, eduNow.major) : uPhd < PHD_CHANCE;
       let g = plan ? 1 : 0;
       markAsk(age, true);
       if (interactive) {
-        const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1, eduNow.major, eduStage === 0, junior), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
-        if (typeof v === "number" && v >= 0 && v <= (junior ? 1 : eduStage === 0 ? 2 : 1)) g = junior && v === 1 ? 2 : v;
+        const v = yield { kind: "event", age, event: { ...gradEvent(eduStage as 0 | 1 | 2, eduNow.major, eduStage !== 1, junior), def: g }, ctx: { age, sex, status: "prep", marital, children, owner, sido } };
+        if (typeof v === "number" && v >= 0 && v <= (junior ? 1 : eduStage === 0 ? 2 : 1)) g = (junior || eduStage === 2) && v === 1 ? 2 : v;
       }
       if (g === 1) {
         eduStage++;

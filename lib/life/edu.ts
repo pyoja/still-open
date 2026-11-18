@@ -53,19 +53,22 @@ export function majorEvent(tier: Tier, offered: Major[], def: number): LifeEvent
 }
 
 // 전문대(junior)는 대학원 갈림길이 없지만, 졸업하면 바로 일자리 줄로 넘어가지 않고 "바로 취업 / 공채 준비"를 직접 고르게 한다(2026-11-06 사용자: 졸업했는데 선택 없이 갑자기 취업함)
-export function gradEvent(stage: 0 | 1, major: Major, canBigCo: boolean, junior = false): LifeEvent {
+// 박사(stage 2)를 마칠 때도 같은 카드를 띄운다(2026-11-18 사용자: 박사 과정 중 집을 사자 선택 없이 합격통지서가 옴). 더 갈 학위가 없어 대학원 선택지는 없다
+export function gradEvent(stage: 0 | 1 | 2, major: Major, canBigCo: boolean, junior = false): LifeEvent {
   const next = stage === 0 ? "석사" : "박사";
   const options: LifeEvent["options"] = [
     { label: "바로 취업한다", line: stage === 0 ? "졸업과 함께 일자리를 구하기로 했습니다." : "학위를 마치고 일자리를 구하기로 했습니다.", tone: "plain", fx: { mind: 1 } },
-    ...(junior ? [] : [{ label: `대학원에 간다(${next} 과정)`, line: `${next} 과정에 들어가 공부를 더 하기로 했습니다.`, tone: "plain" as const, fx: { skill: 3, mind: -2 } }]),
+    ...(junior || stage === 2 ? [] : [{ label: `대학원에 간다(${next} 과정)`, line: `${next} 과정에 들어가 공부를 더 하기로 했습니다.`, tone: "plain" as const, fx: { skill: 3, mind: -2 } }]),
   ];
   if (canBigCo) options.push({ label: "대기업 공채를 준비한다", line: "졸업하고 한 해 동안 대기업 공채를 준비하기로 했습니다.", tone: "plain", fx: { skill: 3, mind: -2 } });
   return {
-    id: "grad", major: true, title: stage === 0 ? "졸업이 다가옵니다" : "석사 졸업이 다가옵니다", p: 0, when: () => true, layer: "L3",
+    id: "grad", major: true, title: stage === 0 ? "졸업이 다가옵니다" : stage === 1 ? "석사 졸업이 다가옵니다" : "박사 졸업이 다가옵니다", p: 0, when: () => true, layer: "L3",
     body: junior
       ? `${major} 계열 졸업을 앞두고 갈림길에 섰습니다. 바로 일자리를 구할 수도, 한 해 더 공채를 준비할 수도 있습니다.`
       : stage === 0
       ? `${major} 계열 졸업을 앞두고 갈림길에 섰습니다. 학위가 높을수록 들어가는 회사와 월급이 달라지지만, 일을 시작하는 때는 늦어집니다.`
+      : stage === 2
+      ? "박사 졸업을 앞두고 갈림길에 섰습니다. 바로 일자리를 구할 수도, 한 해 더 대기업이나 연구소 공채를 준비할 수도 있습니다."
       : "석사 졸업을 앞두고 갈림길에 섰습니다. 박사까지 하면 4년을 더 공부하지만 연구직과 큰 회사의 문이 넓어집니다.",
     options, def: 0,
   };
