@@ -40,6 +40,8 @@ export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
   { ids: ["drinking", "wkc_hoesik", "y_c_dinner_second"], max: 1, gap: 10 },
   // 집 갈림길은 한 인생에 세 번까지(2026-11-13 사용자: 집 결정이 너무 자주, 엉뚱한 때에 나온다)
   { ids: ["home_campus", "home_alone", "rent_renewal", "home_senior"], max: 3, gap: 4 },
+  // 복지관 수업·새 취미 선택이 노년에 되풀이된다는 7차 플레이 23번: 한 인생에 두 번까지
+  { ids: ["l3_c_hobby_class", "l3_c_hobby_class_later", "l_hobby_start", "l_hobby_start_later"], max: 2, gap: 6 },
 ];
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
 export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }

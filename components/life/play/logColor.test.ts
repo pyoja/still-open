@@ -33,7 +33,7 @@ describe("인생 기록 색 규칙(사건 id 표)", () => {
     expect(f).toEqual(["good", "good", "bad"]);
   });
   it("B등급은 연달아 칠하지 않고 10줄에 색이 3줄을 넘지 않으며 한 해에 3줄을 넘지 않는다", () => {
-    const ids = ["n_school6", "c2_sibling_now", "edu_in", "cast_friend_meet", "bigco_pass", "n_college_in"];
+    const ids = ["n_school6", "edu_in", "cast_friend_meet", "bigco_pass", "n_college_in"];
     const lines = Array.from({ length: 40 }, (_, i) => L(ids[i % ids.length], "good", 6 + Math.floor(i / 2) * 6));
     const f = colorFlags(lines);
     for (let i = 1; i < f.length; i++) expect(f[i] && f[i - 1]).toBeFalsy();
