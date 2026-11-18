@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>태어나 보니 한국, 진행 상황과 남은 작업</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>태어나 보니 한국, 7차 플레이 지적 32건 기획</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{--paper:#F7F7F4;--card:#fff;--ink:#1C1D21;--muted:#6B6E76;--line:#E2E2DC;--open:#1E8A5A;--sign:#F2B630;--soft:#FFF6DD;--navy:#243B64}
 @media(prefers-color-scheme:dark){:root{--paper:#121318;--card:#1B1D23;--ink:#ECECE8;--muted:#A3A6AE;--line:#2E3038;--open:#3DBA82;--soft:#2A2617;--navy:#8FB0E8}}
@@ -20,16 +20,54 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1
 .tag{white-space:nowrap}
 .step{display:grid;grid-template-columns:1fr;gap:2px}
 </style></head><body><div class="wrap">
-<header><span class="muted" style="font-size:.8rem">이전 6차 기획안(결정 대기)은 모두 확정·구현되어 지우고, 지금 상태와 남은 작업으로 교체했습니다.</span><h1>진행 상황과 남은 작업</h1><p class="muted">2026-11-18. 6차 플레이 지적 27가지 중 1~4단계를 끝내고 푸시했습니다.</p></header>
-<h2>끝낸 것</h2><div class="card"><table><tr><th>단계</th><th>내용</th><th>커밋</th></tr>
-<tr><td><b>1 글과 화면</b></td><td>문구 반복 고치기, 투자 방식 이름, 큰 장면 색 항상 칠하기, 창업 동기와 가게 이름</td><td>99f8374</td></tr>
-<tr><td><b>2 결말과 결과</b></td><td>생애 지도, "마지막으로 살던 집", 장례 관계 표시, 카드 화면 맨 아래 전체 폭</td><td>3481c4d</td></tr>
-<tr><td><b>3 통계</b></td><td>2027 최저임금 10,700원(B), 초등 사교육비 참여 학생 51.2만(C), 유형별 사교육비(D)</td><td>920b0ae</td></tr>
-<tr><td><b>4 엔진</b></td><td>최저임금 2027 기준, 임시직 0.7배 삭제, 승진을 바닥 위에 곱함, 소개팅 60%, 초등 사교육비 차감, 집 카드 살 수 있는 값과 유형</td><td>8d770d3</td></tr>
-<tr><td><b>후속 정리</b></td><td>lint 오류와 경고 0건(안 쓰는 변수와 함수 삭제), 자산 패널에 집 구매 줄, 초등 유형별 사교육비 교체(학원 43.7, 과외 30.2, 학습지 12.1만원, B), 2027 최저임금 고시 PDF 원문 확인(A)</td><td>9a7eaa5</td></tr>
-</table><p class="sub" style="margin-top:8px">시험: npm test와 test:deep 통과. 골든 지문 df62e1d에서 77cae6e2로 한 번 갱신.</p></div>
-<h2>남은 작업</h2><div class="card"><table><tr><th>작업</th><th>누가</th><th>설명</th></tr>
-<tr><td><b>5단계: 7번째 플레이</b></td><td>사용자</td><td>소개팅 60%, 최저임금, 사교육비, 집 카드 문구가 체감에 맞는지 확인하고 새 지적을 남깁니다.</td></tr>
-</table></div>
-<div class="note"><b>결정할 것.</b> 없음. 이사 모델링은 하지 않기로 했습니다.</div>
+<header><span class="muted" style="font-size:.8rem">결정 10개는 확정되었습니다. 아래는 확정 내용과 단계별 작업입니다.</span><h1>7차 플레이 지적 32건 기획</h1><p class="muted">2026-11-18. Opus 5.5(strategist) 분석 결과입니다. 원인은 코드로 확인했고, 확인하지 못한 것은 아래에 따로 적었습니다.</p></header>
+<h2>확정한 결정</h2><div class="card"><table><tr><th>번호</th><th>항목</th><th>결정</th><th>비고</th></tr><tr><td><b>C1</b></td><td>계열별 직업 확률</td><td>통계 먼저, 없으면 D가정(학부, 석사, 박사로 갈수록 상승)</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C2</b></td><td>석사와 박사 임시직</td><td>이름만 현실에 맞게. 표기는 "연구원(계약직)"(박사후연구원은 쓰지 않음)</td><td class="tag">이름 수정</td></tr>
+<tr><td><b>C3</b></td><td>의약 진료직 경로</td><td>학부 졸업부터 면허직(의사, 약사, 간호사)으로 기울게, 졸업 카드 선택지 추가</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C4</b></td><td>학과 이름</td><td>괄호 없이 "의약"만. 옆에 대략적인 직업 설명</td><td class="tag">수정</td></tr>
+<tr><td><b>C5</b></td><td>반려동물</td><td>어른 카드 확률과 나이 범위 상향, 8세 강아지 카드 추가(D가정)</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C6</b></td><td>정밀검사</td><td>100만 원으로 올리고 효과 강화, 설명에 이점 적기(D가정)</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C7</b></td><td>반복 카드</td><td>주제 묶음 평생 한도(은퇴 전 흔들림 2번, 은퇴 카드 1번)</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C8</b></td><td>결과 화면</td><td>오른쪽 열에 마지막으로 살던 집 함께 넣고 따라오게 고정</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C9</b></td><td>공유 영역</td><td>탭 한 줄, 이미지 저장 넓게, 링크 복사와 공유하기 반반(31번 포함)</td><td class="tag">추천대로</td></tr>
+<tr><td><b>C10</b></td><td>재미 1차</td><td>①②⑥⑦⑨ 먼저. ⑩ 운전면허 반납은 삭제</td><td class="tag">추천대로, ⑩ 삭제</td></tr></table></div>
+<h2>모든 단계 (4단계)</h2>
+<div class="card"><div class="hd"><span class="id">1단계</span><h3>글과 화면</h3></div><p class="sub">담당 Claude. 골든 지문은 바뀌지 않는 것이 목표.</p><table><tr><td class="tag"><b>1</b></td><td>첫 시작 문구 굵게</td></tr><tr><td class="tag"><b>2</b></td><td>응급실 장면 초록, 부모님이 안심했다는 문장으로</td></tr><tr><td class="tag"><b>3</b></td><td>돌아가신 부모는 그림에서 뺌(화면이 별세 기록을 읽음)</td></tr><tr><td class="tag"><b>5</b></td><td>학과 이름 "의약"과 계열별 대략 직업 문구 표시(확률은 3단계)</td></tr><tr><td class="tag"><b>6</b></td><td>대학에서 만난 사람(준서)을 가족과 삶 명부에 추가</td></tr><tr><td class="tag"><b>7</b></td><td>대학원 헤더를 "대학생(석사)", "대학생(박사)"로</td></tr><tr><td class="tag"><b>8</b></td><td>사귀기 시작 문장 5갈래 이상, 초록색</td></tr><tr><td class="tag"><b>10</b></td><td>집 카드 본문을 두 줄로, 장단점은 선택지 오른쪽</td></tr><tr><td class="tag"><b>11</b></td><td>"경기 오피스텔의 작은 집"으로, "등" 삭제</td></tr><tr><td class="tag"><b>13</b></td><td>부모님이 모두 안 계시면 "고향 근처로 옮긴다"</td></tr><tr><td class="tag"><b>15</b></td><td>학원비 설명: 6년치가 한 번에 빠지고 아이 성적은 계산하지 않음을 솔직히</td></tr><tr><td class="tag"><b>16</b></td><td>"휴직하고 쉰다(1년 뒤 복귀)"와 효과 숫자</td></tr><tr><td class="tag"><b>17</b></td><td>"예전 속도로 바짝 / 칼퇴근하며 천천히"</td></tr><tr><td class="tag"><b>18</b></td><td>"일단 남고 조건만 알아 둔다"</td></tr><tr><td class="tag"><b>22</b></td><td>가족 그림이 나이에 맞게(손주 기본값 제거, 손주 자체는 3단계 ⑦)</td></tr><tr><td class="tag"><b>25</b></td><td>취미 이름을 고른 것대로(서예)</td></tr><tr><td class="tag"><b>26, 27</b></td><td>마지막 장면: 마침표 빼고 큰 글자와 다른 색, "채" 뒤에서 줄바꿈</td></tr><tr><td class="tag"><b>28</b></td><td>마지막 방 그림 안에 가족과 반려동물 함께</td></tr><tr><td class="tag"><b>29, 30, 31</b></td><td>결과 화면 오른쪽 열 고정, 공유 버튼 배치, 새로 태어나기 아래 버튼 반반</td></tr></table><p class="why"><b>검증</b> npm test, build, eslint, 화면 직접 확인. 문장 고르기가 난수를 쓰면 난수와 무관한 방식으로(예: 나이나 이름으로 고름) 지문 유지. 끝나면 커밋과 푸시</p></div>
+<div class="card"><div class="hd"><span class="id">2단계</span><h3>통계 조사</h3></div><p class="sub">담당 researcher, stats-auditor. 숫자 근거 확보(없으면 D로 이유 명시).</p><table><tr><td class="tag"><b>C1</b></td><td>계열별, 학위별 취업 업종(교육부 취업통계 등)</td></tr><tr><td class="tag"><b>C2</b></td><td>학력별 임시·일용 비율</td></tr><tr><td class="tag"><b>C5</b></td><td>반려동물 평생 한 번 키운 비율</td></tr><tr><td class="tag"><b>C6</b></td><td>종합검진 비용(선택, 못 찾으면 사용자 값 100만 원 D)</td></tr><tr><td class="tag"><b>⑥</b></td><td>경비직 월급, 노인 일자리 활동비 재확인</td></tr><tr><td class="tag"><b>⑦</b></td><td>손주 돌봄, 용돈 관련 통계(있으면)</td></tr></table><p class="why"><b>검증</b> data/*.json에 {source, year, url, grade} 규칙으로 기록하고 stats-auditor가 검수. 엔진은 안 건드리므로 지문 변화 없음</p></div>
+<div class="card"><div class="hd"><span class="id">3단계</span><h3>엔진 묶음</h3></div><p class="sub">담당 Claude(수정은 메인만). 골든 지문은 여기서 한 번만 갱신.</p><table><tr><td class="tag"><b>4</b></td><td>부모가 돌아가시면 동생 출생 취소, 출생 문장은 기쁜 것만 남겨 초록</td></tr><tr><td class="tag"><b>5, 12</b></td><td>계열과 학위에 따라 직업 업종 가중치, 의약은 학부부터 면허직, 박사 졸업 카드에 진료직 선택지</td></tr><tr><td class="tag"><b>9</b></td><td>석사 이상은 근로계약서 이야기 제거, 대학원판 이야기로</td></tr><tr><td class="tag"><b>14</b></td><td>첫 월급(투자 방식) 카드를 취업 다음 해에 나오게</td></tr><tr><td class="tag"><b>15</b></td><td>몇 해 뒤 아이 이야기 한 줄</td></tr><tr><td class="tag"><b>19, 23</b></td><td>주제 묶음 평생 한도(투자, 복지관 수업)</td></tr><tr><td class="tag"><b>21</b></td><td>정밀검사 100만 원과 효과 강화</td></tr><tr><td class="tag"><b>24</b></td><td>반려동물 확률 상향과 8세 강아지 카드</td></tr><tr><td class="tag"><b>32</b></td><td>학위자 임시직 이름을 "연구원(계약직)"으로</td></tr><tr><td class="tag"><b>재미 1차</b></td><td>①7세 좋아하는 것, ②8세 강아지, ⑥은퇴 뒤 일자리, ⑦손주 수 신설과 용돈, ⑨노년 자서전과 남길 말</td></tr></table><p class="why"><b>검증</b> 골든 지문 1회 갱신, cause.test와 military_saving.test 기준값 동시 수정, calibration.test, npm run test:deep, pr-reviewer와 stats-auditor 동시 검수, 커밋과 푸시</p></div>
+<div class="card"><div class="hd"><span class="id">4단계</span><h3>8번째 플레이와 재미 2차</h3></div><p class="sub">담당 사용자, 그 뒤 Claude. 체감 확인 후 두 번째이자 마지막 지문 변경.</p><table><tr><td class="tag"><b>8차 플레이</b></td><td>사용자가 직접 플레이하고 불만을 모음</td></tr><tr><td class="tag"><b>재미 2차</b></td><td>③12세 장래희망, ④16세 문이과, ⑤18세 재수, ⑧자녀 결혼식 비용, ⑪복권, ⑫노년 이사(통계 조사 뒤)</td></tr></table><p class="why"><b>검증</b> 지문 변경은 이때 한 번만. 재미 2차는 통계가 확보된 것만 진행</p></div>
+<h2>예상 시간과 에이전트 분담</h2><div class="card"><table><tr><th>단계</th><th>예상 시간</th><th>나누면 효과적인가</th><th>추천</th></tr><tr><td><b>1 글과 화면</b></td><td>약 2~3시간(항목 19개, 시험 10분 두세 번 포함)</td><td>화면 쪽(26~31, 28번 그림)과 글 쪽(문구, 색, 명부)이 서로 다른 파일이라 나눌 수 있음. 나누면 약 1.5~2시간. 단 합치는 수고와 같은 파일을 건드릴 위험이 있어 이득은 크지 않음</td><td>화면 쪽 하나만 별도 에이전트(선택), 나머지는 메인</td></tr>
+<tr><td><b>2 통계 조사</b></td><td>약 40~90분(조사 항목 6개, 통계가 없으면 D로 마무리)</td><td>researcher 에이전트가 가장 잘 맞음. 1단계와 동시에 돌릴 수 있어 가장 확실한 시간 절약</td><td>researcher 1개를 1단계와 동시에, 끝나면 stats-auditor</td></tr>
+<tr><td><b>3 엔진 묶음</b></td><td>약 4~6시간(항목 11개와 재미 1차 5개, 시험 3번, test:deep 30분 이상 포함)</td><td>엔진 한 파일(simulate.ts)을 여러 곳에서 건드리고 난수 순서가 얽혀 있어 나누면 오히려 위험. CLAUDE.md도 엔진은 메인만 수정하도록 정함</td><td>나누지 않음. 검수만 pr-reviewer와 stats-auditor 동시</td></tr>
+<tr><td><b>4 8차 플레이와 재미 2차</b></td><td>플레이는 사용자 몫, 재미 2차는 통계 조사 뒤 약 3~5시간</td><td>사건마다 파일이 달라 나눌 수는 있지만 같은 난수와 지문에 묶여 있어 메인이 하나씩 넣는 쪽이 안전</td><td>나누지 않음</td></tr></table><p class="why">합계는 사용자 플레이를 빼고 약 7~12시간입니다. 에이전트를 써서 줄일 수 있는 것은 사실상 2단계(1단계와 동시 진행)와 1단계의 화면 쪽 일부로, 전체에서 1시간 안팎 줄어듭니다. 가장 긴 3단계는 나눌수록 지문이 꼬일 위험이 커서 한 사람이 순서대로 하는 편이 낫습니다.</p><p class="why muted">시간은 이 저장소의 지난 작업(시험 8~11분, test:deep 30분 이상)을 바탕으로 한 대략적인 추정입니다. 통계가 안 나오거나 시험이 깨지면 늘어납니다.</p></div>
+<h2>문제와 해결 (여섯 묶음)</h2>
+<div class="card"><h3>가족 사실과 그림 (3, 4, 22, 28)</h3><p class="why"><b>문제</b> 그림이 부모 2명을 고정으로 그림(PlayView SceneSlot). 동생 출생 나이를 태어날 때 미리 정해 부모가 돌아가셔도 취소 안 됨(pick.ts drawFamily). 60세 이상이면 손주 그림을 기본으로 넣는데 엔진에 손주가 없음(family.ts). 방 그림 안에 사람이 없음.</p><p class="why"><b>추천</b> 화면이 엔진 기록(별세, 출생 나이)을 읽어 사람 수와 나이를 정한다. 동생은 부모가 먼저 돌아가시면 취소하고, 출생 문장은 기쁜 것만 남겨 초록(A)으로.</p><p class="why muted">위험도 중간</p></div>
+<div class="card"><h3>색과 문구 (1, 2, 8, 11, 26, 27)</h3><p class="why"><b>문제</b> 청진기 사건과 연애 카드 id가 색 표에 없음. 사귀는 문장이 1개뿐. "오피스텔 등"이 코드에 박혀 있음. 마지막 장면을 마침표로 잘라 "98세."가 한 문장이 됨.</p><p class="why"><b>추천</b> 색 표에 줄 추가, 사귀는 문장 5갈래 이상, 나이는 별도 큰 글자 줄, "채" 뒤에서 줄바꿈 고정.</p><p class="why muted">위험도 낮음</p></div>
+<div class="card"><h3>반복 카드 억제 (14, 19, 23)</h3><p class="why"><b>문제</b> 첫 월급(투자 방식) 카드가 큰 갈림길 쉬는 기간에 걸려 거의 늘 사라짐. 투자 카드가 은퇴 카드와 흔들림 카드를 따로 세서 반복. 복지관 수업은 대기 뒤판이 따로 있음.</p><p class="why"><b>추천</b> "주제 묶음"에 평생 한도. 첫 월급 카드는 쉬는 기간 예외로 끼워 넣음.</p><p class="why muted">위험도 높음(14)</p></div>
+<div class="card"><h3>선택지 문구 명확화 (9, 10, 13, 16, 17, 18)</h3><p class="why"><b>문제</b> "잠시 쉰다"는 실제로 1년 휴직 뒤 복귀(퇴사 아님)인데 말이 모호. "미룬다"는 이어지는 이야기 없이 남는 것과 같음. 13번 선택지에 조건이 없음. 집 카드 본문 한 단락에 정보가 다 있음. 대학생 알바 이야기가 석사에게도 나옴.</p><p class="why"><b>추천</b> 16 "휴직하고 쉰다(1년 뒤 복귀)", 17 "예전 속도로 바짝 / 칼퇴근하며 천천히", 18 "일단 남고 조건만 알아 둔다", 13 부모님이 모두 안 계시면 "고향 근처로 옮긴다", 10 본문 두 줄과 장단점은 선택지 오른쪽, 9 석사 이상은 대학원 버전.</p><p class="why muted">위험도 낮음</p></div>
+<div class="card"><h3>표시와 기록 누락 (5, 6, 7, 15, 21, 25)</h3><p class="why"><b>문제</b> 준서가 사람 명부에 안 들어감. 취미 이름이 사건 id만 보고 정해져 고른 것(서예)을 모름. 학원비 효과가 아이가 아닌 내 능력치에 붙음. 정밀검사의 이점이 화면에 안 보임.</p><p class="why"><b>추천</b> 명부와 취미 이름 고치기, 15번은 "아이 성적 효과는 계산하지 않음"을 솔직히 적고 몇 해 뒤 아이 이야기 한 줄, 21번은 이점을 설명에 적기. 7번은 학위 단계가 기록 줄에 실리는지 확인부터.</p><p class="why muted">위험도 낮음에서 중간</p></div>
+<div class="card"><h3>결과 화면 (29, 30, 31)</h3><p class="why"><b>문제</b> 오른쪽 열에 사망 기록만 있어 아래가 빔. 작은 버튼 둘이 줄바꿈으로 폭이 제각각.</p><p class="why"><b>추천</b> C8, C9 추천대로. 31번은 새로 태어나기 폭 안에 2칸 격자.</p><p class="why muted">위험도 낮음</p></div>
+<h2>20번 재미 기획</h2>
+<div class="card"><p class="why"><b>진단</b> 어린 시절과 노년에도 이야기 줄은 많은데, 선택이 능력치 ±2로 끝나고 다음에 돌아오지 않습니다. 사건 수를 늘리기보다 어린 시절 선택(씨앗)이 어른의 일과 노년 장면(열매)으로 돌아오는 연결이 핵심입니다. 80억분의 1은 8세 강아지, 7세 좋아하는 것, 62세 손주 용돈, 43세 딸의 결혼, 복권이 있고, 랜덤입사게임은 효과를 숫자로 보여 주고 은퇴 뒤 일자리와 개인 취미 줄기가 있습니다.</p>
+<table style="margin-top:8px"><tr><th>후보</th><th>내용</th><th>통계</th><th>차수</th></tr><tr><td><b>① 7세 좋아하는 것 찾기</b></td><td>고른 것이 평생 취미 이름과 노년 수업으로 이어짐(25번도 해결)</td><td>통계 불필요</td><td class="tag">1차</td></tr>
+<tr><td><b>② 8세 강아지를 키우고 싶어요</b></td><td>어린 시절 반려동물(24번과 묶음)</td><td>C5의 비율 자료</td><td class="tag">1차</td></tr>
+<tr><td><b>③ 12세 장래희망</b></td><td>꿈이 첫 직장 업종 가중치에 조금 반영, 결과 화면에 꿈과 실제 비교</td><td>D가정</td><td class="tag">2차</td></tr>
+<tr><td><b>④ 16세 문과 이과</b></td><td>학과 확률로 이어짐</td><td>문이과 비율 통계 필요</td><td class="tag">2차</td></tr>
+<tr><td><b>⑤ 18세 재수</b></td><td>성공 확률 필요</td><td>통계 필요</td><td class="tag">2차</td></tr>
+<tr><td><b>⑥ 은퇴 뒤 일자리 선택</b></td><td>경비, 노인 일자리, 쉼. 노인 일자리 활동비 통계는 이미 있음</td><td>경비 월급은 새로 조사</td><td class="tag">1차</td></tr>
+<tr><td><b>⑦ 손주 용돈과 돌봄</b></td><td>엔진에 손주 수 신설(22번 그림도 해결)</td><td>확인 필요</td><td class="tag">1차</td></tr>
+<tr><td><b>⑧ 자녀 결혼식 비용</b></td><td>80억분의 1에 있는 사건</td><td>통계 필요</td><td class="tag">2차</td></tr>
+<tr><td><b>⑨ 노년 자서전과 남길 말</b></td><td>결과 화면 "남긴 말"로 이어짐</td><td>통계 불필요</td><td class="tag">1차</td></tr>
+<tr><td><b>⑪ 65세 이후 복권 한 번</b></td><td>당첨 확률 필요</td><td>통계 필요</td><td class="tag">2차</td></tr>
+<tr><td><b>⑫ 노년 이사(자녀 곁, 요양시설)</b></td><td></td><td>확인 필요</td><td class="tag">2차</td></tr></table></div>
+<h2>위험도</h2><div class="card"><table><tr><th>항목</th><th>위험</th><th>이유</th></tr><tr><td>14 첫 월급(투자 방식) 카드</td><td class="tag">높음</td><td>카드 시간표가 밀려 다른 카드 나이가 연쇄로 바뀜</td></tr>
+<tr><td>5, 12, 32 계열과 직업</td><td class="tag">높음</td><td>첫 직장 분포가 바뀌어 calibration이 깨질 수 있고 통계가 없음</td></tr>
+<tr><td>20 새 사건</td><td class="tag">높음</td><td>난수 순서 변경과 통계 조사량</td></tr>
+<tr><td>4 동생 취소</td><td class="tag">중간</td><td>형제 수, 그림, 이야기 조건이 함께 바뀜</td></tr>
+<tr><td>22, 28 그림 가족</td><td class="tag">중간</td><td>엔진에 손주가 없어 화면에서 추측</td></tr>
+<tr><td>19, 23 반복 억제</td><td class="tag">중간</td><td>노년 카드가 줄어 더 심심해질 수 있음(20번과 함께 봐야 함)</td></tr>
+<tr><td>24 반려동물</td><td class="tag">중간</td><td>D가정, 해석에 따라 판단이 갈림</td></tr>
+<tr><td>29~31 레이아웃</td><td class="tag">낮음</td><td>화면만 바뀜</td></tr>
+<tr><td>문구와 색 묶음</td><td class="tag">낮음</td><td>지문 그대로가 목표</td></tr></table></div>
+<h2>확인하지 못한 것</h2><div class="card"><p>대학원 학위가 해마다 기록 줄에 실리는지(7번), 의약 박사가 된 경로(12번), 사귀는 문장 고르기가 난수를 쓰는지(8번), 87세 그림의 아이가 손주인지(22번, 추정).</p></div>
 </div></body></html>
