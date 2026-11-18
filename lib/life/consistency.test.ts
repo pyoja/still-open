@@ -4,7 +4,7 @@ import { SENIOR } from "./content/cast";
 import { narrate } from "./narrate";
 import { CHOICES } from "./content";
 import { militaryOk } from "./content/pick";
-import { ARC_EVENTS, EVENTS } from "./events";
+import { ARC_EVENTS, EVENTS, LIFE_MAX } from "./events";
 import { lifeRun, simulateLife, type Life } from "./simulate";
 
 // 2026-11-17 빠른 시험: 예전엔 검사마다 같은 1만 명을 새로 만들어(11번) 이 파일만 55분이 걸렸다.
@@ -123,7 +123,7 @@ describe("선택 간격과 인과(1만 명)", () => {
         for (const x of r.story) if (x.text.includes("최종 면접에서 떨어졌습니다") && x.id === "shock_fail" && r.status !== "seeking" && r.status !== "prep") bad.push(`${s}:${r.age} 지원 없는 면접 탈락(${r.status})`);
         if (r.status === "college") lastCollege = i;
       });
-      for (const [id, c] of cnt) if (c > 2) bad.push(`${s} ${id} ${c}번`);
+      for (const [id, c] of cnt) if (c > (LIFE_MAX[id] ?? 2)) bad.push(`${s} ${id} ${c}번`);
       // 졸업(마지막 대학 해 다음 해)에 졸업 갈림길 줄이 있어야 한다. 박사 졸업과 학교 중 사망은 제외
       if (lastCollege >= 0 && lastCollege + 1 < l.rows.length && l.edu && l.edu.degree < 2) {
         const nx = l.rows[lastCollege + 1];
