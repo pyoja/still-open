@@ -16,7 +16,7 @@ export interface Belong {
 }
 
 const FRIEND_STAGE: Record<string, FriendStage> = {
-  cast_buddy_meet: "met", cast_friend_meet: "met", cast_friend_school: "met", cast_friend_high: "met", cast_friend_adult: "met", cast_friend_late: "met",
+  cast_buddy_meet: "met", cast_friend_meet: "met", cast_friend_school: "met", cast_friend_high: "met", cast_friend_college: "met", cast_friend_adult: "met", cast_friend_late: "met",
   cast_friend_close: "close", cast_friend_best: "best", cast_friend_drift: "drift",
 };
 const PET_GONE = new Set(["pet_leave", "fm_pet_farewell", "pet_gone"]);

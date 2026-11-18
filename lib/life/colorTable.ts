@@ -28,7 +28,7 @@ export const COLOR_TABLE: Record<string, ColorRule> = {
   // 이야기와 사건
   c2_sibling_now: A("good"), edu_in: B("good"),
   sal_promo: A("good"), sal_cut: B("bad", (l) => /깎|삭감|줄었|감봉/.test(l.text)),
-  date_start: A("good"), love_end: A("bad"), cast_friend_meet: B("good"), cast_friend_high: B("good"),
+  date_start: A("good"), love_end: A("bad"), cast_friend_meet: B("good"), cast_friend_high: B("good"), cast_friend_college: B("good"),
   bigco_pass: B("good"), bigco_fail: B("bad"),
   shop_open: A("good"), shop_grow_corp: B("good"), shop_grow_end: B("good"),
   shop_close: A("bad", (l) => /문을 닫|폐업|접었/.test(l.text)),
