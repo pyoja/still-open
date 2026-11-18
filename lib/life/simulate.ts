@@ -1557,7 +1557,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       age + 1 === PENSION_AGE ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
-    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 1) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 다음 해 안에만(밀려서 5년 뒤에 뜨지 않게)
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 3) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 다음 해 안에만(밀려서 5년 뒤에 뜨지 않게)
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "lead_weight" && arcs[i].due <= age && (status !== "job" || age > arcs[i].due + 3)) arcs.splice(i, 1); // 은퇴했거나 일터를 떠난 뒤에는 팀 이야기가 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
     // ── 반려동물(2026-11-14 3차 플레이): 카드로 종류와 이름을 정한다. 별도 난수 줄기만 써서 다른 굴림은 그대로다 ──
@@ -1573,7 +1573,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 은퇴 무렵(정년 뒤 은퇴했거나 66세부터) 한 번 "덜 위험하게" 카드, 아니면 크게 오르내린 다음 해에 "계속 둘까" 카드. 다른 카드와 같은 해에 겹치지 않는다
     if (Object.keys(investMix).length > 0 && age >= 20 && status !== "military" && askAllowed(age) && !soon && lastAsk !== age) {
       const late = !retireInvestAsked && age > TEINEN_AGE && (status === "retired" || age > PENSION_AGE);
-      const swingNow = !late && swing && swing.at === age - 1 && swingAsks < 3 && age - swingLast >= 5;
+      const swingNow = !late && swing && swing.at === age - 1 && swingAsks < 2 && !retireInvestAsked && age - swingLast >= 5;
       if (late || swingNow) {
         markAsk(age, false);
         const ie = late ? INVEST_RETIRE_EVENT : investSwingEvent(investIdx, swing!.pct > 0, swing!.pct);
@@ -1592,7 +1592,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
-    if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(25, petNextAge) && age <= 55 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
+    if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(22, petNextAge) && age <= 65 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
       petAsks++;
       markAsk(age, false); // 반려동물 카드를 묻는 해에는 다른 카드가 겹치지 않는다
       const defK = root.fork("petk").pickWeighted([0, 1, 2, 3, 4], speciesWeights());

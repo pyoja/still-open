@@ -160,7 +160,7 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup", title: "건강검진에서 이상 소견", body: "검진 결과표에 정밀검사를 받아 보라는 안내가 나왔습니다. 검사는 하루면 끝나지만 결과에 따라 치료가 길어지고 치료비가 들 수 있습니다.", p: 0.08,
     when: (c) => between(c, 40, 69),
     options: [
-      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비 약 100만 원이 듭니다. 병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
       { label: "일이 바빠서 미룬다", line: "일정이 빡빡하다는 이유로 검사 안내문을 냉장고 문에 붙여 두었습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
     ], def: 0,
@@ -170,7 +170,7 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup_old", title: "검진 결과표에 표시가 늘었습니다", body: "나이가 들면서 검진 결과표에 주의 표시가 늘었습니다. 정밀검사를 권하는 안내가 또 나왔고, 이 나이에는 검사와 치료의 부담도 가볍지 않습니다.", p: 0.1,
     when: (c) => between(c, 70, 88),
     options: [
-      { label: "정밀검사를 받는다", line: "누구에게도 알리지 않고 혼자 병원에 가서 정밀검사를 받았습니다.", tone: "plain", fx: { health: 2, mind: -1 } },
+      { label: "정밀검사를 받는다", line: "누구에게도 알리지 않고 혼자 병원에 가서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비 약 100만 원이 듭니다. 병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "경로당에서 들은 건강식품을 챙겨 먹기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
       { label: "이 나이에 굳이 받지 않는다", line: "이 나이에 검사를 받아 무엇하겠느냐며 안내문을 접어 두었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
     ], def: 0,
