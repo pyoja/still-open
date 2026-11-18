@@ -1557,7 +1557,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       age + 1 === PENSION_AGE ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
-    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 3) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 다음 해 안에만(밀려서 5년 뒤에 뜨지 않게)
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 3) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 뒤 3년 안에만(밀려서 5년 뒤에 뜨지 않게)
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "lead_weight" && arcs[i].due <= age && (status !== "job" || age > arcs[i].due + 3)) arcs.splice(i, 1); // 은퇴했거나 일터를 떠난 뒤에는 팀 이야기가 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
     // ── 반려동물(2026-11-14 3차 플레이): 카드로 종류와 이름을 정한다. 별도 난수 줄기만 써서 다른 굴림은 그대로다 ──

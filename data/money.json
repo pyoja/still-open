@@ -1052,7 +1052,7 @@
     "year": 2025,
     "url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875",
     "grade": "A",
-    "note": "기준 연도 표기 없음, 확인 연도를 적음"
+    "note": "기준 연도 불명, 확인 연도를 적음"
   },
   {
     "id": "tax.earned_credit.limit",
