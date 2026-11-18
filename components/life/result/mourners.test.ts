@@ -10,7 +10,7 @@ describe("장례에 온 사람(6차 C21)", () => {
       const m = mourners(l);
       for (const p of m) expect(p.label.length).toBeLessThanOrEqual(4);
       const mo = m.find((p) => p.key === "mother")!;
-      mo.gone ? goneP++ : alive++;
+      if (mo.gone) goneP++; else alive++;
       if (l.deathAge >= 100) expect(mo.gone).toBe(true);
     }
     expect(goneP).toBeGreaterThan(0);

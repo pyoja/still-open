@@ -76,9 +76,12 @@ export function AssetDoc({ life }: { life: Life }) {
   const pts = useMemo(() => assetCurve(life), [life]);
   const ds = useMemo(() => decades(life), [life]);
   const signed = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));
+  // 집을 산 줄(지역, 유형, 값)을 그대로 보여 준다(2026-11-18 6차 플레이)
+  const buys = life.rows.flatMap((r) => r.story.filter((s) => s.id === "house_buy").map((s) => ({ age: r.age, text: s.text })));
   return (
     <Doc title="남은 재산 곡선">
       <AssetChart points={pts} />
+      {buys.length > 0 && <ul className="mt-3 space-y-1 text-sm">{buys.map((b, i) => <li key={`${b.age}-${i}`}><b>{b.age}세</b> {b.text}</li>)}</ul>}
       {ds.length > 0 && (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[420px] border-collapse text-sm tabular-nums">

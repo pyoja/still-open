@@ -194,6 +194,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const [investOpen, setInvestOpen] = useState(false);
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
+  const advanceRef = useRef<(answer?: Answer) => void>(() => {});
   const advance = useCallback(
     (answer?: Answer) => {
       if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, custom: facts.custom, investPick: () => { const v = investReq.current; investReq.current = undefined; return v; } });
@@ -207,7 +208,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         setLog(logRef.current);
         baseRef.current = logRef.current.length; nRef.current = 0;
         setShown(logRef.current.length);
-        advance();
+        advanceRef.current();
         return;
       }
       if (r.value.kind !== "year") { blockedRef.current = true; setFf(false); setFolded(false); }
@@ -229,6 +230,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
     },
     [seed, basis, onEnd, facts.custom],
   );
+  useEffect(() => { advanceRef.current = advance; }, [advance]);
 
   // 시간이 흐른다: 결정 창·사건 카드가 떠 있으면 엔진이 서 있다(YearClock도 멈춘다)
   const blocked = !!(decision || pending || investOpen);
@@ -332,6 +334,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   );
   // 상태 칸 접기(2026-11-17 D): 기본은 펼침, 접은 것은 이 브라우저에 기억한다
   const [statesOpen, setStatesOpen] = useState(true);
+  // 저장값은 브라우저에서만 읽을 수 있어(서버 화면과 어긋나지 않게) 처음 그린 뒤에 반영한다
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { try { if (localStorage.getItem("life.statesOpen") === "0") setStatesOpen(false); } catch {} }, []);
   const toggleStates = () => setStatesOpen((o) => { try { localStorage.setItem("life.statesOpen", o ? "0" : "1"); } catch {} return !o; });
 

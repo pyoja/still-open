@@ -7,7 +7,7 @@ import { simulateLife, type Life, type YearRow } from "./simulate";
 
 const N = Number(process.env.EDU_N ?? 500);
 const REPORT = process.env.EDU_REPORT;
-let lives: Life[] = [];
+const lives: Life[] = [];
 
 const median = (a: number[]) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);

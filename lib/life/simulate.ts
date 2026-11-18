@@ -276,8 +276,6 @@ const PHD_READY = (share("edu.phd.status", "재직중") + share("edu.phd.status"
 const RANK_AT = [4, 8, 13, 17];
 const nextRankYears = (y: number) => RANK_AT.find((t) => t > y) ?? y;
 const rankOf = (years: number) => (years >= 17 ? "부장" : years >= 13 ? "차장" : years >= 8 ? "과장" : years >= 4 ? "대리" : "사원");
-const MEDIAN_ASSET = bandTable("money.asset.median.by_age");
-const AVG_ASSET = bandTable("money.asset.avg.by_age");
 const UNEMPLOY = bandTable("work.unemployment.by_age");
 const OWN = smoothTable("money.homeownership.by_age", 18);
 const PARENTAL_MOTHER = dist("family.parental_leave.rate.by_parent").find((d) => d.label === "어머니")!.value / 100;
@@ -453,13 +451,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const { sex, quintile } = birth;
   const birthRegion = birth.region;
   // 사는 곳: 이동 결정에서 기본이 아닌 선택을 해야만 바뀐다(아래 값들도 그때 함께 바뀐다)
-  let region = birth.region;
-  let sido = birth.sido;
-  let tfr = TFR_REGION.get(region)!;
-  let mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
-  let wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
-  let aptAdj = 1;
-  let area = areaOf(region);
+  const region = birth.region;
+  const sido = birth.sido;
+  const tfr = TFR_REGION.get(region)!;
+  const mortMult = Math.exp(P.mortalityPerYearLE * (LE[sex] - LE_SIDO[sex].get(sido)!));
+  const wageRegion = Math.sqrt(INCOME_SIDO.get(sido)! / INCOME_NAT);
+  const aptAdj = 1;
+  const area = areaOf(region);
   const moves: Life["moves"] = [];
   const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex, custom?.name);
   // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
@@ -482,6 +480,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
   // 평생 한 번 정하는 것
   const zPerson = P.classZWeight * QUINTILE_Z[quintile - 1] + Math.sqrt(1 - P.classZWeight ** 2) * rb.normal(0, 1);
+  // 값은 안 쓰지만 rh 난수를 한 번 소비하므로 지우면 모든 판의 지문이 바뀐다
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const zAsset = P.assetRho * zPerson + Math.sqrt(1 - P.assetRho ** 2) * rh.normal(0, 1);
   const willMarry = rm.chance(P.everMarry);
   let marryAge = willMarry ? pickRange(rm, MARRY_AGE[sex]) : Infinity;

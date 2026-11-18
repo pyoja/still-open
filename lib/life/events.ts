@@ -80,10 +80,10 @@ export interface LifeEvent {
 const working = (c: Ctx) => c.status === "job" || c.status === "selfemp";
 const between = (c: Ctx, lo: number, hi: number) => c.age >= lo && c.age <= hi;
 const schoolLevel = (age: number) => (age <= 12 ? "초등학교" : age <= 15 ? "중학교" : "고등학교");
-// 초등 입학 카드의 사교육비(6차 C7): 학원은 초등 참여 학생 월평균(school.tutoring.monthly_cost.participants)에 6년, 과외는 그 1.5배, 학습지는 0.4배(유형별 초등 표가 없어 둔 게임 가정, D)
-const TUTOR_ACADEMY = Math.round(dist("school.tutoring.monthly_cost.participants")[0].value * 12 * 6);
-const TUTOR_PRIVATE = Math.round(TUTOR_ACADEMY * 1.5);
-const TUTOR_WORKBOOK = Math.round(TUTOR_ACADEMY * 0.4);
+// 초등 입학 카드의 사교육비(6차 C7): 초등 참여 학생의 유형별 월평균(school.tutoring.cost_by_type, 2025년 A)에 6년
+const TUTOR_ACADEMY = Math.round(share("school.tutoring.cost_by_type", "학원") * 12 * 6);
+const TUTOR_PRIVATE = Math.round(share("school.tutoring.cost_by_type", "개인과외") * 12 * 6);
+const TUTOR_WORKBOOK = Math.round(share("school.tutoring.cost_by_type", "방문학습지") * 12 * 6);
 const minWage = () => num("events.wage.minimum").toLocaleString("ko-KR");
 
 export const EVENTS: LifeEvent[] = [
@@ -493,8 +493,8 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       id: "child_school", title: "아이가 학교에 들어갑니다", body: "첫째가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
         { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 되지만 학원비가 들고 아이도 바빠집니다. 초등 6년 동안 약 ${formatMan(TUTOR_ACADEMY)}이 듭니다.` },
-        { label: "과외를 시킨다 (학원보다 비쌈)", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이에게 맞춰 가르치지만 학원보다 훨씬 비쌉니다. 초등 6년 동안 약 ${formatMan(TUTOR_PRIVATE)}(게임 가정)이 듭니다.` },
-        { label: "학습지로 시작한다 (저렴)", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적게 들지만 아이가 스스로 해야 합니다. 초등 6년 동안 약 ${formatMan(TUTOR_WORKBOOK)}(게임 가정)이 듭니다.` },
+        { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이에게 맞춰 가르치지만 선생님을 구하고 시간을 맞추는 일이 따릅니다. 초등 6년 동안 약 ${formatMan(TUTOR_PRIVATE)}이 듭니다.` },
+        { label: "학습지로 시작한다", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적게 들지만 아이가 스스로 해야 합니다. 초등 6년 동안 약 ${formatMan(TUTOR_WORKBOOK)}이 듭니다.` },
         { label: "스스로 공부하게 둔다", line: "따로 정하지 않고 아이가 알아서 공부하도록 믿고 지켜보기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "돈은 들지 않고 아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
