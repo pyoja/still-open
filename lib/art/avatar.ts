@@ -131,17 +131,11 @@ const HEAD_CUT = 0.14;
 
 interface Head { x0: number; y0: number; hw: number; hh: number }
 
-function inEll(x: number, y: number, cx: number, cy: number, rx: number, ry: number): boolean {
-  // 타원보다 네모에 가까운 둥근 사각형(1단계 견본의 머리 모양): 위·옆이 곧고 모서리만 둥글다
-  const dx = Math.abs(x + 0.5 - cx) / rx, dy = Math.abs(y + 0.5 - cy) / ry;
-  return dx ** 3 + dy ** 3 <= 1;
-}
-
 /** 둥근 머리: 살색 타원 → 머리카락(모자) → 눈·볼·입. 몸 그림(hw 12~14)과 얼굴 카드(hw 16~20)가 같은 규칙을 비율로 쓴다 */
 function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: boolean, outfit: Outfit): void {
   const R = p.rect.bind(p);
   const { x0, y0, hw, hh } = H;
-  const cx = x0 + hw / 2, cy = y0 + hh / 2, rx = hw / 2, ry = hh / 2;
+  const cx = x0 + hw / 2, rx = hw / 2;
   const big = hw >= 16;
   const small = stage === "baby" || stage === "toddler" || stage === "child";
   const girl = sex === "female";
@@ -163,7 +157,6 @@ function paintHead(p: Painter, H: Head, stage: Stage, sex: Sex, L: Look, blink: 
   const sw = Math.max(1, Math.round(hw / 9));
   const he = inHead;
   const side = (x: number) => x < x0 + sw || x >= x0 + hw - sw;
-  const ax = (x: number) => Math.abs(x + 0.5 - cx) / rx; // 0 가운데 ~ 1 옆끝
   // 바가지 앞머리(1단계 견본과 같은 줄 수): 위 42%는 머리카락, 그 아래 세 줄은 옆머리가 4→2→1칸으로 줄어든다
   const fullRows = Math.round(hh * 0.42);
   const flatFringe = (x: number, y: number) => {
@@ -324,7 +317,6 @@ export function drawAvatarRaw(
 export function drawAvatar(
   p: Painter, x: number, y: number, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0, pose: Pose = "stand",
 ) {
-  const S = SPEC[stage];
   stylizeInto(p, x, y, avatarSize(stage).w, avatarSize(stage).h, (q) => drawAvatarRaw(q, 0, 0, stage, sex, seed, outfit, tMs, pose), undefined, OUTLINE);
 }
 

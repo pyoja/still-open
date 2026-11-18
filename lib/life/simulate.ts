@@ -385,11 +385,6 @@ export function simulateLife(seed: number, opts: BirthOptions = {}): Life {
 /** 한 해씩 굴리는 인생. 끝나면 Life를 돌려준다. interactive면 결정에서 멈춘다. */
 export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step, Life, Answer> {
   const interactive = opts.interactive ?? false;
-  function* ask(id: DecisionId, age: number, def: boolean): Generator<Step, boolean, Answer> {
-    if (!interactive) return def;
-    const v = yield { kind: "decision", id, age, default: def };
-    return typeof v === "boolean" ? v : def;
-  }
   /** 아이 결정 카드(0 갖는다, 1 조금 더 기다린다, 2 난임 상담, 3 당분간 생각하지 않는다). 자동으로 굴리면 0 */
   function* askChild(age: number): Generator<Step, number, Answer> {
     if (!interactive || lastAsk === age) return 0; // 올해 이미 다른 카드를 물었으면 기본(갖는다)으로 둔다

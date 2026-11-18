@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHOICES, STORIES } from "./index";
 import { allLines, COMFORT_TWIST, longLines, MAX_SENTENCES, MAX_SENTENCE_LEN, styleReport } from "./style";
-import { INFANT_CHOICES, INFANT_STORIES } from "./infant";
-import { PRESCHOOL_CHOICES, PRESCHOOL_STORIES } from "./preschool";
-import { ELEMENTARY_CHOICES, ELEMENTARY_STORIES } from "./elementary";
-import { SCHOOL_CHOICES, SCHOOL_STORIES } from "./school";
-import { YOUTH_CHOICES, YOUTH_STORIES } from "./youth";
-import { MILITARY_CHOICES, MILITARY_STORIES } from "./military";
-import { CULTURE_CHOICES, CULTURE_STORIES } from "./culture";
-import { ROMANCE_CHOICES, ROMANCE_STORIES } from "./romance";
-import { ECHO_STORIES } from "./echo";
 
 // 문체 검사기. 배우자 조건·분위기 방향은 0이어야 하고, 설명 끝맺음은 고칠수록 기준을 낮춘다(늘면 실패).
 const EXPLAIN_MAX = 0;
@@ -35,11 +26,6 @@ describe("위로 반전", () => {
 });
 
 // 한 줄 최대 두 문장, 한 문장 글자 수 상한(style.ts의 MAX_SENTENCES, MAX_SENTENCE_LEN).
-// 지금은 문장 줄이기 담당 1이 고친 파일(유년~청년, 군대, 문화, 연애, 메아리)만 검사한다.
-// 전 파일로 넓히려면 아래 SCOPE_STORIES, SCOPE_CHOICES를 각각 STORIES, CHOICES로 바꾸면 된다.
-const SCOPE_STORIES = [...INFANT_STORIES, ...PRESCHOOL_STORIES, ...ELEMENTARY_STORIES, ...SCHOOL_STORIES, ...YOUTH_STORIES, ...MILITARY_STORIES, ...CULTURE_STORIES, ...ROMANCE_STORIES, ...ECHO_STORIES];
-const SCOPE_IDS = new Set([...INFANT_CHOICES, ...PRESCHOOL_CHOICES, ...ELEMENTARY_CHOICES, ...SCHOOL_CHOICES, ...YOUTH_CHOICES, ...MILITARY_CHOICES, ...CULTURE_CHOICES, ...ROMANCE_CHOICES].map((c) => c.id));
-const SCOPE_CHOICES = CHOICES.filter((c) => SCOPE_IDS.has(c.id)); // choice_extras가 덧붙인 줄까지 CHOICES에 들어 있다
 
 describe("한 줄 길이", () => {
   it(`한 줄은 ${MAX_SENTENCES}문장 이하, 한 문장은 ${MAX_SENTENCE_LEN}자 이하`, () => expect(longLines(allLines(STORIES, CHOICES))).toEqual([]));
