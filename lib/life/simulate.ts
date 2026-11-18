@@ -349,7 +349,15 @@ export function peekBirth(seed: number, basis: "births" | "pop" = "births", cust
 export function peekFamily(seed: number, basis: "births" | "pop" = "births", custom?: Custom): Family {
   const b = peekBirth(seed, basis, custom);
   const rs = createRng(seed).fork("story"); // lifeRun 안에서 이 줄기의 첫 사용이 drawFamily다
-  return drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, b.sex, custom?.name);
+  return noPosthumousSibling(drawFamily(rs, areaOf(b.region), b.quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, b.sex, custom?.name), seed, b.sex, custom?.name);
+}
+
+/** 부모가 돌아가신 뒤에는 동생이 태어나지 않는다(2026-11-18 7차 4번). 난수는 쓰지 않고 이미 뽑은 동생 출생 나이만 지운다 */
+function noPosthumousSibling(f: Family, seed: number, sex: Sex, name?: string): Family {
+  if (f.youngerAt === null) return f;
+  const fo = familyOf(seed, sex, f, name);
+  const ps = parentsOf(seed, sex, fo.motherAge, fo.fatherAge, name);
+  return ps.some((p) => p.ageAtBirth + f.youngerAt! >= p.deathAge) ? { ...f, youngerAt: null } : f;
 }
 
 export function drawBirth(rng: Rng, basis: "births" | "pop" = "births", custom?: Custom) {
@@ -456,7 +464,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const aptAdj = 1;
   const area = areaOf(region);
   const moves: Life["moves"] = [];
-  const family = drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex, custom?.name);
+  const family = noPosthumousSibling(drawFamily(rs, area, quintile, [share("birth.order.dist", "첫째"), share("birth.order.dist", "둘째"), share("birth.order.dist", "셋째") + share("birth.order.dist", "넷째 이상")], seed, sex, custom?.name), seed, sex, custom?.name);
   // 부모님이 떠나는 해(내 나이). 가족 칸(facts.parentsOf)과 같은 값이라 이야기와 칸이 어긋나지 않는다. [어머니, 아버지]
   const fo = familyOf(seed, sex, family, custom?.name);
   const pars = parentsOf(seed, sex, fo.motherAge, fo.fatherAge, custom?.name);

@@ -493,5 +493,74 @@
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=389&tblId=DT_920009_A14",
     "grade": "A",
     "note": "학위를 받을 무렵의 경제활동상태. 재직중과 취업확정(66.7%)은 곧바로 일하고, 나머지는 한 해 일자리를 찾는 것으로 단순화했다(졸업 뒤 취업까지 걸린 기간 통계는 못 찾음)."
+  },
+  {
+    "id": "edu.grad.employment.by_major",
+    "values": [
+      {
+        "label": "의약",
+        "value": 79.4
+      },
+      {
+        "label": "교육",
+        "value": 71.1
+      },
+      {
+        "label": "공학",
+        "value": 70.4
+      },
+      {
+        "label": "사회",
+        "value": 69
+      },
+      {
+        "label": "예체능",
+        "value": 66.7
+      },
+      {
+        "label": "자연",
+        "value": 65.4
+      },
+      {
+        "label": "인문",
+        "value": 61.1
+      }
+    ],
+    "unit": "%(계열별 졸업자 취업률)",
+    "source": "교육부 「2024년도 고등교육기관 졸업자 취업통계」 보도자료",
+    "year": 2024,
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105011&lev=0&m=020402",
+    "grade": "B",
+    "note": "2024년 2월·2023년 8월 졸업자 63만 4,904명, 조사 기준일 2024-12-31. 계열×산업 교차표와 학위별(학사·석사·박사) 산업 분포는 보도자료에 없어 못 찾음(그래서 계열별 직업 가중치는 D 가정). 확인일 2026-11-18."
+  },
+  {
+    "id": "edu.grad.industry.health_welfare",
+    "value": 18.2,
+    "unit": "%(졸업자 중 보건·사회복지업 취업 비중, 전체 계열)",
+    "source": "교육부 「2024년도 고등교육기관 졸업자 취업통계」 보도자료",
+    "year": 2024,
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105011&lev=0&m=020402",
+    "grade": "B",
+    "note": "제조업 18.3%, 전문·과학·기술업 9.6%, 공공행정 8.3%, 교육서비스업 7.9%도 같은 표. 계열별 구분 없음. 확인일 2026-11-18."
+  },
+  {
+    "id": "edu.csat.repeaters.share",
+    "value": 31.9,
+    "unit": "%(2025학년도 수능 응시자 중 N수생)",
+    "source": "지역 언론 보도(로컬내일), 2025학년도 수능 응시자 구성",
+    "year": 2025,
+    "url": "https://www.localnaeil.com/News/View/652468/1",
+    "grade": "C",
+    "note": "재학생 64.6%, 기타 3.5%. 평가원 원문은 열어 확인 못 함. 2026학년도는 졸업생 비율이 30% 아래라는 보도가 있으나 공식값 못 찾음. 재수 성공률은 정의가 없어 못 찾음. 확인일 2026-11-18."
+  },
+  {
+    "id": "edu.csat.explore.social_share",
+    "value": 57,
+    "unit": "%(2026학년도 수능 응시 조합 중 사회탐구만 고른 비율)",
+    "source": "금강일보 보도(평가원 원자료 아님)",
+    "year": 2025,
+    "url": "https://www.ggilbo.com/news/articleView.html?idxno=1128423",
+    "grade": "C",
+    "note": "과학탐구만 22%, 사회+과학 16%. 고교 단계 문과·이과 선택 비율은 못 찾음(수능 응시 조합으로 대신). 확인일 2026-11-18. 2026학년도 수능 원서 기준 보도이고 year는 보도 연도(2025). 기준 연도는 평가원 원문이 아니라 불명."
   }
 ]
