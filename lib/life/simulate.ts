@@ -185,15 +185,21 @@ const APT_SIDO = new Map(dist("region.apt_price.sido").map((d) => [d.label, d.va
 const JEONSE_SIDO = new Map(dist("money.jeonse_ratio.sido").map((d) => [d.label, d.value]));
 const TENURE_2019 = new Map(dist("money.tenure.detail_2019").map((d) => [d.label, d.value]));
 export type HomePick = "buy" | "jeonse" | "rent";
+/** 살 수 있는 값이 평균 아파트 값에 못 미치면 같은 지역 연립·다세대, 오피스텔 값에 맞춰 유형을 붙인다(6차 C5). 값 비율은 money.house_type.price_ratio(연립다세대, 오피스텔) */
+function homeTypeOf(price: number, fullPrice: number): string {
+  if (price >= fullPrice * 0.98) return "아파트";
+  const row = share("money.house_type.price_ratio", "연립다세대"), off = share("money.house_type.price_ratio", "오피스텔");
+  return price >= fullPrice * (row + off) / 2 ? "연립·다세대" : "오피스텔 등 작은 집";
+}
 /** 집 갈림길(2026-11-04): 매매 · 전세 · 월세. 기본은 매매라 자동 인생은 예전과 같다 */
-function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0, where = "", hh = 0, cash = 0): LifeEvent {
+function homeEvent(age: number, price: number, deposit: number, inJeonse: boolean, def = 0, where = "", hh = 0, cash = 0, buy?: { price: number; type: string; sido: string }): LifeEvent {
   // 추천(2026-11-17 5차 3번): 집값이 가구 연소득의 몇 배인지로 말한다. 기준 6배와 10배는 게임 가정(D), 계산은 모은 돈을 뺀 값
   const ratio = hh > 0 ? Math.max(0, price - cash) / hh : 0;
   const rec = hh <= 0 ? "" : ratio <= 6 ? " 지금 소득이면 무리 없는 편이라 사는 쪽을 권합니다." : ratio <= 10 ? " 대출 부담이 큰 편입니다. 사더라도 갚을 계획을 세우고, 전세로 더 모은 뒤 사는 길도 있습니다." : " 소득에 비해 집값이 많이 높습니다. 지금은 전세나 월세로 시작하는 쪽을 권합니다.";
   return {
     id: "home", major: true, p: 0, when: () => true, def,
     title: "살 집을 정할 때입니다",
-    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, 전세라면 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값 정도입니다.`,
+    body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균적인 아파트 기준으로 사려면 ${formatMan(price)} 안팎, ${buy && buy.price < price * 0.98 ? `지금 형편(모은 돈과 대출 한도)으로 살 수 있는 집은 ${buy.sido} ${buy.type} 약 ${formatMan(buy.price)}입니다. 전세라면` : "전세라면"} 보증금 ${formatMan(deposit)} 안팎입니다. 전세 보증금은 통장에서 묶이고 모자라면 전세 대출을 받습니다. 그 대신 월세가 나가지 않습니다.${rec} 같은 지역 연립·다세대는 아파트의 약 ${Math.round(share("money.house_type.price_ratio", "연립다세대") * 100)}%, 오피스텔은 약 ${Math.round(share("money.house_type.price_ratio", "오피스텔") * 100)}% 값 정도입니다.`,
     options: [
       { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {} },
       { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {} },
@@ -232,7 +238,7 @@ const PUBLIC_ENTRY = num("work.wage.entry.public");
 // 25~29세 학력별 월임금총액(data/edu.json edu.wage.total.by_degree.25_29, A: 고졸 3,084 / 전문대졸 3,251 / 대졸 이상 3,678천 원)
 const eduEntryScale = (e: Edu | null): number => (e === null ? 3084 : e.tier === 4 ? 3251 : 3678) / 3678;
 const CPI_LATEST = dist("money.inflation.annual").at(-1)!.value; // 최근 소비자물가 상승률(%, 2025년 2.1, A)
-const MIN_WAGE_MONTHLY = (num("events.wage.minimum") * 209) / 10000; // 최저임금 월 환산(만원): 시간당 10,320원 x 월 209시간 = 약 215.7만 원(계산식)
+const MIN_WAGE_MONTHLY = (num("events.wage.minimum_2027") * 209) / 10000; // 최저임금 월 환산(만원): 2027년 적용 시간당 10,700원 x 월 209시간 = 약 223.6만 원(계산식, 6차 C1)
 // 직급은 일한 햇수로 정한다(공식 통계 없음, D 등급 게임 가정)
 /** 결혼 뒤 첫 아이까지 기다리는 햇수: 1년 20%, 2년 35%, 3년 25%, 4년 이상 20%(추정, D) */
 const drawWait = (u: number) => (u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.8 ? 3 : 4);
@@ -404,11 +410,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   }
   /** 집 갈림길. 전세를 고르면 보증금을 묶고, 매매·월세로 바꾸면 보증금을 돌려받아 전세 대출부터 갚는다 */
   // keep: 결혼 1~3년 차 "살까 말까" 카드처럼 통계상 살 마음이 없던 해면 기본은 지금 사는 대로(자동 판과 같게)
-  function* askHome(age: number, price: number, keep = false, hh = 0): Generator<Step, HomePick, Answer> {
+  function* askHome(age: number, price: number, keep = false, hh = 0, buy?: { price: number; type: string; sido: string }): Generator<Step, HomePick, Answer> {
     const def = keep ? (jeonse > 0 ? 1 : 2) : 0;
     if (!interactive) return (["buy", "jeonse", "rent"] as const)[def];
     const deposit = Math.round(price * (JEONSE_SIDO.get(sido) ?? JEONSE_SIDO.get("전국")!) / 100);
-    const ev = homeEvent(age, price, deposit, jeonse > 0, def, birthRegion, hh, Math.max(0, bank));
+    const ev = homeEvent(age, price, deposit, jeonse > 0, def, birthRegion, hh, Math.max(0, bank), buy);
     const v = yield { kind: "event", age, event: ev, ctx: { age, sex, status: "job", marital, children, owner, sido } };
     const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : def;
     const pick: HomePick = i === 1 ? "jeonse" : i === 2 ? "rent" : "buy";
@@ -570,6 +576,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // 월급 상태: 한 번 오른 월급은 떨어지지 않고 해마다 이어진다(삭감과 이직은 사건에서만). wage = 규모, 지역, 학력을 곱하기 전의 기준 월급(만원)
   let wage = 0;
   let wageAge = 0; // wage를 마지막으로 정한 나이
+  let floorLift = 1; // (일부러 승진만 쌓인다: 삭감이나 동결로 바닥이 내려가지는 않는다) 최저임금 바닥에 묶인 사람도 승진은 보이게: 승진 인상을 바닥 위에 곱한다(6차 C3)
   let wage0 = 0; // 첫 월급(30년차가 신입보다 낮아지지 않게 하는 바닥)
   let prevJobIncome = 0; // 지난해 월급(최저임금에 묶여 그대로인지 보려고)
   const recalls: { at: number; label: string; bank: number }[] = []; // 큰 선택을 한 나이와 그때 통장(일곱 해 뒤 회상 줄, 2026-11-15 D)
@@ -1119,6 +1126,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         tenure++;
         const eaAt = (a: number) => Math.min(a, P.entryWageAge + 2 * (a - firstWorkAge)); // 신입은 늦게 들어가도 신입 월급에서 시작해 해마다 두 살씩 따라잡는다
         if (wage === 0) {
+          floorLift = 1;
           wage0 = WAGE_FORMAL(eaAt(age)) * Math.exp(P.wageSigma * zPerson - 0.5 * P.wageSigma ** 2);
           // 대기업 공채 합격자의 첫 월급은 경총 300인 이상 대졸 초임(연 5,001만 원, C)에 맞춘다(2026-11-15 사용자: 대기업 초봉이 153만 원일 리 없다). 사람마다 차이는 좁게(P.bigEntrySigma, D)
           // 첫 월급 바닥(2026-11-15 C): 대기업 공채 합격은 경총 300인 이상 대졸 초임(C), 공공 업종 정규직은 공공기관 신입 초임(C) x 학력 비율.
@@ -1148,7 +1156,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
               }
             }
             let kind: SalaryKind = "raise";
-            if (promoYear && uSal < P.promoChance) { kind = "promo"; wage *= 1 + P.promoRaise; }
+            if (promoYear && uSal < P.promoChance) { kind = "promo"; wage *= 1 + P.promoRaise; floorLift *= 1 + P.promoRaise; }
             else if (!promoYear && uSal > 1 - P.wageCutP) { kind = "cut"; wage = Math.max(wage0, wPrev * (1 - P.wageCutRate)); }
             else if (!promoYear && uSal < P.wageFreezeP) { kind = "freeze"; wage = Math.max(wage0, wPrev); }
             if (kind !== "raise") {
@@ -1160,10 +1168,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         wageAge = age;
         const tempJob = job?.type === "임시·일용";
         income = Math.round(wage * wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * (tempJob ? P.tempWageMult : 1) * P.wageCalib);
-        income = Math.max(income, Math.ceil(MIN_WAGE_MONTHLY * (tempJob ? P.tempMinShare : 1))); // 정규직은 최저임금 환산 월급 밑으로 내려가지 않는다(단시간 임시직은 0.7배)
+        income = Math.max(income, Math.ceil(MIN_WAGE_MONTHLY * floorLift)); // 누구도 최저임금 환산 월급 밑으로 내려가지 않는다. 임시·일용 0.7배 바닥은 없앴다(6차 C2), 승진하면 바닥 위로 오른다(C3)
         // 해마다 연봉 통지서(2026-11-15 사용자 결정, 추천대로). 최저임금에 묶여 월급이 그대로인 해는 인상률 대신 그 사실을 말한다
         if (raiseRate !== null) {
-          if (income <= Math.ceil(MIN_WAGE_MONTHLY) && prevJobIncome === income) { if (age - minLineAt >= 3) { minLineAt = age; extra.push({ text: `${MIN_WAGE_LINES[(seed + age) % MIN_WAGE_LINES.length]} 월급은 최저임금(월 약 ${formatMan(income)})에 맞춰져 있습니다.`, tone: "plain", id: "sal_minwage", tags: ["돈"], note: { text: `최저임금 시급 ${num("events.wage.minimum").toLocaleString()}원, 월 209시간 기준`, id: "events.wage.minimum" } }); } }
+          if (income <= Math.ceil(MIN_WAGE_MONTHLY * floorLift) && prevJobIncome === income) { if (age - minLineAt >= 3) { minLineAt = age; extra.push({ text: `${MIN_WAGE_LINES[(seed + age) % MIN_WAGE_LINES.length]} 월급은 최저임금(월 약 ${formatMan(income)})에 맞춰져 있습니다.`, tone: "plain", id: "sal_minwage", tags: ["돈"], note: { text: `최저임금 시급 ${num("events.wage.minimum").toLocaleString()}원, 월 209시간 기준`, id: "events.wage.minimum" } }); } }
           else {
             const pct = Math.round(raiseRate * 1000) / 10;
             const low = pct < CPI_LATEST;
@@ -1357,18 +1365,20 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         // 55세 이후이거나 이미 세 번 카드를 봤으면 카드 없이 조용히 처리한다(사기 카드 방지, 소유율은 그대로)
         const quietHome = wantHome && !homeBlocked && (age >= 55 || houseCards >= 3);
         if (homeAsk && !quietHome) houseCards++;
-        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx), wedDue && !wantRaw, income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0))) === "buy") {
+        const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx);
+        const hh = income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0);
+        const help = Math.round(fullPrice * P.helpByQuintile[quintile - 1]);
+        // 카드에 보이는 값은 지금 형편으로 실제 살 수 있는 값(6차 C5). 살 때도 같은 계산을 쓴다
+        const preview = homeAsk ? buyHome(bank, fullPrice, hh, help) : null;
+        if (homeAsk && (quietHome ? "buy" : yield* askHome(age, fullPrice, wedDue && !wantRaw, hh, preview ? { price: preview.price, type: homeTypeOf(preview.price, fullPrice), sido } : undefined)) === "buy") {
           owner = true;
           events.push("집 장만");
-          const fullPrice = Math.round((APT_SIDO.get(sido) ?? 643) * P.homeArea * priceIdx);
-          const hh = income * 12 + (marital === "married" ? Math.round(MEDIAN_WAGE(age) * wageRegion * 12 * P.spouseIncomeShare) : 0);
-          const help = Math.round(fullPrice * P.helpByQuintile[quintile - 1]);
           const h = buyHome(bank, fullPrice, hh, help);
           bank -= h.down;
           houseValue = h.price;
           loan += h.loan; // 창업 대출이 있어도 지워지지 않게 더한다
           loanAnnual += Math.round(h.loan * P.loanAnnualShare);
-          extra.push({ text: `${formatMan(h.price)}짜리 집을 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
+          extra.push({ text: `${sido} ${homeTypeOf(h.price, fullPrice)} ${formatMan(h.price)}짜리 집을 샀습니다. 모은 돈 ${formatMan(h.down)}${help > 0 ? `, 가족이 보탠 ${formatMan(help)}` : ""}, 대출 ${formatMan(h.loan)}으로 마련했습니다.`, tone: "plain", id: "house_buy", cash: -h.down });
         }
       }
     }
@@ -1782,7 +1792,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
       const o = le.options[pick];
       story.splice(decAt++, 0, { text: o.line, tone: o.tone, id: "love_card", tags: ["사람", "연애"], fx: sr(shapeFx(o.fx)) });
-      if (pick === 0) {
+      if (pick === 0 && !fated && !old && !rl.chance(P.loveSuccess)) {
+        // 고른 만남이 이어지지 않는 경우(6차 C4): 소개팅이 늘 성사되지는 않는다. 두 해 뒤 새 인연 카드가 한 장 더 온다
+        story.splice(decAt++, 0, { text: `${who.name.slice(1)} 씨와는 두 번 만나고 연락이 뜸해졌습니다. 서로 맞지 않았던 것뿐입니다.`, tone: "plain", id: "love_miss", tags: ["사람", "연애"], fx: sr({ mind: -1 }) });
+        loveAt.splice(loveI, 0, age + 2);
+        loveAt.sort((a, b) => a - b);
+      } else if (pick === 0) {
         if (old) { old.end = undefined; old.why = undefined; old.since = age; }
         else people.push(who);
         loverP = who;

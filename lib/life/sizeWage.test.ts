@@ -33,9 +33,9 @@ describe(`일터 규모별 첫 월급 ${N}판`, () => {
     for (let i = 1; i < m.length; i++) expect(m[i], LABELS[i]).toBeGreaterThan(m[i - 1] * 0.97); // 5인 미만과 5~49인은 통계 차이가 5%라 표본 흔들림을 3% 허용
   });
   it("300인 이상 대 5인 미만 월급 비율이 통계(4,492/2,754=1.63)에서 크게 벗어나지 않는다", () => {
-    // 대기업은 학력이 높은 사람이 많이 가 통계보다 조금 더 벌어질 수 있다
+    // 대기업은 학력이 높은 사람이 많이 가 통계보다 조금 더 벌어질 수 있다. 2027년 최저임금 바닥(월 약 223.6만, 6차 C1)이 5인 미만의 낮은 월급을 끌어올려 비율이 1.32까지 내려가므로 아래쪽은 1.3
     const ratio = mean(first["300인 이상"]) / mean(first["5인 미만"]);
-    expect(ratio, String(ratio)).toBeGreaterThan(1.35);
+    expect(ratio, String(ratio)).toBeGreaterThan(1.3);
     expect(ratio, String(ratio)).toBeLessThan(2.1);
   });
 });

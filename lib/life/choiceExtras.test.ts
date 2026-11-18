@@ -131,7 +131,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
       const stay = playWith(s, { wkc_change_job: 1 });
       const m = moved.rows.find((x) => x.age === a + 1), st = stay.rows.find((x) => x.age === a + 1);
       if (!m || !st || m.status !== "job" || st.status !== "job") continue;
-      if (st.income <= 217) { expect(m.income).toBeGreaterThanOrEqual(st.income); continue; } // 최저임금 환산 월급(약 215.7만 원) 바닥에 걸린 사람은 1.1배 인상이 보이지 않는다(2026-11-14)
+      if (st.income <= 250) { expect(m.income).toBeGreaterThanOrEqual(st.income); continue; } // 최저임금 환산 월급(2027년 값 약 223.6만 원, 6차 C1) 바닥(승진을 곱한 바닥 포함, C3)에 걸린 사람은 1.1배 인상이 보이지 않는다(2026-11-14)
       hit++;
       if (m.income > st.income) up++;
     }
