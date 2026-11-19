@@ -83,7 +83,7 @@ export const ADULT_STORIES = [
   ], { when: { marital: ["single"] }, fx: { mind: 1 }, cooldown: 8 }),
   story("a_wedding_friends", ["사람", "경조사"], [25, 45], [
     "친구 결혼식에서 학창 시절 친구들을 만나 서로 늙었다고 놀리다 사진을 찍었습니다.",
-    "결혼식과 돌잔치 초대가 이어져 마음은 기쁜데 통장은 가벼워졌습니다.",
+    "결혼식과 돌잔치 초대가 이어지는 동안 축의금으로 통장이 가벼워졌습니다.",
     "친구 아이가 벌써 걸어 다니는데 얼마 전에 태어났다고 들은 것 같습니다.",
   ], { tone: "plain", fx: { bond: 1 }, cooldown: 8 }),
   story("a_parents_visit", ["가족", "부모님"], [25, 65], [

@@ -165,7 +165,7 @@ export const FAMILY_STORIES_2 = [
   ], { when: { ...MARRIED, kid: [0, 3], sex: "female" }, tone: "bad", fx: { mind: -3, health: -1 }, cooldown: 3 }),
   story("fm_dad_parenting", ["가족", "아빠육아"], [26, 48], [
     "아빠가 주말에 아이를 도맡아 놀이터에 다녀왔는데 집은 난장판이어도 아이 표정은 환했습니다.",
-    "아이를 재우다 같이 잠든 아빠가 아침에 어깨를 주무르며 웃어 육아가 어렵다는 걸 몸으로 알았습니다.",
+    "아이를 재우다 같이 잠든 아빠가 아침에 뭉친 어깨를 주무르며 웃었습니다. 육아는 몸으로 하는 일이었습니다.",
     "아빠가 처음 아이 머리를 땋아 주었는데 아이는 삐뚤빼뚤한 머리로 거울 앞을 떠나지 않았습니다.",
   ], {
     when: { ...MARRIED, kid: [1, 8], sex: "male" }, tone: "good", fx: { bond: 3 }, cooldown: 4,

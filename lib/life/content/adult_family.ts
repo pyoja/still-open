@@ -20,9 +20,9 @@ const STORIES_1: StoryDef[] = [
     "만들기 재료를 구하러 밤늦게 달려 문 닫기 직전에 샀습니다.",
   ], { when: { kid: [7, 12] }, tone: "plain", fx: { mind: -1, bond: 1 }, cooldown: 3 }),
   story("fm_elem_afterschool", ["돈", "돌봄학원"], [30, 52], [
-    "맞벌이라 방과 후 교실에 맡긴 아이를 늦게 데리러 가는 길이 미안했습니다.",
+    "맞벌이라 방과 후 교실에 맡긴 아이를 데리러 가면 늘 마지막 순서였습니다.",
     "학원 셔틀에 맞추느라 퇴근 시간을 바꿨는데 아이 시간표는 더 빽빽했습니다.",
-    "학부모 단체방 학원 이야기에 우리만 뒤처진 듯 조급했습니다.",
+    "학부모 단체방의 학원 이야기를 읽다 보면 우리만 뒤처진 것 같았습니다.",
   ], {
     when: { kid: [7, 12], status: ["job", "selfemp"] }, tone: "plain", fx: { mind: -1 }, cooldown: 4,
     note: { id: "school.tutoring.participation", text: () => `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받습니다` },
@@ -138,7 +138,7 @@ const STORIES_1: StoryDef[] = [
   ], { when: { ...MARRIED, q: [1, 3] }, tone: "bad", fx: { mind: -2, bond: -1 }, cooldown: 4 }),
   story("fm_couple_reconcile", ["마음", "화해"], [30, 66], [
     "크게 다툰 뒤 마주 앉아 속마음을 털어놓고 눈물을 닦으며 다시 해 보자고 했습니다.",
-    "서운했던 일을 적은 편지를 다 읽은 상대가 편지를 접어 두고 손을 잡아 주었습니다.",
+    "그동안 쌓인 일을 적은 편지를 다 읽은 상대가 편지를 접어 두고 손을 잡아 주었습니다.",
     "부부 상담에서는 전문가 앞이라 오히려 솔직해져 놀랐습니다.",
   ], { when: { ...MARRIED, mem: "fm_quarrel" }, tone: "good", fx: { bond: 3, mind: 2 }, cooldown: 6 }),
   story("fm_couple_together_old", ["가족", "노부부"], [55, 85], [
