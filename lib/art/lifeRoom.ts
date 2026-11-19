@@ -5,6 +5,7 @@
 import { belongOf } from "../life/belong";
 import type { Life } from "../life/simulate";
 import type { HomeArt } from "./home";
+import { avatarSize, drawAvatar, type Sex, type Stage } from "./avatar";
 import type { Painter } from "./painter";
 import { disc, rbox, shade, shadow, tone } from "./sprite";
 
@@ -197,7 +198,30 @@ function drawHobby(p: Painter, h: HobbyKind, x: number) {
   }
 }
 
-export function drawLifeRoom(p: Painter, it: RoomItems): void {
+/** 방 안에 선 사람(9차 N6: 액자 속 얼굴이 아니라 이야기 장면처럼 전신 캐릭터로). gone이면 빛바랜 모습 */
+export interface RoomPerson { stage: Stage; sex: Sex; seed: number; gone: boolean }
+
+/** 먼저 떠난 사람: 그리는 색마다 옅은 베이지를 섞어 빛바래게 한다(투명한 곳은 건드리지 않는다) */
+function fadePainter(p: Painter): Painter {
+  const mix = (c: string) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.4 + [0xD9, 0xD4, 0xC8][(i - 1) / 2] * 0.6).toString(16).padStart(2, "0")).join("").toUpperCase();
+  return { width: p.width, height: p.height, rect: (x, y, w, h, c) => p.rect(x, y, w, h, mix(c)), glow: (x, y, w, h, a) => p.glow(x, y, w, h, a) };
+}
+
+/** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다 */
+function drawPeople(p: Painter, people: RoomPerson[]) {
+  const n = people.length;
+  if (n === 0) return;
+  const step = Math.min(34, (LIFEROOM_W - 24) / n);
+  const x0 = (LIFEROOM_W - step * n) / 2;
+  people.forEach((m, i) => {
+    const s = avatarSize(m.stage);
+    const x = Math.round(x0 + step * i + (step - s.w) / 2), y = 176 - s.h;
+    shadow(p, x + (s.w >> 1), 175, (s.w >> 1) + 2, 2, "#7A5A3C");
+    drawAvatar(m.gone ? fadePainter(p) : p, x, y, m.stage, m.sex, m.seed);
+  });
+}
+
+export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = []): void {
   const wall = WALL[it.home];
   p.rect(0, 0, LIFEROOM_W, 116, wall);
   for (let x = 0; x < LIFEROOM_W; x += 16) p.rect(x, 0, 8, 116, shade(wall, 0.96));
@@ -341,4 +365,5 @@ export function drawLifeRoom(p: Painter, it: RoomItems): void {
   disc(p, 9, 88, 7, tone("#4FAE5F"));
   disc(p, 3, 93, 5, tone("#4FAE5F"));
   disc(p, 15, 93, 5, tone("#4FAE5F"));
+  drawPeople(p, people);
 }

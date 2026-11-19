@@ -237,7 +237,6 @@ function frame(inp: ShareInput, kind: CardKind, title: string, sub?: string): Op
   ops.push(
     { t: "rect", x: M, y: 1236, w: CARD_W - 2 * M, h: 2, fill: RULE },
     { t: "text", x: M, y: 1256, s: `${SITE_NAME} · ${inp.siteUrl}`, size: 28, color: INK, bold: true },
-    { t: "text", x: M, y: 1300, s: `${DISCLAIMER} · 이름과 사건은 지어낸 것입니다`, size: 24, color: INK2 },
   );
   return ops;
 }

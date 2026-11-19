@@ -51,6 +51,10 @@ describe("그림체 견본", () => {
       expect(Array.from(a.data)).toEqual(Array.from(b.data));
       expect(roomCaption(it)).toContain("삶이 남긴 방");
       expect(it.kids).toBe(Math.min(life.births.length, 4));
+      // 9차 N6: 사람을 넣으면 방 그림 안에 전신으로 그려진다(액자 얼굴이 아니라)
+      const c = new BufferPainter(LIFEROOM_W, LIFEROOM_H);
+      drawLifeRoom(c, it, [{ stage: "middle", sex: "female", seed, gone: false }, { stage: "elder", sex: "male", seed: seed + 1, gone: true }]);
+      expect(Array.from(c.data)).not.toEqual(Array.from(a.data));
       seen.add(Array.from(a.data).join(","));
     }
     expect(seen.size).toBeGreaterThan(6);

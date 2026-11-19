@@ -123,6 +123,8 @@ describe("반려동물 장면(8차 N3)", () => {
     for (const kind of ["dog", "cat", "bird", "rabbit", "fish"] as const) {
       expect(render({ ...home, pet: kind }).key).not.toBe(render(home).key);
     }
+    // 9차 N1: 학교, 대학, 청년 장면에도 그려진다(초등학생 장면에 반려동물이 없던 지적)
+    for (const [, inp] of CASES.filter(([n]) => ["초등", "고등", "대학"].includes(n))) expect(render({ ...inp, pet: "dog" }).key, JSON.stringify(inp)).not.toBe(render(inp).key);
     const work: SceneInput = { ...base, age: 30, status: "job" };
     expect(render({ ...work, pet: "dog" }).key).toBe(render(work).key);
   });

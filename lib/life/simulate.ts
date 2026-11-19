@@ -293,7 +293,7 @@ function majorIndustryMult(e: Edu | null, industry: string): number {
   if (!e || !e.major) return 1;
   const hit = (MAJOR_IND[e.major] ?? []).some((k) => industry.includes(k));
   if (!hit) return 1;
-  return (e.major === "의약" ? 4 : 1.5) * (1 + e.degree);
+  return (e.major === "의약" ? 10 : 1.5) * (1 + e.degree); // 10배와 아래 5인 미만 0.3배는 통계 아닌 게임 가정(D 등급) // 의약은 거의 그 길로 간다(9차 N3: 의약 박사가 동네 피아노 학원에 가던 것)
 }
 const SIZE = dist("work.firm_size.workers.dist");
 // 일터 규모별 임금 배수(2026-11-11): 25~29세 규모별 월임금 ÷ 규모 비중대로 섞은 평균. 평균으로 나눠 사람들을 규모 비중대로 섞으면 평균 배수가 1이라 기존 소득 수준(중위 임금표)은 그대로고, 규모에 따른 차이만 얹힌다.
@@ -553,6 +553,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     loveAt.push(fateAt); loveAt.sort((a, b) => a - b);
   }
   let loveI = 0;
+  let loveMiss = 0; // 이어지지 않은 만남 횟수(9차 N2: 한 인생에 두 번까지)
   const endSpouse = (age: number, why: string) => { const sp = people.find((x) => x.rel === "배우자" && x.end === undefined); if (sp) { sp.end = age; sp.why = why; } };
   const fateMarry = marryAge;
   let petKind: (typeof PET_KINDS)[number] | null = null; // 들인 반려동물 종류(카드로 고른다)
@@ -1086,7 +1087,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       newJob = true;
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value * majorIndustryMult(eduNow, d.label)));
       const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
-      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
+      const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "5인 미만" && eduNow && eduNow.degree >= 1 ? 0.3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100) && !bigPass; // 대기업 공채 합격은 정규직(난수 소비는 그대로)
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
@@ -1150,6 +1151,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           // 나머지 규모는 바닥을 두지 않는다: 경총 규모별 초임은 신입을 공채로 뽑는 회사 기준이라, 모두에게 깔면 30~34세 월급이 통계보다 15% 높아졌다(규모별 25~29세 임금 통계에 이미 맞춰 둠)
           const entry = !job || job.type !== "상용" ? 0 : bigPass && job.size === "300인 이상" ? BIG_ENTRY : job.industry.includes("공공") && job.size !== "5인 미만" ? PUBLIC_ENTRY * eduEntryScale(eduNow) : 0;
           if (entry > 0) wage0 = Math.max(wage0, (entry / 12) * Math.exp(P.bigEntrySigma * zPerson) / (wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * P.wageCalib));
+          if (job?.size === "5인 미만") wage0 = Math.min(wage0, WAGE_FORMAL(eaAt(age)) * 1.3); // 5인 미만 일터는 학력 프리미엄이 있어도 첫 월급이 평균의 1.3배를 넘지 않는다(9차 N3: 동네 학원 첫 월급 962만 원, 상한은 D 가정)
           wage = wage0;
         } else if (contract) {
           // 계약직(60세 이후): 정한 월급 그대로, 정기 인상과 연봉 사건이 없다
@@ -1579,7 +1581,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       age + 1 === PENSION_AGE ||
       (bigTries > 0 && !job && waitLeft === 0 && studyLeft === 0 && milLeft === 0 && age + 1 < retireAge);
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && arcs[i].due <= age && status !== "job" && status !== "selfemp") arcs.splice(i, 1); // 첫 직장을 그만두었으면 첫 월급 선택은 없다
-    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 3) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 뒤 3년 안에만(밀려서 5년 뒤에 뜨지 않게)
+    for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "first_pay" && age > arcs[i].due + 8) arcs.splice(i, 1); // 첫 월급 선택은 첫 직장 뒤 8년 안에만(9차 N5: 3년이면 밀리다 사라졌다)
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id === "lead_weight" && arcs[i].due <= age && (status !== "job" || age > arcs[i].due + 3)) arcs.splice(i, 1); // 은퇴했거나 일터를 떠난 뒤에는 팀 이야기가 없다
     for (let i = arcs.length - 1; i >= 0; i--) if (arcs[i].id.startsWith("shop_") && arcs[i].due <= age && (status !== "selfemp" || shopGone)) arcs.splice(i, 1); // 가게가 없어진 뒤에는 가게 이야기가 이어지지 않는다
     // ── 반려동물(2026-11-14 3차 플레이): 카드로 종류와 이름을 정한다. 별도 난수 줄기만 써서 다른 굴림은 그대로다 ──
@@ -1668,7 +1670,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (age === PENSION_AGE && dieAt < 0 && lastAsk !== age) { cd = null; ev = pensionEvent(pensionOf(paidYears), paidYears); }
     else if (age === PENSION_AGE && dieAt < 0) { pushArc(age + 2, "pension_start"); }
     else if (cd === null) {
-      const due: number = canAsk && status !== "military" ? arcs.findIndex((x) => x.due <= age) : -1;
+      // 첫 월급 선택은 쉬는 햇수에 걸리지 않고, 다른 이어지는 이야기보다 먼저 온다(9차 N5: 큰 카드 뒤 쉬는 동안 3년 기한이 지나 한 번도 안 뜨던 것)
+      const fp = arcs.findIndex((x) => x.id === "first_pay" && x.due <= age);
+      const due: number = (canAsk || (fp >= 0 && lastAsk < age - 1 && !soon)) && status !== "military" ? (fp >= 0 ? fp : arcs.findIndex((x) => x.due <= age)) : -1;
       if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
       if (ev?.id === "home_loan") ev = homeLoanEvent(loan, bank, P.loanRate); // 선택지에 대출과 통장 숫자를 붙인다(2026-11-17 E)
     } else ev = null;
@@ -1821,11 +1825,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (i === 0 || i === 1) pick = i;
       }
       const o = le.options[pick];
-      story.splice(decAt++, 0, { text: o.line, tone: o.tone, id: "love_card", tags: ["사람", "연애"], fx: sr(shapeFx(o.fx)) });
-      if (pick === 0 && !fated && !old && !rl.chance(P.loveSuccess)) {
+      // 9차 N2: 이어지지 않는 만남은 "사귀기 시작했습니다" 줄을 내지 않고 한 줄로 끝낸다(앞 줄에서 사귄다고 해 놓고 바로 뒤에 헤어지던 모순). 한 인생에 두 번까지만, 다음 카드는 다섯 해 뒤
+      const miss = pick === 0 && !fated && !old && loveMiss < 2 && !rl.chance(P.loveSuccess);
+      if (!miss) story.splice(decAt++, 0, { text: o.line, tone: o.tone, id: "love_card", tags: ["사람", "연애"], fx: sr(shapeFx(o.fx)) });
+      if (miss) {
         // 고른 만남이 이어지지 않는 경우(6차 C4): 소개팅이 늘 성사되지는 않는다. 두 해 뒤 새 인연 카드가 한 장 더 온다
         story.splice(decAt++, 0, { text: `${who.name.slice(1)} 씨와는 두 번 만나고 연락이 뜸해졌습니다. 서로 맞지 않았던 것뿐입니다.`, tone: "plain", id: "love_miss", tags: ["사람", "연애"], fx: sr({ mind: -1 }) });
-        loveAt.splice(loveI, 0, age + 2);
+        loveMiss++;
+        for (let j = loveAt.length - 1; j >= loveI; j--) if (loveAt[j] < age + 4) loveAt.splice(j, 1); // 이미 잡힌 가까운 카드도 네 해 안에는 오지 않게
+        loveAt.splice(loveI, 0, age + 5);
         loveAt.sort((a, b) => a - b);
       } else if (pick === 0) {
         if (old) { old.end = undefined; old.why = undefined; old.since = age; }

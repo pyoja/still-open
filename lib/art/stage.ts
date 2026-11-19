@@ -274,7 +274,7 @@ function smallPet(p: Painter, kind: NonNullable<ScenePlan["pet"]>, x: number, y:
 /** 가운데 장면을 그리고, 그려진 인물의 위치를 돌려준다. */
 export function drawStage(p: Painter, plan: ScenePlan, tMs: number, seed: number, home: HomeArt, ownerHome = false): Placed[] {
   const placed = drawScene(p, plan, tMs, seed, home, ownerHome);
-  if (plan.pet && (plan.kind === "homeEarly" || plan.kind === "family" || (plan.kind === "elder" && plan.place !== "pavilion" && plan.place !== "care"))) {
+  if (plan.pet && plan.kind !== "work" && !(plan.kind === "elder" && (plan.place === "pavilion" || plan.place === "care"))) { // 일터 장면과 정자, 요양 장면만 빼고 어느 장면에서나 곁에 선다(9차 N1: 초등학생 장면에 홍돌돌이 없던 것)
     smallPet(p, plan.pet, plan.kind === "family" ? 44 : 6, 86);
   }
   return placed;

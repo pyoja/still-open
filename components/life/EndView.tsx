@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SignButton } from "@/components/ui";
 
-const SMALL = "rounded-md border-2 border-[#1a1f26] bg-sheet px-3 py-1.5 text-sm font-bold leading-tight text-ink shadow-[3px_3px_0_#1a1f26] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1a1f26] dark:border-ink dark:shadow-[3px_3px_0_var(--ink)]";
 import type { BirthFacts } from "@/lib/life/facts";
 import type { LogLine } from "@/lib/life/narrate";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
@@ -52,16 +51,19 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
       {/* 카드와 마지막 버튼은 화면 맨 아래 가로 전체에(2026-11-18 6차 C11): 미리보기를 크게, 버튼은 그 아래, 새로 태어나기와 작은 버튼 둘은 맨 끝 가운데 */}
       <div className="flex flex-col gap-4 lg:col-span-2 lg:mt-4">
         {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
-        <div className="mx-auto mt-2 flex w-full max-w-sm flex-col items-center gap-3">
+        {/* 9차 N7: 카드 저장과 공유는 위 카드 칸 안에서 끝낸다. 여기부터는 "다음 인생" 칸으로, 선을 긋고 이름을 붙여 따로 둔다 */}
+        <section aria-label="다음 인생" className="mx-auto mt-6 flex w-full max-w-sm flex-col items-center gap-3 border-t border-rule pt-6">
+          <p className="text-sm text-ink-2">이 삶은 여기까지입니다.</p>
           <SignButton onClick={onAgain}>새로 태어나기</SignButton>
-          <div className="grid w-full grid-cols-2 gap-2">
+          <div className="flex items-center gap-4 text-sm text-ink-2">
             {onSameDay
-              ? <button type="button" onClick={onSameDay} className={`${SMALL} w-full`}>같은 날 태어난 사람으로</button>
-              : <button type="button" onClick={() => router.push("/life/records")} className={`${SMALL} w-full`}>내 기록 보기</button>}
-            <button type="button" onClick={() => router.push("/")} className={`${SMALL} w-full`}>처음 화면으로</button>
+              ? <button type="button" onClick={onSameDay} className="underline underline-offset-4">같은 날 태어난 사람으로</button>
+              : <button type="button" onClick={() => router.push("/life/records")} className="underline underline-offset-4">내 기록 보기</button>}
+            <button type="button" onClick={() => router.push("/")} className="underline underline-offset-4">처음 화면으로</button>
           </div>
-        </div>
+        </section>
       </div>
+
       {/* 면책 문구는 결과 맨 아래 두 줄 하나만(2026-11-17 D8, CLAUDE.md 규칙) */}
       <footer className="lg:col-span-2 mt-2 border-t border-rule pt-3 text-center text-xs leading-relaxed text-ink-2">
         <p>게임이며 창업, 투자 조언이 아닙니다. 이름과 회사, 가게, 사건은 지어낸 것입니다.</p>

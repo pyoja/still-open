@@ -101,12 +101,11 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
           style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}
         />
       </div>
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-2">
-        <button type="button" onClick={save} className="w-full rounded-md border-2 border-[#1a1f26] bg-sign px-4 py-3 text-base font-bold text-[#1a1f26]">이미지 저장</button>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={copy} disabled={!link} className="w-full rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold disabled:opacity-50">링크 복사</button>
-          {canShare && <button type="button" onClick={share} className="w-full rounded-md border-2 border-rule bg-sheet px-4 py-2 text-sm font-bold">공유하기</button>}
-        </div>
+      {/* 9차 N7: 카드에 딸린 버튼 셋은 한 줄로 묶는다. 다음 인생으로 가는 버튼은 EndView에서 따로 떼어 놓았다 */}
+      <div className="mx-auto flex w-full max-w-2xl gap-2">
+        <button type="button" onClick={save} className="min-w-0 flex-[2] rounded-md border-2 border-[#1a1f26] bg-sign px-3 py-2.5 text-sm font-bold text-[#1a1f26]">이미지 저장</button>
+        <button type="button" onClick={copy} disabled={!link} className="min-w-0 flex-1 rounded-md border-2 border-rule bg-sheet px-2 py-2.5 text-sm font-bold disabled:opacity-50">링크 복사</button>
+        {canShare && <button type="button" onClick={share} className="min-w-0 flex-1 rounded-md border-2 border-rule bg-sheet px-2 py-2.5 text-sm font-bold">공유하기</button>}
       </div>
       <p role="status" className="min-h-5 text-xs text-ink-2">{note}</p>
     </section>

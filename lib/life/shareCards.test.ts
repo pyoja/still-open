@@ -119,7 +119,7 @@ describe("카드 5종 배치", () => {
       const texts = ops.filter((o) => o.t === "text").map((o) => (o as { s: string }).s).join(" ");
       expect(texts).toContain("태어나 보니 한국");
       expect(texts).toContain("https://example.kr");
-      expect(texts).toContain("게임이며");
+      expect(texts).not.toContain("게임이며"); // 9차 N8: 공유 이미지에는 면책 줄을 넣지 않는다(결과 화면 맨 아래에는 있다)
       expect(cardAlt(kind, inp).length).toBeGreaterThan(10);
     }
   });
