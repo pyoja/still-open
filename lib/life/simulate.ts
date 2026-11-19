@@ -491,7 +491,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   // 만난 사람 명부(2026-11-17 C): 한 판 안에서 다른 사람에게 같은 이름(성 뺀 이름)이 붙지 않게 쓴 이름을 모은다
   const used = new Set<string>([childName, ...kin, cast.친구, cast.동기, cast.선배.replace(/ 선배$/, ""), cast.전우]);
   const met = new Map<CastRole, [number, number]>();
-  const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
+  let rosterBoss = ""; // 조연 명부에는 이야기에서 처음 이름이 나온 상사를 올린다(일터를 옮겨도 {상사}는 새 상사로 바뀌므로)
+  const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { if (r === "상사" && !met.has(r)) rosterBoss = cast.상사; const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
   let lastShockAge = -9; // 충격 사건은 두 해 연달아 나오지 않는다(2026-11-19 10차 6순위)
   const shockSeen = new Set<string>(); // 충격 사건 문장은 한 인생에서 한 번만(2026-11-19 10차)
@@ -749,11 +750,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rows: YearRow[] = [];
   const jong = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   /** 새 일터의 상사 한 줄(2026-11-15 D): "팀장은 김성민입니다. 회의는 짧게…" 이름과 버릇은 지어낸다 */
-  // 만난 상사는 명부에 남긴다(2026-11-17 C): 이름은 판 안에서 겹치지 않고, 나이는 처음 만날 때 한 번 정한다(연출, 난수 없음). 첫 상사는 이야기 줄의 {상사}와 같은 사람이다
+  // 만난 상사는 명부에 남긴다(2026-11-17 C): 이름은 판 안에서 겹치지 않고, 나이는 처음 만날 때 한 번 정한다(연출, 난수 없음). 이야기 줄의 {상사}는 가장 최근에 만난 상사다
   const bosses: { name: string; title: string; job: Job; at: number; age0: number }[] = [];
   const bossLine = (j: Job, atAge: number): string => {
     const b = bossOf(seed, `${j.name}${atAge}`, j.size, j.industry, used);
-    if (bosses.length === 0) cast.상사 = `${b.name.slice(0, 1)} ${b.title}`;
+    cast.상사 = `${b.name.slice(0, 1)} ${b.title}`; // 일터를 옮기면 이야기 줄의 {상사}도 새 상사로 바뀐다(2026-11-19 10차 4순위)
     bosses.push({ name: b.name, title: b.title, job: j, at: atAge, age0: atAge + 9 + ((seed + atAge) % 10) });
     return `${b.title}${jong(b.title) ? "은" : "는"} ${b.name}입니다. ${b.quirk}`;
   };
@@ -1880,7 +1881,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}), ...(custom ? { custom } : {}) };
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: r === "상사" && rosterBoss ? rosterBoss : cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}), ...(custom ? { custom } : {}) };
 }
 
 /** 19세 전 선택지에서 돈 칩을 지운다 */

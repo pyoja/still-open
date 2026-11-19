@@ -96,10 +96,28 @@ describe("인생 기록 모순 없음(1만 명)", () => {
         }
       });
       if (seniors.size > 1) bad.push(`${s} 선배 이름 ${[...seniors].join("/")}`);
-      if (bosses.size > 1) bad.push(`${s} 상사 이름 ${[...bosses].join("/")}`);
+      // 일터를 옮기면 새 상사가 나온다(2026-11-19 10차 4순위): 이름 수는 만난 상사 수를 넘지 않는다
+      const met = Math.max(1, ...l.rows.map((r) => (r.people ?? []).filter((x) => x.rel === "상사").length));
+      if (bosses.size > met) bad.push(`${s} 상사 이름 ${[...bosses].join("/")} (만난 상사 ${met}명)`);
   });
-  it("일터 선배와 상사 이름이 한 인생에서 하나로 이어진다", () => {
+  it("일터 선배는 한 인생에서 하나로 이어지고, 상사 이름은 만난 상사 수를 넘지 않는다", () => {
     expect(bad3.slice(0, 10)).toEqual([]);
+  });
+  it("일터를 옮긴 뒤 이야기 줄에는 옛 상사 성이 나오지 않는다(10차 4순위)", () => {
+    const bad: string[] = [];
+    let moved = 0;
+    for (let s = 1; s <= 300; s++) {
+      const l = simulateLife(s);
+      const bs = l.rows.flatMap((r) => (r.people ?? []).filter((x) => x.rel === "상사").map((x) => x.name)).filter((n, i, a) => a.indexOf(n) === i);
+      if (bs.length < 2) continue;
+      moved++;
+      const lastBoss = bs[bs.length - 1];
+      const oldSur = new Set(bs.slice(0, -1).map((n) => n[0]).filter((c) => c !== lastBoss[0]));
+      const from = l.rows.findIndex((r) => (r.people ?? []).some((x) => x.rel === "상사" && x.name === lastBoss));
+      l.rows.slice(from).forEach((r) => r.story.forEach((x) => { const m = x.text.match(bossRe); if (m) for (const t of m) if (oldSur.has(t[0]) && !x.text.includes(lastBoss)) bad.push(`${s}:${r.age} ${t}`); }));
+    }
+    expect(moved).toBeGreaterThan(10);
+    expect(bad.slice(0, 10)).toEqual([]);
   });
 });
 
