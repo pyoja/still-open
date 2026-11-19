@@ -84,7 +84,8 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
   const shareLine = f.basis === "births"
     ? `지금 태어나는 아기 중 ${share.pct.toFixed(1)}%가 ${f.sido}에서 태어납니다.`
     : `지금 한국에 사는 사람 중 ${share.pct.toFixed(1)}%가 ${f.sido}에 삽니다.`;
-  const story = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.${f.older.length ? ` 위로 ${terms.join(", ")}${(() => { const c = terms[terms.length - 1].charCodeAt(terms[terms.length - 1].length - 1) - 0xac00; return c % 28 !== 0 ? "이" : "가"; })()} 있습니다.` : " 첫째입니다."}`;
+  const storyHead = `${BIRTH_YEAR}년 ${f.month}월, ${f.sido} ${f.sigungu}에서 ${sexName}아이로 태어났습니다.`;
+  const story = `${f.older.length ? ` 위로 ${terms.join(", ")}${(() => { const c = terms[terms.length - 1].charCodeAt(terms[terms.length - 1].length - 1) - 0xac00; return c % 28 !== 0 ? "이" : "가"; })()} 있습니다.` : " 첫째입니다."}`;
 
   const sourceIds = [...new Set([
     f.sidoShare.id, f.sexRatio.id, f.householdIncome.id, f.motherAge.id, "early.parents.dual_income.by_youngest_age",
@@ -101,7 +102,7 @@ export function Certificate({ facts, name, serial, onNext }: { facts: BirthFacts
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-2">No. {serial}</p>
               <p className="font-sign text-4xl leading-tight">{name}</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-2">{story}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2"><strong className="font-semibold text-ink">{storyHead}</strong>{story}</p>
             </div>
             <div className="w-28 flex-none sm:w-40"><KoreaMap sido={f.sido} label={`${f.sido} 위치`} mark={22} /></div>
           </div>

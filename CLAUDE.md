@@ -38,7 +38,8 @@
 - 게임 로직은 `lib/engine/`의 순수 함수, 씨앗값 기반 난수 하나만. 화면과 분리해 테스트한다.
 - 스캐폴딩 주의: 이 폴더에 이미 `CLAUDE.md`·`docs/`가 있어 `create-next-app .`이 거절할 수 있다. 그러면 임시 폴더에 만든 뒤 옮긴다.
 - 유료 호출(이미지 생성 AI 등)은 쓰기 전에 사용자에게 묻는다.
-- 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다.
+- 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다. 새 카드만 더해도 인생이 바뀌어 지문 3개가 달라진다.
+- 함정(2026-11-19): 새 선택 카드는 선택지마다 메아리(`echo.ts`, `EARLY_ECHO`)가 있어야 하고(`echo.test.ts`), 자녀나 배우자 말이 들어가면 `when`에 가족 조건을 건다(`consistency.test.ts`). 어린 시절 정해진 나이 카드는 `EARLY_CHOICES`(나이 중복 불가) 대신 `CHILD_CHOICES`에 둔다.
 - 시험 두 가지(2026-11-17): 평소엔 `npm test`(빠른 시험, 대량 시뮬레이션을 1천 명 안팎으로 줄여 돎). 엔진을 크게 바꿨거나 푸시 전 큰 작업을 마쳤을 땐 `npm run test:deep`(깊은 시험, 1만 명, 오래 걸림). 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다.
 
 ## 푸시 전 검수 (2026-11-17, 에이전트 팀 적용)
