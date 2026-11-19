@@ -67,6 +67,8 @@ describe("공유 후크: 출발선 → 도착선 → 희귀도", () => {
     const sum = Object.values(ENDING_RATE).reduce((a, b) => a + b, 0);
     expect(sum).toBeGreaterThan(97);
     expect(sum).toBeLessThanOrEqual(100.5);
+    // 실제로 굴린 분포의 최다 결말이 15%(표본 오차 3%p 포함 18%) 안이어야 한다(2026-11-19 10차 8순위)
+    expect(Math.max(...[...count.values()].map((c) => (c / N) * 100))).toBeLessThanOrEqual(18);
     for (const t of new Set([...count.keys(), ...Object.keys(ENDING_RATE)])) {
       const p = ENDING_RATE[t] ?? 0;
       const got = ((count.get(t) ?? 0) / N) * 100;
@@ -75,6 +77,9 @@ describe("공유 후크: 출발선 → 도착선 → 희귀도", () => {
       if (t in ENDING_RATE) expect(Math.abs(got - p), t).toBeLessThanOrEqual(tol);
       else expect(got, `표에 없는 결말 ${t}`).toBeLessThanOrEqual(2);
     }
+  });
+  it("가장 흔한 결말이 15%를 넘지 않는다(2026-11-19 10차 8순위)", () => {
+    expect(Math.max(...Object.values(ENDING_RATE))).toBeLessThanOrEqual(15);
   });
   it("표에 없는 결말과 1% 미만은 안전하게 표시한다", () => {
     expect(endingRarity("아직 없는 결말")).toBe("이 결말은 게임 속 100판 중 1판도 안 됨");

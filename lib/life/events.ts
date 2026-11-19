@@ -13,7 +13,7 @@ import { formatMan } from "./narrate";
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
   const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  const cap = a === "crypto" ? " 이 게임에서는 한 해 오름을 +50%까지만 셉니다." : "";
+  const cap = a === "crypto" ? " 이 게임에서는 한 해 오름을 +50%까지만 셉니다." : a === "global" ? " 이 게임에서는 오른 해에 세금 22%를 떼고 해마다 ±15%쯤 운이 더해집니다(가정)." : "";
   return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}년은 내렸습니다.${cap} 남는 돈의 절반을 넣습니다.`;
 }
 

@@ -23,7 +23,12 @@ export function lifeTitle(l: Life): LifeTitle {
   if (shop >= 15) return { title: "내 가게의 주인", why: `자영업으로 ${shop}년을 보냈습니다.` };
   if (remarried) return { title: "두 번째 봄", why: "한 번의 끝을 지나 다시 가족을 이뤘습니다." };
   if (l.divorces.length > 0 && l.births.length > 0) return { title: "혼자 다시 선 부모", why: "이혼 뒤에도 아이를 키우며 살았습니다." };
-  if (l.marriages.length === 0 && l.births.length === 0) return { title: "혼자서도 충분했던 삶", why: "결혼과 출산 없이 자기 방식으로 살았습니다." };
+  // 혼자 산 인생이 한 결말로 몰리지 않게 셋으로 가른다(2026-11-19 10차 8순위). 일한 해가 많으면 일로 채운 인생, 마음과 유대가 모두 받쳐 주면 혼자서도 충분했던 삶, 나머지는 아래 규칙으로 흘려보낸다.
+  // 38년, 마음 58, 유대 50은 게임 가정값이다. 두 조건에 못 미치면 아래 결말들로 내려간다.
+  if (l.marriages.length === 0 && l.births.length === 0) {
+    if (worked >= 38) return { title: "일로 채운 인생", why: `결혼과 출산 없이 일한 해가 ${worked}년이었습니다.` };
+    if (avgMind >= 58 && avgBond >= 50) return { title: "혼자서도 충분했던 삶", why: "결혼과 출산 없이 자기 방식으로 살았습니다." };
+  }
   if (l.births.length >= 3) return { title: "북적이던 집", why: `아이 ${l.births.length}명과 함께한 인생입니다. 오늘날 한국에서는 드문 일입니다.` };
   if (l.shops.some((x) => x.closed) && shop < 15) return { title: "한 번 문을 닫은 사람", why: `가게를 열었다가 ${l.shops.filter((x) => x.closed).length}번 문을 닫았습니다. 새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다.` };
   if (seeking >= 8) return { title: "기다림이 길었던 인생", why: `일자리를 찾는 해가 ${seeking}년이었습니다.` };

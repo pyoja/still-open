@@ -33,6 +33,12 @@ function tables() {
 /** 가상자산 한 해 수익률의 상한(+50%). 실제 비트코인에는 +1000%를 넘는 해가 있어 그대로 복리로 쌓으면 말년 재산이 수천억 원이 된다(2026-11-19 8차 사용자 결정 추천대로, 게임 가정, D 등급) */
 export const CRYPTO_CAP = 0.5;
 
+/** 해외 주식 한 해 수익률에 얹는 흔들림(표준편차 15%p, 게임 가정 D 등급). 지난 실제 연도 하나만 뽑으면 장기 성적이 늘 가장 좋아 첫 월급 카드의 정답이 되어 버린다(2026-11-19 10차 8순위 사용자 결정 A). 환율과 종목 선택의 운이 해마다 얹힌다고 본다. */
+export const GLOBAL_NOISE = 0.15;
+/** 해외 주식 양도차익에 붙는 세금(양도소득세 22%, 연 250만 원 공제는 무시한 간이 가정 D 등급). 오른 해 수익에서만 뗀다. */
+// 해외 주식: 오른 해 수익에 22%를 떼고(실제 양도세 구조를 단순화한 게임 가정, D 등급, 손실 상계는 하지 않아 실제보다 무겁다) 해마다 ±15% 운을 더한다.
+export const GLOBAL_TAX = 0.22;
+
 /** 이 해 각 자산의 수익률(소수). 지난 실제 연도 하나를 뽑는다(가상자산은 값이 있는 해에서 따로) */
 export function yearReturns(r: Rng): { year: number; ret: Record<Exclude<Asset, "deposit">, number> } {
   const t = tables();
@@ -41,7 +47,8 @@ export function yearReturns(r: Rng): { year: number; ret: Record<Exclude<Asset, 
   const k = t.kospi.get(year)!;
   // 지수 펀드 = 코스피 수익률에서 보수를 뺀 값, 국내 주식 직접 = 코스피에 종목 운(평균은 조금 낮고 흔들림이 큼, D)
   const z = r.normal(0, 1);
-  return { year, ret: { index: k - 0.005, stock: k - 0.03 + 0.2 * z, global: t.global.get(year)!, crypto: Math.min(CRYPTO_CAP, Math.max(-0.95, t.crypto.get(cy)!)) } };
+  const z2 = r.normal(0, 1); // 해외 주식 흔들림(뒤에 뽑아 다른 자산의 난수 순서를 바꾸지 않는다)
+  return { year, ret: { index: k - 0.005, stock: k - 0.03 + 0.2 * z, global: ((g) => (g > 0 ? g * (1 - GLOBAL_TAX) : g))(Math.max(-0.6, t.global.get(year)! + GLOBAL_NOISE * z2)), crypto: Math.min(CRYPTO_CAP, Math.max(-0.95, t.crypto.get(cy)!)) } };
 }
 
 // 오늘 돈 가치(2026-11-16 15차, D1): 해마다 뽑은 같은 해의 소비자물가 상승률을 수익률, 예금 이자, 집값 변동에서 빼 모두 실질 값으로 쓴다
@@ -67,7 +74,7 @@ export function assetStats(a: Exclude<Asset, "deposit">): { avg: number; worst: 
   const t = tables();
   const m = a === "global" ? t.global : a === "crypto" ? t.crypto : t.kospi;
   const ys = a === "crypto" ? t.cryptoYears : t.years;
-  const vs = ys.map((y) => (a === "crypto" ? Math.min(CRYPTO_CAP, m.get(y)!) : m.get(y)!));
+  const vs = ys.map((y) => (a === "crypto" ? Math.min(CRYPTO_CAP, m.get(y)!) : a === "global" ? (m.get(y)! > 0 ? m.get(y)! * (1 - GLOBAL_TAX) : m.get(y)!) : m.get(y)!));
   let wi = 0;
   vs.forEach((v, i) => { if (v < vs[wi]) wi = i; });
   return { avg: vs.reduce((g, v) => g * (1 + v), 1) ** (1 / vs.length) - 1, worst: vs[wi], worstYear: ys[wi], down: vs.filter((v) => v < 0).length, n: vs.length, from: ys[0], to: ys[ys.length - 1] };
