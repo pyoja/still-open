@@ -1,6 +1,7 @@
 // 이야기 줄과 작은 선택을 "고르는 규칙". 별도 난수 줄기(root.fork("story"))만 쓴다 — 통계를 맞춘 줄기에 영향이 없다.
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
+import { fillSlots } from "../josa";
 import { petKind, randomName, siblingName } from "../names";
 const formatMan = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
 import type { Sex } from "../tables";
@@ -100,7 +101,7 @@ export function nativeAge(n: number): string {
 }
 
 export function fill(text: string, c: SCtx): string {
-  let out = text.replace(/\{([^}]+)\}/g, (_, s: string) => slotValue(s, c));
+  let out = fillSlots(text, (s) => slotValue(s, c));
   if (out.includes(")")) for (const [re, f] of JOSA) out = out.replace(re, (_, ch: string) => ch + f(batchim(ch), rieul(ch)));
   return out;
 }
@@ -162,6 +163,7 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
   }
   if (w.noMem !== undefined && ([] as string[]).concat(w.noMem).some((m) => c.mem.has(m))) return false;
   if (w.industry && !(c.job && w.industry.some((k) => c.job!.industry.includes(k)))) return false;
+  if (w.noIndustry && c.job && w.noIndustry.some((k) => c.job!.industry.includes(k))) return false;
   if (w.size && !(c.job && w.size.includes(c.job.size))) return false;
   if (w.jobType && !(c.job && w.jobType.includes(c.job.type))) return false;
   if (w.shop && !(c.shop && w.shop.includes(c.shop))) return false;

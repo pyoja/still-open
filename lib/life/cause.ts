@@ -4,6 +4,7 @@
 // 자살과 그 암시 표현은 게임 어디에도 쓰지 않는다(사용자 결정 D1, 2026-11-14).
 import { dist } from "../engine/data";
 import type { Rng } from "../engine/rng";
+import { fillSlots } from "./josa";
 
 const CAUSE_GROUPS: [string, number, number, string][] = [
   ["age_0", 0, 0, "돌 전 아기"], ["age_1_9", 1, 9, "열 살 아래 어린이"], ["age_10_19", 10, 19, "10대"], ["age_20_29", 20, 29, "20대"], ["age_30_39", 30, 39, "30대"],
@@ -203,7 +204,7 @@ const LAST_YEAR = [
 /** 진단이 먼저 오는 사인의 진단 줄(진단받는 해) */
 export function dxLine(cause: string, age: number, r: Rng): string {
   const pool = DX[causeKind(cause, age)] ?? DX.organ!;
-  return pool[r.int(0, pool.length - 1)].split("{병}").join(causeLabel(cause, age));
+  return fillSlots(pool[r.int(0, pool.length - 1)], () => causeLabel(cause, age));
 }
 /** 진단과 죽음 사이 해의 치료 줄 */
 export const careLine = (r: Rng): string => CARE[r.int(0, CARE.length - 1)];

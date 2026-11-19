@@ -3,7 +3,7 @@
 import type { States } from "./events";
 import type { Marital, Status } from "./simulate";
 
-export interface ShockCtx { age: number; status: Status; marital: Marital; children: number; dating?: boolean }
+export interface ShockCtx { age: number; status: Status; marital: Marital; children: number; dating?: boolean; /** 공공 일터(공기업은 구조조정이 없다) */ pub?: boolean }
 export interface Shock {
   id: string;
   /** 나이로 고르는 문장들(구체적인 장면) */
@@ -56,7 +56,7 @@ export const SHOCKS: Shock[] = [
   ] },
   // 한 사람은 한 번만 떠난다: 7의 배수 나이에만, 나이마다 다른 사람이 나온다(이력이 없어 나이로 한 번씩만 보장)
   { id: "bereave", tone: "bad", w: 14, when: (c) => c.age >= 28 && c.age % 7 === 0 && c.age <= 70, fx: { mind: -8, bond: -3 }, texts: (c) => [BEREAVE[(c.age / 7 - 4) % BEREAVE.length]] },
-  { id: "layoff", tone: "bad", w: 3, when: (c) => c.status === "job" && c.age >= 24, fx: { skill: -6, mind: -6 }, texts: [
+  { id: "layoff", tone: "bad", w: 3, when: (c) => c.status === "job" && c.age >= 24 && !c.pub, fx: { skill: -6, mind: -6 }, texts: [
     "회사가 어려워져 우리 팀이 통째로 없어질 뻔해, 반년 동안 매일 불안한 마음으로 출근했습니다.",
     "맡던 사업이 접히며 다른 부서로 밀려나, 몇 년 쌓은 일을 처음부터 다시 배워야 했습니다.",
   ] },
@@ -64,7 +64,7 @@ export const SHOCKS: Shock[] = [
     "석 달 내내 밤 열한 시 퇴근이 이어지다 어느 아침 출근길 지하철에서 숨이 막혀 내려야 했습니다.",
     "주말에도 일 전화가 울려 잠을 자도 피곤이 풀리지 않아, 결국 병원에서 쉬라는 말을 들었습니다.",
   ] },
-  { id: "fail", tone: "bad", w: 3, when: (c) => c.age >= 17 && c.age <= 32 && c.status !== "baby", fx: { mind: -7, skill: -2 }, texts: (c) => c.age < 20 ? [
+  { id: "fail", tone: "bad", w: 3, when: (c) => c.age >= 17 && c.age <= 32 && c.status !== "baby" && c.status !== "military", fx: { mind: -7, skill: -2 }, texts: (c) => c.age < 20 ? [
     "수능 날 첫 교시부터 머리가 하얘져, 모의고사보다 한참 낮은 점수를 받았습니다.",
     "일 년 내내 준비한 대회 예선에서 떨어져 친구들 앞에서 아무렇지 않은 척했습니다.",
   ] : [

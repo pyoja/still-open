@@ -34,4 +34,18 @@ describe("10차 플레이 지적", () => {
     lives.forEach((l, i) => { for (const r of l.rows) if (r.status === "job" && /대학교|대하교/.test(r.company ?? "")) bad.push(`${i + 1}번 ${r.age}세 ${r.company}`); });
     expect(bad).toEqual([]);
   });
+  it("공기업과 공공기관에서는 구조조정과 해고 줄이 나오지 않는다(2026-11-19 사용자 결정)", () => {
+    const bad: string[] = [];
+    let pub = 0;
+    const isPub = (c?: string) => /공사$|공단$/.test(c ?? "");
+    lives.forEach((l, i) => {
+      l.rows.forEach((r, k) => {
+        if (r.status === "job" && isPub(r.company)) pub++;
+        const prev = l.rows[k - 1];
+        if ((isPub(r.company) || isPub(prev?.company)) && r.story.some((x) => x.id === "job_loss" || x.id === "shock_layoff" || x.id === "wk_pm_restruct" || x.id === "job_rumor" || x.id === "pay_cut")) bad.push(`${i + 1}번 ${r.age}세 ${r.company ?? prev?.company}`);
+      });
+    });
+    expect(pub).toBeGreaterThan(0);
+    expect(bad.slice(0, 10)).toEqual([]);
+  });
 });

@@ -9,7 +9,7 @@ const working = (c: { status: string }) => c.status === "job";
 export const JOB_EVENTS: LifeEvent[] = [
   {
     id: "job_rumor", title: "회사에 안 좋은 소문이 돕니다", body: "점심시간마다 회사가 사람을 줄인다는 이야기가 돕니다. 확인된 건 없지만 분위기가 달라졌습니다.", p: 0.05,
-    when: (c) => working(c) && c.age >= 33 && c.age <= 56,
+    when: (c) => working(c) && !c.pub && c.age >= 33 && c.age <= 56,
     options: [
       { label: "하던 대로 일하며 지켜본다", line: "소문이 도는 동안에도 맡은 일을 평소처럼 끝내고 퇴근할 때마다 메신저 창을 한 번 더 확인했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "일은 지키지만 마음이 계속 졸입니다." },
       { label: "몰래 이직 자리를 알아본다", line: "퇴근 뒤 이력서 파일을 열어 마지막 수정 날짜를 오래 들여다보고 채용 사이트에 알림을 걸어 두었습니다.", tone: "plain", fx: { skill: 2, bond: -1 }, desc: "길이 하나 더 생기지만 회사와 마음이 멀어집니다." },
@@ -27,7 +27,7 @@ export const JOB_EVENTS: LifeEvent[] = [
   },
   {
     id: "pay_cut", title: "월급을 줄이자는 제안", body: "회사가 어려워져 3년 동안 월급을 줄이자는 제안이 왔습니다. 받아들이면 회사는 버티지만 내 월급은 줄어듭니다.", p: 0.04,
-    when: (c) => working(c) && c.age >= 40 && c.age <= 58,
+    when: (c) => working(c) && !c.pub && c.age >= 40 && c.age <= 58,
     options: [
       { label: "거절하고 지금 조건을 지킨다", line: "감봉 동의서에 서명하지 않고 면담실을 나왔고, 그 뒤로 팀장의 인사가 짧아졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "월급은 지키지만 회사 안에서 눈치가 따라옵니다." },
       { label: "받아들이고 함께 버틴다", line: "감봉에 동의하고 서명한 뒤 월급 명세서에서 줄어든 숫자에 볼펜으로 밑줄을 그었습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, out: [{ kind: "income", mult: 0.9, years: 3 }], desc: "월급이 줄지만 회사와 동료 사이의 믿음이 남습니다." },

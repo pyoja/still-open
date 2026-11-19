@@ -15,7 +15,7 @@ import { SHOCKS, shockText } from "./shocks";
 import { buyHome, settleYear } from "./ledger";
 import { netMonthly } from "./pay";
 import { ASSET_NAME, MIXES, cpiOf, houseRealChange, investGain, yearReturns, type Asset } from "./invest";
-import { bossOf, firstDayLine, tierOf, workplaceName } from "./workplace";
+import { bossOf, firstDayLine, groupOf, tierOf, workplaceName } from "./workplace";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
@@ -493,6 +493,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const met = new Map<CastRole, [number, number]>();
   const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
+  let lastShockAge = -9; // 충격 사건은 두 해 연달아 나오지 않는다(2026-11-19 10차 6순위)
   const shockSeen = new Set<string>(); // 충격 사건 문장은 한 인생에서 한 번만(2026-11-19 10차)
   let prevStatus: Status | null = null;
   let milSaved = 0; // 군 복무 중 봉급에서 모은 돈(만 원)
@@ -996,7 +997,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (leave > 0 && shopLeft === 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
-    else if (age >= 30 && layoffAt(age) && !(contract && age === TEINEN_AGE)) { // 정년에 계약직으로 다시 고용된 해에는 일자리를 잃지 않는다
+    else if (age >= 30 && !(job && groupOf(job.industry) === "public") && layoffAt(age) && !(contract && age === TEINEN_AGE)) { // 공기업과 공공기관은 구조조정이 없다. 나가는 건 정년이나 본인 선택(2026-11-19 사용자 결정)
+      // 정년에 계약직으로 다시 고용된 해에는 일자리를 잃지 않는다
       status = "seeking";
       // 일자리를 잃은 것으로 본다: 다니던 회사 기록은 남기고 다음 해에 복귀 줄과 함께 돌아온다
       if (job) {
@@ -1514,7 +1516,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 가게를 접은 해(소득은 가게 소득이지만 가게는 이미 없다)에는 가게 사건과 선택이 나오지 않게 구직 중으로 본다(2026-11-13: 폐업 뒤 "메뉴와 시간을 바꿔 본다")
     const shopGone = status === "selfemp" && (shop as ShopRecord | null) === null;
     const stEff: Status = shopGone ? "seeking" : status;
-    const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: children > 0 ? age - lastBirthAge : undefined };
+    const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: children > 0 ? age - lastBirthAge : undefined, pub: !!job && groupOf(job.industry) === "public" };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
     const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older, name: childName, parents: parLeave.every((d) => d > 0) ? { motherAge: fo.motherAge, fatherAge: fo.fatherAge, work: family.parent } : undefined }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
@@ -1539,13 +1541,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     if (dxAt === age) story.push({ text: dxLine(dxCause, age, root.fork("dxline")), tone: "bad", id: "terminal_dx", tags: ["건강"], fx: sr({ health: -6, mind: -4 }) });
     else if (dieAt > age) story.push({ text: careLine(root.fork(`care${age}`)), tone: "plain", id: "terminal_care", tags: ["건강", "가족"], fx: sr({ health: -3, bond: 2 }) });
-    if (age >= 6 && rk.chance(P.shockPerYear)) {
-      const sc = { age, status, marital, children, dating: ss.mem.has("dating") && !ss.mem.has("steady") };
+    if (age >= 6 && rk.chance(P.shockPerYear) && age - lastShockAge > 1) {
+      const sc = { age, status, marital, children, dating: ss.mem.has("dating") && !ss.mem.has("steady"), pub: !!job && groupOf(job.industry) === "public" };
       const pool = SHOCKS.filter((x) => !x.when || x.when(sc));
       const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;
       if (sh) {
         const st = shockText(sh, sc, shockSeen);
-        if (st) { shockSeen.add(st); story.push({ text: st, tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) }); }
+        if (st) { shockSeen.add(st); lastShockAge = age; story.push({ text: st, tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) }); }
       }
     }
 
@@ -1662,7 +1664,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + evW(e), 0)))) ev = rv.pickWeighted(eligible, eligible.map(evW));
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     // 일자리를 잃기 한 해 전에 3분의 2는 전조 카드(소문 또는 감봉 제안)가 온다. 나머지는 갑자기 온다(2026-11-17 5차, 비율은 D)
-    const warnId: string | null = canAsk && status === "job" && job && age >= 29 && layoffAt(age + 1) && root.fork("warn" + age).chance(2 / 3) ? (age >= 40 && age <= 58 && root.fork("warnk" + age).chance(0.4) ? "pay_cut" : "job_rumor") : null;
+    const warnId: string | null = canAsk && status === "job" && job && groupOf(job.industry) !== "public" && age >= 29 && layoffAt(age + 1) && root.fork("warn" + age).chance(2 / 3) ? (age >= 40 && age <= 58 && root.fork("warnk" + age).chance(0.4) ? "pay_cut" : "job_rumor") : null;
     if (warnId && (askN.get(warnId) ?? 0) < askMax(warnId)) ev = EVENTS.find((e) => e.id === warnId) ?? ev;
     let cd = canAsk ? pickChoice(rs, sctx, ss, LIFE_CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
