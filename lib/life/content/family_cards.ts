@@ -35,7 +35,7 @@ export function marryEvent(age: number, partner: string, years: number, savings:
     options: [
       { label: "결혼한다", line: "", tone: "good", fx: {}, desc: "혼인신고를 하고 함께 살림을 시작합니다." },
       ...(left > 0 ? [stay, more] : []),
-      { label: "헤어진다", line: "오래 생각한 끝에 서로 헤어지기로 하고 같이 쓰던 물건을 나눠 담았습니다.", tone: "plain", fx: { mind: -3, bond: -3 }, desc: "관계를 정리합니다. 마음이 아프지만 혼자서 다시 시작합니다." },
+      { label: "헤어진다", line: "오래 생각한 끝에 서로 헤어지기로 하고 같이 쓰던 물건을 나눠 담았습니다.", tone: "plain", fx: { mind: -3, bond: -3 }, desc: "관계를 정리하고, 혼자서 처음부터 다시 시작합니다." },
     ],
   };
 }

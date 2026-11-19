@@ -62,7 +62,7 @@ export const SALARY_CHOICES: ChoiceDef[] = [
   choice("L2", "sal_focus", ["일", "승진경쟁"], [29, 50], "승진 심사철이 다가옵니다", "올해 심사에서 같은 연차 몇 명이 경쟁합니다. 평소 방식대로 갈지 정해야 합니다.", [
     { label: "평소처럼 맡은 일에 충실한다", line: "평소 하던 대로 일했습니다. 심사 결과는 모두가 아는 순서대로 나왔습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "성과에 집중해 야근을 늘린다", line: "성과표를 채우려 야근을 늘렸습니다. 심사 날 이름이 앞에서 두 번째로 불렸습니다.", tone: "good", fx: { skill: 3, health: -2 }, mem: ["wk_focus_promo"],
-      chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "야근을 늘렸지만 심사 명단에 이름이 없었습니다. 불 꺼진 사무실에서 한참 앉아 있었습니다.", fx: { health: -2, mind: -2 } } },
+      chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "야근을 늘렸지만 심사 명단에 이름이 없었습니다. 불 꺼진 사무실에서 모니터를 켜 둔 채 앉아 있었습니다.", fx: { health: -2, mind: -2 } } },
       out: [{ kind: "income", mult: 1.05, years: 40 }],
       desc: "통하면 연봉이 {연봉}에서 {연봉조금}으로 오르지만, 몸과 저녁 시간이 줄어듭니다." },
     { label: "퇴근 시간을 지키며 균형을 택한다", line: "정시에 퇴근하며 저녁을 지켰습니다. 승진은 한 해 늦어졌지만 아이 숙제를 같이 봤습니다.", tone: "plain", fx: { health: 1, mind: 1, bond: 1, skill: -1 }, desc: "연봉은 그대로지만 저녁과 건강이 남습니다." },
@@ -71,7 +71,7 @@ export const SALARY_CHOICES: ChoiceDef[] = [
   choice("L3", "sal_peak", ["일", "임금피크"], [54, 58], "임금피크 대상이 되었습니다", "회사가 임금피크제 적용을 알려 왔습니다. 정년까지 다니면 월급은 해마다 줄어듭니다.", [
     { label: "받아들이고 계속 다닌다", line: "임금피크를 받아들이고 계속 다니기로 했습니다. 월급은 줄었지만 출근할 자리는 남았습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
     { label: "명예퇴직 위로금을 받고 나온다", line: "명예퇴직 신청서를 냈습니다. 위로금이 들어온 날 통장 숫자를 한참 보았습니다.", tone: "plain", fx: { health: 2, mind: -1 }, cashMonths: 24, mem: ["wk_left_job"], out: [{ kind: "seek", years: 1 }],
-      desc: "월급 두 해 치({위로금})를 받지만 월급은 끊깁니다." },
+      desc: "월급 두 해 치를 받지만 월급은 끊깁니다." },
     { label: "다른 일자리를 먼저 알아본다", line: "임금피크 통보를 받고 다른 일자리부터 알아봤습니다. 이력서에 적을 칸이 의외로 많았습니다.", tone: "plain", fx: { skill: 2, mind: -1 },
       chance: { base: 40, min: 20, max: 65, bar: "skill", move: true, fail: { line: "연락 온 곳이 없었고, 면접 한 번 보지 못한 채 달력만 넘어갔습니다.", fx: { mind: -2 } } },
       desc: "통하면 월급이 줄어드는 걸 피할 수 있지만 쉽지 않습니다." },

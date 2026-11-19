@@ -24,6 +24,13 @@
 - 로그인은 만들지 않는다(지금은).
 - **같은 실수를 두 번 고치게 되면 이 문서에 쪽지를 더하지 말고 시험이나 린트로 바꾼다**(2026-11-18, AI 슬롭 영상). 이미 걸려 있는 것: `lib/`에서 화면 코드(`components`, `app`) 가져오기와 `Math.random`은 `eslint.config.mjs`가 막는다. 엔진 기준값 3곳 동시 수정도 시험 하나로 묶는 것이 다음 후보.
 
+## 글쓰기 규칙 (2026-11-19, 사용자 요청: 게임 글에 AI 티가 너무 남)
+게임 안에 나가는 글(이야기 줄, 선택지, 메아리, 결말, 안내 문구)을 **새로 쓰거나 고칠 때는 매번**:
+1. 쓰기 전에 [docs/WRITING-STYLE.md](docs/WRITING-STYLE.md)를 읽는다(규칙 9개, 현재 글의 AI 티 실측).
+2. 파일에 저장하기 **전에** Skill 도구로 `humanize-korean:humanize-korean`을 호출해 윤문한다. 건너뛰지 않는다. 5,000자가 넘으면 장면 단위로 나눈다. 윤문이 통계 숫자, `{이름}` 같은 슬롯, 선택지 칩을 바꾸지 않았는지 확인한다.
+3. 윤문을 했다는 사실을 보고에 한 줄로 적는다(몇 줄을 어떤 규칙으로 고쳤는지). 못 했으면 이유를 적는다.
+- 코드 주석, 테스트 이름, 개발 문서(intent, docs)에는 적용하지 않는다. 사용자에게 가는 글에만 쓴다.
+
 ## 기획은 intent/에 자동으로 남긴다 (사용자가 말하지 않아도)
 앤트로픽 「AI 네이티브 개발 플레이북」의 Intent.md 방식. CLAUDE.md는 "이 저장소에서 일하는 법", `intent/<작업이름>.md`는 "이번에 무엇을 왜 만드는지"를 적은 기획서다. 양식과 흐름은 [intent/README.md](intent/README.md), 목록은 [intent/INDEX.md](intent/INDEX.md), 지금까지의 전체 정리는 [intent/00-overview.md](intent/00-overview.md).
 - 사용자가 새 기능·아이디어·개편을 이야기하거나 기획·계획·정리를 시키면, 구현에 들어가기 **전에** 범위·사용자·지켜야 할 조건·성공 기준을 묻거나 스스로 정해 `intent/`에 한 장 쓴다. "intent에 정리해"라는 말을 기다리지 않는다.
@@ -41,6 +48,9 @@
 - 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다. 새 카드만 더해도 인생이 바뀌어 지문 3개가 달라진다.
 - 함정(2026-11-19): 새 선택 카드는 선택지마다 메아리(`echo.ts`, `EARLY_ECHO`)가 있어야 하고(`echo.test.ts`), 자녀나 배우자 말이 들어가면 `when`에 가족 조건을 건다(`consistency.test.ts`). 어린 시절 정해진 나이 카드는 `EARLY_CHOICES`(나이 중복 불가) 대신 `CHILD_CHOICES`에 둔다.
 - 시험 두 가지(2026-11-17): 평소엔 `npm test`(빠른 시험, 대량 시뮬레이션을 1천 명 안팎으로 줄여 돎). 엔진을 크게 바꿨거나 푸시 전 큰 작업을 마쳤을 땐 `npm run test:deep`(깊은 시험, 1만 명, 오래 걸림). 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다.
+
+## 플레이 지적을 받으면 (2026-11-19)
+사용자가 N차 플레이 메모나 스크린샷을 붙이면 `play-round` 스킬(`.claude/skills/play-round/`)로 접수부터 보고까지 돌린다. 기계 점검은 `npm run audit:play`, 점검 에이전트는 `play-auditor`와 `writing-auditor`.
 
 ## 푸시 전 검수 (2026-11-17, 에이전트 팀 적용)
 - 푸시 전에 `pr-reviewer`와 `stats-auditor`를 **같은 턴에 동시에** 부른다(둘은 서로 독립이라 병렬로 돌려도 된다). `data/`를 건드리지 않았으면 `stats-auditor`는 생략.

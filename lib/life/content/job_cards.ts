@@ -30,7 +30,7 @@ export const JOB_EVENTS: LifeEvent[] = [
     when: (c) => working(c) && c.age >= 40 && c.age <= 58,
     options: [
       { label: "거절하고 지금 조건을 지킨다", line: "감봉 동의서에 서명하지 않고 면담실을 나왔고, 그 뒤로 팀장의 인사가 짧아졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "월급은 지키지만 회사 안에서 눈치가 따라옵니다." },
-      { label: "받아들이고 함께 버틴다", line: "감봉에 동의하고 서명한 뒤 월급 명세서에서 줄어든 숫자를 한참 들여다보았습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, out: [{ kind: "income", mult: 0.9, years: 3 }], desc: "월급이 줄지만 회사와 동료 사이의 믿음이 남습니다." },
+      { label: "받아들이고 함께 버틴다", line: "감봉에 동의하고 서명한 뒤 월급 명세서에서 줄어든 숫자에 볼펜으로 밑줄을 그었습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, out: [{ kind: "income", mult: 0.9, years: 3 }], desc: "월급이 줄지만 회사와 동료 사이의 믿음이 남습니다." },
       { label: "다른 조건을 요구한다", line: "월급을 줄이는 대신 쉬는 날을 늘려 달라고 조건을 되돌려 보냈습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, out: [{ kind: "income", mult: 0.95, years: 3 }], desc: "줄어드는 폭은 작아지지만 줄어드는 건 같습니다." },
     ], def: 0, tags: ["일", "감봉"], cooldown: 8, layer: "L2",
   },
@@ -73,7 +73,7 @@ export function lossCardFor(age: number, seed: number, company: string): LossCar
     ], [{}, {}, {}]);
   }
   return card("job_old_boss", "전 직장 상사의 연락", `${company}의 예전 상사에게서 전화가 왔습니다. 사람이 필요하다며 돌아올 생각이 있느냐고 묻습니다.`, [
-    { label: "고맙지만 다른 곳을 먼저 알아본다", line: "고맙다는 말과 함께 다른 곳을 먼저 알아보겠다고 답하고 전화를 끊은 뒤 한참 창밖을 보았습니다.", alt: ["전화를 끊고 나서야 휴대폰을 쥔 손바닥이 땀으로 젖어 있다는 걸 알았습니다."], tone: "plain", fx: { skill: 2, bond: -1 }, desc: "새 길을 열어 두지만 확실한 자리는 사라집니다." },
+    { label: "고맙지만 다른 곳을 먼저 알아본다", line: "고맙다는 말과 함께 다른 곳을 먼저 알아보겠다고 답하고, 전화를 끊은 뒤 창밖에서 눈을 떼지 못했습니다.", alt: ["전화를 끊고 나서야 휴대폰을 쥔 손바닥이 땀으로 젖어 있다는 걸 알았습니다."], tone: "plain", fx: { skill: 2, bond: -1 }, desc: "새 길을 열어 두지만 확실한 자리는 사라집니다." },
     { label: "복귀 제안을 받아들인다", line: "복귀 제안을 받아들이고 한 직급 아래에서 다시 시작하는 조건에 서명했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "익숙한 일터로 바로 돌아가지만 직급과 월급은 내려갑니다." },
     { label: "조건을 들어 보고 답을 미룬다", line: "조건을 들어 보고 며칠 뒤에 답하겠다고 하자 상사가 천천히 생각해 보라고 말했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "선택지를 둘 다 쥐지만 상사의 기다림이 길지 않을 수 있습니다." },
   ], [{ back: 0 }, { back: 1 }, { back: 0.7 }]);

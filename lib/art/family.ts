@@ -31,6 +31,8 @@ export interface SceneInput {
   sex?: Sex;
   /** 가게 업종(간판 그림) */
   biz?: BizKind;
+  /** 지금 함께 사는 반려동물(바닥 한쪽에 작게 그린다) */
+  pet?: "dog" | "cat" | "bird" | "rabbit" | "fish";
 }
 
 export interface ScenePlan {
@@ -39,6 +41,7 @@ export interface ScenePlan {
   biz: BizKind;
   /** 왼쪽에서 오른쪽 순서로 그려질 인물 */
   cast: Person[];
+  pet?: SceneInput["pet"];
 }
 
 const other = (s: Sex): Sex => (s === "male" ? "female" : "male");
@@ -125,7 +128,7 @@ export function pickScene(i: SceneInput): ScenePlan {
     default:
       cast = place === "care" ? [me, ...grandkids().slice(0, 1)] : [me, ...spouse(), ...grandkids()];
   }
-  return { kind, place, biz, cast };
+  return { kind, place, biz, cast, pet: i.pet };
 }
 
 const ROLE_KO: Record<Role, string> = { self: "나", father: "아버지", mother: "어머니", sibling: "형제자매", spouse: "배우자", child: "자녀", grandchild: "손주" };

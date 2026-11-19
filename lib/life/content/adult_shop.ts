@@ -22,9 +22,9 @@ export const SHOP_STORIES: StoryDef[] = [
     "벽에 건 사업자등록증을 보고 대표님이시냐고 묻는 손님에게 쑥스러워 웃었습니다.",
   ], { when: { ...S, yin: [0, 0] }, once: true, w: 25, tone: "good", fx: { mind: 2 } }),
   story("sc_rent_hike", ["돈", "임대료"], [22, 70], [
-    "임대료를 올리겠다는 건물주의 전화를 끊고 한참 말이 없었습니다.",
+    "임대료를 올리겠다는 건물주의 전화를 끊고 휴대폰을 계산대에 엎어 두었습니다.",
     "갱신을 앞두고 보증금과 월세를 여러 번 고쳐 적으며 이 자리에서 더 버틸지 계산했습니다.",
-    "월세 날짜가 다가오면 마음이 먼저 조급해지다가 이번 달도 무사히 넘겼습니다.",
+    "월세 날짜가 다가오면 통장 잔고를 하루에 몇 번씩 열어 봤고, 이번 달도 무사히 넘겼습니다.",
   ], { when: { ...S, yin: [1, 40] }, tone: "bad", fx: { mind: -2 }, cooldown: 5, note: { id: "store.rent.monthly_avg", text: () => `가게 한 곳의 월 임대료는 평균 ${Math.round(num("store.rent.monthly_avg") / 10000)}만 원 안팎입니다` } }),
   story("sc_staff_quit", ["일", "알바"], [22, 65], [
     "알바가 갑자기 문자로 그만두겠다고 해 대신할 사람을 구하느라 며칠이 갔습니다.",
@@ -56,7 +56,7 @@ export const SHOP_STORIES: StoryDef[] = [
   story("sc_cold", ["건강", "감기"], [22, 70], [
     "열이 나는데도 하루 쉬면 매출이 빠지니 약을 먹고 문을 열었습니다.",
     "몸살로 쓰러지기 직전에야 쉬며 삐뚤게 쓴 휴무 안내를 문에 붙였습니다.",
-    "병원에 다녀오는 길에 단골이 쾌유를 비는 문자를 보내 몸보다 마음이 먼저 나았습니다.",
+    "병원에 다녀오는 길에 단골이 쾌유를 비는 문자를 보내 와 그 문자를 몇 번이나 다시 열어 봤습니다.",
   ], { when: S, tone: "bad", fx: { health: -2, mind: -1 }, cooldown: 6 }),
   story("sc_flood", ["동네", "날씨"], [22, 70], [
     "폭우로 도로가 잠겨 손님이 올 수 없는 하루를 가게 안에서 보냈습니다.",
@@ -122,7 +122,7 @@ export const SHOP_STORIES: StoryDef[] = [
     "한 달에 하루 쉬어 보니 그 하루가 이렇게 길고 달콤할 줄 몰랐습니다.",
   ], { when: { ...S, yin: [2, 40] }, tone: "bad", fx: { bond: -1, mind: -1 }, cooldown: 6 }),
   story("sc_pride", ["마음", "보람"], [22, 70], [
-    "내가 만든 가게에서 사람들이 웃고 떠드는 모습은 직장에서 못 느낀 뿌듯함이었습니다.",
+    "내가 만든 가게에서 사람들이 웃고 떠드는 모습은 직장 다닐 땐 본 적 없는 장면이었습니다.",
     "월급날 없이 매달 숫자를 맞추는 삶에도 내 가게라는 말이 마음에 닿았습니다.",
     "불 꺼진 가게를 돌아보며 오늘도 해냈다고 혼잣말을 했습니다.",
   ], { when: S, tone: "good", fx: { mind: 3 }, cooldown: 6 }),
@@ -186,7 +186,7 @@ export const SHOP_STORIES: StoryDef[] = [
 
   // ───── 위기·폐업·다시 일어서기 ─────
   story("sc_crisis_sign", ["돈", "위기"], [22, 70], [
-    "몇 달째 이어진 적자에 장부를 덮고 한참 천장만 봤습니다.",
+    "몇 달째 이어진 적자에 장부를 덮고 천장만 올려다봤습니다.",
     "월세와 인건비를 내고 나면 내 몫이 안 남는 달이 이어져 잠 못 드는 밤이 늘었습니다.",
     "거래처에 외상을 미루며 사정을 설명하니 이해해 주는 분도 아닌 분도 있었습니다.",
   ], { when: { ...S, yin: [1, 40] }, tone: "bad", fx: { mind: -4 }, cooldown: 5, w: 0.8, sets: ["shop_crisis"], note: { id: "survival.closure.reasons", text: () => "문을 닫는 가장 큰 이유는 사업 부진입니다" } }),
@@ -201,8 +201,8 @@ export const SHOP_STORIES: StoryDef[] = [
     "일부러 찾아와 팔아 주는 단골이 늘었고 말은 안 했지만 사정을 아는 눈치였습니다.",
   ], { when: { ...S, mem: "shop_crisis", memAgo: [0, 4] }, tone: "plain", fx: { mind: 2, skill: 1 }, cooldown: 6 }),
   story("sc_after_close", ["마음", "폐업후"], [22, 70], [
-    "가게 문을 마지막으로 닫던 날 한참 서 있다 열쇠를 돌려드리고 돌아서는 길이 길었습니다.",
-    "폐업 신고를 마친 세무서 앞 맑은 하늘 아래 끝났다는 마음과 시작할 수 있다는 마음이 같이 왔습니다.",
+    "가게 문을 마지막으로 닫던 날 빈 가게에 잠시 서 있다 열쇠를 돌려드렸고, 돌아서는 길이 길었습니다.",
+    "폐업 신고를 마치고 나온 세무서 앞, 맑은 하늘 아래서 다음 할 일을 수첩에 적었습니다.",
     "집기를 정리하다 챙겨 온 컵 하나를 책상 위에 두고 가끔 봅니다.",
   ], { when: AFTER, tone: "bad", fx: { mind: -3 }, once: true, w: 40 }),
   story("sc_after_rest", ["마음", "폐업후"], [22, 70], [
@@ -217,7 +217,7 @@ export const SHOP_STORIES: StoryDef[] = [
   ], { when: AFTER, tone: "plain", fx: { mind: -1, skill: 1 }, cooldown: 4, note: { id: "survival.closure.had_debt_share", text: () => `폐업한 사업자의 ${num("survival.closure.had_debt_share")}%가 빚이 있었다고 합니다` } }),
   story("sc_after_family", ["가족", "폐업후"], [22, 70], [
     "아무것도 묻지 않고 차려 준 밥상 앞에서 고맙다는 말이 목에 걸려 나오지 않았습니다.",
-    "괜찮다고 수고했다는 가족의 말에 어깨의 짐이 내려갔습니다.",
+    "괜찮다, 수고했다는 가족의 말을 들은 밤 오랜만에 깊이 잤습니다.",
     "걱정 말라며 용돈을 쥐여 주신 부모님 앞에서 받는 손이 부끄러웠고 눈물이 났습니다.",
   ], { when: AFTER, tone: "good", fx: { bond: 3, mind: 2 }, cooldown: 5 }),
   story("sc_after_newstart", ["일", "재기"], [22, 70], [
@@ -249,10 +249,10 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "양을 조금 줄인다", line: "가격은 그대로 두고 양을 조금 줄였습니다. 눈치 빠른 손님은 알아챘지만 넘어갔습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
     { label: "그대로 두고 버틴다", line: "가격을 못 올리고 버텼습니다. 마진이 얇아져 숨이 가빴습니다.", tone: "bad", fx: { bond: 2, health: -1 } },
   ], 0, { when: { ...S, yin: [0, 40] }, p: 0.22, cooldown: 6 }),
-  choice("L2", "sx_review", ["일", "리뷰"], [22, 65], "별점 하나짜리 후기가 달렸습니다", "억울한 마음이 큰 후기가 올라왔습니다. 어떻게 대응하시겠습니까?", [
+  choice("L2", "sx_review", ["일", "리뷰"], [22, 65], "별점 하나짜리 후기가 달렸습니다", "억울한 후기가 올라왔습니다. 어떻게 대응하시겠습니까?", [
     { label: "정성껏 답글을 단다", line: "차분하게 사과와 설명을 남겼습니다. 며칠 뒤 고객이 후기를 고쳐 줬습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "무시하고 지나간다", line: "신경 끄고 장사에만 집중했습니다. 며칠 지나자 흐려졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
-    { label: "신고한다", line: "플랫폼에 신고했습니다. 결과를 기다리는 동안 마음이 계속 쓰였습니다.", tone: "bad", fx: { skill: 2, bond: -1 } },
+    { label: "신고한다", line: "플랫폼에 신고했습니다. 결과를 기다리는 동안 하루에도 몇 번씩 알림을 확인했습니다.", tone: "bad", fx: { skill: 2, bond: -1 } },
   ], 1, { when: { ...S, shop: ["cafe", "chicken", "online"] }, p: 0.22, cooldown: 6 }),
   choice("L2", "sx_tax", ["돈", "세금"], [22, 70], "세금 신고를 누구에게 맡길까", "신고 기간이 다가옵니다. 직접 할지 세무사에게 맡길지 정해야 합니다.", [
     { label: "세무사에게 맡긴다", line: "세무사에게 맡겼습니다. 수수료는 들었지만 놓치던 공제까지 챙겨 편했습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
@@ -296,7 +296,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "가족에게 먼저 말한다", line: "가족에게 사정을 털어놓았습니다. 혼자가 아니라는 게 가장 큰 힘이 됐습니다.", tone: "good", fx: { bond: 3, mind: -2 }, mem: ["shop_crisis"] },
   ], 1, { when: { ...S, mem: "shop_crisis", memAgo: [0, 4] }, major: true, p: 0.35, cooldown: 4, note: { id: "survival.closure.prefer_job_share", text: () => `폐업한 사업자의 ${num("survival.closure.prefer_job_share")}%가 다시 일자리를 구하려 합니다` } }),
   choice("L3", "sx_succession", ["가족", "승계"], [50, 70], "가게를 이어받겠다는 자녀", "오래 해 온 가게를 자녀가 이어받겠다고 합니다. 기쁘지만 힘든 길을 권해도 될지 망설여집니다.", [
-    { label: "물려준다", line: "가게를 자녀에게 물려줬습니다. 지켜보는 마음은 반이 불안, 반이 뿌듯함이었습니다.", tone: "good", fx: { bond: 3, skill: -2 }, mem: ["shop_successed"] },
+    { label: "물려준다", line: "가게를 자녀에게 물려줬습니다. 그 뒤로도 지나는 길에 가게 앞을 한 번씩 서성였습니다.", tone: "good", fx: { bond: 3, skill: -2 }, mem: ["shop_successed"] },
     { label: "다른 길을 권한다", line: "힘든 길이니 다른 일을 찾아보라고 했습니다. 서운해하던 자녀가 시간이 지나 이해했습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
     { label: "계속 내가 한다", line: "건강이 허락하는 한 내가 이끌기로 했습니다. 자녀는 곁에서 배우며 거들었습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
   ], 2, { when: { ...S, yin: [8, 40], kid: [20, 45] }, major: true, p: 0.2, cooldown: 12 }),
@@ -304,6 +304,6 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "직장을 구한다", line: "이력서를 새로 쓰고 직장을 알아봤습니다. 가게 경험이 이력서 한 줄이 됐습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
     { label: "자격증에 도전한다", line: "일과 병행해 자격증 공부를 시작했습니다. 다시 책상 앞에 앉는 게 낯설었습니다.", tone: "plain", fx: { skill: 3, mind: -2 } },
     { label: "작게 다시 시작한다", line: "작은 규모로 다시 시작할 방법을 찾아봤습니다. 조심스럽고, 한 번 겪은 만큼 눈은 밝아졌습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
-    { label: "아무것도 안 한다", line: "한동안 아무것도 하지 않고 쉬었습니다. 몸과 마음이 조금씩 풀렸습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
+    { label: "아무것도 안 한다", line: "한동안 아무것도 하지 않고 쉬었습니다. 알람 없이 일어나는 아침이 이어졌습니다.", tone: "plain", fx: { health: 2, skill: -1 } },
   ], 0, { when: { ...AFTER, status: ["seeking"] }, p: 0.4, cooldown: 6 }),
 ];

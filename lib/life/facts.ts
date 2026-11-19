@@ -248,7 +248,7 @@ export function parentJobOf(seed: number, family: Family, role: "어머니" | "�
     case "dual": return "직장인";
     case "single": {
       const fatherWorks = createRng(seed).fork("earner").chance(num("household.single_earner.husband_share") / 100);
-      return (role === "아버지") === fatherWorks ? "직장인" : "전업 가사";
+      return (role === "아버지") === fatherWorks ? "직장인" : "주부";
     }
     case "shop": return "가게 운영";
     case "farm": return "농사";

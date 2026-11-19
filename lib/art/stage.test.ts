@@ -116,3 +116,14 @@ describe("가운데 장면 그리기", () => {
     }
   });
 });
+
+describe("반려동물 장면(8차 N3)", () => {
+  it("집과 마당 장면에는 반려동물이 그려지고, 일터에는 그려지지 않는다", () => {
+    const home: SceneInput = { ...base, age: 40, status: "job", marital: "married", children: 1, ownerHome: true };
+    for (const kind of ["dog", "cat", "bird", "rabbit", "fish"] as const) {
+      expect(render({ ...home, pet: kind }).key).not.toBe(render(home).key);
+    }
+    const work: SceneInput = { ...base, age: 30, status: "job" };
+    expect(render({ ...work, pet: "dog" }).key).toBe(render(work).key);
+  });
+});

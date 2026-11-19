@@ -1,0 +1,1 @@
+출처: https://github.com/affaan-m/ECC (MIT 라이선스), 커밋 3f14a103a8694e51c1df9a806217a6d0b5f7a6f7 (2026-11-17), 2026-11-19에 skills 폴더만 복사. 제거하려면 이 폴더의 하위 폴더를 지우면 된다.

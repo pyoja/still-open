@@ -32,12 +32,13 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
 
   return (
     <div className="mx-auto w-full max-w-xl px-5 py-8 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-8 flex flex-col gap-4">
-      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-4 lg:self-start">
+      {/* 8차 플레이 N10~N11: 마지막으로 살던 집을 왼쪽 큰 칸 맨 위에 크게, 오른쪽 사망 기록은 따라다니지 않게(sticky 제거) */}
+      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
         {facts.custom && <CustomNote />}
         <TitleRecord life={life} facts={facts} />
-        <LeftBehindRoom life={life} />
       </div>
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <LeftBehindRoom life={life} />
         <TurningDoc life={life} />
         <AssetDoc life={life} />
         <LedgerDoc life={life} />

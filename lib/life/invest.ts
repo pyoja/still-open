@@ -30,6 +30,9 @@ function tables() {
   return cache;
 }
 
+/** 가상자산 한 해 수익률의 상한(+50%). 실제 비트코인에는 +1000%를 넘는 해가 있어 그대로 복리로 쌓으면 말년 재산이 수천억 원이 된다(2026-11-19 8차 사용자 결정 추천대로, 게임 가정, D 등급) */
+export const CRYPTO_CAP = 0.5;
+
 /** 이 해 각 자산의 수익률(소수). 지난 실제 연도 하나를 뽑는다(가상자산은 값이 있는 해에서 따로) */
 export function yearReturns(r: Rng): { year: number; ret: Record<Exclude<Asset, "deposit">, number> } {
   const t = tables();
@@ -38,7 +41,7 @@ export function yearReturns(r: Rng): { year: number; ret: Record<Exclude<Asset, 
   const k = t.kospi.get(year)!;
   // 지수 펀드 = 코스피 수익률에서 보수를 뺀 값, 국내 주식 직접 = 코스피에 종목 운(평균은 조금 낮고 흔들림이 큼, D)
   const z = r.normal(0, 1);
-  return { year, ret: { index: k - 0.005, stock: k - 0.03 + 0.2 * z, global: t.global.get(year)!, crypto: Math.max(-0.95, t.crypto.get(cy)!) } };
+  return { year, ret: { index: k - 0.005, stock: k - 0.03 + 0.2 * z, global: t.global.get(year)!, crypto: Math.min(CRYPTO_CAP, Math.max(-0.95, t.crypto.get(cy)!)) } };
 }
 
 // 오늘 돈 가치(2026-11-16 15차, D1): 해마다 뽑은 같은 해의 소비자물가 상승률을 수익률, 예금 이자, 집값 변동에서 빼 모두 실질 값으로 쓴다
@@ -64,7 +67,7 @@ export function assetStats(a: Exclude<Asset, "deposit">): { avg: number; worst: 
   const t = tables();
   const m = a === "global" ? t.global : a === "crypto" ? t.crypto : t.kospi;
   const ys = a === "crypto" ? t.cryptoYears : t.years;
-  const vs = ys.map((y) => m.get(y)!);
+  const vs = ys.map((y) => (a === "crypto" ? Math.min(CRYPTO_CAP, m.get(y)!) : m.get(y)!));
   let wi = 0;
   vs.forEach((v, i) => { if (v < vs[wi]) wi = i; });
   return { avg: vs.reduce((g, v) => g * (1 + v), 1) ** (1 / vs.length) - 1, worst: vs[wi], worstYear: ys[wi], down: vs.filter((v) => v < 0).length, n: vs.length, from: ys[0], to: ys[ys.length - 1] };

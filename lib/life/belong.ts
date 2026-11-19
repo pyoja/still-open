@@ -10,7 +10,7 @@ export type FriendStage = "met" | "close" | "best" | "drift";
 export interface Belong {
   lover?: { name?: string; since: number };
   friend?: { name?: string; stage: FriendStage; since: number };
-  pet?: { name?: string; since: number; goneAt?: number };
+  pet?: { name?: string; kind?: string; since: number; goneAt?: number };
   hobbies: { name: string; since: number; lv: number }[];
   items: { id: "phone" | "laptop" | "car" | "home"; name: string; since: number }[];
 }
@@ -52,7 +52,7 @@ export function belongOf(rows: YearRow[], cast?: { role: string; name: string; f
     for (const i of ids) {
       const st = FRIEND_STAGE[i];
       if (st) friend = { name: nameOf("친구", r), stage: st, since: friend?.since ?? r.age };
-      if (i === "fm_pet_adopt") pet = { name: nameOf("반려", r), since: r.age };
+      if (i === "fm_pet_adopt") pet = { name: nameOf("반려", r), kind: r.story.find((x) => x.id === i)?.text.match(/강아지|고양이|앵무새|토끼|물고기/)?.[0], since: r.age };
       if (PET_GONE.has(i) && pet && pet.goneAt === undefined) pet.goneAt = r.age;
       if (HOBBY[i]) {
         // 복지관 수업은 고른 수업 이름으로(2026-11-18 7차 25번: 서예를 골랐으면 서예)

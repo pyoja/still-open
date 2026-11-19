@@ -53,7 +53,7 @@ describe("집 대출 카드", () => {
     const e = homeLoanEvent(20000, 6000, 0.045);
     expect(e.options[0].cash).toBeUndefined();
     expect(e.options[1].cash).toBe(-3000);
-    expect(e.options[1].desc).toContain("대출 −3,000만 원");
+    expect(e.options[1].desc).toContain("남은 대출");
     expect(e.options[0].desc).toContain("그대로");
     // 통장이 비면 다른 선택(일을 더 한다)
     const poor = homeLoanEvent(20000, -100, 0.045);

@@ -48,15 +48,18 @@ const MAJOR_EVENTS = new Set(["track", "startup", "retire", "home", "csat", "maj
 const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "military", job: "work", selfemp: "apron" };
 
 /** 가운데 장면: 나이·처지·가족에 따라 집, 학교, 캠퍼스·군부대, 일터, 가족, 노년의 집으로 바뀐다 */
-function SceneSlot({ age, cur, facts, seed }: { age: number; cur: YearRow | undefined; facts: BirthFacts; seed: number }) {
+const PET_SCENE: Record<string, "dog" | "cat" | "bird" | "rabbit" | "fish"> = { 강아지: "dog", 고양이: "cat", 앵무새: "bird", 토끼: "rabbit", 물고기: "fish" };
+function SceneSlot({ age, cur, facts, seed, rows }: { age: number; cur: YearRow | undefined; facts: BirthFacts; seed: number; rows: YearRow[] }) {
   const fam = facts.family;
+  const bp = useMemo(() => belongOf(rows, undefined, seed).pet, [rows, seed]);
+  const pet = bp && bp.goneAt === undefined && bp.kind ? PET_SCENE[bp.kind] : undefined;
   const siblings = Math.min(3, facts.older.length + (fam.youngerAt !== null && age >= fam.youngerAt ? 1 : 0));
   // 돌아가신 부모는 그림에서 뺀다(2026-11-18 7차 3번)
   const ps = parentsOf(seed, facts.sex, facts.parents.motherAge, facts.parents.fatherAge, facts.custom?.name);
   const parents = ps.filter((p) => p.ageAtBirth + age < p.deathAge).length;
   return (
     <StageScene
-      input={{ age, status: cur?.status ?? "baby", marital: cur?.marital ?? "single", children: cur?.children ?? 0, ownerHome: cur?.owner ?? false, siblings, parents, sex: facts.sex }}
+      input={{ age, status: cur?.status ?? "baby", marital: cur?.marital ?? "single", children: cur?.children ?? 0, ownerHome: cur?.owner ?? false, siblings, parents, sex: facts.sex, pet }}
       seed={seed}
       home={facts.home}
       caption={`${facts.region} · ${HOME_NAME[facts.home]} · ${age}세${cur ? ` · ${statusOf(cur)}` : ""}`}
@@ -435,7 +438,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
         {/* 오른쪽: 장면·동네·인생 지도·생존 곡선(작게) */}
         <div className="hidden flex-col gap-3 lg:flex" aria-label="장면과 가족, 인생 지도 칸">
-          <SceneSlot age={age} cur={cur} facts={facts} seed={seed} />
+          <SceneSlot age={age} cur={cur} facts={facts} seed={seed} rows={rows} />
           <FamilyPanel age={age} rows={rows} facts={facts} seed={seed} />
           <Panel title="내 동네">
             <details>

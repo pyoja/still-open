@@ -580,6 +580,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let swing: { at: number; pct: number } | null = null;
   let swingAsks = 0;
   let swingLast = -99;
+  let fallRun = 0, fallTold = 0, riseTold = 0; // 굴린 자산이 해마다 연달아 내린 햇수와 그 줄을 쓴 횟수(2026-11-19 8차 N9: 오르는 해만 쓰이던 것)
   let retireInvestAsked = false;
   let lastRelief = -99;
   let loan = 0;
@@ -1221,7 +1222,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         }
       }
     } else {
-      if (loverP && chosen && age > loverP.since && age < marryAge && root.fork("lovebreak" + age).chance(P.loveBreakup * sepMultOf(st.bond, st.mind))) {
+      if (loverP && chosen && age >= loverP.since + 2 && age < marryAge && root.fork("lovebreak" + age).chance(P.loveBreakup * Math.max(0.4, 1.6 - 0.3 * (age - loverP.since)) * sepMultOf(st.bond, st.mind))) {
         // 직접 고른 만남이 결혼 전에 끝난다(D 등급 가정). 존중하는 말투로 담담히
         extra.push({ text: `${loverP.name.slice(1)}${jong(loverP.name) ? "과" : "와"} 오래 이야기한 끝에 서로의 길을 응원하며 헤어졌습니다.`, tone: "plain", id: "love_end", tags: ["사람", "연애"], fx: sr({ mind: -2 }) });
         endLover(age, "헤어짐");
@@ -1232,7 +1233,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         // 카드 없이 사귀기 시작하는 해(결혼할 운명의 카드가 다른 카드에 밀렸거나 스무 살 전): 다음에 만날 사람과 사귄다
         const who = fitGap(prospect ?? newPerson(age), age, 5);
         prospect = null;
-        people.push(who); loverP = who; cast.연인 = who.name.slice(1);
+        who.since = age; people.push(who); loverP = who; cast.연인 = who.name.slice(1);
         extra.push({ text: `상대는 ${who.name.slice(1)}, ${nativeAge(age + who.gap)} ${who.job}입니다. ` + DATE_START[(seed + age) % DATE_START.length], tone: "good", id: "date_start", tags: ["사람"], fx: sr({ mind: 2, bond: 2 }, 1) });
         ss.mem.set("dating", age); ss.mem.set("steady", age);
       } else if (loverP && age === marryAge - 2 && loverP.since < age) {
@@ -1442,8 +1443,18 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const moved = (Object.entries(investMix) as [Exclude<Asset, "deposit">, number][]).reduce((a, [k, x]) => a + x * mk.ret[k], 0) / w; // 굴린 몫의 그해 수익률
       if (bank > 0 && Math.abs(moved) >= 0.2) swing = { at: age, pct: Math.round(moved * 100) };
       const main = (Object.entries(investMix) as [Asset, number][]).sort((a, b) => b[1] - a[1])[0][0];
-      const big = Math.abs(investG) >= 300 && Math.abs(mk.ret[main as Exclude<Asset, "deposit">]) >= 0.25;
-      if (big) extra.push({ text: investG > 0 ? `올해 ${ASSET_NAME[main]} 값이 크게 올라, 굴린 돈이 예금보다 ${formatMan(investG)} 더 불었습니다.` : `올해 ${ASSET_NAME[main]} 값이 크게 떨어져, 굴린 돈이 예금보다 ${formatMan(-investG)} 줄었습니다.`, tone: investG > 0 ? "good" : "bad", id: "invest_year", tags: ["돈"], cash: investG });
+      const r0 = mk.ret[main as Exclude<Asset, "deposit">];
+      const big = investG > 0 && investG >= 300 && r0 >= 0.25 && riseTold < 5; // 오름도 내림처럼 한 인생에 5번까지(8차 N9)
+      // 내림은 -10%부터 쓰고, 연달아 내리면 몇 년째인지 묶어서 말한다. 한 인생에 5번까지, 같은 줄이 되풀이되지 않게 3년째까지만
+      fallRun = investG < 0 && r0 <= -0.1 ? fallRun + 1 : 0;
+      const fell = fallRun > 0 && investG <= -100 && fallRun <= 3 && fallTold < 5;
+      if (big) riseTold++;
+      if (big) extra.push({ text: `올해 ${ASSET_NAME[main]} 값이 크게 올라, 굴린 돈이 예금보다 ${formatMan(investG)} 더 불었습니다.`, tone: "good", id: "invest_year", tags: ["돈"], cash: investG });
+      else if (fell) {
+        fallTold++;
+        const pct = Math.round(-r0 * 100);
+        extra.push({ text: fallRun === 1 ? `올해 ${ASSET_NAME[main]} 값이 ${pct}% 떨어져, 굴린 돈이 예금보다 ${formatMan(-investG)} 줄었습니다.` : `굴린 돈이 줄어든 ${fallRun}년째입니다. 올해도 ${ASSET_NAME[main]} 값이 ${pct}% 내려 굴린 돈이 예금보다 ${formatMan(-investG)} 줄었습니다.`, tone: "bad", id: "invest_year", tags: ["돈"], cash: investG });
+      }
     }
     // 창업한 해부터 3년은 채무 조정이 나오지 않는다(2026-11-10): 막 낸 창업 대출이 바로 지워지는 모순을 막는다
     if (bank < -P.debtLimit && age - lastStartup >= P.debtGraceAfterStartup) {
@@ -1603,14 +1614,17 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (interactive) yield { kind: "result", age, line: story[decAt - 1] };
       }
     }
-    if (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(22, petNextAge) && age <= 65 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk)) {
-      petAsks++;
+    // 어린 시절 "키우고 싶어요" 카드(early_want_dog)에서 키우기로 했으면 이듬해부터 종류와 이름을 정하는 같은 카드가 나온다(2026-11-19 8차 N1). 19세 전이라 돈은 들지 않는다
+    const childPet = ss.mem.has("early_pet_yes") && !ss.mem.has("fm_pet") && age >= 9 && age < 19 && status !== "military" && askAllowed(age) && !soon;
+    if (childPet || (!ss.mem.has("fm_pet") && petAsks < 2 && age >= Math.max(22, petNextAge) && age <= 65 && status !== "military" && askAllowed(age) && !soon && root.fork("pet" + age).chance(P.petAsk))) {
+      if (!childPet) petAsks++;
       markAsk(age, false); // 반려동물 카드를 묻는 해에는 다른 카드가 겹치지 않는다
-      const defK = root.fork("petk").pickWeighted([0, 1, 2, 3, 4], speciesWeights());
+      // 어린 시절 입양의 기본 종류는 강아지(8차 D1). 자동으로 굴릴 때도 같다
+      const defK = childPet ? 0 : root.fork("petk").pickWeighted([0, 1, 2, 3, 4], speciesWeights());
       let pick = defK;
       let nm = cast.반려;
       if (interactive) {
-        const v = yield { kind: "event", age, event: petEvent(age, defK, cast.반려), ctx };
+        const v = yield { kind: "event", age, event: petEvent(age, defK, cast.반려, childPet), ctx };
         const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : defK;
         if (i >= 0 && i <= 5) pick = i;
         if (typeof v === "object" && v) nm = cleanPetName(v.name) ?? nm;
@@ -1815,7 +1829,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         loveAt.sort((a, b) => a - b);
       } else if (pick === 0) {
         if (old) { old.end = undefined; old.why = undefined; old.since = age; }
-        else people.push(who);
+        else { who.since = age; people.push(who); }
         loverP = who;
         cast.연인 = who.name.slice(1);
         ss.mem.set("dating", age); ss.mem.set("steady", age);

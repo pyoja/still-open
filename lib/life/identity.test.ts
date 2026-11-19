@@ -18,7 +18,7 @@ describe("신원 카드와 부모 직업(화면 표시용)", () => {
       const a = parentJobOf(s, f, "아버지", 40), m = parentJobOf(s, f, "어머니", 40);
       kinds.add(f.parent);
       expect(a.length).toBeGreaterThan(0); expect(m.length).toBeGreaterThan(0);
-      if (f.parent === "single") expect([a, m].sort()).toEqual(["전업 가사", "직장인"]);
+      if (f.parent === "single") expect([a, m].sort()).toEqual(["주부", "직장인"]);
       if (f.parent === "farm") expect(a).toBe("농사");
       expect(parentJobOf(s, f, "어머니", 65)).toBe("은퇴");
     }

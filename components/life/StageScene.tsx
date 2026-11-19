@@ -19,7 +19,7 @@ export function StageScene({
   const plan = useMemo(
     () => pickScene(input),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [input.age, input.status, input.marital, input.children, input.ownerHome, input.siblings, input.parents, input.grandchildren, input.sex, input.biz],
+    [input.age, input.status, input.marital, input.children, input.ownerHome, input.siblings, input.parents, input.grandchildren, input.sex, input.biz, input.pet],
   );
   const owner = input.ownerHome;
   useEffect(() => {

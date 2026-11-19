@@ -7,10 +7,10 @@ import type { ChoiceDef, StoryDef } from "./types";
 const SINGLE = { marital: ["single" as const] };
 
 export const ROMANCE_CHOICES: ChoiceDef[] = [
-  choice("L2", "fmc_second_date", ["사람", "두번째만남"], [22, 46], "{연인}과 한 번 더 만날까요?", "{연인}에게서 다시 만나자는 연락이 왔는데, 마음이 가는지 아직 잘 모르겠습니다.", [
+  choice("L2", "fmc_second_date", ["사람", "두번째만남"], [22, 46], "{연인}과 한 번 더 만날까요?", "{연인}에게서 다시 만나자는 연락이 왔고, 답장 창을 열었다 닫기를 반복합니다.", [
     { label: "한 번 더 만난다", line: "{연인}(과)와 같은 골목의 식당에서 다시 만나 서로 메뉴를 먼저 골라 주었고, 헤어질 때 다음 주말 약속이 잡혔습니다.", tone: "good", fx: { mind: 2, bond: 1, health: -1 }, mem: ["dating"] },
     { label: "정중하게 거절한다", line: "{연인}에게 고마웠다는 문자를 보내고 마음을 접었고, 돌아온 답장은 짧고 다정했습니다.", tone: "plain", fx: { skill: 1, mind: 1, bond: -1 }, mem: ["fm_end", "fm_after"] },
-    { label: "친구로 지내자고 한다", line: "{연인}에게 연인보다 친구로 지내 보면 좋겠다고 솔직하게 말했고, 한참 뒤에 괜찮다는 답이 왔습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, mem: ["fm_end", "fm_after"] },
+    { label: "친구로 지내자고 한다", line: "{연인}에게 연인보다 친구로 지내 보면 좋겠다고 솔직하게 말했고, 읽음 표시가 뜨고 한나절이 지나 괜찮다는 답이 왔습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, mem: ["fm_end", "fm_after"] },
   ], 0, { when: { ...SINGLE, mem: "fm_met", memAgo: [1, 2], noMem: "dating" }, p: 0.7, cooldown: 1 }),
   choice("L2", "fmc_dating_fork", ["마음", "연애갈림길"], [26, 62], "{연인}과의 앞날", "{연인}(과)와 만난 지 몇 해가 지나, 이 관계를 어떻게 이어 갈지 생각할 때가 됐습니다.", [
     { label: "지금처럼 계속 만난다", line: "지금처럼 {연인}(과)와 주말을 보내기로 했는데, 서두르지 않아도 편한 사이였습니다.", tone: "plain", fx: { bond: 1, mind: 1 } },

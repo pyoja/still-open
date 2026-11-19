@@ -44,6 +44,8 @@ function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto,
   const onPick = (i: number) => pickRaw(i, nameField ? name : undefined);
   const { left, stopped, panelProps, optionsProps } = useAutoPick(auto, AUTO_PICK_MS, () => onPick(defIndex));
   const c = note ? cite(note.id) : null;
+  // 돈이 드는 선택지가 하나라도 있는 카드는 공짜 선택지에 "비용 없음"을 붙여 줄 모양을 맞춘다(2026-11-19 8차 플레이)
+  const anyCost = options.some((o) => (o.cash ?? 0) < 0);
   return (
     <div {...panelProps} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[3px] border border-rule border-t-[6px] border-t-office bg-sheet p-5 shadow-[0_8px_28px_rgba(0,0,0,0.28)] sm:p-7">
       <div className="flex items-start justify-between gap-2">
@@ -74,7 +76,7 @@ function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto,
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink-2 font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
-              {(o.out || o.hint || (o.cash ?? 0) < 0) && <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{[(o.cash ?? 0) < 0 ? `통장 −${Math.abs(o.cash as number).toLocaleString("ko-KR")}만 원` : undefined, o.out, o.hint].filter(Boolean).join(" · ")}</span>}
+              {(o.out || o.hint || anyCost) && <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{[(o.cash ?? 0) < 0 ? `통장 −${Math.abs(o.cash as number).toLocaleString("ko-KR")}만 원` : anyCost ? "비용 없음" : undefined, o.out, o.hint].filter(Boolean).join(" · ")}</span>}
             </span>
           </button>
         ))}

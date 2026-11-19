@@ -13,7 +13,8 @@ import { formatMan } from "./narrate";
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
   const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}년은 내렸습니다. 남는 돈의 절반을 넣습니다.`;
+  const cap = a === "crypto" ? " 이 게임에서는 한 해 오름을 +50%까지만 셉니다." : "";
+  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}년은 내렸습니다.${cap} 남는 돈의 절반을 넣습니다.`;
 }
 
 export interface States { health: number; mind: number; skill: number; bond: number }
@@ -162,7 +163,7 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup", title: "건강검진에서 이상 소견", body: "검진 결과표에 정밀검사를 받아 보라는 안내가 나왔습니다. 검사는 하루면 끝나지만 결과에 따라 치료가 길어지고 치료비가 들 수 있습니다.", p: 0.08,
     when: (c) => between(c, 40, 69),
     options: [
-      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비 약 100만 원이 듭니다. 병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
+      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
       { label: "일이 바빠서 미룬다", line: "일정이 빡빡하다는 이유로 검사 안내문을 냉장고 문에 붙여 두었습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
     ], def: 0,
@@ -172,7 +173,7 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup_old", title: "검진 결과표에 표시가 늘었습니다", body: "나이가 들면서 검진 결과표에 주의 표시가 늘었습니다. 정밀검사를 권하는 안내가 또 나왔고, 이 나이에는 검사와 치료의 부담도 가볍지 않습니다.", p: 0.1,
     when: (c) => between(c, 70, 88),
     options: [
-      { label: "정밀검사를 받는다", line: "누구에게도 알리지 않고 혼자 병원에 가서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비 약 100만 원이 듭니다. 병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
+      { label: "정밀검사를 받는다", line: "누구에게도 알리지 않고 혼자 병원에 가서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "경로당에서 들은 건강식품을 챙겨 먹기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
       { label: "이 나이에 굳이 받지 않는다", line: "이 나이에 검사를 받아 무엇하겠느냐며 안내문을 접어 두었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
     ], def: 0,
@@ -494,9 +495,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "child_school", title: "아이가 학교에 들어갑니다", body: "첫째가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
-        { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 되어 아이의 학업이 안정되지만, 학원비가 들고 아이도 바빠집니다. 초등 6년 동안 약 ${formatMan(TUTOR_ACADEMY)}이 듭니다.` },
-        { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이의 학업 성장 폭이 가장 크지만 아이의 마음 여유가 줄고, 선생님을 구하고 시간을 맞추는 일이 따릅니다. 초등 6년 동안 약 ${formatMan(TUTOR_PRIVATE)}이 듭니다.` },
-        { label: "학습지로 시작한다", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적게 들고 학습 습관은 잡히지만 아이가 스스로 해야 합니다. 초등 6년 동안 약 ${formatMan(TUTOR_WORKBOOK)}이 듭니다.` },
+        { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 되어 아이의 학업이 안정되지만, 학원비가 들고 아이도 바빠집니다. 비용은 초등 6년 합계입니다.` },
+        { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이의 학업 성장 폭이 가장 크지만 아이의 마음 여유가 줄고, 선생님을 구하고 시간을 맞추는 일이 따릅니다. 비용은 초등 6년 합계입니다.` },
+        { label: "학습지로 시작한다", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적게 들고 학습 습관은 잡히지만 아이가 스스로 해야 합니다. 비용은 초등 6년 합계입니다.` },
         { label: "스스로 공부하게 둔다", line: "따로 정하지 않고 아이가 알아서 공부하도록 믿고 지켜보기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "돈은 들지 않고 아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
@@ -753,7 +754,7 @@ export function homeLoanEvent(loan: number, bank: number, loanRate: number): Lif
     ...base,
     options: [o0, {
       label: "통장에서 앞당겨 갚는다", line: `통장에서 ${formatMan(x)}을 꺼내 대출을 앞당겨 갚았습니다.${left <= 0 ? " 대출이 모두 끝났습니다." : ""}`, tone: "plain", fx: { mind: 2, skill: -1 }, cash: -x,
-      desc: `대출 −${formatMan(x)}${left > 0 ? `(남은 대출 ${formatMan(left)})` : "(대출 끝)"}, 해마다 이자 약 ${formatMan(Math.max(1, Math.round(x * loanRate)))} 줄어듭니다.`,
+      desc: `${left > 0 ? `남은 대출 ${formatMan(left)}` : "대출이 끝납니다"}, 해마다 이자 약 ${formatMan(Math.max(1, Math.round(x * loanRate)))} 줄어듭니다.`,
     }],
   };
 }
