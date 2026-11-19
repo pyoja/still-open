@@ -48,6 +48,7 @@
 - 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다. 새 카드만 더해도 인생이 바뀌어 지문 3개가 달라진다.
 - 함정(2026-11-19): 새 선택 카드는 선택지마다 메아리(`echo.ts`, `EARLY_ECHO`)가 있어야 하고(`echo.test.ts`), 자녀나 배우자 말이 들어가면 `when`에 가족 조건을 건다(`consistency.test.ts`). 어린 시절 정해진 나이 카드는 `EARLY_CHOICES`(나이 중복 불가) 대신 `CHILD_CHOICES`에 둔다.
 - 시험 두 가지(2026-11-17): 평소엔 `npm test`(빠른 시험, 대량 시뮬레이션을 1천 명 안팎으로 줄여 돎). 엔진을 크게 바꿨거나 푸시 전 큰 작업을 마쳤을 땐 `npm run test:deep`(깊은 시험, 1만 명, 오래 걸림). 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다.
+- 함정(2026-11-19): 자동 시뮬레이션은 투자를 늘 예금으로 굴려서, 투자 서술과 `chosen` 연애 이별은 `lifeRun(seed, {interactive:true})`로만 확인된다. 가상자산 한 해 수익률은 `CRYPTO_CAP`(+50%, D 등급 가정)으로 자른다.
 
 ## 플레이 지적을 받으면 (2026-11-19)
 사용자가 N차 플레이 메모나 스크린샷을 붙이면 `play-round` 스킬(`.claude/skills/play-round/`)로 접수부터 보고까지 돌린다. 기계 점검은 `npm run audit:play`, 점검 에이전트는 `play-auditor`와 `writing-auditor`.
