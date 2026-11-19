@@ -116,5 +116,9 @@ export const SHOCKS: Shock[] = [
   ] },
 ];
 
-/** 큰 사건 문장: 나이로 골라 이웃한 해에 같은 문장이 반복되지 않게 한다 */
-export function shockText(sh: Shock, c: ShockCtx): string { const t = typeof sh.texts === "function" ? sh.texts(c) : sh.texts; return t[c.age % t.length]; }
+/** 나이로 문장을 고르되, 이 인생에서 이미 나온 문장은 건너뛴다(2026-11-19 10차: 같은 충격 문장 반복). 다 나왔으면 undefined */
+export function shockText(sh: Shock, c: ShockCtx, seen?: ReadonlySet<string>): string | undefined {
+  const t = typeof sh.texts === "function" ? sh.texts(c) : sh.texts;
+  for (let i = 0; i < t.length; i++) { const x = t[(c.age + i) % t.length]!; if (!seen || !seen.has(x)) return x; }
+  return undefined;
+}

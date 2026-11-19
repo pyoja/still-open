@@ -244,7 +244,10 @@ const MIN_WAGE_MONTHLY = (num("events.wage.minimum_2027") * 209) / 10000; // 최
 // 직급은 일한 햇수로 정한다(공식 통계 없음, D 등급 게임 가정)
 /** 결혼 뒤 첫 아이까지 기다리는 햇수: 1년 20%, 2년 35%, 3년 25%, 4년 이상 20%(추정, D) */
 const drawWait = (u: number) => (u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.8 ? 3 : 4);
-const JOB_LOSS = ["{회사}에서 구조조정 이야기가 나오더니 이름이 명단에 올랐습니다. 짐을 싸는 데는 오래 걸리지 않았습니다.", "{회사}가 일감이 줄어 사람을 줄이기로 했고, 권고사직 면담을 받았습니다. 구직급여 신청서를 챙겨 나왔습니다.", "{회사}에서 자리가 없어졌다는 말을 들었습니다. 서운함보다 막막함이 먼저 왔습니다."];
+/** 받침 여부(조사 고르기). 을/를, 이/가를 이름 글자에 맞춘다(2026-11-19 10차) */
+const eulreul = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0 ? "을" : "를"; };
+const iga = (w: string) => (eulreul(w) === "을" ? "이" : "가");
+const JOB_LOSS = ["{회사}에서 구조조정 이야기가 나오더니 이름이 명단에 올랐습니다. 짐을 싸는 데는 오래 걸리지 않았습니다.", "{회사가} 일감이 줄어 사람을 줄이기로 했고, 권고사직 면담을 받았습니다. 구직급여 신청서를 챙겨 나왔습니다.", "{회사}에서 자리가 없어졌다는 말을 들었습니다. 서운함보다 막막함이 먼저 왔습니다."];
 const REHIRE_LINES: Record<"back" | "new" | "temp", string[]> = {
   back: ["{회사}에서 다시 일하자고 연락이 왔습니다. 한 직급 내려 돌아갔습니다.", "{회사}의 예전 상사가 사람을 찾는다며 전화를 걸어 왔습니다. 조건을 낮추고 복귀했습니다.", "{회사}로 복귀했습니다. 낯익은 얼굴도 있고, 낯선 얼굴도 있었습니다."],
   new: ["{회사}에서 새 일을 시작했습니다. 경력은 인정받았지만 직급은 아래에서 시작합니다.", "몇 달의 구직 끝에 {회사}에 자리를 얻었습니다.", "{회사}에 출근하기 시작했습니다. 새 사무실의 동선부터 익혔습니다."],
@@ -490,6 +493,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const met = new Map<CastRole, [number, number]>();
   const meet = (tpl: string, a: number) => { for (const r of castIn(tpl)) { const m = met.get(r); met.set(r, m ? [m[0], a] : [a, a]); } };
   const ss = newStoryState();
+  const shockSeen = new Set<string>(); // 충격 사건 문장은 한 인생에서 한 번만(2026-11-19 10차)
   let prevStatus: Status | null = null;
   let milSaved = 0; // 군 복무 중 봉급에서 모은 돈(만 원)
   let statusSince = 0;
@@ -723,7 +727,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     bank -= own;
     if (borrow > 0) { loan += borrow; loanAnnual += Math.round(borrow * P.loanAnnualShare); }
     lastStartup = age;
-    extra.push({ text: `${PATH_NAME[path]} ${name}을(를) 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+    extra.push({ text: `${PATH_NAME[path]} ${name}${eulreul(name)} 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
   const endShop = (atAge: number) => {
     if (!shop) return;
@@ -837,6 +841,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         csatAsk = { pc: typeof v === "number" && ask.options[v] ? v : college ? 1 : 2, pct: ask.options[0].pct!, band: bandAsk };
       }
     }
+    if (age === 17 && (csatAsk ? csatAsk.pc : college ? 1 : 2) === 2) ss.mem.set("csat_skip", age); // 수능을 안 보는 판은 수능 장면이 나오지 않게 한다(2026-11-19 10차)
     if (age === 18) {
       band = csatAsk ? csatAsk.band : bandOf(csatZ(st.skill, quintile, csatNoise));
       const pc = csatAsk ? csatAsk.pc : college ? 1 : 2;
@@ -997,7 +1002,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (job) {
         lastJob = job;
         const k = (seed + age) % JOB_LOSS.length;
-        extra.push({ text: JOB_LOSS[k]!.replace("{회사}", job.name ?? "회사"), tone: "bad", id: "job_loss", tags: ["일"], fx: sr({ mind: -4 }, 1) });
+        extra.push({ text: JOB_LOSS[k]!.replace("{회사가}", `${job.name ?? "회사"}${iga(job.name ?? "회사")}`).replace("{회사}", job.name ?? "회사"), tone: "bad", id: "job_loss", tags: ["일"], fx: sr({ mind: -4 }, 1) });
         severancePay(age, extra);
         job = null; lossRehire = true; rehire = true; tenure = 0;
         careerYears = Math.max(0, careerYears - 4);
@@ -1049,7 +1054,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         // 가게를 열면 다니던 직장은 그만둔다(2026-11-13 사용자 플레이: 가게를 하는데 회사 N년차로 보이던 모순). 접고 다시 취업하면 새 회사, 근속 0에서 시작한다
         if (job) {
           lastJob = job;
-          extra.push({ text: `${job.name}을(를) 그만두고 가게를 열기로 했습니다.`, tone: "plain", id: "quit_for_shop", tags: ["일"] });
+          extra.push({ text: `${job.name}${eulreul(job.name ?? "")} 그만두고 가게를 열기로 했습니다.`, tone: "plain", id: "quit_for_shop", tags: ["일"] });
           severancePay(age, extra);
           job = null;
           careerYears = Math.max(0, careerYears - 4); // 직급은 총 경력으로 매긴다(2026-11-16 15차). 가게를 접고 돌아오면 일자리를 잃었을 때처럼 한 단계쯤 아래에서 시작한다
@@ -1539,7 +1544,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const pool = SHOCKS.filter((x) => !x.when || x.when(sc));
       const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;
       if (sh) {
-        story.push({ text: shockText(sh, sc), tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) });
+        const st = shockText(sh, sc, shockSeen);
+        if (st) { shockSeen.add(st); story.push({ text: st, tone: sh.tone, id: `shock_${sh.id}`, tags: ["마음"], fx: sr(sh.fx, 1) }); }
       }
     }
 

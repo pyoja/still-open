@@ -89,17 +89,17 @@ const RITUAL_STORIES: StoryDef[] = [
     "듣기평가 시간에는 비행기가 뜨지 않아 온 나라가 조용해졌습니다.",
     "도시락과 찹쌀떡을 챙겨 주신 어머니는 교문이 닫힌 뒤에도 그 앞에 서 계셨습니다.",
     "시험장 가는 길에 신호등마다 파란불이 켜져 작은 기운이 났습니다.",
-  ], { when: { status: ["school", "prep"] }, once: true, w: 40, tone: "plain", fx: { skill: 1, mind: -1 } }),
+  ], { when: { status: ["school", "prep"], noMem: "csat_skip" }, once: true, w: 40, tone: "plain", fx: { skill: 1, mind: -1 } }),
   story("cu_suneung_after", ["학업", "수능이후"], [18, 19], [
     "수능이 끝난 날 친구들과 처음 마음 놓고 웃으며, 점수는 걱정이었지만 그날만은 잊기로 했습니다.",
     "가채점을 하며 방에서 혼자 숨을 몰아쉴 때, 부모님이 문 앞에서 조용히 서성였습니다.",
     "수능 끝난 밤 하늘이 이상하게 넓어서, 앞날이 열린 건지 막막한 건지 알 수 없었습니다.",
-  ], { when: { status: ["school", "prep"] }, cooldown: 3, fx: { mind: -1, skill: 0 } }),
+  ], { when: { status: ["school", "prep"], noMem: "csat_skip" }, cooldown: 3, fx: { mind: -1, skill: 0 } }),
   story("cu_retake_suneung", ["학업", "재수"], [19, 22], [
     "재수 학원 자습실에서 하루를 보내고, 점심은 늘 같은 분식집 김밥이었습니다.",
     "수능이 다가오자 학원 복도의 공기가 팽팽해져 서로 말을 아꼈습니다.",
     "작년 수능 날의 기억이 선명해서, 이번에는 다르게 해 보겠다고 마음을 다졌습니다.",
-  ], { when: { status: ["prep"] }, cooldown: 4, tone: "bad", fx: { skill: 2, mind: -2 } }),
+  ], { when: { status: ["prep"], noMem: "csat_skip" }, cooldown: 4, tone: "bad", fx: { skill: 2, mind: -2 } }),
   story("cu_civil_prep", ["학업", "공시"], [19, 32], [
     "노량진 독서실 같은 자리에 앉아 하루 열두 시간을 보내며, {친구}가 보낸 안부 메시지에 답장은 밤에야 했습니다.",
     "모의고사 점수가 한 문제 차이로 갈렸는데, 아는 문제를 틀린 게 더 오래 마음에 남았습니다.",
@@ -383,7 +383,7 @@ const RITUAL_CHOICES: ChoiceDef[] = [
     { label: "일찍 불을 끄고 잔다", line: "일찍 누웠지만 뒤척이다 겨우 잠들어 아침에는 개운했습니다.", tone: "good", fx: { health: 2, skill: -1 } },
     { label: "마지막으로 오답 노트를 본다", line: "오답 노트를 한 번 더 넘겼는데, 불안은 그대로였지만 손은 편안했습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
     { label: "가족과 이야기하며 마음을 푼다", line: "부모님과 오랜만에 긴 이야기를 나누며 결과가 어떻든 괜찮다는 말을 마음에 담았습니다.", tone: "good", fx: { bond: 2, skill: -1 } },
-  ], 0, { p: 0.5, when: { status: ["school", "prep"] }, cooldown: 3 }),
+  ], 0, { p: 0.5, when: { status: ["school", "prep"], noMem: "csat_skip" }, cooldown: 3 }),
   choice("L2", "cu_ch_retake", ["학업", "재수선택"], [19, 20], "한 번 더 도전할까요?", "시험 결과를 받아 들고 아쉬움이 남았는데, 같은 시험을 한 해 더 볼 수도 있습니다.", [
     { label: "한 해 더 준비한다", line: "한 해를 더 쓰기로 했습니다. {친구}에게 연락을 줄이겠다고 말하자 \"끝나고 보자\"는 답이 왔습니다.", tone: "plain", fx: { skill: 3, mind: -2, bond: -1 } },
     { label: "이 점수로 갈 수 있는 길을 찾는다", line: "이번 결과에 맞는 길을 찾기로 하고, 그날 밤은 일찍 불을 껐습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
