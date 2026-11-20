@@ -41,6 +41,11 @@ describe("인생 기록 모순 없음(1만 명)", () => {
             shock.set(t, (shock.get(t) ?? 0) + 1);
           }
           if (r.children === 0 && r.age >= 20 && /자녀 소식|자녀가 짐|아이들 투정|조카 아닌 아이들/.test(t)) bad.push(`${s}:${r.age} 아이없음 ${t.slice(0, 30)}`);
+          if (/에 새로 들어갔습니다/.test(t)) {
+            const before = l.rows.slice(0, i).reverse().find((x) => x.company)?.company; // 재취업 줄: 새 회사 이름이 직전 회사와 같으면 안 된다
+            if (before && before === r.company) bad.push(`${s}:${r.age} 같은회사 새입사 ${r.company}`);
+          }
+          if (/^다니던 .+로 돌아갔습니다./.test(t) && !r.story.some((x) => x.id === "rehire_back")) bad.push(`${s}:${r.age} 복귀줄인데 복귀 아님`);
           if (r.status === "retired" && /출근길 핫팩|퇴근 후 식탁|퇴근길에 혼자|퇴근 후 강변|야근한 날엔/.test(t)) bad.push(`${s}:${r.age} 은퇴일터 ${t.slice(0, 30)}`);
         }
       });

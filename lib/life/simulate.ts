@@ -1100,6 +1100,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100) && !bigPass; // 대기업 공채 합격은 정규직(난수 소비는 그대로)
       job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
       lowerHire = false;
+      // 이름이 seed, 업종, 규모로만 정해져 같은 업종에서 새로 구하면 직전 회사와 똑같은 이름이 나왔다. 직전 회사와 겹치면 이름만 다시 짓는다
+      const prevName = (lastJob as Job | null)?.name;
+      for (let k = 1; prevName && job.name === prevName && k < 12; k++) job = { ...job, name: companyName(seed + 977 * k, ind.label, size.label) };
       if (lossRehire && lastJob && root.fork("back" + age).chance(lossBack ?? P.rehireBackShare)) job = lastJob;
       if (lossRehire) lossBack = null;
       tenure = 0;

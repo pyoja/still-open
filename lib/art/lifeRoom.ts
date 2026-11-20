@@ -7,6 +7,7 @@ import type { Life } from "../life/simulate";
 import type { HomeArt } from "./home";
 import { avatarSize, drawAvatar, type Sex, type Stage } from "./avatar";
 import type { Painter } from "./painter";
+import { drawPet, petVariant } from "./pets";
 import { disc, rbox, shade, shadow, tone } from "./sprite";
 
 export const LIFEROOM_W = 320;
@@ -36,7 +37,7 @@ export interface RoomItems {
   friend: boolean;
   /** 같이 일한 동료나 군대 전우가 있었다(단체 사진) */
   coworker: boolean;
-  pet: { kind: PetArt; gone: boolean } | null;
+  pet: { kind: PetArt; gone: boolean; variant: number } | null;
   hobbies: HobbyKind[];
   retired: boolean;
   /** 국민연금을 받았다(연금 증서) */
@@ -85,7 +86,7 @@ export function roomItems(life: Life): RoomItems {
     lover: life.marriages.length === 0 && life.rows.some((r) => r.people?.some((p) => p.rel === "연인")),
     friend: life.cast.some((c) => c.role === "친구"),
     coworker: life.cast.some((c) => c.role === "동기" || c.role === "전우" || c.role === "선배"),
-    pet: life.pet && PET_ART[life.pet] ? { kind: PET_ART[life.pet], gone: b.pet?.goneAt !== undefined } : null,
+    pet: life.pet && PET_ART[life.pet] ? { kind: PET_ART[life.pet], gone: b.pet?.goneAt !== undefined, variant: petVariant(life.seed) } : null,
     hobbies,
     retired: last?.status === "retired",
     pension: life.rows.some((r) => (r.money?.pension ?? 0) > 0),
@@ -134,39 +135,6 @@ function twoPeople(p: Painter, x: number, y: number, a: string, b: string) {
   disc(p, x + 14, y + 6, 3, tone(SKIN[1]));
   p.rect(x + 3, y + 10, 6, 7, a);
   p.rect(x + 11, y + 10, 6, 7, b);
-}
-
-function drawPet(p: Painter, kind: PetArt, x: number, y: number) {
-  if (kind === "dog" || kind === "cat") {
-    const c = kind === "dog" ? "#D9A066" : "#8C8C94";
-    shadow(p, x + 14, y + 18, 16, 3, "#8A5A32");
-    rbox(p, x + 4, y + 4, 24, 12, tone(c), 4);
-    rbox(p, x + 2, y + 14, 5, 5, tone(c), 1);
-    rbox(p, x + 22, y + 14, 5, 5, tone(c), 1);
-    disc(p, x + 4, y + 3, 7, tone(c));
-    if (kind === "cat") { p.rect(x - 1, y - 5, 3, 3, c); p.rect(x + 6, y - 5, 3, 3, c); p.rect(x + 28, y, 2, 10, c); }
-    else rbox(p, x + 26, y + 2, 7, 4, tone(c), 1);
-    p.rect(x + 1, y + 1, 2, 2, "#2A2030");
-  } else if (kind === "rabbit") {
-    shadow(p, x + 10, y + 18, 10, 3, "#8A5A32");
-    disc(p, x + 10, y + 12, 7, tone("#F2EEE8"));
-    disc(p, x + 6, y + 6, 5, tone("#F2EEE8"));
-    p.rect(x + 3, y - 6, 3, 8, "#F2EEE8");
-    p.rect(x + 7, y - 6, 3, 8, "#F2EEE8");
-    p.rect(x + 4, y + 5, 2, 2, "#2A2030");
-  } else if (kind === "bird") {
-    p.rect(x + 9, y - 14, 2, 4, "#7A5A3C");
-    rbox(p, x, y - 10, 20, 28, tone("#C9B27A"), 6);
-    p.rect(x + 3, y - 7, 14, 22, "#F3E6CF");
-    for (let i = 0; i < 4; i++) p.rect(x + 4 + i * 4, y - 7, 1, 22, "#B09A62");
-    disc(p, x + 10, y + 6, 4, tone("#4FAE5F"));
-    p.rect(x + 13, y + 5, 2, 1, "#F2B705");
-  } else {
-    rbox(p, x - 2, y + 2, 26, 16, tone("#9FD4E8"), 2);
-    p.rect(x, y + 5, 22, 1, "#D8EEF9");
-    disc(p, x + 9, y + 11, 3, tone("#F28C28"));
-    p.rect(x + 12, y + 10, 3, 3, "#F28C28");
-  }
 }
 
 function drawHobby(p: Painter, h: HobbyKind, x: number) {
@@ -360,7 +328,7 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
     p.rect(252, 100, 3, 40, "#7A5A3C");
     p.rect(252, 100, 10, 3, "#7A5A3C");
   }
-  if (it.pet && !it.pet.gone) drawPet(p, it.pet.kind, 270, 148);
+  if (it.pet && !it.pet.gone) drawPet(p, it.pet.kind, 268, 168, 0, it.pet.variant, 2); // 결말 방은 한 장만 그리므로 가만히 앉은 모습(2배)
   rbox(p, 2, 98, 14, 14, tone("#B5533C"), 2);
   disc(p, 9, 88, 7, tone("#4FAE5F"));
   disc(p, 3, 93, 5, tone("#4FAE5F"));

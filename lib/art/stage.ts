@@ -4,6 +4,7 @@ import type { BizKind, Person, ScenePlan } from "./family";
 import { drawRoomBackdrop, HOME_H, HOME_W, type HomeArt } from "./home";
 import type { Painter } from "./painter";
 import { SHIRT } from "./palette";
+import { drawPet, petVariant } from "./pets";
 
 export const STAGE_W = HOME_W;
 export const STAGE_H = HOME_H;
@@ -254,28 +255,11 @@ function elder(p: Painter, plan: ScenePlan, t: number, seed: number, home: HomeA
   return put(p, plan.cast, slots(plan.cast.length, 100, 142), 84, seed, t);
 }
 
-/** 함께 사는 반려동물: 바닥 한쪽에 작게(약 12px) */
-function smallPet(p: Painter, kind: NonNullable<ScenePlan["pet"]>, x: number, y: number) {
-  if (kind === "dog" || kind === "cat") {
-    const c = kind === "dog" ? "#D9A066" : "#8C8C94";
-    p.rect(x, y - 6, 10, 5, c); p.rect(x + 1, y - 1, 2, 2, c); p.rect(x + 7, y - 1, 2, 2, c);
-    p.rect(x - 2, y - 8, 5, 5, c); p.rect(x - 1, y - 7, 1, 1, "#2A2030");
-    if (kind === "cat") { p.rect(x - 2, y - 10, 1, 2, c); p.rect(x + 2, y - 10, 1, 2, c); p.rect(x + 10, y - 9, 1, 6, c); }
-  } else if (kind === "rabbit") {
-    p.rect(x, y - 5, 8, 5, "#F2EEE8"); p.rect(x - 2, y - 8, 5, 4, "#F2EEE8");
-    p.rect(x - 1, y - 12, 1, 4, "#F2EEE8"); p.rect(x + 1, y - 12, 1, 4, "#F2EEE8"); p.rect(x - 1, y - 7, 1, 1, "#2A2030");
-  } else if (kind === "bird") {
-    p.rect(x, y - 12, 8, 12, "#F3E6CF"); p.rect(x, y - 12, 8, 1, "#B09A62"); p.rect(x + 3, y - 7, 3, 3, "#4FAE5F");
-  } else {
-    p.rect(x, y - 7, 12, 7, "#9FD4E8"); p.rect(x, y - 7, 12, 1, "#D8EEF9"); p.rect(x + 4, y - 4, 3, 2, "#F28C28");
-  }
-}
-
 /** 가운데 장면을 그리고, 그려진 인물의 위치를 돌려준다. */
 export function drawStage(p: Painter, plan: ScenePlan, tMs: number, seed: number, home: HomeArt, ownerHome = false): Placed[] {
   const placed = drawScene(p, plan, tMs, seed, home, ownerHome);
   if (plan.pet && plan.kind !== "work" && !(plan.kind === "elder" && (plan.place === "pavilion" || plan.place === "care"))) { // 일터 장면과 정자, 요양 장면만 빼고 어느 장면에서나 곁에 선다(9차 N1: 초등학생 장면에 홍돌돌이 없던 것)
-    smallPet(p, plan.pet, plan.kind === "family" ? 44 : 6, 86);
+    drawPet(p, plan.pet, plan.kind === "family" ? 44 : 6, 86, tMs, petVariant(seed));
   }
   return placed;
 }

@@ -4,6 +4,7 @@ import { pickScene, sceneLabel, type SceneInput } from "./family";
 import { drawHome, HOME_H, HOME_W, type HomeArt } from "./home";
 import { BufferPainter } from "./painter";
 import { dayColors } from "./palette";
+import { petColors } from "./pets";
 import { C, drawStage } from "./stage";
 
 const HOMES: HomeArt[] = ["basement", "villa", "apartment", "house"];
@@ -109,7 +110,7 @@ describe("가운데 장면 그리기", () => {
     expect(kids).toEqual([2, 3, 4, 5]);
   });
   it("정해 둔 색만 쓴다", () => {
-    const ok = new Set<string>([...dayColors(), ...avatarColors(), ...Object.values(C).map((c) => c.toUpperCase())]);
+    const ok = new Set<string>([...dayColors(), ...avatarColors(), ...Object.values(C).map((c) => c.toUpperCase()), ...petColors()]);
     for (const h of HOMES) { const r = new Recorder(HOME_W, HOME_H); drawHome(r, h, 0, 1); r.colors.forEach((c) => ok.add(c)); } // 방 배경은 home.ts 색
     for (const [n, inp] of CASES) for (const home of HOMES) {
       for (const c of render(inp, home, 800, 11).p.colors) expect(ok.has(c), `${n}/${home}: ${c}`).toBe(true);
