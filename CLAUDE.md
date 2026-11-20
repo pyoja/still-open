@@ -1,6 +1,6 @@
 # 태어나 보니 한국
 
-실제 통계로 굴리는 **"한국 버전 80억분의 1"** 웹 게임(2026-10-30 확정). 한국의 시·군·구 한 곳(인구 비례로 뽑힘)에서 태어난 평범한 한 사람이 죽는 날까지 산다 — 직장·창업·알바·구직·가족·집·투자가 모두 인생의 한 토막. 제목 「태어나 보니 한국」, 저장소 `born-in-korea`(폴더·GitHub·Vercel 이름은 사용자가 직접 바꿈). 지금은 일생 전체(출생 → 학교·군대·직장·가족 → 결말·공유·추모관)가 `/life`에 만들어져 있고, 가게는 그 안의 창업 줄기다(옛 `/play`·`/codex`는 링크만 끊긴 잔재). 현재 상태는 [intent/00-overview.md](intent/00-overview.md), 기획은 [docs/LIFE-PLAN.md](docs/LIFE-PLAN.md). 참고: 「80억분의 1」(1in8b.life), 「랜덤입사게임」(excelkospi.ai/random-hire).
+실제 통계로 굴리는 **"한국 버전 80억분의 1"** 웹 게임(2026-10-30 확정). 한국의 시·군·구 한 곳(인구 비례로 뽑힘)에서 태어난 평범한 한 사람이 죽는 날까지 산다 — 직장·창업·알바·구직·가족·집·투자가 모두 인생의 한 토막. 제목 「태어나 보니 한국」, 저장소 `born-in-korea`(폴더·GitHub·Vercel 이름은 사용자가 직접 바꿈). 지금은 일생 전체(출생 → 학교·군대·직장·가족 → 결말·공유·추모관)가 `/life`에 만들어져 있고, 가게는 그 안의 창업 줄기다(옛 `/play`·`/codex` 화면은 링크만 끊긴 잔재이고, 정리 목록은 [docs/LEGACY-PLAY-CODEX.md](docs/LEGACY-PLAY-CODEX.md). 가게 엔진 `lib/engine`은 창업 줄기가 아직 쓴다). 현재 상태는 [intent/00-overview.md](intent/00-overview.md), 기획은 [docs/LIFE-PLAN.md](docs/LIFE-PLAN.md). 참고: 「80억분의 1」(1in8b.life), 「랜덤입사게임」(excelkospi.ai/random-hire).
 
 ## 먼저 읽을 것 (순서대로)
 1. [docs/PLAN.md](docs/PLAN.md) — 단계와 끝의 기준. **지금 어느 단계인지 여기서 확인**
@@ -42,7 +42,7 @@
 
 ## 기술
 - Next.js + TypeScript + Tailwind + vitest. 배포 Vercel(연결은 사용자). M4부터 Supabase(익명 한 줄만).
-- 게임 로직은 `lib/engine/`의 순수 함수, 씨앗값 기반 난수 하나만. 화면과 분리해 테스트한다.
+- 게임 로직은 순수 함수, 씨앗값 기반 난수(`lib/engine/rng.ts`) 하나만. 화면과 분리해 테스트한다. 일생 게임은 `lib/life/`(`simulate.ts`의 `lifeRun`), 이야기와 선택은 `lib/life/content/`. `lib/engine/`은 통계 읽기(`data.ts`), 난수, 창업 줄기가 부르는 가게 시뮬레이션이다.
 - 스캐폴딩 주의: 이 폴더에 이미 `CLAUDE.md`·`docs/`가 있어 `create-next-app .`이 거절할 수 있다. 그러면 임시 폴더에 만든 뒤 옮긴다.
 - 유료 호출(이미지 생성 AI 등)은 쓰기 전에 사용자에게 묻는다.
 - 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다. 새 카드만 더해도 인생이 바뀌어 지문 3개가 달라진다.
