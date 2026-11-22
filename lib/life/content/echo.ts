@@ -2,6 +2,7 @@
 // 처음 만나는 줄이 기억(c_senior)을 남기고, 그 뒤 줄이 같은 이름으로 다시 부른다. 일터 줄은 건조하게, 사건과 이름은 모두 지어낸 것이다.
 import { story } from "./define";
 import { EARLY_ECHO } from "./early_pool";
+import { TODDLER_ECHO } from "./toddler_pool";
 import type { ChoiceOption, StoryDef, Tone } from "./types";
 
 const JOB = ["job"] as ("job")[];
@@ -38,6 +39,7 @@ const e = (after: number, line: string, tone: Tone = "plain"): Echo => ({ after,
 
 export const ECHO_LATERS: Record<string, Record<number, Echo>> = {
   ...EARLY_ECHO,
+  ...TODDLER_ECHO,
   temperament: {
     0: e(1, "놀이터 미끄럼틀을 거꾸로 오르다 다친 무릎에 반창고가 한 달 내내 바뀌기만 했습니다."),
     1: e(1, "어린이집 첫 주 내내 선생님 옷자락만 잡던 {이름}(이)가 넷째 주에 짝꿍 손을 잡았습니다.", "good"),

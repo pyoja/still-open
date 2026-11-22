@@ -8,6 +8,7 @@ import type { Sex } from "../tables";
 import type { LifeEvent, States } from "../events";
 import { CAST_MEM, CAST_ROLES, FAMILY_ROLES, type CastRole, type FamilyRole } from "./cast";
 import { EARLY_POOL_SIZE } from "./early_pool";
+import { TODDLER_POOL_SIZE } from "./toddler_pool";
 import { KIND_MEM, PET_KINDS } from "./pet_cards";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
@@ -138,9 +139,17 @@ export function earlyIdx(c: SCtx): number {
   h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
   return (h >>> 0) % EARLY_POOL_SIZE;
 }
+/** 두 번째 걸음마 결정 풀 번호(11차 N1): earlyIdx와 같은 재료에 다른 소금을 섞는다 */
+export function toddlerIdx(c: SCtx): number {
+  let h = 2166136261;
+  for (const ch of `두번째결정|${c.earlyKey ?? `${c.name}|${c.family.elderName}|${c.family.youngerName}`}|${c.region}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
+  return (h >>> 0) % TODDLER_POOL_SIZE;
+}
 export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (!w) return true;
   if (w.early !== undefined && earlyIdx(c) !== w.early) return false;
+  if (w.early2 !== undefined && toddlerIdx(c) !== w.early2) return false;
   const f = c.family;
   if (w.status && !w.status.includes(c.status)) return false;
   if (w.area && !w.area.includes(c.area)) return false;
@@ -228,7 +237,7 @@ export function targetLines(c: SCtx, u: number): number {
   // 2026-11-05 사용자 결정: 한 해에 2~4줄, 대신 구체적으로(예전 3~5줄)
   if (c.age <= 12) return u < 0.5 ? 2 : 3;
   if (c.status === "military") return u < 0.5 ? 2 : 3;
-  if (c.age <= 18 || c.status === "college") return u < 0.4 ? 2 : u < 0.85 ? 3 : 4;
+  if (c.age <= 19 || c.status === "college") return u < 0.4 ? 2 : u < 0.85 ? 3 : 4;
   if (c.age >= 60) return u < 0.5 ? 2 : 3;
   const working = c.status === "job" || c.status === "selfemp";
   return working ? (u < 0.4 ? 2 : u < 0.85 ? 3 : 4) : u < 0.5 ? 2 : 3;

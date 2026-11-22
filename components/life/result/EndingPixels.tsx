@@ -10,7 +10,7 @@ import { MAP_H, MAP_W, outlineDots, project, SIDO_LONLAT } from "@/lib/art/korea
 import { PixelAvatar } from "../PixelAvatar";
 import css from "./EndingPixels.module.css";
 
-const stageOfAge = (age: number): Stage => (age < 6 ? "toddler" : age < 13 ? "child" : age < 19 ? "teen" : age < 40 ? "young" : age < 65 ? "middle" : "elder");
+const stageOfAge = (age: number): Stage => (age < 7 ? "toddler" : age < 14 ? "child" : age < 20 ? "teen" : age < 40 ? "young" : age < 65 ? "middle" : "elder");
 
 interface Person { key: string; /** 이름 아래 관계 표시(4글자 이하, 2026-11-18 6차 C21) */ label: string; /** 얼굴 아래 이름(2026-11-17 C) */ name?: string; sex: Sex; stage: Stage; gone: boolean }
 

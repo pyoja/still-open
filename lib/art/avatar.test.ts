@@ -25,7 +25,7 @@ function body(stage: (typeof STAGES)[number], sex: Sex, seed: number, outfit?: (
 
 describe("나이 단계", () => {
   it("나이를 7단계로 나눈다", () => {
-    expect([0, 1, 2, 5, 6, 12, 13, 18, 19, 34, 35, 64, 65, 99].map(stageOf)).toEqual([
+    expect([0, 1, 2, 5, 6, 12, 13, 19, 20, 34, 35, 64, 65, 99].map(stageOf)).toEqual([
       "baby", "baby", "toddler", "toddler", "child", "child", "teen", "teen", "young", "young", "middle", "middle", "elder", "elder",
     ]);
   });

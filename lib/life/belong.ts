@@ -67,7 +67,7 @@ export function belongOf(rows: YearRow[], cast?: { role: string; name: string; f
   if (pet) out.pet = pet;
   out.hobbies = [...hobbies].map(([name, since]) => ({ name, since, lv: lv(cur.age - since) }));
   // 가진 것
-  if (cur.age >= 13) out.items.push({ id: "phone", name: "스마트폰", since: 13 });
+  if (cur.age >= 14) out.items.push({ id: "phone", name: "스마트폰", since: 14 });
   const col = rows.find((r) => r.status === "college" || r.status === "job" || r.status === "selfemp");
   if (col) out.items.push({ id: "laptop", name: "노트북", since: col.age });
   const carAge = 27 + (((seed * 2654435761) >>> 0) % 9); // 27~35세 사이에 처음 차를 산다(D등급 가정)

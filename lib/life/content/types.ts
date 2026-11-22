@@ -113,6 +113,8 @@ export interface Cond {
   parLeft?: boolean;
   /** 첫 중대 결정 풀(early_pool.ts)에서 이 사람이 받는 번호(0부터). 씨앗에서 정해져 한 판에는 한 가지만 맞는다 */
   early?: number;
+  /** 두 번째 걸음마 결정 풀(toddler_pool.ts)의 번호(0부터). 첫 결정 번호와 소금이 달라 독립이다 */
+  early2?: number;
 }
 
 export interface NoteDef { id: string; text: () => string }

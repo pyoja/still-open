@@ -139,7 +139,7 @@ export function rollSummary(l: Life): { n: number; ok: number } {
 export interface CurvePoint { age: number; mine: number; median: number }
 
 export function assetCurve(l: Life): CurvePoint[] {
-  return l.rows.filter((r) => r.age >= 19).map((r) => ({ age: r.age, mine: r.assets, median: MEDIAN_ASSET(r.age) }));
+  return l.rows.filter((r) => r.age >= 20).map((r) => ({ age: r.age, mine: r.assets, median: MEDIAN_ASSET(r.age) }));
 }
 
 // ───────── 5. 평생 가계부 ─────────
@@ -337,7 +337,7 @@ export function pickScenes(log: LogLine[], max = 10, min = 8): LogLine[] {
   const sample = (a: LogLine[], k: number) => (a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.floor((i * a.length) / k)]));
   let out = sample(strong, max);
   if (out.length < min) {
-    const rest = sample(log.filter((x) => x.tone === "plain" && x.age >= 6), min - out.length);
+    const rest = sample(log.filter((x) => x.tone === "plain" && x.age >= 7), min - out.length);
     out = [...out, ...rest];
   }
   return out.sort((a, b) => a.age - b.age);

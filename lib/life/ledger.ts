@@ -57,7 +57,7 @@ export function wealthSpendMult(w: number): number {
 const dependent = (c: LedgerIn) => c.status === "military" || (c.age < 30 && c.marital === "single" && !c.owner && c.status !== "job" && c.status !== "selfemp");
 
 export function settleYear(c: LedgerIn): LedgerOut {
-  if (c.age < 19) return { earn: 0, tax: 0, spend: 0, interest: 0, loanPay: 0, loan: c.loan, bank: c.bank, saved: 0 };
+  if (c.age < 20) return { earn: 0, tax: 0, spend: 0, interest: 0, loanPay: 0, loan: c.loan, bank: c.bank, saved: 0 };
   const self = c.status === "selfemp" ? c.income * 12 * P.shopDrawShare : c.income * 12;
   const spouse = c.marital === "married" && c.age < 62 ? Math.round(c.spouseMonthly * 12 * P.spouseIncomeShare) : 0;
   const pension = c.age >= 65 ? (c.pension ?? 0) * 12 : 0;

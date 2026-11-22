@@ -27,7 +27,7 @@ describe("결과 화면 계산 (1천 판)", () => {
   it("재산 곡선 길이는 19세 이후 해 수와 같고 값이 유한하다", () => {
     for (const l of lives) {
       const c = assetCurve(l);
-      expect(c.length).toBe(l.rows.filter((r) => r.age >= 19).length);
+      expect(c.length).toBe(l.rows.filter((r) => r.age >= 20).length);
       for (const p of c) { expect(Number.isFinite(p.mine)).toBe(true); expect(p.median).toBeGreaterThan(0); }
     }
   });

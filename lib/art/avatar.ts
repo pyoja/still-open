@@ -20,7 +20,7 @@ export function stageOf(age: number): Stage {
   if (age <= 1) return "baby";
   if (age <= 5) return "toddler";
   if (age <= 12) return "child";
-  if (age <= 18) return "teen";
+  if (age <= 19) return "teen";
   if (age <= 34) return "young";
   if (age <= 64) return "middle";
   return "elder";

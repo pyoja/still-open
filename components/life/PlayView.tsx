@@ -371,10 +371,10 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
               <Row k="학력" v={cur ? cur.edu ?? eduNow(cur.age) : "—"} />
               <Row k="결혼" v={!cur ? "—" : cur.marital === "married" ? `결혼 ${wedYearsOf(rows)}년 차` : { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[cur.marital]} />
               <Row k="아이" v={kidsText(rows)} />
-              <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 19 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
-              <Row k="돈" v={cur && cur.age >= 19 ? `통장 ${signedMan(cur.bank)}` : "—"} sub={cur && cur.age >= 19 ? `순자산 ${signedMan(cur.assets)}` : undefined} />
+              <Row k="집" v={!cur ? "—" : cur.owner ? `내 집 ${formatMan(cur.houseValue)}` : cur.age < 20 ? "부모님 집" : "세 들어 삶"} sub={cur && cur.loan > 0 ? `대출 ${formatMan(cur.loan)}` : undefined} />
+              <Row k="돈" v={cur && cur.age >= 20 ? `통장 ${signedMan(cur.bank)}` : "—"} sub={cur && cur.age >= 20 ? `순자산 ${signedMan(cur.assets)}` : undefined} />
               {cur?.money && <MoneyFold m={cur.money} />}
-              {cur && cur.age >= 19 && (
+              {cur && cur.age >= 20 && (
                 <div className="flex items-center justify-between gap-2 rounded bg-sheet-2 px-2 py-1.5 text-sm">
                   <span className="min-w-0 text-[13px] text-ink-2">투자 방식 <b className="text-ink">{cur.investWay ?? INVEST_WAYS[0].label}</b></span>
                   <button type="button" onClick={() => { setInvestOpen(true); setFf(false); }} disabled={!!(decision || pending)} className="shrink-0 rounded border border-rule bg-sheet px-2 py-0.5 text-[13px] font-bold disabled:opacity-50">투자 방식 바꾸기</button>
@@ -409,7 +409,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex h-[calc(100dvh-1.5rem)] min-h-0 min-w-0 flex-col gap-2 lg:sticky lg:top-3">
           <StandingBar age={age} standing={cur?.status === "job" ? cur.rank ?? "임시직" : standingLong(standing)} place={cur?.status === "job" && cur.company ? `${cur.company} · ${cur.tier ?? ""} ${cur.tenure}년 차` : undefined}
-            net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : "월 수입"} bank={cur && cur.age >= 19 ? cur.bank : 0}
+            net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : "월 수입"} bank={cur && cur.age >= 20 ? cur.bank : 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>
               <button type="button" className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"} title={paused ? "재생" : "일시정지"}>
@@ -485,7 +485,7 @@ function kidsText(rows: YearRow[]) {
 
 /** 대학을 가지 않은 사람의 학력 칸: 나이로 지금 다니는 학교, 19세부터는 고등학교 졸업 */
 function eduNow(age: number): string {
-  return age < 6 ? "취학 전" : age < 13 ? "초등학교 재학" : age < 16 ? "중학교 재학" : age < 19 ? "고등학교 재학" : "고등학교 졸업";
+  return age < 7 ? "취학 전" : age < 14 ? "초등학교 재학" : age < 17 ? "중학교 재학" : age < 20 ? "고등학교 재학" : "고등학교 졸업";
 }
 
 function Row({ k, v, sub }: { k: string; v: string; sub?: string | string[] }) {

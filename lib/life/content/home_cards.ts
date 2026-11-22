@@ -7,7 +7,7 @@ import type { LifeEvent } from "../events";
 export const HOME_EVENTS: LifeEvent[] = [
   {
     id: "home_campus", title: "학교 앞에서 살까요?", body: "집에서 학교까지 길이 멀어 통학이 하루를 다 가져갑니다. 지낼 곳을 정해야 합니다.", p: 0.25,
-    when: (c) => c.status === "college" && c.age >= 19 && c.age <= 24,
+    when: (c) => c.status === "college" && c.age >= 20 && c.age <= 25,
     options: [
       { label: "집에서 통학한다", line: "새벽 첫 버스를 타고 두 시간씩 오가며 지하철에서 전공 책을 읽었습니다.", tone: "plain", fx: { bond: 2, health: -1 }, desc: "생활비는 아끼지만 하루가 길고 저녁 약속이 줄어듭니다." },
       { label: "기숙사에 들어간다", line: "기숙사 방 열쇠를 받고 모르는 룸메이트와 서랍장을 반씩 나눠 썼습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, cash: -200, desc: "돈은 적게 들지만 규칙이 있고 방을 고를 수 없습니다." },

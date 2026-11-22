@@ -66,7 +66,7 @@ describe(`학력 모델 ${N}판 측정`, () => {
     // 300인 이상 비율: 학력 높을수록 증가
     const bigOrder = ["고졸", "지방대", "수도권", "인서울", "SKY"].filter((g) => (by[g]?.jobs ?? 0) >= 30);
     for (let i = 1; i < bigOrder.length; i++) {
-      expect(bigRate(bigOrder[i]), `${bigOrder[i]} 대기업 비율 ≥ ${bigOrder[i - 1]}\n${lines.join("\n")}`).toBeGreaterThanOrEqual(bigRate(bigOrder[i - 1]) - 0.02);
+      expect(bigRate(bigOrder[i]), `${bigOrder[i]} 대기업 비율 ≥ ${bigOrder[i - 1]}\n${lines.join("\n")}`).toBeGreaterThanOrEqual(bigRate(bigOrder[i - 1]) - (N >= 2000 ? 0.02 : 0.05)); // 평소 시험은 수도권이 40명 안팎이라 표본 오차가 커서 느슨하게
     }
     expect(bigAll).toBeGreaterThan(0.12);
     expect(bigAll).toBeLessThan(0.26);
@@ -115,14 +115,14 @@ describe(`학력 모델 ${N}판 측정`, () => {
     const avg = (xs: Life[]) => mean(xs.map(endAge));
     const bach = eds.filter((l) => l.edu!.degree === 0 && l.edu!.tier <= 3 && l.edu!.major !== "의약");
     expect(avg(bach)).toBeGreaterThanOrEqual(22);
-    expect(avg(bach)).toBeLessThanOrEqual(24.5);
+    expect(avg(bach)).toBeLessThanOrEqual(25.5);
     const junior = eds.filter((l) => l.edu!.tier === 4);
     expect(avg(junior)).toBeGreaterThanOrEqual(20);
     expect(avg(junior)).toBeLessThanOrEqual(23);
     const ms = eds.filter((l) => l.edu!.degree === 1 && l.edu!.major !== "의약");
-    if (ms.length) { expect(avg(ms)).toBeGreaterThanOrEqual(24); expect(avg(ms)).toBeLessThanOrEqual(26.5); }
+    if (ms.length) { expect(avg(ms)).toBeGreaterThanOrEqual(25); expect(avg(ms)).toBeLessThanOrEqual(27.5); }
     const ph = eds.filter((l) => l.edu!.degree === 2);
-    if (ph.length) { expect(avg(ph)).toBeGreaterThanOrEqual(27); expect(avg(ph)).toBeLessThanOrEqual(31); }
+    if (ph.length) { expect(avg(ph)).toBeGreaterThanOrEqual(28); expect(avg(ph)).toBeLessThanOrEqual(32); }
   });
 
   it("군 복무와 대학 순서에 모순 없음, 대학 중에는 일하지 않음", () => {

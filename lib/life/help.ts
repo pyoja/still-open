@@ -19,7 +19,7 @@ const CARE = new Set(["부모돌봄", "요양", "돌봄자", "기억"]);
 
 /** 무거운 줄의 태그(둘째 태그가 세부 주제)와 나이로 도움 줄을 고른다 */
 export function helpFor(tags: readonly string[], age: number): string {
-  if (age < 19) return HELP.youth;
+  if (age < 20) return HELP.youth;
   if (tags.includes("병영")) return HELP.military;
   if (tags.some((t) => CARE.has(t))) return HELP.care;
   if (tags.includes("치료")) return HELP.sick;

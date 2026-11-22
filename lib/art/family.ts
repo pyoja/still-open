@@ -50,7 +50,7 @@ const clampInt = (n: number | undefined, lo: number, hi: number, d: number) =>
 
 function selfOutfit(kind: SceneKind, place: Place, age: number): Outfit {
   if (kind === "homeEarly") return age === 1 ? "hanbok" : "casual";
-  if (kind === "school") return age >= 13 ? "uniform" : "casual";
+  if (kind === "school") return age >= 14 ? "uniform" : "casual";
   if (place === "base") return "military";
   if (place === "company") return "work";
   if (place === "shop") return "apron";
@@ -70,7 +70,7 @@ export function pickScene(i: SceneInput): ScenePlan {
   let kind: SceneKind;
   let place: Place;
   if (age <= 5) { kind = "homeEarly"; place = "home"; }
-  else if (age <= 18) { kind = "school"; place = "road"; }
+  else if (age <= 19) { kind = "school"; place = "road"; }
   else if (i.status === "retired" || age >= 65) {
     kind = "elder";
     place = age >= 82 ? "care" : !married && grand === 0 ? "pavilion" : "house";

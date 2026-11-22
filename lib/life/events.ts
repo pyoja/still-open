@@ -84,7 +84,7 @@ export interface LifeEvent {
 
 const working = (c: Ctx) => c.status === "job" || c.status === "selfemp";
 const between = (c: Ctx, lo: number, hi: number) => c.age >= lo && c.age <= hi;
-const schoolLevel = (age: number) => (age <= 12 ? "초등학교" : age <= 15 ? "중학교" : "고등학교");
+const schoolLevel = (age: number) => (age <= 13 ? "초등학교" : age <= 16 ? "중학교" : "고등학교");
 // 초등 입학 카드의 사교육비(6차 C7): 초등 참여 학생의 유형별 월평균(school.tutoring.cost_by_type, 2025년 A)에 6년
 const TUTOR_ACADEMY = Math.round(share("school.tutoring.cost_by_type", "학원") * 12 * 6);
 const TUTOR_PRIVATE = Math.round(share("school.tutoring.cost_by_type", "개인과외") * 12 * 6);

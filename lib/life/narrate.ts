@@ -88,13 +88,13 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
   const sp = spN ? givenName(spN) : "";
   const key = `${row.age}${row.company ?? ""}${spN}${row.kid?.name ?? ""}`;
 
-  if (row.age === 6) add("초등학교에 입학합니다.", "plain", undefined, "n_school6", ["학업"]);
-  if (row.age === 13) add("중학생이 됩니다.", "plain", undefined, "n_school13", ["학업"]);
-  if (row.age === 16) add("고등학생이 됩니다.", "plain", undefined, "n_school16", ["학업"]);
+  if (row.age === 7) add("초등학교에 입학합니다.", "plain", undefined, "n_school6", ["학업"]);
+  if (row.age === 14) add("중학생이 됩니다.", "plain", undefined, "n_school13", ["학업"]);
+  if (row.age === 17) add("고등학생이 됩니다.", "plain", undefined, "n_school16", ["학업"]);
 
   const PRE = (x: { id?: string }) => !!x.id && x.id.startsWith("bigco_");
   for (const st of row.story.filter(PRE)) { add(st.text, st.tone, st.note, st.id, st.tags); const l = out[out.length - 1]; if (st.fx) l.fx = st.fx; l.mood = lineMood(st); }
-  if (changed && row.age >= 19) {
+  if (changed && row.age >= 20) {
     if (row.status === "college" && !row.story.some((x) => x.id === "edu_in")) add(was === "military" ? "전역하고 학교로 돌아왔습니다." : "대학에 입학했습니다.", was === "military" ? "good" : "plain", undefined, was === "military" ? "n_discharge" : "n_college_in", ["학업"]);
     else if (row.status === "military")
       add("군에 입대했습니다.", "plain", { text: "현역 복무기간: 육군·해병대 18개월, 해군 20개월, 공군 21개월", id: "military.service_months" }, "n_military", ["일"]);
