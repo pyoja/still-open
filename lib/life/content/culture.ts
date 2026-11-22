@@ -330,7 +330,7 @@ const RITUAL_STORIES: StoryDef[] = [
   ], { when: { status: ["job", "selfemp"] }, once: true, tone: "plain", fx: { mind: 1 } }),
   story("cu_pet_register", ["동네", "반려동물"], [22, 60], [
     "{반려} 등록을 하러 가서 내장 칩 시술을 지켜봤는데 {반려}(은)는 용케 잘 참았습니다.",
-    "동네 산책길에서 반려동물 주인들끼리 인사를 나누게 됐는데 서로 개 이름만 알고 사람 이름은 몰랐습니다.",
+    "동네 길목에서 반려동물 주인들끼리 인사를 나누게 됐는데 서로 개 이름만 알고 사람 이름은 몰랐습니다.",
     "동물병원 진료비가 생각보다 많이 나와 놀랐는데 {반려} 눈을 보니 아깝다는 생각은 들지 않았습니다.",
   ], { when: { mem: "fm_pet", noMem: ["pet_gone", ...NOT_DOGCAT], status: ["job", "selfemp", "college"] }, cooldown: 6, tone: "good", fx: { mind: 2 } }),
   story("cu_health_check", ["건강", "건강검진"], [40, 70], [

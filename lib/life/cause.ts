@@ -248,7 +248,7 @@ const SYMPTOM: Partial<Record<CauseKind, [string[], string[]]>> = {
 export function symptomLines(cause: string, age: number, r: Rng): string[] {
   const pool = SYMPTOM[causeKind(cause, age)];
   if (!pool) return [];
-  const out = [pool[0][r.int(0, pool[0].length - 1)]];
-  if (r.chance(0.5)) out.push(pool[1][r.int(0, pool[1].length - 1)]);
-  return out;
+  const first = pool[0][r.int(0, pool[0].length - 1)];
+  if (!r.chance(0.5)) return [first];
+  return [pool[1][r.int(0, pool[1].length - 1)], first]; // 앞 칸이 죽기 직전 해: 약을 받는 줄이 뒤에 오도록
 }

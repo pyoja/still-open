@@ -827,7 +827,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const dzCause = causeOf(dz);
           if (dzCause && dzEx > 0 && root.fork(`hcause${age}`).chance(dzEx / q)) cause = dzCause; // 얹힌 위험 몫만큼은 그 병이 죽음의 원인이다
           // 갑작스럽지 않은 병의 죽음에는 앞선 1~2해에 증상과 병원 줄을 붙인다(11차 N4). 이미 지나간 줄의 이야기에 더하므로 난수 줄기와 상태는 건드리지 않는다
-          if (age >= 30) symptomLines(cause, age, root.fork("symptom")).forEach((text, i) => { const prev = rows[rows.length - 1 - i]; if (prev && prev.age >= age - 2) prev.story.push({ text, tone: "bad", id: "pre_symptom", tags: ["건강"] }); });
+          if (age >= 30) symptomLines(cause, age, root.fork("symptom")).forEach((text, i) => { const prev = rows[rows.length - 1 - i]; if (prev && prev.age >= age - 2 && !prev.story.some((x) => /큰 문제는 없|별일 없|이상 없|건강해 보/.test(x.text))) prev.story.push({ text, tone: "bad", id: "pre_symptom", tags: ["건강"] }); });
           break;
         }
       }

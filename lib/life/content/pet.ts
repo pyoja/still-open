@@ -26,6 +26,6 @@ export const PET_STORIES: StoryDef[] = [
   story("pet_after", ["마음", "반려빈자리"], [31, 95], [
     "{반려}의 밥그릇은 싱크대 아래 칸에 엎어 둔 채 그대로입니다.",
     "{반려} 이름이 적힌 병원 수첩은 서랍 맨 아래에 있습니다.",
-    "현관 신발장 옆에는 {반려}의 목줄이 걸려 있습니다.",
+    "현관 신발장 옆에는 {반려}의 담요가 개켜져 있습니다.",
   ], { when: { mem: "pet_gone", memAgo: [1, 12], noMem: NOT_DOGCAT }, once: true, w: 3, tone: "bad", fx: { mind: -1 } }),
 ];
