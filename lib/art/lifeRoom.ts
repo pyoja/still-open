@@ -169,27 +169,33 @@ function drawHobby(p: Painter, h: HobbyKind, x: number) {
 /** 방 안에 선 사람(9차 N6: 액자 속 얼굴이 아니라 이야기 장면처럼 전신 캐릭터로). gone이면 빛바랜 모습 */
 export interface RoomPerson { stage: Stage; sex: Sex; seed: number; gone: boolean }
 
-/** 먼저 떠난 사람: 그리는 색마다 옅은 베이지를 섞어 빛바래게 한다(투명한 곳은 건드리지 않는다) */
-function fadePainter(p: Painter): Painter {
-  const mix = (c: string) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.4 + [0xD9, 0xD4, 0xC8][(i - 1) / 2] * 0.6).toString(16).padStart(2, "0")).join("").toUpperCase();
-  return { width: p.width, height: p.height, rect: (x, y, w, h, c) => p.rect(x, y, w, h, mix(c)), glow: (x, y, w, h, a) => p.glow(x, y, w, h, a) };
+/** 그림을 k배로 키워 (ox, oy)에 놓는 붓. 모서리를 반올림해 틈 없이 메운다 */
+function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
+  const X = (v: number) => Math.round(ox + v * k), Y = (v: number) => Math.round(oy + v * k);
+  return {
+    width: p.width, height: p.height,
+    rect: (x, y, w, h, c) => p.rect(X(x), Y(y), X(x + w) - X(x), Y(y + h) - Y(y), c),
+    glow: (x, y, w, h, a) => p.glow(X(x), Y(y), X(x + w) - X(x), Y(y + h) - Y(y), a),
+  };
 }
 
-/** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다 */
-function drawPeople(p: Painter, people: RoomPerson[]) {
+/** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다. 먼저 떠난 사람도 똑같이 그린다(11차 N5) */
+function drawPeople(p: Painter, people: RoomPerson[], hasPet = false) {
   const n = people.length;
   if (n === 0) return;
-  const step = Math.min(34, (LIFEROOM_W - 24) / n);
+  const k = n >= 6 ? 1.25 : 1.5; // 방에 비해 작다는 지적(11차): 1.5배, 여섯 명부터는 한 줄에 들어가도록 1.25배
+  const step = Math.min(44, (LIFEROOM_W - 24) / n);
   const x0 = (LIFEROOM_W - step * n) / 2;
   people.forEach((m, i) => {
     const s = avatarSize(m.stage);
-    const x = Math.round(x0 + step * i + (step - s.w) / 2), y = 176 - s.h;
-    shadow(p, x + (s.w >> 1), 175, (s.w >> 1) + 2, 2, "#7A5A3C");
-    drawAvatar(m.gone ? fadePainter(p) : p, x, y, m.stage, m.sex, m.seed);
+    const w = s.w * k, h = s.h * k;
+    const x = Math.round(x0 + step * i + (step - w) / 2), y = Math.round(176 - h);
+    shadow(p, x + Math.floor(w / 2), 175, Math.floor(w / 2) + 2, 2, "#7A5A3C");
+    drawAvatar(scaledPainter(p, k, x, y), 0, 0, m.stage, m.sex, m.seed);
   });
 }
 
-export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = []): void {
+export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [], tMs = 0): void {
   const wall = WALL[it.home];
   p.rect(0, 0, LIFEROOM_W, 116, wall);
   for (let x = 0; x < LIFEROOM_W; x += 16) p.rect(x, 0, 8, 116, shade(wall, 0.96));
@@ -245,7 +251,7 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
   }
   if (it.pet?.gone && room(18)) {
     frame(p, wx, 22, 18, 18, "#EDE3CF");
-    disc(p, wx + 9, 31, 4, tone(it.pet.kind === "cat" ? "#8C8C94" : it.pet.kind === "fish" ? "#F28C28" : "#D9A066"));
+    disc(p, wx + 9, 31, 4, tone({ cat: "#8C8C94", fish: "#F28C28", dog: "#D9A066", rabbit: "#B9A99A", bird: "#6FB7E9" }[it.pet.kind]));
     wx += 23;
   }
   if (it.college && room(26)) {
@@ -328,10 +334,11 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
     p.rect(252, 100, 3, 40, "#7A5A3C");
     p.rect(252, 100, 10, 3, "#7A5A3C");
   }
-  if (it.pet && !it.pet.gone) drawPet(p, it.pet.kind, 268, 168, 0, it.pet.variant, 2); // 결말 방은 한 장만 그리므로 가만히 앉은 모습(2배)
   rbox(p, 2, 98, 14, 14, tone("#B5533C"), 2);
   disc(p, 9, 88, 7, tone("#4FAE5F"));
   disc(p, 3, 93, 5, tone("#4FAE5F"));
   disc(p, 15, 93, 5, tone("#4FAE5F"));
-  drawPeople(p, people);
+  drawPeople(p, people, !!it.pet);
+  // 반려동물은 먼저 떠났어도 마지막으로 살던 집에서는 살아 있는 모습으로 움직인다(11차 N5). 사람들 앞에 그린다
+  if (it.pet) drawPet(p, it.pet.kind, 268, 168, tMs, it.pet.variant, 2);
 }

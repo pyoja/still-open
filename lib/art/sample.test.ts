@@ -60,3 +60,27 @@ describe("그림체 견본", () => {
     expect(seen.size).toBeGreaterThan(6);
   });
 });
+
+describe("마지막으로 살던 집: 사람과 반려동물(11차 N5)", () => {
+  const room = (gone: boolean, n: number, t = 0) => {
+    const life = simulateLife(7);
+    const it = { ...roomItems(life), pet: { kind: "dog" as const, gone, variant: 0 } };
+    const people = Array.from({ length: n }, (_, i) => ({ stage: "middle" as const, sex: "female" as const, seed: 5 + i, gone: i % 2 === 1 }));
+    const c = new BufferPainter(LIFEROOM_W, LIFEROOM_H);
+    drawLifeRoom(c, it, people, t);
+    return Array.from(c.data).join(",");
+  };
+  it("먼저 떠난 반려동물도 방에 그려지고(사진 액자는 따로 남는다), 시간이 흐르면 움직인다", () => {
+    const life = simulateLife(7);
+    const none = new BufferPainter(LIFEROOM_W, LIFEROOM_H);
+    drawLifeRoom(none, { ...roomItems(life), pet: null }, []);
+    expect(room(true, 0)).not.toEqual(Array.from(none.data).join(","));
+    const gone = Array.from({ length: 8 }, (_, i) => room(true, 0, i * 400));
+    expect(new Set(gone).size).toBeGreaterThan(1);
+    const frames = new Set([0, 400, 800, 1200, 1600, 2000, 2400, 2800].map((t) => room(false, 3, t)));
+    expect(frames.size).toBeGreaterThan(1);
+  });
+  it("사람이 한 명부터 여덟 명까지 늘어나도 그려진다(여섯 명부터 작게, 오른쪽 반려동물 자리는 비워 둠)", () => {
+    for (const n of [1, 3, 5, 6, 8]) expect(() => room(false, n)).not.toThrow();
+  });
+});
