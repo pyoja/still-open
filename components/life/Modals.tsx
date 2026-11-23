@@ -121,12 +121,13 @@ export function FoldStrip({ title, onOpen }: { title: string; onOpen: () => void
 }
 
 export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; job: Job; income: number; onOk: () => void; onFold: () => void }) {
+  const young = age <= 29; // 서른 넘어 나오는 통지서는 새 일터라 "첫"이라 하지 않는다
   const rows: { k: string; v: string; pct: string; id: string }[] = [
     ...(job.name ? [{ k: "회사", v: job.name, pct: "", id: "" }] : []),
     { k: "업종", v: job.industry, pct: `청년 취업자의 ${job.pct.industry}%`, id: "work.first_job.industry.dist" },
     { k: "일터 규모", v: job.size, pct: `전체 종사자의 ${job.pct.size}%`, id: "work.firm_size.workers.dist" },
     { k: "고용 형태", v: job.type, pct: `근로자의 ${job.pct.type.toFixed(1)}%`, id: job.type === "상용" ? "work.employment_type.dist" : "work.temp_share.by_size" },
-    { k: "첫 월급(세전)", v: formatMan(income), pct: "일터 규모별 25~29세 월급 통계에 맞춘 값", id: "work.wage.by_size.25_29" },
+    young ? { k: "첫 월급(세전)", v: formatMan(income), pct: "일터 규모별 25~29세 월급 통계에 맞춘 값", id: "work.wage.by_size.25_29" } : { k: "월급(세전)", v: formatMan(income), pct: "나이대 월급 통계에 학력과 경력을 더해 정한 값", id: "work.wage.by_size.25_29" },
   ];
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="합격 통지서">
@@ -136,7 +137,7 @@ export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; j
           <button type="button" onClick={onFold} aria-label="합격 통지서를 잠깐 내려 두기" className="min-h-11 rounded border border-white/60 px-2 py-0.5 tracking-normal lg:min-h-0 dark:border-[#0d0f13]/60">잠깐 내려 두기</button>
         </div>
         <div className="p-5">
-          <p className="text-sm font-bold text-ink-2">{age}세, 첫 직장</p>
+          <p className="text-sm font-bold text-ink-2">{age}세, {young ? "첫 직장" : "새 일터"}</p>
           <p className="font-sign text-4xl">축하합니다</p>
           <dl className="mt-3 divide-y divide-rule border-y border-rule text-base">
             {rows.map((r, i) => (

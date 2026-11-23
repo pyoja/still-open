@@ -108,7 +108,11 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (row.status === "job" && was === "seeking") add(row.company ? (row.story.some((x) => x.id === "rehire_back") ? `다니던 ${row.company}로 돌아갔습니다. 월 ${won(row.income)}.` : `면접을 몇 번 본 끝에 ${row.company}에 새로 들어갔습니다. 월 ${won(row.income)}.`) : `다시 일자리를 얻었습니다. 월 ${won(row.income)}.`, "good", undefined, "n_rehire", ["일"]);
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" }, "n_jobloss", ["일"]);
     else if (row.status === "leave") add("육아휴직에 들어갑니다.", "plain", undefined, "n_leave", ["일"]);
-    else if (row.status === "retired") add(scene([
+    else if (row.status === "retired") add(scene(was === "selfemp" ? [
+      "일에서 물러납니다. 가게 문을 마지막으로 내리고 간판 불을 껐습니다.",
+      "일에서 물러납니다. 장부를 덮고 열쇠를 서랍에 넣고 나니 하루가 낯설게 길어졌습니다.",
+      "일에서 물러납니다. 단골들이 건넨 인사를 받으며 천천히 가게를 나섰습니다.",
+    ] : [
       "일에서 물러납니다. 마지막 출근길에 사무실 책상을 한 번 더 닦았습니다.",
       "일에서 물러납니다. 동료들이 건넨 작은 꽃다발을 들고 천천히 걸어 나왔습니다.",
       "일에서 물러납니다. 아침 알람을 끄고 나니 하루가 낯설게 길어졌습니다.",

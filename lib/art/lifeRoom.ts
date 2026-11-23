@@ -170,11 +170,14 @@ function drawHobby(p: Painter, h: HobbyKind, x: number) {
 export interface RoomPerson { stage: Stage; sex: Sex; seed: number; gone: boolean }
 
 /** 그림을 k배로 키워 (ox, oy)에 놓는 붓. 모서리를 반올림해 틈 없이 메운다 */
-function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
+export function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
   const X = (v: number) => Math.round(ox + v * k), Y = (v: number) => Math.round(oy + v * k);
+  // 눈 같은 한 칸짜리 점은 위치의 홀짝에 따라 1칸 또는 2칸으로 갈려 짝눈이 됐다(12차). 한 칸짜리는 늘 같은 크기로 그린다
+  const W = (x: number, w: number) => (w <= 1 ? Math.round(w * k) : X(x + w) - X(x));
+  const H = (y: number, h: number) => (h <= 1 ? Math.round(h * k) : Y(y + h) - Y(y));
   return {
     width: p.width, height: p.height,
-    rect: (x, y, w, h, c) => p.rect(X(x), Y(y), X(x + w) - X(x), Y(y + h) - Y(y), c),
+    rect: (x, y, w, h, c) => p.rect(X(x), Y(y), W(x, w), H(y, h), c),
     glow: (x, y, w, h, a) => p.glow(X(x), Y(y), X(x + w) - X(x), Y(y + h) - Y(y), a),
   };
 }

@@ -12,9 +12,11 @@ import { formatMan } from "./narrate";
 /** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, 코스피 A, 나머지 C) */
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
-  const p = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  const cap = a === "crypto" ? " 이 게임에서는 한 해 오름을 +50%까지만 셉니다." : a === "global" ? " 이 게임에서는 오른 해에 세금 22%를 떼고 해마다 ±15%쯤 운이 더해집니다(가정)." : "";
-  return `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}(복리), 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.down}년은 내렸습니다.${cap} 남는 돈의 절반을 넣습니다.`;
+  const p = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
+  const hist = `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}. 가장 좋았던 ${t.bestYear}년은 ${p(t.best)}, 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.n}년 가운데 ${t.down}년은 내렸습니다.`;
+  const pro = a === "index" ? "여러 회사에 나눠 담아 한 회사가 무너져도 버팁니다. 신경 쓸 일이 적습니다." : a === "stock" ? "잘 맞히면 지수보다 크게 오를 수 있습니다." : a === "global" ? "세계에서 가장 큰 시장에 걸고, 원화 가치가 떨어지는 때에는 환율이 도움이 됩니다." : "크게 오른 해의 폭이 가장 큽니다.";
+  const con = a === "index" ? "시장이 꺾이면 같이 꺾이고, 회복까지 몇 해가 걸리기도 합니다." : a === "stock" ? `종목 운이 더해져 흔들림이 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` : a === "global" ? "오른 해에 세금 22%가 붙고, 환율이 오르면 수익이 줄어듭니다." : "반토막 이상 떨어지는 해가 있어 밤잠을 설칠 수 있습니다.";
+  return `${hist} 좋은 점: ${pro} 아쉬운 점: ${con} 남는 돈의 절반을 넣습니다.`;
 }
 
 export interface States { health: number; mind: number; skill: number; bond: number }
@@ -165,7 +167,7 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup", title: "건강검진에서 이상 소견", body: "검진 결과표에 정밀검사를 받아 보라는 안내가 나왔습니다. 검사는 하루면 끝나지만 결과에 따라 치료가 길어지고 치료비가 들 수 있습니다.", p: 0.08,
     when: (c) => between(c, 40, 69),
     options: [
-      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "병이 있어도 일찍 찾아 치료하면 가장 덜 위험합니다." },
+      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비와 휴가가 듭니다. 대부분은 이상 없음으로 끝나고, 병이 있으면 일찍 찾습니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
       { label: "일이 바빠서 미룬다", line: "일정이 빡빡하다는 이유로 검사 안내문을 냉장고 문에 붙여 두었습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
     ], def: 0,
@@ -417,7 +419,7 @@ for (const e of EVENTS) e.options.forEach((o, i) => { o.out = OUT[e.id]?.[i]; })
 // 선택이 통장에 미치는 돈(만원, 허구 가정)
 const CASH: Record<string, (number | undefined)[]> = {
   tutoring: [-600], part_time: [400], exam_prep: [-300], overtime: [250], job_offer: [300], promotion: [400, undefined, undefined, 200],
-  checkup: [-15, -80], checkup_old: [-10, -60], burnout: [-200, undefined, -80], rent_renewal: [-300, -200, -100], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
+  checkup: [-100, -50], checkup_old: [-80, -40], burnout: [-200, undefined, -80], rent_renewal: [-300, -200, -100], voluntary_exit: [undefined, 4000], shop_slump: [undefined, undefined],
 };
 for (const e of EVENTS) e.options.forEach((o, i) => { o.cash = CASH[e.id]?.[i]; });
 
@@ -610,13 +612,6 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       ], def: 0,
       note: () => ({ text: `최저임금은 시간당 ${minWage()}원입니다`, id: "events.wage.minimum" }),
     }),
-    arc({
-      id: "wedding_house", title: "신혼 살림", body: "결혼하고 한 해, 살림을 합치니 물건이 두 벌씩입니다.",
-      options: [
-        { label: "있는 것으로 산다", line: "냄비와 그릇을 한쪽으로 모으고 나머지는 이웃에 나눴습니다.", tone: "plain", fx: { mind: 1, skill: -1 } },
-        { label: "새로 장만한다", line: "주말마다 가구점을 돌다 소파 색을 두고 처음으로 길게 다퉜습니다.", tone: "plain", fx: { bond: 1, mind: -1 }, cash: -500 },
-      ], def: 0,
-    }),
     // 첫 월급(2026-11-13): 첫 직장에 들어간 다음 해에 한 번 나온다(엔진이 pushArc). 효과표(OUT, CASH)가 아니라 여기에 직접 적는다
     // 2026-11-15 B2(사용자 "추천대로 모두"): 남는 돈을 어디에 둘지 고른다. 고른 비중(invest.ts MIXES)대로 해마다 지난 실제 연도의 수익률을 쓴다. 기본(예금과 적금)은 예전 기본 선택과 같아 자동 인생은 그대로다
     arc({
@@ -624,8 +619,8 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       options: [
         { label: "예금과 적금", line: "월급의 상당 부분을 적금에 넣었습니다. 이자는 적어도 숫자가 줄어드는 일은 없었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: `원금은 그대로이고 이자가 붙습니다. 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다.` },
         { label: "지수 펀드", line: "지수를 따라가는 펀드에 남는 돈의 절반을 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("index") },
-        { label: "국내 주식 직접 고르기", line: "남는 돈의 절반으로 이름을 아는 회사 주식을 몇 개 샀습니다. 점심시간마다 시세 창을 열었습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: `${assetDesc("stock")} 종목 운이 더해져 흔들림이 더 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` },
-        { label: "해외 주식", line: "남는 돈의 절반을 미국 대표 지수에 넣었습니다. 환율 뉴스를 챙겨 보는 버릇이 생겼습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: `${assetDesc("global")} 원화로 바꾼 값이라 환율도 함께 움직입니다.` },
+        { label: "국내 주식", line: "남는 돈의 절반으로 이름을 아는 회사 주식을 몇 개 샀습니다. 점심시간마다 시세 창을 열었습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: assetDesc("stock") },
+        { label: "해외 주식", line: "남는 돈의 절반을 미국 대표 지수에 넣었습니다. 환율 뉴스를 챙겨 보는 버릇이 생겼습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("global") },
         { label: "가상자산", line: "남는 돈의 절반을 가상자산에 넣었습니다. 밤에도 시세 알림이 울렸습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: assetDesc("crypto") },
         { label: "나눠 담기", line: "예금, 지수 펀드, 해외 주식, 가상자산에 조금씩 나눠 담았습니다. 한쪽이 떨어져도 덜 흔들렸습니다.", tone: "plain", fx: { skill: 2 }, desc: "예금 4, 지수 펀드 3, 해외 주식 2, 가상자산 1의 비율로 나눕니다. 한 곳이 크게 떨어져도 덜 흔들립니다." },
       ], def: 0,
@@ -666,8 +661,8 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "child_leave", title: "아이가 집을 떠납니다", body: "다 큰 첫째가 독립하겠다고 해서 방 하나가 비게 됩니다.",
       options: [
-        { label: "보내 주고 방을 비워 둔다", line: "첫째 방을 그대로 두고 이불만 한 번씩 털었습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
-        { label: "이삿짐을 같이 싼다", line: "주말 내내 상자를 같이 싸면서 냄비 하나를 몰래 더 넣었습니다.", tone: "good", fx: { bond: 2, health: -1 } },
+        { label: "보내 주고 방을 비워 둔다", line: "첫째 방을 그대로 두고 이불만 한 번씩 털었습니다.", tone: "plain", fx: { mind: 1, bond: -1 }, desc: "아이가 스스로 서게 두지만 집이 조용해집니다." },
+        { label: "이삿짐을 같이 싼다", line: "주말 내내 상자를 같이 싸면서 냄비 하나를 몰래 더 넣었습니다.", tone: "good", fx: { bond: 2, health: -1 }, desc: "몸은 고되지만 아이와 마지막 주말을 함께 보냅니다." },
         { label: "보증금을 보태 준다", line: "보증금에 보태라며 봉투를 건네자 첫째가 고개를 숙인 채 받았습니다.", tone: "good", fx: { bond: 2, mind: -1 }, cash: -1000 },
       ], def: 0,
     }),
@@ -712,6 +707,15 @@ export const STARTUP_EVENT = big({
     { label: "이번엔 접는다", line: "창업 대신 월급을 택했습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
   ], def: 0,
   note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
+});
+/** 창업을 하기로 한 뒤 업종을 고른다(2026-11-23 12차 D1). 세 업종만 내밀고, 라벨은 simulate에서 채운다 */
+export const SHOP_KIND_EVENT = big({
+  id: "shop_kind", major: true, title: "무슨 가게를 열까요?", body: "자리를 알아보며 업종을 세 곳으로 좁혔습니다. 가게마다 손이 가는 일이 다릅니다.",
+  options: [
+    { label: "첫째", line: "업종을 정했습니다.", tone: "plain", fx: { skill: 1 } },
+    { label: "둘째", line: "업종을 정했습니다.", tone: "plain", fx: { skill: 1 } },
+    { label: "셋째", line: "업종을 정했습니다.", tone: "plain", fx: { skill: 1 } },
+  ], def: 0,
 });
 export const RETIRE_EVENT = big({
   id: "retire", major: true, title: "은퇴할 때가 됐습니다", body: "일터를 떠날 나이가 됐습니다. 조금 더 일할 수도 있습니다.",

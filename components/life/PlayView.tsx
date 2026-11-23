@@ -43,7 +43,7 @@ function decisionText(id: DecisionId, age: number, facts: BirthFacts): DecisionT
 }
 
 /** 큰 갈림길(사건 id). 모든 선택은 가운데 팝업이고, 큰 갈림길·갈림길 결정·합격 통지서는 자동으로 정해지지 않는다 */
-const MAJOR_EVENTS = new Set(["track", "startup", "retire", "home", "csat", "major", "grad"]);
+const MAJOR_EVENTS = new Set(["track", "startup", "shop_kind", "retire", "home", "csat", "major", "grad"]);
 
 const OUTFIT: Partial<Record<Status, Outfit>> = { school: "uniform", military: "military", job: "work", selfemp: "apron" };
 
@@ -409,7 +409,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex h-[calc(100dvh-1.5rem)] min-h-0 min-w-0 flex-col gap-2 lg:sticky lg:top-3">
           <StandingBar age={age} standing={cur?.status === "job" ? cur.rank ?? "임시직" : standingLong(standing)} place={cur?.status === "job" && cur.company ? `${cur.company} · ${cur.tier ?? ""} ${cur.tenure}년 차` : undefined}
-            net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : "월 수입"} bank={cur && cur.age >= 20 ? cur.bank : 0}
+            net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : cur?.status === "selfemp" ? "월 수입(가게)" : "월 수입"} bank={cur && cur.age >= 20 ? cur.bank : 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>
               <button type="button" className={`${TB} grid w-10 place-items-center rounded-full border border-rule bg-sign text-[#1a1f26]`} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? "재생" : "일시정지"} title={paused ? "재생" : "일시정지"}>

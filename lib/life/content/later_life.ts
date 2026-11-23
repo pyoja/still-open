@@ -4,6 +4,7 @@ import { num, share } from "../../engine/data";
 import { choice, story } from "./define";
 import { LATER_STORIES_2 } from "./later_life_2";
 import { LATER_CHOICES_3, LATER_STORIES_3 } from "./later_life_3";
+import { LATER_STORIES_4 } from "./later_life_4";
 import type { ChoiceDef, Cond, NoteDef, StoryDef } from "./types";
 
 const JOB: Cond = { status: ["job"] };
@@ -314,7 +315,7 @@ const LATER_STORIES_1: StoryDef[] = [
   ], { when: { status: ["job", "selfemp", "retired", "seeking"] }, tone: "plain", fx: { mind: 1 }, cooldown: 8 }),
 ];
 
-export const LATER_STORIES: StoryDef[] = [...LATER_STORIES_1, ...LATER_STORIES_2, ...LATER_STORIES_3];
+export const LATER_STORIES: StoryDef[] = [...LATER_STORIES_1, ...LATER_STORIES_2, ...LATER_STORIES_3, ...LATER_STORIES_4];
 
 export const LATER_CHOICES: ChoiceDef[] = [
   ...LATER_CHOICES_3,

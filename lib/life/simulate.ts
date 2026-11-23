@@ -7,7 +7,7 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { PROMO_SHORT_LABEL, optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
+import { PROMO_SHORT_LABEL, optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, SHOP_KIND_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine, symptomLines } from "./cause";
 import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
 import { CHECKUP_IDS, causeOf, drawFinding, excessHazard, onCheckup, yearStep, type Dz } from "./health";
@@ -700,10 +700,10 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   };
   /** 올해 열 가게를 미리 굴린다(창업 카드에 필요한 돈을 보이려고). scale이 1보다 작으면 규모를 줄인 가게(비용과 매출이 같은 비율로 준다, 통계 없음 D) */
-  const planShop = (age: number, scale = 1) => {
+  const planShop = (age: number, scale = 1, pick?: Path) => {
     const rs = root.fork("shop" + age);
     const shopSeed = Math.floor(rs.next() * 2_000_000_000) + 1;
-    const path = rs.pickWeighted(PATHS, PATHS.map(() => 1));
+    const path = pick ?? rs.pickWeighted(PATHS, PATHS.map(() => 1));
     // 가게마다 운이 갈린다(2026-11-02 사용자 결정: 창업이 늘 힘들면 안 된다). 대박 20%·안정 30%·나머지는 통계 그대로. 통계에서 벗어난 가정이다.
     const luck = rs.next();
     const base = pathParams(path);
@@ -740,7 +740,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (shop.grownAt !== undefined) {
       bank += P.shopGrowSaleMan;
       extra.push({ cash: settleMan + P.shopGrowSaleMan, id: "shop_grow_end", text: growHandover(formatMan(P.shopGrowSaleMan)), tone: "good" });
-    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다. 폐업 이유: ${closeReason(shop.ending)}.` : `가게와의 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다. 폐업 이유: ${closeReason(shop.ending)}.` : `${PATH_NAME[shop.path]} ${shop.name}에서 보낸 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
     // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
@@ -959,7 +959,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     // 은퇴 카드는 지난해 실제로 일하던 사람에게만(구직 중, 은퇴한 사람에게는 묻지 않는다). "3년 더"를 고르면 그 뒤 한 번만 더 묻는다
     const workingNow = lastRow?.status === "job" || lastRow?.status === "selfemp";
-    if (age === retireAge && retireAsks < 2 && workingNow && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
+    if (age === retireAge && retireAsks < 2 && workingNow && seekLeft === 0 && !forceShop && studyLeft === 0 && milLeft === 0 && waitLeft === 0) {
       retireAsks++;
       markAsk(age, true);
       const v = interactive ? yield { kind: "event", age, event: retireEvent(netMonthly(lastRow?.income ?? 0), pensionOf(paidYears), paidYears), ctx: { age, sex, status: "job", marital, children, owner, sido } } : undefined;
@@ -1053,7 +1053,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const opts = STARTUP_EVENT.options.map((o, i) => (i === 0 ? { ...o, label: big.borrow > 0 ? "대출로 연다" : "내 돈으로 연다", cash: -big.own } : i === 1 ? { ...o, cash: -sm.own } : o));
           const v = yield { kind: "event", age, event: { ...STARTUP_EVENT, body, options: opts }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
           if (v === 2) { enter = false; noStartup = true; }
-          else if (v === 1) plan = small;
+          else {
+            if (v === 1) plan = small;
+            // 업종은 세 곳 가운데 고른다(2026-11-23 12차 D1). 자동 시뮬레이션은 이 카드를 건너뛰어 인생이 그대로다
+            const kinds = [plan!.path, ...PATHS.filter((k) => k !== plan!.path)].slice(0, 3);
+            const kv = yield { kind: "event", age, event: { ...SHOP_KIND_EVENT, options: SHOP_KIND_EVENT.options.map((o, i) => ({ ...o, label: PATH_NAME[kinds[i]], line: `${PATH_NAME[kinds[i]]}으로 정했습니다.` })) }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+            const ki = typeof kv === "number" ? kv : 0;
+            if (kinds[ki] !== plan!.path) plan = planShop(age, v === 1 ? P.startupSmallScale : 1, kinds[ki]);
+          }
         }
       }
       forceShop = false;
@@ -1882,7 +1889,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     if (events.includes("집 장만")) pushArc(age + 2, "home_loan");
     if (events.some((e) => e === "1째 출생")) { pushArc(age + 6, "child_school"); pushArc(age + 27, "child_leave"); }
-    if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); pushArc(age + 3, "wedding_house"); }
+    if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); }
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
     const assets = age < 20 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)

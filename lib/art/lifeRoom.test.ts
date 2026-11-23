@@ -15,3 +15,17 @@ describe("결말 방 사람 줄", () => {
     }
   });
 });
+
+import { scaledPainter } from "./lifeRoom";
+
+describe("확대 그리기(12차 짝눈)", () => {
+  it("한 칸짜리 점은 위치의 홀짝과 상관없이 같은 크기다", () => {
+    for (const k of [1.25, 1.5]) {
+      const seen = new Set<string>();
+      const base = { width: 400, height: 200, glow: () => {}, rect: (_x: number, _y: number, w: number, h: number) => { seen.add(`${w}x${h}`); } };
+      const sp = scaledPainter(base as never, k, 10, 20);
+      for (let x = 0; x < 12; x++) for (let y = 0; y < 12; y++) sp.rect(x, y, 1, 1, "#000");
+      expect(seen.size).toBe(1);
+    }
+  });
+});

@@ -70,12 +70,13 @@ export function investGain(bank: number, mix: Partial<Record<Asset, number>>, re
 
 /** 선택지 설명 줄에 쓰는 통계(지난 해들에서 계산): 연평균 수익률(복리, 실제로 돈이 불어난 속도), 가장 나빴던 해, 떨어진 해 수.
  * 2026-11-15 사용자 결정(추천대로): 해마다 수익률의 단순 평균은 가상자산처럼 출렁임이 큰 자산을 실제보다 크게 보이게 해서 복리로 바꿨다 */
-export function assetStats(a: Exclude<Asset, "deposit">): { avg: number; worst: number; worstYear: number; down: number; n: number; from: number; to: number } {
+export function assetStats(a: Exclude<Asset, "deposit">): { avg: number; worst: number; worstYear: number; best: number; bestYear: number; down: number; n: number; from: number; to: number } {
   const t = tables();
   const m = a === "global" ? t.global : a === "crypto" ? t.crypto : t.kospi;
   const ys = a === "crypto" ? t.cryptoYears : t.years;
   const vs = ys.map((y) => (a === "crypto" ? Math.min(CRYPTO_CAP, m.get(y)!) : a === "global" ? (m.get(y)! > 0 ? m.get(y)! * (1 - GLOBAL_TAX) : m.get(y)!) : m.get(y)!));
   let wi = 0;
-  vs.forEach((v, i) => { if (v < vs[wi]) wi = i; });
-  return { avg: vs.reduce((g, v) => g * (1 + v), 1) ** (1 / vs.length) - 1, worst: vs[wi], worstYear: ys[wi], down: vs.filter((v) => v < 0).length, n: vs.length, from: ys[0], to: ys[ys.length - 1] };
+  let bi = 0;
+  vs.forEach((v, i) => { if (v < vs[wi]) wi = i; if (v > vs[bi]) bi = i; });
+  return { avg: vs.reduce((g, v) => g * (1 + v), 1) ** (1 / vs.length) - 1, worst: vs[wi], worstYear: ys[wi], best: vs[bi], bestYear: ys[bi], down: vs.filter((v) => v < 0).length, n: vs.length, from: ys[0], to: ys[ys.length - 1] };
 }

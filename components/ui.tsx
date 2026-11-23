@@ -97,8 +97,8 @@ export function Stamp({ children, tone = "seal", className = "" }: { children: R
 export function Cite({ id, dark }: { id: string; dark?: boolean }) {
   const c = cite(id);
   return (
-    <span className={`text-[13px] ${dark ? "text-white/50" : "text-ink-2"}`}>
-      {c.source.length > 46 ? `${c.source.slice(0, 44)}…` : c.source} · {c.year}
+    <span className={`text-[13px] ${dark ? "text-white/50" : "text-ink-2"}`} title={c.source}>
+      {c.source.split("·")[0].trim()} · {c.year}
       {c.grade === "C" || c.grade === "D" ? " · 기사 인용" : ""}
     </span>
   );

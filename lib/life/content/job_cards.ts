@@ -59,7 +59,7 @@ export function lossCardFor(age: number, seed: number, company: string): LossCar
   }
   const kind = (seed + age) % 3;
   if (kind === 0) {
-    return card("job_notice", "나가 달라는 면담을 받았습니다", `${company}에서 인사팀 면담이 잡혔습니다. 회사는 조건을 내놓았고 어떻게 응할지 정해야 합니다.`, [
+    return card("job_notice", "희망퇴직 면담이 잡혔습니다", `${company}에서 인사팀 면담이 잡혔습니다. 회사는 조건을 내놓았고 어떻게 응할지 정해야 합니다.`, [
       { label: "조건을 받아들이고 조용히 나온다", line: "면담 조건을 받아들이고 책상 서랍의 물건을 종이 상자 하나에 담아 나왔습니다.", alt: ["면담실에서 서류에 서명하고 사원증을 반납한 채 로비를 걸어 나왔습니다.", "마지막 출근 날 팀원들과 어색한 인사를 나누고 짐 상자를 들고 엘리베이터를 탔습니다."], tone: "plain", fx: { mind: 2, bond: -1 }, desc: "다툼은 없지만 받는 돈은 정해진 만큼입니다." },
       { label: "위로금을 더 받으려 협상한다", line: "면담에서 위로금을 더 달라고 조건을 하나하나 따졌고 합의서가 몇 번 고쳐졌습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "위로금이 조금 늘지만 이 회사로 돌아갈 길이 좁아집니다." },
       { label: "희망퇴직으로 목돈을 받고 나온다", line: "희망퇴직 신청서를 내고 위로금이 들어온 통장을 열어 보며 한동안 현관에 앉아 있었습니다.", tone: "plain", fx: { mind: 2, skill: -1 }, desc: "목돈이 들어오지만 이 회사로 돌아올 길은 닫힙니다." },

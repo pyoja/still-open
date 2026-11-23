@@ -37,10 +37,10 @@ describe("군 저축과 순자산 정합", () => {
   });
   // 2026-11-14 죽음의 전조로 사망 나이 줄기가 바뀌어 지문을 갱신(이전 b4f679cb). 분포는 calibration.test.ts가 지킨다
   // 2026-11-17 4차 플레이(정년과 연금, 연애 카드, 체력이 사망 위험에 주는 효과)로 다시 갱신(이전 e3ebfac7)
-  it("사망 나이 지문이 기준과 같다(씨앗 1~1000, 기준 22c989f1)", () => {
+  it("사망 나이 지문이 기준과 같다(씨앗 1~1000, 기준 57303376)", () => {
     let h = 2166136261;
     for (let s = 1; s <= 1000; s++) { const l = simulateLife(s); const t = `${l.deathAge}|${l.sex}|${l.region}`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
-    expect(h.toString(16)).toBe("22c989f1");
+    expect(h.toString(16)).toBe("57303376");
   });
   it("군 복무 중 소득은 0이고 봉급은 가계부에만 있다", () => {
     for (const l of lives) for (const r of l.rows) if (r.status === "military") { expect(r.income).toBe(0); expect(r.money!.earn).toBeGreaterThan(0); }
