@@ -179,14 +179,19 @@ function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
   };
 }
 
+/** 사람 줄의 간격과 왼쪽 시작점. 반려동물이 서는 오른쪽 petW만큼은 비워 둔다(시험이 줄 오른쪽 끝을 지킨다) */
+export function peopleRow(n: number, petW: number) {
+  const avail = LIFEROOM_W - petW;
+  const step = Math.min(44, (avail - 24) / n);
+  return { step, x0: (avail - step * n) / 2, avail };
+}
+
 /** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다. 먼저 떠난 사람도 똑같이 그린다(11차 N5) */
 function drawPeople(p: Painter, people: RoomPerson[], petW = 0) {
   const n = people.length;
   if (n === 0) return;
   const k = n >= 6 ? 1.25 : 1.5; // 방에 비해 작다는 지적(11차): 1.5배, 여섯 명부터는 한 줄에 들어가도록 1.25배
-  const avail = LIFEROOM_W - petW; // 반려동물이 서는 오른쪽 자리는 비워 둔다
-  const step = Math.min(44, (avail - 24) / n);
-  const x0 = (avail - step * n) / 2;
+  const { step, x0 } = peopleRow(n, petW);
   people.forEach((m, i) => {
     const s = avatarSize(m.stage);
     const w = s.w * k, h = s.h * k;
