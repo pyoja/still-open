@@ -312,7 +312,7 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
   const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);
   // 정해진 나이의 선택은 그 해에 못 물었으면(간격 규칙으로 밀림) 두 해까지 다음 해로 미룬다
-  const must = pool.find((d) => d.at === c.age) ?? defs.find((d) => d.at !== undefined && d.at < c.age && c.age <= d.at + 2 && !s.last.has(d.id) && okWhen(d));
+  const must = pool.find((d) => d.at === c.age) ?? defs.find((d) => d.at !== undefined && d.at < c.age && c.age <= d.at + 2 && (d.when?.early2 === undefined || c.age <= d.ages[1]) && !s.last.has(d.id) && okWhen(d));
   if (must) return must;
   const cand = pool.filter((d) => d.at === undefined && !(d.major && c.age - s.lastMajor < 3) && !d.tags.some((t) => !isDomain(t) && tagCount(s, t, c.age) >= 1));
   if (cand.length === 0) return null;

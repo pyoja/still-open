@@ -4,7 +4,7 @@ import type { BizKind, Person, ScenePlan } from "./family";
 import { drawRoomBackdrop, HOME_H, HOME_W, type HomeArt } from "./home";
 import type { Painter } from "./painter";
 import { SHIRT } from "./palette";
-import { drawPet, petVariant } from "./pets";
+import { PET_BOX, drawPet, petVariant } from "./pets";
 
 export const STAGE_W = HOME_W;
 export const STAGE_H = HOME_H;
@@ -259,7 +259,10 @@ function elder(p: Painter, plan: ScenePlan, t: number, seed: number, home: HomeA
 export function drawStage(p: Painter, plan: ScenePlan, tMs: number, seed: number, home: HomeArt, ownerHome = false): Placed[] {
   const placed = drawScene(p, plan, tMs, seed, home, ownerHome);
   if (plan.pet && plan.kind !== "work" && !(plan.kind === "elder" && (plan.place === "pavilion" || plan.place === "care"))) { // 일터 장면과 정자, 요양 장면만 빼고 어느 장면에서나 곁에 선다(9차 N1: 초등학생 장면에 홍돌돌이 없던 것)
-    drawPet(p, plan.pet, plan.kind === "family" ? 44 : 6, 86, tMs, petVariant(seed));
+    const w = PET_BOX[plan.pet].w, first = plan.kind === "family" ? 44 : 6;
+    // 반려동물 자리: 그려진 사람과 겹치지 않는 첫 후보(없으면 원래 자리)
+    const spot = [first, 6, 44, 80, 120, 150].find((x) => placed.every((q) => x + w < q.x || x > q.x + q.w)) ?? first;
+    drawPet(p, plan.pet, spot, 86, tMs, petVariant(seed));
   }
   return placed;
 }

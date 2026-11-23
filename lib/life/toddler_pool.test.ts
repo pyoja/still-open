@@ -27,4 +27,16 @@ describe("두 번째 걸음마 결정 풀", () => {
     }
     expect(seen.size).toBeGreaterThanOrEqual(4);
   });
+
+  it("미뤄져도 카드마다 정한 나이 범위를 넘지 않는다(씨앗 1~150)", () => {
+    const by = new Map(TODDLER_CHOICES.map((c) => [c.id, c]));
+    for (let s = 1; s <= 150; s++) {
+      for (const r of simulateLife(s).rows) {
+        for (const x of r.story) {
+          const c = x.id ? by.get(x.id) : undefined;
+          if (c?.ages) expect(r.age, `seed ${s} ${c.id}`).toBeLessThanOrEqual(c.ages[1]);
+        }
+      }
+    }
+  });
 });

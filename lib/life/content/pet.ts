@@ -12,7 +12,7 @@ export const PET_STORIES: StoryDef[] = [
     "{반려}(은)는 한동안 {이름}의 발소리만 따라다녔고 다른 방에는 들어오지 않았습니다.",
     "{반려}의 밥그릇을 놓을 자리를 못 정해 주방 한쪽에 신문지를 먼저 깔았습니다.",
     "{반려종} {반려}(이)가 쓴 첫 방석은 입던 티셔츠를 접은 것이었습니다.",
-  ], { when: { mem: "fm_pet", memAgo: [0, 3], noMem: ["pet_gone", ...NOT_DOGCAT] }, once: true, w: 3, tone: "good", fx: { mind: 1, bond: 1 } }),
+  ], { when: { mem: "fm_pet", memAgo: [0, 1], noMem: ["pet_gone", ...NOT_DOGCAT] }, once: true, w: 3, tone: "good", fx: { mind: 1, bond: 1 } }),
 
   // ── 함께 사는 해 ──
   story("pet_together", ["가족", "반려일상"], [22, 85], [
@@ -27,5 +27,5 @@ export const PET_STORIES: StoryDef[] = [
     "{반려}의 밥그릇은 싱크대 아래 칸에 엎어 둔 채 그대로입니다.",
     "{반려} 이름이 적힌 병원 수첩은 서랍 맨 아래에 있습니다.",
     "현관 신발장 옆에는 {반려}의 담요가 개켜져 있습니다.",
-  ], { when: { mem: "pet_gone", memAgo: [1, 12], noMem: NOT_DOGCAT }, once: true, w: 3, tone: "bad", fx: { mind: -1 } }),
+  ], { when: { mem: "pet_gone", memAgo: [3, 12], noMem: NOT_DOGCAT }, once: true, w: 3, tone: "bad", fx: { mind: -1 } }),
 ];
