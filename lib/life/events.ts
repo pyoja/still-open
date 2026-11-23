@@ -169,7 +169,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비와 휴가가 듭니다. 대부분은 이상 없음으로 끝나고, 병이 있으면 일찍 찾습니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
-      { label: "일이 바빠서 미룬다", line: "일정이 빡빡하다는 이유로 검사 안내문을 냉장고 문에 붙여 두었습니다.", tone: "bad", fx: { mind: 2, health: -1 } },
+      { label: "이번 일을 끝낸 뒤 받는다", line: "맡은 일이 끝나는 두 달 뒤로 검사 날짜를 잡고 안내문을 냉장고 문에 붙여 두었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, desc: "일은 지키지만 결과를 두 달 늦게 알게 됩니다." },
     ], def: 0,
     note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
   },
