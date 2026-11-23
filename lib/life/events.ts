@@ -15,7 +15,7 @@ function assetDesc(a: Exclude<Asset, "deposit">): string {
   const p = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
   const hist = `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}. 가장 좋았던 ${t.bestYear}년은 ${p(t.best)}, 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.n}년 가운데 ${t.down}년은 내렸습니다.`;
   const pro = a === "index" ? "여러 회사에 나눠 담아 한 회사가 무너져도 버팁니다. 신경 쓸 일이 적습니다." : a === "stock" ? "잘 맞히면 지수보다 크게 오를 수 있습니다." : a === "global" ? "세계에서 가장 큰 시장에 걸고, 원화 가치가 떨어지는 때에는 환율이 도움이 됩니다." : "크게 오른 해의 폭이 가장 큽니다.";
-  const con = a === "index" ? "시장이 꺾이면 같이 꺾이고, 회복까지 몇 해가 걸리기도 합니다." : a === "stock" ? `종목 운이 더해져 흔들림이 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` : a === "global" ? "오른 해에 세금 22%가 붙고, 환율이 오르면 수익이 줄어듭니다." : "반토막 이상 떨어지는 해가 있어 밤잠을 설칠 수 있습니다.";
+  const con = a === "index" ? "시장이 꺾이면 같이 꺾이고 회복까지 몇 해가 걸리기도 합니다." : a === "stock" ? `종목 운이 더해져 흔들림이 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` : a === "global" ? "오른 해에 세금 22%가 붙고, 환율이 오르면 수익이 줄어듭니다." : "반토막 이상 떨어지는 해가 있어 밤잠을 설칠 수 있습니다.";
   return `${hist} 좋은 점: ${pro} 아쉬운 점: ${con} 남는 돈의 절반을 넣습니다.`;
 }
 
@@ -169,7 +169,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비와 휴가가 듭니다. 대부분은 이상 없음으로 끝나고, 병이 있으면 일찍 찾습니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
-      { label: "이번 일을 끝낸 뒤 받는다", line: "맡은 일이 끝나는 두 달 뒤로 검사 날짜를 잡고 안내문을 냉장고 문에 붙여 두었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, desc: "일은 지키지만 결과를 두 달 늦게 알게 됩니다." },
+      { label: "이번 일을 끝낸 뒤 받는다", line: "맡은 일이 끝나는 두 달 뒤로 검사 날짜를 잡고 안내문을 냉장고 문에 붙여 두었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, chance: { base: 75, min: 55, max: 90, bar: "health", fail: { line: "두 달 뒤 받은 검사에서는 처음 안내 때보다 소견이 나빠져 있었습니다. 치료 일정이 길어졌습니다.", fx: { health: -3, mind: -2 } } }, desc: "일은 지키지만 결과를 두 달 늦게 알게 됩니다. 그 사이 소견이 나빠졌을 수도 있습니다." },
     ], def: 0,
     note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
   },

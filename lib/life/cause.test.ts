@@ -56,10 +56,10 @@ describe("시드 1~300 인생", () => {
   const lives = Array.from({ length: 300 }, (_, i) => simulateLife(i + 1));
   // 2026-11-14 죽음의 전조: 오래 앓는 사인을 1~2년 미리 굴리면서 사망 나이 줄기가 바뀌었다(이전 40198656). 분포는 calibration.test.ts가 지킨다
   // 2026-11-17 4차 플레이(정년과 연금, 연애 카드, 체력이 사망 위험에 주는 효과)로 사망 나이 줄기가 바뀌어 갱신(이전 5e63868d)
-  it("사망 나이 지문이 기준과 같다(기준 해시 3d903947)", () => {
+  it("사망 나이 지문이 기준과 같다(기준 해시 31881c2f)", () => {
     let h = 2166136261;
     for (const l of lives) { const t = `${l.deathAge},`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
-    expect(h.toString(16)).toBe("3d903947");
+    expect(h.toString(16)).toBe("31881c2f");
   });
   it("모든 죽음에 읽히는 사인과 마지막 장면이 있고 금지어가 없다", () => {
     for (const l of lives) {
