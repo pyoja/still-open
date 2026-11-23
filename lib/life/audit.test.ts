@@ -22,7 +22,7 @@ describe.skipIf(!process.env.REPORT)("플레이 점검", () => {
           seen.add(k);
           acrossLives.set(k, (acrossLives.get(k) ?? 0) + 1);
           if (/사귀(기|게)\s*시작|사귀기로|연애를 시작/.test(l.text)) { loveStart++; lastStart = row.age; }
-          if (/헤어졌|헤어지/.test(l.text) && row.age - lastStart <= 1 && lastStart > 0) quickBreak++;
+          if (/헤어졌|헤어지(?!기 아쉬)/.test(l.text) && row.age - lastStart <= 1 && lastStart > 0) quickBreak++;
           if (/값이 크게 올라/.test(l.text)) riseNarr++;
           if (/값이 (크게 )?(떨어|내려|줄)/.test(l.text) && /(주식|펀드|코인|투자|굴린)/.test(l.text)) fallNarr++;
           if (/통장 [−-]?\d+만 원/.test(l.text) && /\d+만 원/.test(l.text.replace(/통장 [−-]?\d+만 원/, ""))) dupAmount++;

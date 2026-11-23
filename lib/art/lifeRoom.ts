@@ -7,7 +7,7 @@ import type { Life } from "../life/simulate";
 import type { HomeArt } from "./home";
 import { avatarSize, drawAvatar, type Sex, type Stage } from "./avatar";
 import type { Painter } from "./painter";
-import { drawPet, petVariant } from "./pets";
+import { PET_BOX, drawPet, petVariant } from "./pets";
 import { disc, rbox, shade, shadow, tone } from "./sprite";
 
 export const LIFEROOM_W = 320;
@@ -180,12 +180,13 @@ function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
 }
 
 /** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다. 먼저 떠난 사람도 똑같이 그린다(11차 N5) */
-function drawPeople(p: Painter, people: RoomPerson[], hasPet = false) {
+function drawPeople(p: Painter, people: RoomPerson[], petW = 0) {
   const n = people.length;
   if (n === 0) return;
   const k = n >= 6 ? 1.25 : 1.5; // 방에 비해 작다는 지적(11차): 1.5배, 여섯 명부터는 한 줄에 들어가도록 1.25배
-  const step = Math.min(44, (LIFEROOM_W - 24) / n);
-  const x0 = (LIFEROOM_W - step * n) / 2;
+  const avail = LIFEROOM_W - petW; // 반려동물이 서는 오른쪽 자리는 비워 둔다
+  const step = Math.min(44, (avail - 24) / n);
+  const x0 = (avail - step * n) / 2;
   people.forEach((m, i) => {
     const s = avatarSize(m.stage);
     const w = s.w * k, h = s.h * k;
@@ -338,7 +339,8 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
   disc(p, 9, 88, 7, tone("#4FAE5F"));
   disc(p, 3, 93, 5, tone("#4FAE5F"));
   disc(p, 15, 93, 5, tone("#4FAE5F"));
-  drawPeople(p, people, !!it.pet);
+  const petW = it.pet ? PET_BOX[it.pet.kind].w * 2 + 8 : 0;
+  drawPeople(p, people, petW);
   // 반려동물은 먼저 떠났어도 마지막으로 살던 집에서는 살아 있는 모습으로 움직인다(11차 N5). 사람들 앞에 그린다
-  if (it.pet) drawPet(p, it.pet.kind, 268, 168, tMs, it.pet.variant, 2);
+  if (it.pet) drawPet(p, it.pet.kind, LIFEROOM_W - 6 - PET_BOX[it.pet.kind].w * 2, 168, tMs, it.pet.variant, 2);
 }

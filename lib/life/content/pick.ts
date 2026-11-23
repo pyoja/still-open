@@ -150,6 +150,7 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (!w) return true;
   if (w.early !== undefined && earlyIdx(c) !== w.early) return false;
   if (w.early2 !== undefined && toddlerIdx(c) !== w.early2) return false;
+  if (w.notEarly2 !== undefined && toddlerIdx(c) === w.notEarly2) return false;
   const f = c.family;
   if (w.status && !w.status.includes(c.status)) return false;
   if (w.area && !w.area.includes(c.area)) return false;

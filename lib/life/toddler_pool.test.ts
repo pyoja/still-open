@@ -39,4 +39,17 @@ describe("두 번째 걸음마 결정 풀", () => {
       }
     }
   });
+
+  it("걸음마 결정을 받은 사람은 첫걸음 줄을 따로 받지 않는다(씨앗 1~300)", () => {
+    let walk = 0, step = 0;
+    for (let s = 1; s <= 300; s++) {
+      const ids = simulateLife(s).rows.flatMap((r) => r.story.map((x) => x.id));
+      const a = ids.includes("toddler_walk"), b = ids.includes("c1_first_step");
+      expect(a && b, `seed ${s}`).toBe(false);
+      if (a) walk++;
+      if (b) step++;
+    }
+    expect(walk).toBeGreaterThan(0);
+    expect(step).toBeGreaterThan(0);
+  });
 });
