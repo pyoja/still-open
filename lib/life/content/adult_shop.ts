@@ -243,7 +243,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "입점한다", line: "배달 앱에 입점했더니 주문이 늘었습니다. 수수료가 마진을 야금야금 갉아먹었습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
     { label: "입점하지 않고 단골 위주로 간다", line: "앱 없이 단골과 전화 주문으로 운영했습니다. 주문은 그대로, 남는 돈은 더 많았습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "자체 주문을 준비한다", line: "전화·메신저 주문을 정비했습니다. 손은 많이 가도 수수료가 없어 좋았습니다.", tone: "good", fx: { skill: 3, health: -2 } },
-  ], 0, { when: { ...S, shop: ["cafe", "chicken"], yin: [0, 6] }, p: 0.25, cooldown: 8, note: { id: "store.delivery.fee_rate", text: () => `배달 앱 수수료율은 평균 ${num("store.delivery.fee_rate")}%입니다` } }),
+  ], 0, { when: { ...S, shop: ["cafe", "chicken", "bunsik"], yin: [0, 6] }, p: 0.25, cooldown: 8, note: { id: "store.delivery.fee_rate", text: () => `배달 앱 수수료율은 평균 ${num("store.delivery.fee_rate")}%입니다` } }),
   choice("L2", "sx_price", ["돈", "가격"], [22, 70], "가격을 올릴까", "재료비와 인건비가 올랐습니다. 가격을 올리면 손님이 떠날까 걱정입니다.", [
     { label: "가격을 올린다", line: "가격을 조금 올렸습니다. 손님이 잠시 줄었다가 곧 돌아왔습니다.", tone: "plain", fx: { skill: 2, bond: -1 } },
     { label: "양을 조금 줄인다", line: "가격은 그대로 두고 양을 조금 줄였습니다. 눈치 빠른 손님은 알아챘지만 넘어갔습니다.", tone: "plain", fx: { skill: 2, mind: -1 } },
@@ -253,7 +253,7 @@ export const SHOP_CHOICES: ChoiceDef[] = [
     { label: "정성껏 답글을 단다", line: "차분하게 사과와 설명을 남겼습니다. 며칠 뒤 고객이 후기를 고쳐 줬습니다.", tone: "good", fx: { bond: 2, mind: -1 } },
     { label: "무시하고 지나간다", line: "신경 끄고 장사에만 집중했습니다. 며칠 지나자 흐려졌습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
     { label: "신고한다", line: "플랫폼에 신고했습니다. 결과를 기다리는 동안 하루에도 몇 번씩 알림을 확인했습니다.", tone: "bad", fx: { skill: 2, bond: -1 } },
-  ], 1, { when: { ...S, shop: ["cafe", "chicken", "online"] }, p: 0.22, cooldown: 6 }),
+  ], 1, { when: { ...S, shop: ["cafe", "chicken", "online", "bunsik", "academy"] }, p: 0.22, cooldown: 6 }),
   choice("L2", "sx_tax", ["돈", "세금"], [22, 70], "세금 신고를 누구에게 맡길까", "신고 기간이 다가옵니다. 직접 할지 세무사에게 맡길지 정해야 합니다.", [
     { label: "세무사에게 맡긴다", line: "세무사에게 맡겼습니다. 수수료는 들었지만 놓치던 공제까지 챙겨 편했습니다.", tone: "good", fx: { mind: 2, skill: -1 } },
     { label: "직접 한다", line: "밤을 새워 직접 신고했습니다. 아낀 돈보다 쓴 시간이 더 아까웠습니다.", tone: "plain", fx: { skill: 2, health: -1 } },
