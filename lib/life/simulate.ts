@@ -7,7 +7,6 @@ import { createRng, type Rng } from "../engine/rng";
 import { formatWon } from "../game/format";
 import { formatMan } from "./narrate";
 import { shopName } from "../game/play";
-import { SKIN_BASE, SKIN_NAME, SKIN_SHOP_NAMES, type Skin } from "./shopSkin";
 import { PROMO_SHORT_LABEL, optLine, applyShown, shapeFx, INVEST_RETIRE_EVENT, INVEST_WAYS, investSwingEvent, investTo, ARC_EVENTS, BIGCO_CHANCE, BIGCO_RETRY, EVENTS, FOCUS, LIFE_MAX, TOPICS, RETIRE_EVENT, SHOP_KIND_EVENT, STARTUP_EVENT, TEINEN_EVENT, TRACK_EVENT, pensionEvent, homeLoanEvent, teinenEvent, retireEvent, type Ctx, type Focus, type LifeEvent, type Out, type States } from "./events";
 import { CHRONIC_CAUSES, careLine, causeDistId, deathLines as drawDeathLines, dxLine, symptomLines } from "./cause";
 import { mindPull, mortMultOf, sepMultOf } from "./stateFx";
@@ -134,7 +133,7 @@ export function lineFx(fx: Partial<States> | undefined): Partial<States> | undef
 export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number }; /** 지어낸 회사 이름 */ name?: string }
 
 /** 인생 안의 창업 줄기: 가게 엔진이 굴린 결과를 자영업 구간으로 쓴다 */
-export interface ShopRecord { age: number; name: string; path: Path; /** 분식집, 학원처럼 통계 없이 이야기만 다른 업종(수입은 path의 숫자를 쓴다) */ skin?: Skin; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number; /** 회사로 큰 가게: 법인으로 바꾼 나이(희귀 성장 줄기, 게임 가정) */ grownAt?: number }
+export interface ShopRecord { age: number; name: string; path: Path; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number; /** 회사로 큰 가게: 법인으로 바꾼 나이(희귀 성장 줄기, 게임 가정) */ grownAt?: number }
 
 export interface Life {
   seed: number;
@@ -701,7 +700,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   };
   /** 올해 열 가게를 미리 굴린다(창업 카드에 필요한 돈을 보이려고). scale이 1보다 작으면 규모를 줄인 가게(비용과 매출이 같은 비율로 준다, 통계 없음 D) */
-  const planShop = (age: number, scale = 1, pick?: Path, skin?: Skin) => {
+  const planShop = (age: number, scale = 1, pick?: Path) => {
     const rs = root.fork("shop" + age);
     const shopSeed = Math.floor(rs.next() * 2_000_000_000) + 1;
     const path = pick ?? rs.pickWeighted(PATHS, PATHS.map(() => 1));
@@ -710,7 +709,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const base = pathParams(path);
     const lucky = luck < 0.2 ? { rev0: base.rev0 * 2, margin: base.margin + 0.06, drag: base.drag * 0.5 } : luck < 0.5 ? { rev0: base.rev0 * 1.4, margin: base.margin + 0.03 } : undefined;
     const params = scale === 1 ? lucky : { ...lucky, rev0: (lucky?.rev0 ?? base.rev0) * scale, startupCost: base.startupCost * scale };
-    return { shopSeed, path, skin, res: simulateShop(shopSeed, path, { params }) };
+    return { shopSeed, path, res: simulateShop(shopSeed, path, { params }) };
   };
   /** 가게 비용 중 통장으로 낼 몫과 대출로 잡을 몫(만원) */
   const costSplit = (res: { startupCost: number }) => {
@@ -719,12 +718,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     return { cost, own, borrow: cost - own };
   };
   const openShop = (age: number, plan: ReturnType<typeof planShop>) => {
-    const { shopSeed, path, skin, res } = plan;
+    const { shopSeed, path, res } = plan;
     // 연 해에 바로 폐업하지 않는다(2026-11-13 사용자 플레이): 첫해를 못 넘긴 가게도 연 해와 그다음 해, 두 해로 그린다. 20년을 넘긴 가게는 은퇴 때까지 이어진다
     const lim = Math.max(1, retireAge - age);
     const years = Math.max(Math.min(P.shopMinRows, lim), Math.min(res.closedYear ?? lim, lim));
-    const name = skin ? SKIN_SHOP_NAMES[skin][shopSeed % SKIN_SHOP_NAMES[skin].length] : shopName(shopSeed, path);
-    shop = { age, name, path, ...(skin ? { skin } : {}), years, closed: res.closedYear !== null && (res.closedYear >= P.shopMinRows ? years === res.closedYear : years >= P.shopMinRows), ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
+    const name = shopName(shopSeed, path);
+    shop = { age, name, path, years, closed: res.closedYear !== null && (res.closedYear >= P.shopMinRows ? years === res.closedYear : years >= P.shopMinRows), ending: res.ending, aftermath: res.aftermath, netWorth: res.netWorthAtEnd, startupCost: res.startupCost };
     shopLeft = years;
     grow = !shop.closed && years >= P.shopGrowMinYears && root.fork("grow" + age).chance(P.shopGrowChance) ? { start: age + P.shopGrowAfter, name, openAge: age } : null;
     // 통장으로 못 내는 몫은 대출로 잡는다(2026-11-10): 통장이 곧바로 빚 한도를 넘어 채무 조정으로 이어지던 모순을 없앤다
@@ -732,7 +731,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     bank -= own;
     if (borrow > 0) { loan += borrow; loanAnnual += Math.round(borrow * P.loanAnnualShare); }
     lastStartup = age;
-    extra.push({ text: `${skin ? SKIN_NAME[skin] : PATH_NAME[path]} ${name}${eulreul(name)} 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+    extra.push({ text: `${PATH_NAME[path]} ${name}${eulreul(name)} 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
   const endShop = (atAge: number) => {
     if (!shop) return;
@@ -741,7 +740,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (shop.grownAt !== undefined) {
       bank += P.shopGrowSaleMan;
       extra.push({ cash: settleMan + P.shopGrowSaleMan, id: "shop_grow_end", text: growHandover(formatMan(P.shopGrowSaleMan)), tone: "good" });
-    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다. 폐업 이유: ${closeReason(shop.ending)}.` : `${shop.skin ? SKIN_NAME[shop.skin] : PATH_NAME[shop.path]} ${shop.name}에서 보낸 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
+    } else extra.push({ cash: settleMan, id: "shop_close", text: shop.closed ? `가게가 문을 닫았습니다. 폐업 이유: ${closeReason(shop.ending)}.` : `${PATH_NAME[shop.path]} ${shop.name}에서 보낸 ${shop.years}년이 끝났습니다 — ${shop.ending}.`, tone: shop.closed ? "bad" : "good" });
     // 폐업한 사람 가운데 취업·취업 준비로 이어지는 비율만 구직 중으로 보고, 나머지는 바로 다른 일을 하거나 쉰다
     if (shop.closed && rw.chance(share("survival.closure.aftermath", "취업·취업 준비") / 100)) seekLeft = 1;
     // 폐업 뒤의 마음·재기 이야기가 나오도록 기억을 남긴다(이야기 줄기에만 쓰이고 통계 줄기에는 영향이 없다)
@@ -1057,14 +1056,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           else {
             if (v === 1) plan = small;
             // 업종은 세 곳 가운데 고른다(2026-11-23 12차 D1). 자동 시뮬레이션은 이 카드를 건너뛰어 인생이 그대로다
-            // 분식집과 학원은 통계가 없어 이름과 이야기만 다르다(2026-11-24 13차). 처음 뽑힌 업종을 앞에 두고 나머지 다섯에서 둘을 돌려 고른다
-            const pool: (Path | Skin)[] = [...PATHS, "bunsik", "academy"];
+            // 분식집과 학원도 통계를 갖춘 정식 업종이다(2026-11-24 13차). 처음 뽑힌 업종을 앞에 두고 나머지 다섯에서 둘을 돌려 고른다
+            const pool: Path[] = [...PATHS, "bunsik", "academy"];
             const rest = pool.filter((k) => k !== plan!.path);
             const kinds = [plan!.path, rest[(seed + age) % rest.length], rest[(seed + age + 2) % rest.length]];
-            const kv = yield { kind: "event", age, event: { ...SHOP_KIND_EVENT, options: SHOP_KIND_EVENT.options.map((o, i) => { const nm = kinds[i] in SKIN_NAME ? SKIN_NAME[kinds[i] as Skin] : PATH_NAME[kinds[i] as Path]; return { ...o, label: nm, line: `${nm}으로 정했습니다.` }; }) }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
+            const kv = yield { kind: "event", age, event: { ...SHOP_KIND_EVENT, options: SHOP_KIND_EVENT.options.map((o, i) => { const nm = PATH_NAME[kinds[i]]; return { ...o, label: nm, line: `${nm}으로 정했습니다.` }; }) }, ctx: { age, sex, status: "job", marital, children, owner, sido } };
             const ki = typeof kv === "number" ? kv : 0;
             const pk = kinds[ki];
-            if (pk !== plan!.path) plan = pk in SKIN_NAME ? planShop(age, v === 1 ? P.startupSmallScale : 1, SKIN_BASE[pk as Skin], pk as Skin) : planShop(age, v === 1 ? P.startupSmallScale : 1, pk as Path);
+            if (pk !== plan!.path) plan = planShop(age, v === 1 ? P.startupSmallScale : 1, pk);
           }
         }
       }
@@ -1585,7 +1584,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 19 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
-    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.skin ?? (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
+    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });

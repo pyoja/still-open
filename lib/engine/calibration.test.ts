@@ -15,7 +15,7 @@ function survivalRate(path: Path, years: number): number {
 }
 
 describe("보정 테스트: 1만 판의 3년 생존율이 정답 ±5%p", () => {
-  it.each(PATHS)("%s", (path) => {
+  it.each<Path>([...PATHS, "bunsik", "academy"])("%s", (path) => {
     const got = survivalRate(path, 3);
     const want = TARGET_3Y[path].value;
     console.log(`${PATH_NAME[path]}: 3년 생존율 ${got.toFixed(1)}% (정답 ${want}%, ${TARGET_3Y[path].id})`);

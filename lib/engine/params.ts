@@ -2,9 +2,10 @@
 // "보정"으로 정한 4개 값(drag, sigmaRev, sigmaMargin, liquidity)은 1만 판 시험으로 맞춘 값이다(docs/M2-CALIBRATION.md).
 import { dist, num, share } from "./data";
 
-export type Path = "cafe" | "chicken" | "online" | "ai";
+export type Path = "cafe" | "chicken" | "online" | "ai" | "bunsik" | "academy";
+/** 자동으로 굴릴 때 뽑는 네 길. 분식집과 학원은 직접 플레이 업종 카드에서만 고른다(2026-11-24 13차, 자동 인생과 지문은 그대로) */
 export const PATHS: readonly Path[] = ["cafe", "chicken", "online", "ai"];
-export const PATH_NAME: Record<Path, string> = { cafe: "카페", chicken: "치킨집", online: "스마트스토어", ai: "AI 앱" };
+export const PATH_NAME: Record<Path, string> = { cafe: "카페", chicken: "치킨집", online: "스마트스토어", ai: "AI 앱", bunsik: "분식집", academy: "동네 학원" };
 
 export interface PathParams {
   rev0: number; // 월 매출 평균(원)
@@ -26,6 +27,7 @@ export const ASSUMED = {
   growthMu: 0.02, // 해마다 매출 증가율 평균
   growthSigma: 0.06, // 해마다 매출 증가율의 흩어짐
   recessionRevShock: -0.08, // 경기 침체 해의 매출 변화(침체 빈도는 통계, 크기는 가정)
+  academyStartupCost: num("store.startup_cost.cafe"), // 학원 창업 비용: 통계를 못 찾아 카페 값을 빌린다(D, 임차한 교습소 시설비가 비슷하다는 가정)
   aiStartupCost: 5_000_000, // AI 앱 창업 비용: 돈보다 시간이 드는 길이라 통계가 없다
   saveRate: 0.2, // 기다리는 해마다 20대 월급 중 저축하는 비율(통계 없음)
   sideJobRevFactor: 0.5, // 회사 다니며 부업할 때 매출이 줄어드는 정도(통계 없음)
@@ -63,6 +65,8 @@ export const TARGET_3Y: Record<Path, { value: number; id: string }> = {
   chicken: { value: num("survival.chicken.3y"), id: "survival.chicken.3y" },
   online: { value: num("survival.online_seller.3y"), id: "survival.online_seller.3y" },
   ai: { value: num("survival.ict.3y"), id: "survival.ict.3y" },
+  bunsik: { value: num("survival.snackbar.3y"), id: "survival.snackbar.3y" },
+  academy: { value: num("survival.academy.3y"), id: "survival.academy.3y" },
 };
 
 // 보정으로 정한 값 (docs/M2-CALIBRATION.md)
@@ -72,6 +76,9 @@ const TUNED: Record<Path, Pick<PathParams, "drag" | "sigmaRev" | "sigmaMargin" |
   chicken: { drag: 0.0527, sigmaRev: 0.9079, sigmaMargin: 0.0769, liquidity: 1.2437 },
   online: { drag: 0.0079, sigmaRev: 0.4144, sigmaMargin: 0.036, liquidity: 1.1921, pEarly: 0.3244 },
   ai: { drag: 0.0391, sigmaRev: 0.6675, sigmaMargin: 0.0313, liquidity: 0.2547 },
+  // 분식집과 학원: TUNE 탐색 400회(GR=0.9 GQ=0.4, 2026-11-24). 3년 생존 모의 45.8%와 69.9%, 정답 46.6%와 70.1%
+  bunsik: { drag: 0.0077, sigmaRev: 0.5699, sigmaMargin: 0.0224, liquidity: 0.8621 },
+  academy: { drag: 0.0172, sigmaRev: 0.545, sigmaMargin: 0.1302, liquidity: 0.7925 },
 };
 
 const fromData: Record<Path, Omit<PathParams, "drag" | "sigmaRev" | "sigmaMargin" | "liquidity" | "pEarly">> = {
@@ -95,6 +102,20 @@ const fromData: Record<Path, Omit<PathParams, "drag" | "sigmaRev" | "sigmaMargin
     startupCost: num("start.funds.total_avg.online"),
     ownRatio: share("start.funds.dist.online", "자기자본") / 100,
     tauYears: num("online.breakeven.avg_months") / 12,
+  },
+  bunsik: {
+    rev0: num("store.bunsik.monthly_revenue"),
+    margin: num("store.bunsik.operating_profit_rate") / 100,
+    startupCost: num("store.startup_cost.bunsik"),
+    ownRatio: num("store.sbiz.restaurant.own_funds") / num("store.sbiz.restaurant.startup_cost"),
+    tauYears: 1,
+  },
+  academy: {
+    rev0: num("store.academy.monthly_revenue"),
+    margin: num("store.academy.operating_profit_rate") / 100,
+    startupCost: ASSUMED.academyStartupCost,
+    ownRatio: num("store.sbiz.restaurant.own_funds") / num("store.sbiz.restaurant.startup_cost"),
+    tauYears: 1,
   },
   ai: {
     rev0: num("ai.app.sales.avg_annual") / 12,

@@ -14,6 +14,8 @@ const PATH_INTRO: Record<Path, string> = {
   chicken: "밤마다 불이 켜지는 가게",
   online: "집에서 시작하는 작은 가게",
   ai: "혼자 만들어 세상에 내놓는 일",
+  bunsik: "아침 재료 손질로 시작하는 가게",
+  academy: "아이들 발소리로 채우는 교실",
 };
 
 /** 뽑기: 칸이 하나씩 열린다. 움직임 줄이기면 바로 보인다. */

@@ -13,6 +13,8 @@ const side: Record<Path, { y1: number; y5: number } | null> = {
   chicken: null,
   online: { y1: num("survival.online_seller.1y"), y5: num("survival.online_seller.5y") },
   ai: { y1: num("survival.ict.1y"), y5: num("survival.ict.5y") },
+  bunsik: null,
+  academy: null,
 };
 
 function rates(path: Path, params: Partial<PathParams>) {
@@ -31,7 +33,7 @@ function rates(path: Path, params: Partial<PathParams>) {
 }
 
 describe.skipIf(!process.env.TUNE)("보정 탐색", () => {
-  it.each(PATHS)("%s", (path) => {
+  it.each<Path>([...PATHS, "bunsik", "academy"])("%s", (path) => {
     const rng = createRng(2026);
     let best: { params: Partial<PathParams>; score: number; r: ReturnType<typeof rates> } | null = null;
     for (let k = 0; k < 400; k++) {

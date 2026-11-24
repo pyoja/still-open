@@ -775,5 +775,145 @@
     "url": "https://kosis.kr/statHtml/statHtml.do?orgId=142&tblId=DT_3ME0126",
     "grade": "A",
     "note": "2023년 값: 전산업 89, 소매 64, 음식점 80, 숙박 201, 교육 85, 수리 96, 기타 개인 서비스 67. 산업 중분류라 미용실, 펜션처럼 세세한 업종 값은 아니다. 조회일 2026-11-16."
+  },
+  {
+    "id": "store.bunsik.monthly_revenue",
+    "value": 15092095,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "김밥 및 기타 간이 음식점업(56191) 사업체당 월 매출 = 연 매출액 8,419,216백만원 ÷ 사업체 46,488개 ÷ 12. KOSIS 표 값(전국, 단위 백만원)을 사업체수로 나누고 12로 나눈 계산값. 사업체 규모 구분 없이 전체 평균이고 소상공인만의 값이 아니다."
+  },
+  {
+    "id": "store.bunsik.operating_profit_rate",
+    "value": 7.4,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "영업이익 625,150백만원 ÷ 매출액 8,419,216백만원."
+  },
+  {
+    "id": "store.bunsik.labor_ratio",
+    "value": 10.1,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "인건비 846,925백만원 ÷ 매출액."
+  },
+  {
+    "id": "store.bunsik.rent_monthly",
+    "value": 924231,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "임차료 515,588백만원 ÷ 사업체 46,488개 ÷ 12."
+  },
+  {
+    "id": "store.bunsik.employees_per_shop",
+    "value": 2.14,
+    "unit": "명",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "종사자수 99,341명 ÷ 사업체수. 대표자·가족 종사자 포함."
+  },
+  {
+    "id": "store.bunsik.shop_count",
+    "value": 46488,
+    "unit": "개",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (김밥 및 기타 간이 음식점업)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "김밥 및 기타 간이 음식점업(56191) 사업체수."
+  },
+  {
+    "id": "store.academy.monthly_revenue",
+    "value": 13592307,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "일반 교과 학원(85501) 사업체당 월 매출 = 연 매출액 17,221,888백만원 ÷ 사업체 105,586개 ÷ 12. KOSIS 표 값(전국, 단위 백만원)을 사업체수로 나누고 12로 나눈 계산값. 사업체 규모 구분 없이 전체 평균이고 소상공인만의 값이 아니다. 85501이 입시·보습·교과교습 학원에 해당한다는 정의는 표에 없다(이름 기준 선택)."
+  },
+  {
+    "id": "store.academy.operating_profit_rate",
+    "value": 18.6,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "영업이익 3,201,478백만원 ÷ 매출액 17,221,888백만원."
+  },
+  {
+    "id": "store.academy.labor_ratio",
+    "value": 20.0,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "인건비 3,437,834백만원 ÷ 매출액."
+  },
+  {
+    "id": "store.academy.rent_monthly",
+    "value": 1050361,
+    "unit": "원/월",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "임차료 1,330,841백만원 ÷ 사업체 105,586개 ÷ 12."
+  },
+  {
+    "id": "store.academy.employees_per_shop",
+    "value": 2.51,
+    "unit": "명",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "종사자수 264,823명 ÷ 사업체수. 대표자·가족 종사자 포함."
+  },
+  {
+    "id": "store.academy.shop_count",
+    "value": 105586,
+    "unit": "개",
+    "source": "국가데이터처 서비스업조사 · 시도/산업별 총괄 (일반 교과 학원)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001",
+    "grade": "A",
+    "note": "일반 교과 학원(85501) 사업체수."
+  },
+  {
+    "id": "store.bunsik.delivery_adoption",
+    "value": 46.0,
+    "unit": "%",
+    "source": "국가데이터처 서비스업조사 · [소매업, 음식주점업] 산업별 배달(택배) 판매 여부 현황 (김밥 및 기타 간이 음식점업 56191)",
+    "year": 2024,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9031",
+    "grade": "A",
+    "note": "배달(택배) 판매가 있는 사업체 21,389개 ÷ 전체 46,488개. 매출에서 배달이 차지하는 비중이 아니라 '배달 판매를 하는 사업체의 비율'이다."
+  },
+  {
+    "id": "store.startup_cost.bunsik",
+    "value": 48008000,
+    "unit": "원",
+    "source": "농림축산식품부 외식업체경영실태조사 · 개업 시 투자 비용 (김밥 및 기타 간이 음식점업)",
+    "year": 2025,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=114&tblId=DT_114054_072",
+    "grade": "A",
+    "note": "개업 시 투자 비용 평균 4800.8만원. 응답 중 '모름'이 있어 응답자(알고 있는 사람)만의 평균이다. 보증금·권리금 포함 여부는 표에 명시 없음."
   }
 ]

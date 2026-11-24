@@ -46,6 +46,8 @@ const NAMES: Record<Path, string[]> = {
   chicken: ["달빛 통닭", "바삭한 저녁 치킨", "한 마리 더 치킨", "야식 정류장 치킨"],
   online: ["작은 상자 생활잡화점", "밤샘 포장 간식몰", "하루 한 박스 반찬몰", "서랍 속 선물 소품점"],
   ai: ["밤샘 앱 스튜디오", "작은 모델 연구소", "한 줄 프롬프트 랩", "새벽 코드 공방"],
+  bunsik: ["골목 떡볶이 신호등", "김 오르는 분식", "포장마차 한 칸 분식", "늦은 점심 김밥"],
+  academy: ["작은 책상 학원", "골목 끝 공부방", "방과 후 연필 학원", "한 칸 교실 학원"],
 };
 export function shopName(seed: number, path: Path): string {
   return NAMES[path][seed % NAMES[path].length];

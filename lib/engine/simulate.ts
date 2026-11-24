@@ -170,7 +170,7 @@ export const ENDING_NAMES = [
 
 const RICH_CLOSE = 150_000_000; // 닫을 때 손에 남은 돈이 이 이상이면 "넉넉히"
 const RICH_HORIZON = 300_000_000; // 20년 뒤 이 이상이면 "자리 잡은"
-const SOLD_NAME: Record<Path, string> = { cafe: "권리금을 받고 넘긴 가게", chicken: "권리금을 받고 넘긴 가게", online: "계정째 넘긴 스토어", ai: "앱을 팔고 떠난 사람" };
+const SOLD_NAME: Record<Path, string> = { cafe: "권리금을 받고 넘긴 가게", chicken: "권리금을 받고 넘긴 가게", online: "계정째 넘긴 스토어", ai: "앱을 팔고 떠난 사람", bunsik: "권리금을 받고 넘긴 가게", academy: "원생과 함께 넘긴 학원" };
 
 /** 결말 이름: 얼마나 버텼나 × 어떻게 끝났나 × 돈이 남았나 */
 export function endingName(closedYear: number | null, cause: Cause, netWorth: number, path: Path): string {

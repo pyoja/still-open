@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lifeRun, type Life } from "./simulate";
 import { SHOP_KIND_STORIES } from "./content/adult_shop_kinds";
-import { SKIN_NAME } from "./shopSkin";
+import { PATH_NAME } from "../engine/params";
 
 /** 가게 업종 카드에서 지정한 업종 이름을 고르는 인생 */
 function pickKind(seed: number, want: string) {
@@ -20,36 +20,34 @@ function pickKind(seed: number, want: string) {
   return { life: r.value as Life, offered };
 }
 
-describe("분식집과 학원(13차 B안)", () => {
+describe("분식집과 학원(정식 업종)", () => {
   it("업종 카드는 서로 다른 셋을 보이고 분식집과 학원도 나온다", () => {
     const seen = new Set<string>();
     for (let s = 1; s <= 300; s++) {
       const { offered } = pickKind(s, "");
       if (offered.length) { expect(new Set(offered).size).toBe(3); offered.forEach((o) => seen.add(o)); }
     }
-    for (const n of Object.values(SKIN_NAME)) expect(seen.has(n)).toBe(true);
+    for (const n of [PATH_NAME.bunsik, PATH_NAME.academy]) expect(seen.has(n)).toBe(true);
   }, 600_000);
-  it("분식집을 고르면 가게 기록과 줄에 분식집 이야기가 붙고 수입 계산은 치킨집 숫자다", () => {
+  it("분식집을 고르면 가게를 열었다는 줄과 분식집 이야기 줄이 붙는다", () => {
     let found = 0;
     for (let s = 1; s <= 300 && found < 3; s++) {
-      const { life, offered } = pickKind(s, SKIN_NAME.bunsik);
-      if (!offered.includes(SKIN_NAME.bunsik)) continue;
+      const { life, offered } = pickKind(s, PATH_NAME.bunsik);
+      if (!offered.includes(PATH_NAME.bunsik)) continue;
       found++;
-      const shop = life.shops.find((x) => x.skin === "bunsik")!;
-      expect(shop.path).toBe("chicken");
-      expect(life.rows.flatMap((r) => r.story).some((x) => x.text.includes("분식집"))).toBe(true);
+      expect(life.rows.flatMap((r) => r.story).some((x) => x.id === "shop_open" && x.text.includes("분식집"))).toBe(true); // 가게가 은퇴까지 이어지면 shops에 안 남아 열었다는 줄로 확인한다
+            expect(life.rows.flatMap((r) => r.story).some((x) => x.text.includes("분식집"))).toBe(true);
     }
     expect(found).toBeGreaterThan(0);
   }, 600_000);
-  it("학원을 고르면 가게 기록과 줄에 학원 이야기가 붙고 수입 계산은 카페 숫자다", () => {
+  it("학원을 고르면 가게를 열었다는 줄과 학원 이야기 줄이 붙는다", () => {
     let found = 0;
     for (let s = 1; s <= 300 && found < 3; s++) {
-      const { life, offered } = pickKind(s, SKIN_NAME.academy);
-      if (!offered.includes(SKIN_NAME.academy)) continue;
+      const { life, offered } = pickKind(s, PATH_NAME.academy);
+      if (!offered.includes(PATH_NAME.academy)) continue;
       found++;
-      const shop = life.shops.find((x) => x.skin === "academy")!;
-      expect(shop.path).toBe("cafe");
-      expect(life.rows.flatMap((r) => r.story).some((x) => x.text.includes("학원"))).toBe(true);
+      expect(life.rows.flatMap((r) => r.story).some((x) => x.id === "shop_open" && x.text.includes("동네 학원"))).toBe(true); // 가게가 은퇴까지 이어지면 shops에 안 남아 열었다는 줄로 확인한다
+            expect(life.rows.flatMap((r) => r.story).some((x) => x.text.includes("학원"))).toBe(true);
     }
     expect(found).toBeGreaterThan(0);
   }, 600_000);
