@@ -147,3 +147,19 @@ describe("이직 준비 태도가 이직 확률을 올린다(2026-11-04 결정)"
     expect(avg(on)).toBeGreaterThan(avg(off));
   }, 120_000);
 });
+
+describe("검진 미루기 위험(12차 N11)", () => {
+  const opt = EVENTS.find((e) => e.id === "checkup")!.options[2];
+  it("'일 끝낸 뒤 받는다'에만 건강 기준 확률이 있고 정답 선택지가 되지 않는다", () => {
+    expect(opt.label).toBe("이번 일을 끝낸 뒤 받는다");
+    expect(opt.chance?.bar).toBe("health");
+    expect(opt.chance?.fail.fx.health).toBeLessThan(0);
+    for (const o of EVENTS.find((e) => e.id === "checkup")!.options.slice(0, 2)) expect(o.chance).toBeUndefined();
+  });
+  it("건강이 보통이면 75%, 범위는 55~90%", () => {
+    const c = opt.chance!;
+    expect(chancePct(c, S(50), 3, false)).toBe(75);
+    expect(chancePct(c, S(0), 3, false)).toBe(60);
+    expect(chancePct(c, S(100), 3, false)).toBe(90);
+  });
+});
