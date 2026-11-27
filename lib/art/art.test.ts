@@ -7,7 +7,7 @@ import { dayColors } from "./palette";
 import { drawScene, ENDING_STATE, SCENE_H, SCENE_W, type ArtPath, type SceneState } from "./scenes";
 import { sceneStateFromYear } from "./state";
 
-const PATHS: ArtPath[] = ["cafe", "chicken", "online", "ai"];
+const PATHS: ArtPath[] = ["cafe", "chicken", "online", "ai", "bunsik", "academy"];
 const DAY_OPEN: SceneState = { night: false, crowd: 2, shutter: 0, lit: true };
 const render = (path: ArtPath, s: SceneState) => {
   const p = new BufferPainter(SCENE_W, SCENE_H);
@@ -23,9 +23,9 @@ describe("그림 장면", () => {
     for (let i = 3; i < a.data.length; i += 4) expect(a.data[i]).toBe(255); // 빈 칸 없음
   });
 
-  it("4개 길의 그림이 서로 다르다", () => {
+  it("6개 길의 그림이 서로 다르다", () => {
     const hashes = new Set(PATHS.map((p) => hash(render(p, DAY_OPEN))));
-    expect(hashes.size).toBe(4);
+    expect(hashes.size).toBe(6);
   });
 
   it.each(PATHS)("%s: 손님·셔터·낮밤·간판 상태가 바뀌면 그림도 바뀐다", (path) => {

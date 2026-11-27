@@ -41,3 +41,4 @@
 | [pet-art](pet-art.md) | 반려동물 그림 개편: 5종을 귀엽게 다시 그리고 꼬리 흔들기, 깜빡임 등 움직임 추가, 종마다 털색 3가지 | 구현 완료 |
 | [eleventh-play-5](eleventh-play-5.md) | 11차 플레이: 학령 한 살 뒤로, 영유아 결정 풀, 반려동물 중간과 상실 줄, 병 앞선 증상 줄 | 구현 완료 |
 | [twelfth-play-fun-first](twelfth-play-fun-first.md) | 12차 플레이: 통계보다 재미, 창업 업종 선택, 은퇴 뒤 사건, 선택지 갈등 | 기획 |
+| [thirteenth-health-and-fun](thirteenth-health-and-fun.md) | 13차: 점검과 개선 로드맵 6단계, 스킬 활용 | 기획 |

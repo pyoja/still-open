@@ -3,7 +3,7 @@ import { drawText, textWidth } from "./font";
 import { dim, softGlow, type Painter } from "./painter";
 import { DAY, HAIR, NIGHT, SHIRT, SKIN, type Palette } from "./palette";
 
-export type ArtPath = "cafe" | "chicken" | "online" | "ai";
+export type ArtPath = "cafe" | "chicken" | "online" | "ai" | "bunsik" | "academy";
 
 export interface SceneState {
   night: boolean;
@@ -20,7 +20,7 @@ export const ENDING_STATE: SceneState = { night: true, crowd: 0, shutter: 2, lit
 
 interface ShopLook {
   text: string; // 간판 글자(영문 대문자)
-  signBg: string; signBgOff: string; textColor: string; iconColor: string; iconKind: "cup" | "drum";
+  signBg: string; signBgOff: string; textColor: string; iconColor: string; iconKind: "cup" | "drum" | "bowl" | "book";
   awA: string; awB: string;
   plant: boolean; scooter: boolean;
 }
@@ -46,6 +46,8 @@ function drawShop(p: Painter, s: SceneState, P: Palette, look: ShopLook) {
   const icon = lit ? look.iconColor : s.night ? "#59606C" : "#8B846F";
   for (const cx of [51, 104]) {
     if (look.iconKind === "cup") { R(cx, 22, 5, 4, icon); R(cx + 5, 23, 1, 2, icon); R(cx + 1, 20, 1, 2, icon); R(cx + 3, 20, 1, 2, icon); }
+    else if (look.iconKind === "bowl") { R(cx, 24, 7, 3, icon); R(cx + 1, 27, 5, 1, icon); R(cx + 1, 20, 1, 3, icon); R(cx + 4, 20, 1, 3, icon); }
+    else if (look.iconKind === "book") { R(cx, 21, 7, 6, icon); R(cx + 3, 21, 1, 6, lit ? look.signBg : "#8B846F"); }
     else { R(cx, 21, 5, 5, lit ? "#C97B3A" : icon); R(cx + 4, 25, 3, 2, lit ? "#F7F7F4" : icon); R(cx + 6, 24, 2, 1, lit ? "#F7F7F4" : icon); }
   }
   // 차양
@@ -93,6 +95,9 @@ function drawShop(p: Painter, s: SceneState, P: Palette, look: ShopLook) {
 
 const CAFE_LOOK: ShopLook = { text: "CAFE", signBg: DAY.sign, signBgOff: DAY.signOff, textColor: DAY.signInk, iconColor: "#F7F7F4", iconKind: "cup", awA: DAY.awA, awB: DAY.awB, plant: true, scooter: false };
 const CHICKEN_LOOK: ShopLook = { text: "CHICKEN", signBg: DAY.navy, signBgOff: "#46536B", textColor: DAY.sign, iconColor: DAY.sign, iconKind: "drum", awA: DAY.awA, awB: DAY.sign, plant: false, scooter: true };
+
+const BUNSIK_LOOK: ShopLook = { text: "SNACK", signBg: "#C2362B", signBgOff: "#8B846F", textColor: "#F7F7F4", iconColor: "#F7F7F4", iconKind: "bowl", awA: "#C2362B", awB: DAY.awB, plant: false, scooter: false };
+const ACADEMY_LOOK: ShopLook = { text: "CLASS", signBg: "#1E8A5A", signBgOff: "#8B846F", textColor: "#F7F7F4", iconColor: "#F7F7F4", iconKind: "book", awA: "#1E8A5A", awB: DAY.awB, plant: true, scooter: false };
 
 /** 작업방(스마트스토어)과 책상(AI 앱): 안쪽이 보이는 단면 */
 function drawRoom(p: Painter, s: SceneState, P: Palette, kind: "online" | "ai") {
@@ -149,6 +154,8 @@ export function drawScene(p: Painter, path: ArtPath, s: SceneState): void {
   const P = s.night ? NIGHT : DAY;
   if (path === "cafe") drawShop(p, s, P, s.night ? nightLook(CAFE_LOOK, P) : CAFE_LOOK);
   else if (path === "chicken") drawShop(p, s, P, s.night ? nightLook(CHICKEN_LOOK, P) : CHICKEN_LOOK);
+  else if (path === "bunsik") drawShop(p, s, P, s.night ? nightLook(BUNSIK_LOOK, P) : BUNSIK_LOOK);
+  else if (path === "academy") drawShop(p, s, P, s.night ? nightLook(ACADEMY_LOOK, P) : ACADEMY_LOOK);
   else drawRoom(p, s, P, path);
 }
 

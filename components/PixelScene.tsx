@@ -22,10 +22,7 @@ export class CanvasPainter implements Painter {
 }
 
 /** 점 그림 한 장. 상태가 바뀌면 다시 그린다. 정수 배로 키워 번지지 않게 보여 준다. */
-/** 분식집과 학원은 아직 전용 그림이 없어 치킨집과 카페 그림을 쓴다 */
-const ART_OF: Record<string, ArtPath> = { bunsik: "chicken", academy: "cafe" };
-export function PixelScene({ path: rawPath, state, className }: { path: ArtPath | "bunsik" | "academy"; state: SceneState; className?: string }) {
-  const path: ArtPath = ART_OF[rawPath] ?? (rawPath as ArtPath);
+export function PixelScene({ path, state, className }: { path: ArtPath; state: SceneState; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { night, crowd, shutter, lit } = state;
   useEffect(() => {
