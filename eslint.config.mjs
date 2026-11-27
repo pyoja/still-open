@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 우리 코드가 아닌 곳: 외부 스킬 묶음과 임시 작업 폴더
+    ".agents/**",
+    "_workspace/**",
   ]),
   // 경보기: 게임 계산(lib)은 화면과 분리하고 난수는 씨앗값 하나만 쓴다 (CLAUDE.md "꼭 지킬 것")
   {
