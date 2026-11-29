@@ -39,7 +39,7 @@ function Cell({ open, k, tag, v, cap, roll, tick }: { open: boolean; k: string; 
       </p>
       <div className="flex flex-col gap-0.5">
         <p className={`break-keep break-words text-lg font-black leading-snug ${open ? "text-ink" : "text-ink-2/50"}`} aria-live="off">{open ? v : roll(tick)}</p>
-        <p className={`break-keep text-xs leading-snug text-ink-2 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}>{cap}</p>
+        <p className={`break-keep break-words text-xs leading-snug text-ink-2 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}>{cap}</p>
       </div>
     </div>
   );
