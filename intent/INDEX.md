@@ -42,3 +42,4 @@
 | [eleventh-play-5](eleventh-play-5.md) | 11차 플레이: 학령 한 살 뒤로, 영유아 결정 풀, 반려동물 중간과 상실 줄, 병 앞선 증상 줄 | 구현 완료 |
 | [twelfth-play-fun-first](twelfth-play-fun-first.md) | 12차 플레이: 통계보다 재미, 창업 업종 선택, 은퇴 뒤 사건, 선택지 갈등 | 기획 |
 | [thirteenth-health-and-fun](thirteenth-health-and-fun.md) | 13차: 점검과 개선 로드맵 6단계, 스킬 활용 | 기획 |
+| [launch-prep](launch-prep.md) | 출시 준비와 돈 안 드는 홍보: 링크 미리보기, 지인 시험, 측정, 홍보 순서 | 진행 중 |

@@ -80,6 +80,18 @@ export default function Home() {
         <p className="mt-8 border-t border-rule pt-4 text-xs leading-relaxed text-ink-2">
           게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 선택지의 확률(🎲)은 게임 속 확률이며 통계가 아닙니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
         </p>
+        <p className="mt-2 text-xs leading-relaxed text-ink-2">
+          기록은 이 브라우저에만 저장돼요. 이름과 연락처는 받지 않고 로그인도 없어요. 방문 수는 쿠키 없이 숫자로만 셉니다(Vercel Web Analytics).
+        </p>
+        {process.env.NEXT_PUBLIC_FEEDBACK_URL && (
+          <p className="mt-2 text-xs leading-relaxed text-ink-2">
+            이상한 장면이나 틀린 숫자를 봤다면{" "}
+            <a href={process.env.NEXT_PUBLIC_FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline">
+              알려 주세요
+            </a>
+            .
+          </p>
+        )}
       </main>
       <StickyStart />
     </>
