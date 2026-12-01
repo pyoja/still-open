@@ -7,7 +7,7 @@ import { narrate, type LogLine } from "./narrate";
 import { simulateLife } from "./simulate";
 import {
   ART_SIZE, buildCard, CARD_H, CARD_KINDS, CARD_W, cardAlt, fourScenes, graphPoint, happySeries, HAPPY_DEFINITION, paintArt, peerRows,
-  pickHighlights, textWidth, wrapText, type ShareInput,
+  pickHighlights, STORY_H, storyOps, textWidth, wrapText, type ShareInput,
 } from "./shareCards";
 
 function input(seed: number): ShareInput {
@@ -138,10 +138,12 @@ describe("카드 5종 배치", () => {
       }
     }
   });
-  it("한마디 카드: 총인구와 인생 제목이 들어간다", () => {
-    const texts = buildCard("quote", input(4242)).flatMap((o) => (o.t === "text" ? [o.s] : [])).join(" ");
-    expect(texts).toContain("51,117,378명 가운데");
-    expect(texts).toContain("단 한 번뿐인 인생");
+  it("한마디 카드: 태어난 해와 동네, 인생 제목이 들어간다", () => {
+    const inp = input(4242);
+    const texts = buildCard("quote", inp).flatMap((o) => (o.t === "text" ? [o.s] : [])).join(" ");
+    expect(texts).toContain(`2026년 ${inp.facts.region}에서`);
+    expect(texts).toContain("첫울음으로 시작된 일생이었습니다.");
+    expect(texts).not.toContain("단 한 번뿐인");
     expect(texts).toMatch(/최종 학력 (고졸|전문대 졸업|(SKY|인서울|수도권|지방대) (학사|석사|박사))/);
   });
   it("행복 그래프 카드: 정의 한 줄이 있다", () => {
@@ -159,6 +161,28 @@ describe("카드 5종 배치", () => {
       paintArt(p, a);
       if (a.k === "stage") for (let i = 3; i < p.data.length; i += 4) expect(p.data[i]).toBe(255);
       else expect([...p.data].some((v) => v !== 0)).toBe(true);
+    }
+  });
+});
+
+describe("9:16 스토리 카드", () => {
+  it("1080×1920 안에 4:5 카드를 가운데로 옮겨 담는다", () => {
+    expect(STORY_H / CARD_W).toBeCloseTo(16 / 9, 5);
+    for (const kind of CARD_KINDS) {
+      const ops = buildCard(kind, input(4242));
+      const st = storyOps(ops);
+      expect(st).toHaveLength(ops.length + 1);
+      expect(st[0]).toMatchObject({ t: "rect", x: 0, y: 0, w: CARD_W, h: STORY_H });
+      const dy = (STORY_H - CARD_H) / 2;
+      ops.forEach((o, i) => {
+        const s = st[i + 1];
+        if (o.t === "line" && s.t === "line") expect(s.pts.map((p) => p[1])).toEqual(o.pts.map((p) => p[1] + dy));
+        else expect((s as { y: number }).y, kind).toBe((o as { y: number }).y + dy);
+      });
+      for (const o of st) {
+        const bottom = o.t === "text" ? o.y + o.size : o.t === "rect" || o.t === "art" ? o.y + o.h : o.t === "dot" ? o.y + o.r : Math.max(...o.pts.map((p) => p[1]));
+        expect(bottom, kind).toBeLessThanOrEqual(STORY_H);
+      }
     }
   });
 });

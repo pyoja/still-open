@@ -11,6 +11,7 @@ import { INVEST_WAYS, investTo, shapeFx, type Ctx, type LifeEvent } from "@/lib/
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, statusOf, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
+import { replayRecorder, type Replay } from "@/lib/life/replay";
 import { lifeRun, type Answer, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
 import { HometownCard } from "./HometownCard";
@@ -170,7 +171,7 @@ function SurvivalChart({ sex, age }: { sex: "male" | "female"; age: number }) {
   );
 }
 
-export interface PlayProps { seed: number; basis: Basis; name: string; facts: BirthFacts; onEnd: (life: Life, log: LogLine[]) => void }
+export interface PlayProps { seed: number; basis: Basis; name: string; facts: BirthFacts; onEnd: (life: Life, log: LogLine[], replay: Replay) => void }
 
 export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const gen = useRef<ReturnType<typeof lifeRun> | null>(null);
@@ -197,15 +198,17 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
   // 굴리는 법 바꾸기 버튼(2026-11-17 D5): 고른 번호를 엔진이 다음 해에 한 번 가져간다
   const investReq = useRef<number | undefined>(undefined);
+  const rec = useRef(replayRecorder()); // 한마디를 남길 때 서버가 이 판을 다시 굴려 보도록 답을 적어 둔다
   const [investOpen, setInvestOpen] = useState(false);
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
   const advanceRef = useRef<(answer?: Answer) => void>(() => {});
   const advance = useCallback(
     (answer?: Answer) => {
-      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, custom: facts.custom, investPick: () => { const v = investReq.current; investReq.current = undefined; return v; } });
+      if (!gen.current) gen.current = lifeRun(seed, { basis, interactive: true, custom: facts.custom, investPick: () => { const v = investReq.current; investReq.current = undefined; rec.current.invest(v); return v; } });
+      rec.current.answer(answer);
       const r = gen.current.next(answer);
-      if (r.done) { onEnd(r.value, logRef.current); return; }
+      if (r.done) { onEnd(r.value, logRef.current, rec.current.data); return; }
       if (r.value.kind === "result") {
         // 고른 결과는 창 없이 인생 기록에 바로 보인다(2026-11-05 사용자)
         const l = storyLine(r.value.age, r.value.line);

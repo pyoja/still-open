@@ -31,6 +31,16 @@ const eslintConfig = defineConfig([
       }],
     },
   },
+  // 경보기: DB 접속(lib/server, postgres)은 서버 경로 처리기(app/api)만 쓴다. 화면 코드가 가져오면 접속 문자열이 번들에 섞일 수 있다
+  {
+    files: ["components/**/*.{ts,tsx}", "app/**/*.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [{ name: "postgres", message: "DB는 app/api 경로 처리기에서만 쓴다." }], patterns: [{
+        group: ["@/lib/server/*", "**/lib/server/*"],
+        message: "DB는 app/api 경로 처리기에서만 쓴다. 화면은 fetch('/api/...')로 부른다.",
+      }] }],
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -5,15 +5,18 @@ import { useState } from "react";
 import { SignButton } from "@/components/ui";
 
 import type { BirthFacts } from "@/lib/life/facts";
+import type { Replay } from "@/lib/life/replay";
 import type { LogLine } from "@/lib/life/narrate";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
+import { RecentVoices } from "@/components/voices/VoiceList";
+import { VoiceWrite } from "@/components/voices/VoiceWrite";
 import { ShareCards } from "./ShareCards";
 import { CustomNote } from "./CustomNote";
 import { BlackEnding } from "./result/BlackEnding";
 import { LeftBehindRoom } from "./result/LeftBehindRoom";
 import { AssetDoc, CastDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
 
-export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDay }: {
+export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDay, replay }: {
   life: Life;
   log: LogLine[];
   name: string;
@@ -24,9 +27,12 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
   basis?: BirthOptions["basis"];
   /** [같은 날 태어난 사람으로 다시] — 없으면 버튼을 숨긴다 */
   onSameDay?: () => void;
+  /** 이 판의 답 기록(한마디를 서버가 다시 굴려 확인할 때). 커스텀 판은 넘기지 않는다 */
+  replay?: Replay;
 }) {
   const router = useRouter();
   const [shown, setShown] = useState(false);
+  const [line, setLine] = useState(""); // 한마디: 공유 글 맨 앞에 붙는다
   if (!shown) return <BlackEnding life={life} name={name} onDone={() => setShown(true)} />;
 
   return (
@@ -50,9 +56,11 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
       </div>
       {/* 카드와 마지막 버튼은 화면 맨 아래 가로 전체에(2026-11-18 6차 C11): 미리보기를 크게, 버튼은 그 아래, 새로 태어나기와 작은 버튼 둘은 맨 끝 가운데 */}
       <div className="flex flex-col gap-4 lg:col-span-2 lg:mt-4">
-        {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} />}
+        <VoiceWrite run={seed !== undefined && replay && !facts.custom ? { seed, basis: basis ?? "births", replay } : undefined} early={life.deathAge < 20} onLine={setLine} />
+        {seed !== undefined && <ShareCards life={life} log={log} name={name} facts={facts} seed={seed} basis={basis ?? "births"} line={line} />}
         {/* 9차 N7: 카드 저장과 공유는 위 카드 칸 안에서 끝낸다. 여기부터는 "다음 인생" 칸으로, 선을 긋고 이름을 붙여 따로 둔다 */}
         <section aria-label="다음 인생" className="mx-auto mt-6 flex w-full max-w-sm flex-col items-center gap-3 border-t border-rule pt-6">
+          <RecentVoices />
           <p className="text-sm text-ink-2">이 삶은 여기까지입니다.</p>
           <SignButton onClick={onAgain}>새로 태어나기</SignButton>
           <div className="flex items-center gap-4 text-sm text-ink-2">
