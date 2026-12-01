@@ -2,8 +2,6 @@
 // 검은 엔딩 4장면. 자동으로 넘어가지 않는다 — 눌러서 넘기거나 건너뛴다.
 import { causePhrase } from "@/lib/life/cause";
 import { useState } from "react";
-import { Cite } from "@/components/ui";
-import { num } from "@/lib/engine/data";
 import { BIRTH_YEAR } from "@/lib/life/facts";
 import { daysLived, farewellLine, funeralLine, goodMoments, lastYearLine } from "@/lib/life/result";
 import type { Life } from "@/lib/life/simulate";
@@ -31,7 +29,6 @@ const LastYear = ({ text }: { text: string }) => {
 
 export function BlackEnding({ life, name, onDone }: { life: Life; name: string; onDone: () => void }) {
   const [i, setI] = useState(0);
-  const total = num("region.pop.total");
   const scenes = [
     <LastYear key="a" text={lastYearLine(life)} />,
     <div key="s">
@@ -51,8 +48,7 @@ export function BlackEnding({ life, name, onDone }: { life: Life; name: string; 
     </div>,
     <div key="d">
       <LifeMap life={life} />
-      <p className={BIG}><span className="block">{total.toLocaleString("ko-KR")}명 가운데,</span><span className="mt-4 block">단 한 번뿐인 인생이었습니다.</span></p>
-      <p className="mt-4"><Cite id="region.pop.total" dark /></p>
+      <p className={BIG}><span className="block">{BIRTH_YEAR}년 {life.region}에서</span><span className="mt-4 block">첫울음으로 시작된 일생이었습니다.</span></p>
     </div>,
   ];
   const last = i === scenes.length - 1;

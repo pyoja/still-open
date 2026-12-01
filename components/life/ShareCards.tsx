@@ -5,7 +5,7 @@ import { sameDay } from "@/lib/life/cohort";
 import type { BirthFacts } from "@/lib/life/facts";
 import type { LogLine } from "@/lib/life/narrate";
 import { shareUrl } from "@/lib/life/share";
-import { buildCard, CARD_H, CARD_KINDS, CARD_LABEL, CARD_W, cardAlt, SITE_NAME, type CardKind } from "@/lib/life/shareCards";
+import { buildCard, CARD_H, CARD_KINDS, CARD_LABEL, CARD_W, cardAlt, SITE_NAME, STORY_H, storyOps, type CardKind } from "@/lib/life/shareCards";
 import type { Life } from "@/lib/life/simulate";
 import { renderCard } from "./share/renderCard";
 
@@ -15,30 +15,32 @@ const noop = () => () => {};
 const originNow = () => window.location.origin;
 const canShareNow = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-/** 결과 화면의 공유 카드 5종: 미리보기 탭, 이미지 저장, 링크 복사, 공유하기(가능한 기기에서만) */
-export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life; log: LogLine[]; name: string; facts: BirthFacts; seed: number; basis: "births" | "pop" }) {
+/** 결과 화면의 공유 카드 5종: 미리보기 탭, 크기(4:5 피드, 9:16 스토리), 이미지 저장, 링크 복사, 공유하기(가능한 기기에서만). line은 공유 글 맨 앞에 붙는 한마디 */
+export function ShareCards({ life, log, name, facts, seed, basis, line = "" }: { life: Life; log: LogLine[]; name: string; facts: BirthFacts; seed: number; basis: "births" | "pop"; line?: string }) {
   const origin = useSyncExternalStore(noop, originNow, () => "");
   const canShare = useSyncExternalStore(noop, canShareNow, () => false);
   const [kind, setKind] = useState<CardKind>("four");
+  const [story, setStory] = useState(false);
+  const height = story ? STORY_H : CARD_H;
   const [note, setNote] = useState("");
   const ref = useRef<HTMLCanvasElement>(null);
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const input = useMemo(() => ({ life, log, name, facts, seed, basis, peers, siteUrl: origin }), [life, log, name, facts, seed, basis, peers, origin]);
-  const ops = useMemo(() => buildCard(kind, input), [kind, input]);
+  const ops = useMemo(() => (story ? storyOps(buildCard(kind, input)) : buildCard(kind, input)), [kind, input, story]);
   const link = origin ? shareUrl(origin, { seed, basis, custom: facts.custom }) : ""; // 커스텀 판은 정한 값(이름 빼고)도 싣는다
 
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
-    renderCard(c, ops);
+    renderCard(c, ops, height);
     let live = true;
     // 글꼴이 늦게 도착하면 한 번 더 그린다
-    document.fonts?.ready.then(() => { if (live && ref.current) renderCard(ref.current, ops); });
+    document.fonts?.ready.then(() => { if (live && ref.current) renderCard(ref.current, ops, height); });
     return () => { live = false; };
-  }, [ops]);
+  }, [ops, height]);
 
   const toBlob = () => new Promise<Blob | null>((res) => ref.current?.toBlob(res, "image/png") ?? res(null));
-  const fileName = `${SITE_NAME}-${CARD_LABEL[kind]}.png`.replace(/\s/g, "");
+  const fileName = `${SITE_NAME}-${CARD_LABEL[kind]}${story ? "-스토리" : ""}.png`.replace(/\s/g, "");
 
   const save = async () => {
     const b = await toBlob();
@@ -53,14 +55,14 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(line ? `${line}\n${link}` : link);
       setNote("링크를 복사했습니다. 이 링크로 들어오면 같은 곳에서 태어난 같은 사람으로 시작합니다.");
     } catch {
       setNote("자동 복사가 막혔습니다. 아래 주소를 직접 복사해 주세요.");
     }
   };
   const share = async () => {
-    const text = `${name}의 일생 「${SITE_NAME}」`;
+    const text = `${line ? `${line}\n` : ""}${name}의 일생 「${SITE_NAME}」`;
     try {
       const b = await toBlob();
       const file = b ? new File([b], fileName, { type: "image/png" }) : null;
@@ -90,15 +92,20 @@ export function ShareCards({ life, log, name, facts, seed, basis }: { life: Life
           </button>
         ))}
       </div>
+      <div role="group" aria-label="카드 크기" className="flex gap-1.5">
+        {([[false, "4:5 피드"], [true, "9:16 스토리"]] as const).map(([v, label]) => (
+          <button key={label} type="button" aria-pressed={story === v} onClick={() => setStory(v)} className={`flex-1 rounded-md border-2 px-2 py-1 text-xs font-bold ${story === v ? "border-[#1a1f26] bg-[#1a1f26] text-white" : "border-rule bg-sheet"}`}>{label}</button>
+        ))}
+      </div>
       <div id="share-panel" role="tabpanel" aria-labelledby={`share-tab-${kind}`} className="mx-auto w-full max-w-2xl">
         <canvas
           ref={ref}
           width={CARD_W}
-          height={CARD_H}
+          height={height}
           role="img"
           aria-label={cardAlt(kind, input)}
-          className="w-full rounded-md border border-rule"
-          style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}
+          className={`rounded-md border border-rule ${story ? "mx-auto w-full max-w-sm" : "w-full"}`}
+          style={{ aspectRatio: `${CARD_W} / ${height}` }}
         />
       </div>
       {/* 9차 N7: 카드에 딸린 버튼 셋은 한 줄로 묶는다. 다음 인생으로 가는 버튼은 EndView에서 따로 떼어 놓았다 */}

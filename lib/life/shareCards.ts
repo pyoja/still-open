@@ -1,7 +1,6 @@
 // 공유 카드 5종의 내용과 배치(1080×1350). 화면 없이 계산한다: 결과는 "그리기 명령" 목록이고,
 // 브라우저 캔버스(components/life/share/renderCard.ts)가 그대로 그린다. 글자 폭은 어림값이라 어느 환경에서도 같은 줄바꿈이 나온다.
 import { causePhrase } from "./cause";
-import { num } from "../engine/data";
 import type { Painter } from "../art/painter";
 import { drawFace, stageOf, type Outfit, type Sex } from "../art/avatar";
 import { pickScene, type SceneInput } from "../art/family";
@@ -95,7 +94,6 @@ export interface ShareInput {
   siteUrl: string;
 }
 
-const won = (n: number) => n.toLocaleString("ko-KR");
 export const lifeSpan = (life: Life) => `${BIRTH_YEAR} – ${BIRTH_YEAR + life.deathAge} · ${life.deathAge}세`;
 
 /** 한 해 기록 → 장면 입력(PlayView 와 같은 규칙) */
@@ -282,10 +280,9 @@ function quoteCard(inp: ShareInput): Op[] {
   wrapText(`「${lt.title}」`, 76, CARD_W - 2 * M, 2).forEach((l, i) => ops.push({ t: "text", x: CARD_W / 2, y: 670 + i * 92, s: l, size: 76, color: SIGN, bold: true, align: "center" }));
   const whyY = 670 + (wrapText(`「${lt.title}」`, 76, CARD_W - 2 * M, 2).length) * 92 + 24;
   wrapText(lt.why, 32, CARD_W - 2 * M - 40, 3).forEach((l, i) => ops.push({ t: "text", x: CARD_W / 2, y: whyY + i * 46, s: l, size: 32, color: INK, align: "center" }));
-  const pop = won(num("region.pop.total"));
   ops.push({ t: "rect", x: M, y: 1058, w: CARD_W - 2 * M, h: 100, fill: DARK, r: 14 });
-  ops.push({ t: "text", x: CARD_W / 2, y: 1068, s: `${pop}명 가운데,`, size: 34, color: "#F2B630", bold: true, align: "center" });
-  ops.push({ t: "text", x: CARD_W / 2, y: 1112, s: "단 한 번뿐인 인생이었습니다.", size: 34, color: "#FFFFFF", bold: true, align: "center" });
+  ops.push({ t: "text", x: CARD_W / 2, y: 1068, s: `${BIRTH_YEAR}년 ${facts.region}에서`, size: 34, color: "#F2B630", bold: true, align: "center" });
+  ops.push({ t: "text", x: CARD_W / 2, y: 1112, s: "첫울음으로 시작된 일생이었습니다.", size: 34, color: "#FFFFFF", bold: true, align: "center" });
   return ops;
 }
 
@@ -334,6 +331,16 @@ function recordCard(inp: ShareInput): Op[] {
   return ops;
 }
 
+/** 9:16 스토리 카드 높이. 4:5 카드를 가운데에 두고 위아래를 어두운 띠로 채운다 */
+export const STORY_H = 1920;
+
+/** 4:5 카드 그리기 명령 → 9:16(1080×1920). 모든 명령을 (1920−1350)/2만큼 내린다 */
+export function storyOps(ops: Op[]): Op[] {
+  const dy = (STORY_H - CARD_H) / 2;
+  const moved = ops.map((o): Op => (o.t === "line" ? { ...o, pts: o.pts.map(([x, y]): [number, number] => [x, y + dy]) } : { ...o, y: o.y + dy }));
+  return [{ t: "rect", x: 0, y: 0, w: CARD_W, h: STORY_H, fill: DARK }, ...moved];
+}
+
 export function buildCard(kind: CardKind, inp: ShareInput): Op[] {
   switch (kind) {
     case "four": return fourCard(inp);
@@ -354,7 +361,7 @@ function cardAltBody(kind: CardKind, inp: ShareInput, lt: ReturnType<typeof life
   switch (kind) {
     case "four": return `${inp.name}의 네 컷: ${fourScenes(inp).map((s) => `${s.age}세 ${s.caption}`).join(" / ")}`;
     case "peers": return `같은 날 태어난 다섯 사람, 오래 산 순서: ${peerRows(inp).map((r) => `${r.rank}위 ${r.name} ${r.deathAge}세 ${r.title}`).join(", ")}`;
-    case "quote": return `${inp.name}, ${lifeSpan(inp.life)}, 인생 제목 ${lt.title}. ${lt.why} ${won(num("region.pop.total"))}명 가운데 단 한 번뿐인 인생이었습니다.`;
+    case "quote": return `${inp.name}, ${lifeSpan(inp.life)}, 인생 제목 ${lt.title}. ${lt.why} ${BIRTH_YEAR}년 ${inp.facts.region}에서 첫울음으로 시작된 일생이었습니다.`;
     case "happy": { const d = happySeries(inp.life); return `${inp.name}의 행복 그래프. 가장 행복했던 해 ${d.peak.age}세, 가장 힘들었던 해 ${d.low.age}세, 평균 ${d.avg}점. ${HAPPY_DEFINITION}`; }
     case "record": return `${inp.name}의 인생 기록: ${pickHighlights(inp.log, 6, 1).map((l) => `${l.age}세 ${l.text}${l.roll ? ` (${rollTag(l)})` : ""}`).join(" / ")}`;
   }

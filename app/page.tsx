@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { LifeSummary } from "@/components/landing/Collection";
 import { BirthHero } from "@/components/landing/BirthPanel";
+import { BirthYear } from "@/components/landing/BirthYear";
 import { About } from "@/components/landing/About";
 import { LifeLineHero } from "@/components/landing/LifeLineHero";
 import { AgeRuler, BadgeShelf, MyVsReal, StickyStart } from "@/components/landing/Extras";
 import { StartCta } from "@/components/landing/StartBar";
 import { TodayCounters } from "@/components/landing/TodayCounters";
 import { Updates } from "@/components/landing/Updates";
+import { VoiceList } from "@/components/voices/VoiceList";
 import { regionCount, topRegions } from "@/lib/life/facts";
 import { gradeCounts } from "@/lib/landing/info";
 
@@ -71,7 +73,9 @@ export default function Home() {
                 <p className="mt-2 text-xs text-ink-2">전국 252개 시·군·구 중 상위 10곳 · 국가데이터처 · 2025</p>
               </details>
             </BirthHero>
+            <BirthYear />
             <LifeSummary />
+            <VoiceList />
           </div>
         </div>
 
@@ -81,7 +85,7 @@ export default function Home() {
           게임이며 창업·투자 조언이 아닙니다. 이름과 사건은 지어낸 것입니다. 선택지의 확률(🎲)은 게임 속 확률이며 통계가 아닙니다. 숫자의 출처와 한계는 <Link href="/sources" className="underline">출처 페이지</Link>에 있습니다. 마음이 힘들 땐 자살예방 상담전화 109(24시간)에 연락하세요.
         </p>
         <p className="mt-2 text-xs leading-relaxed text-ink-2">
-          기록은 이 브라우저에만 저장됩니다. 이름과 연락처는 받지 않고 로그인도 없습니다. 방문 수는 쿠키 없이 숫자로만 셉니다(Vercel Web Analytics).
+          기록은 이 브라우저에만 저장됩니다. 남긴 한마디와 끝난 인생의 나이, 결말, 지역만 이름 없이 서버에 모여 첫 화면에 보입니다. 이름과 연락처는 받지 않고 로그인도 없습니다. 방문 수는 쿠키 없이 숫자로만 셉니다(Vercel Web Analytics).
         </p>
         {process.env.NEXT_PUBLIC_FEEDBACK_URL && (
           <p className="mt-2 text-xs leading-relaxed text-ink-2">

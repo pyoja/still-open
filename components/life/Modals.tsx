@@ -6,7 +6,7 @@ import { cite } from "@/lib/engine/data";
 import type { EventOption, States } from "@/lib/life/events";
 import { formatMan } from "@/lib/life/narrate";
 import type { Job } from "@/lib/life/simulate";
-import { AUTO_PICK_MS, STATE_LABEL } from "./play/pure";
+import { AUTO_PICK_MS, fxHint, STATE_LABEL } from "./play/pure";
 import { useAutoPick } from "./useAutoPick";
 
 export const fxText = (fx: Partial<States>) =>
@@ -71,15 +71,16 @@ function ChoicePanel({ kicker, when, title, body, note, options, defIndex, auto,
         </label>
       )}
       <div role="group" aria-label="선택지" className="mt-4 flex flex-col gap-2.5" {...optionsProps}>
-        {options.map((o, i) => (
-          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-center gap-3 break-words rounded-[3px] border border-rule bg-sheet px-3 py-3 text-left hover:border-office hover:bg-sheet-2">
+        {options.map((o, i) => { const fh = fxHint(o.fx); return (
+          <button key={o.label} type="button" onClick={() => onPick(i)} aria-label={`${i + 1}번 ${o.label}${i === defIndex && auto ? " (기본 선택)" : ""}${fh ? `. ${fh.replace(/↑/g, "오름").replace(/↓/g, "내림")}` : ""}${o.out ? `. 결과: ${o.out}` : ""}`} className="flex min-h-11 min-w-0 items-center gap-3 break-words rounded-[3px] border border-rule bg-sheet px-3 py-3 text-left hover:border-office hover:bg-sheet-2">
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink-2 font-mono text-base font-bold ${auto && i === defIndex ? "bg-sign text-[#1a1f26]" : "bg-sheet-2"}`}>{i + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-bold leading-snug">{o.label}{auto && i === defIndex && <span className="ml-2 text-[13px] font-bold text-ink-2">기본</span>}</span>
+              {fh && <span className="mt-0.5 block font-mono text-[13px] font-bold leading-snug text-ink-2" aria-hidden>{fh}</span>}
               {(o.out || o.hint || anyCost) && <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{[(o.cash ?? 0) < 0 ? `통장 −${Math.abs(o.cash as number).toLocaleString("ko-KR")}만 원` : anyCost ? "비용 없음" : undefined, o.out, o.hint].filter(Boolean).join(" · ")}</span>}
             </span>
           </button>
-        ))}
+        ); })}
       </div>
       {onAutoAll && (
         <button type="button" onClick={onAutoAll} className="mt-4 min-h-11 w-full rounded-md border border-rule px-3 py-2 text-sm font-bold text-ink-2 hover:bg-sheet-2 lg:min-h-0">이제부터 결정을 자동으로 맡기기</button>

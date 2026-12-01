@@ -92,6 +92,12 @@ export function fxChipText(c: FxChipData): string {
   return `${c.label} ${c.delta > 0 ? "+" : "−"}${Math.abs(c.delta)}`;
 }
 
+/** 선택지 효과 힌트: 숫자 없이 방향만. 오르는 것 먼저, 내리는 것 뒤에("행복 ↑ 체력 ↓"). 돈은 선택지 설명에 따로 나온다 */
+export function fxHint(fx: Partial<States> | undefined): string {
+  const cs = fxChips(fx);
+  return [...cs.filter((c) => c.delta > 0), ...cs.filter((c) => c.delta < 0)].map((c) => `${c.label} ${c.delta > 0 ? "↑" : "↓"}`).join(" ");
+}
+
 /** 이번 해 게이지(0~1)에서 이야기 n줄 중 몇 줄이 나와 있어야 하나. 줄은 게이지가 1/(n+1), 2/(n+1)… 차오를 때 하나씩 나온다 */
 export function linesAtProgress(p: number, n: number): number {
   return Math.max(0, Math.min(n, Math.floor(p * (n + 1))));

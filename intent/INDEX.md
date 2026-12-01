@@ -43,3 +43,4 @@
 | [twelfth-play-fun-first](twelfth-play-fun-first.md) | 12차 플레이: 통계보다 재미, 창업 업종 선택, 은퇴 뒤 사건, 선택지 갈등 | 기획 |
 | [thirteenth-health-and-fun](thirteenth-health-and-fun.md) | 13차: 점검과 개선 로드맵 6단계, 스킬 활용 | 기획 |
 | [launch-prep](launch-prep.md) | 출시 준비와 돈 안 드는 홍보: 링크 미리보기, 지인 시험, 측정, 홍보 순서 | 진행 중 |
+| [hanmadi-share](hanmadi-share.md) | 참고 게임 분석 7가지: 한마디, 공유 앞 한 줄, 효과 힌트, 실제 플레이 수, 9:16 카드, 출생 연도 계산기, 새 결말 문장 | 구현 완료 |

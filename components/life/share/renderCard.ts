@@ -4,12 +4,12 @@ import { ART_SIZE, CARD_H, CARD_W, paintArt, type Op } from "@/lib/life/shareCar
 
 const FONT = `"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif`;
 
-export function renderCard(canvas: HTMLCanvasElement, ops: Op[]): void {
+export function renderCard(canvas: HTMLCanvasElement, ops: Op[], height = CARD_H): void {
   canvas.width = CARD_W;
-  canvas.height = CARD_H;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.clearRect(0, 0, CARD_W, height);
   for (const o of ops) {
     if (o.t === "rect") {
       ctx.fillStyle = o.fill;
