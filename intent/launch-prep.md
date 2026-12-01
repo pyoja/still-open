@@ -15,7 +15,7 @@ A1 링크 미리보기 그림과 문구(카톡, X, 디스코드). A2 폰 화면 
 B1 이름과 주소(born-in-korea, vercel.app 무료 주소면 충분). B2 보안 헤더. B3 홍보용 화면 녹화 15초와 스크린샷. B4 익명 한 줄은 출시 뒤로 미룸(관리 부담).
 
 ## 한 것 (2026-11-29)
-- 주소: 무료 주소 https://still-open-lovat.vercel.app 그대로(사용자 결정). metadataBase는 `VERCEL_PROJECT_PRODUCTION_URL`을 따라가 이름을 바꿔도 된다.
+- 주소: 무료 주소 https://borninkorea.vercel.app (처음엔 still-open-lovat 그대로였다가 2026-11-29 Vercel 프로젝트 이름을 borninkorea로 바꿈). metadataBase는 `VERCEL_PROJECT_PRODUCTION_URL`을 따라가 이름을 바꿔도 된다.
 - A1: `app/opengraph-image.tsx`(빌드 때 한 번 그림, 글꼴 `assets/fonts/BlackHanSans-Regular.ttf` OFL), `app/layout.tsx`에 openGraph와 twitter 카드.
 - A2: 390px 폰 흉내로 첫 화면, 게임, 출처 화면 확인. 가로 넘침 없음. 흠 하나: 출생신고서의 "어머니 39세 · 아버지 41세"가 단어 중간에서 줄바꿈.
 - A4: `NEXT_PUBLIC_FEEDBACK_URL`이 있을 때만 첫 화면 아래에 "알려 주세요" 링크.
@@ -31,3 +31,4 @@ B1 이름과 주소(born-in-korea, vercel.app 무료 주소면 충분). B2 보�
 - 2026-11-29: 처음 작성
 - 2026-11-29: 무료 주소로 확정, A1, A2, A4(코드), A5(코드), A6, B2 구현
 - 2026-11-29: 사용자 결정 반영. 게임과 무관한 스킬 3개(context-budget, strategic-compact, token-budget-advisor) 삭제 확정(git에서 복구 가능). 학원 3년 생존율(70.1%, C 등급, 국세청 2023 보도 인용 기사)은 등급 C 그대로 두고 원본 PDF 찾기는 출시 뒤로 미룸. 첫 화면 개인정보 안내를 습니다체로 맞추고, 출생증명서 칸의 낱말 중간 줄바꿈을 막음(break-keep)
+- 2026-11-29: 배포 주소가 https://borninkorea.vercel.app 로 바뀜(Vercel 프로젝트 이름 변경). 옛 주소는 Vercel에 남아 계속 열림. `app/layout.tsx` 기본 주소와 홍보 문구의 주소를 새 주소로 바꿈
