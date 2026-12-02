@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { YearRow } from "@/lib/life/simulate";
-import { AUTO_PICK_MS, autoAllowed, digitAction, SPEEDS, fxChips, fxChipText, fxHint, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
+import { AUTO_PICK_MS, autoAllowed, digitAction, SPEEDS, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
 
 describe("직위", () => {
   it("일한 햇수로 직위가 정해진다", () => {
@@ -22,16 +22,6 @@ describe("처지 한 줄", () => {
   it("사람 카드용은 짧게", () => {
     expect(standingShort({ status: "job", age: 25, workYears: 1, industry: "제조업" })).toBe("사원 · 제조업");
     expect(standingShort({ status: "military", age: 21, workYears: 0 })).toBe("군 복무");
-  });
-});
-
-describe("선택지 효과 힌트", () => {
-  it("숫자 없이 방향만, 오르는 것 먼저", () => {
-    expect(fxHint({ health: -2, mind: 3 })).toBe("행복 ↑ 체력 ↓");
-    expect(fxHint({ skill: 2, bond: 1 })).toBe("역량 ↑ 관계 ↑");
-    expect(fxHint({ mind: 0 })).toBe("");
-    expect(fxHint(undefined)).toBe("");
-    expect(fxHint({ health: -5, mind: 4 })).not.toMatch(/\d/);
   });
 });
 

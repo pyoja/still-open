@@ -137,6 +137,9 @@ function twoPeople(p: Painter, x: number, y: number, a: string, b: string) {
   p.rect(x + 11, y + 10, 6, 7, b);
 }
 
+/** 취미 물건을 바닥 앞쪽(아래 끝 y=162)에서 벽 밑(아래 끝 y=124)으로 올리는 칸 수 */
+export const HOBBY_LIFT = 38;
+
 function drawHobby(p: Painter, h: HobbyKind, x: number) {
   if (h === "hike") {
     rbox(p, x, 132, 16, 22, tone("#3F7A4A"), 3);
@@ -172,9 +175,10 @@ export interface RoomPerson { stage: Stage; sex: Sex; seed: number; gone: boolea
 /** 그림을 k배로 키워 (ox, oy)에 놓는 붓. 모서리를 반올림해 틈 없이 메운다 */
 export function scaledPainter(p: Painter, k: number, ox: number, oy: number): Painter {
   const X = (v: number) => Math.round(ox + v * k), Y = (v: number) => Math.round(oy + v * k);
-  // 눈 같은 한 칸짜리 점은 위치의 홀짝에 따라 1칸 또는 2칸으로 갈려 짝눈이 됐다(12차). 한 칸짜리는 늘 같은 크기로 그린다
-  const W = (x: number, w: number) => (w <= 1 ? Math.round(w * k) : X(x + w) - X(x));
-  const H = (y: number, h: number) => (h <= 1 ? Math.round(h * k) : Y(y + h) - Y(y));
+  // 눈 같은 한 칸짜리 점은 위치의 홀짝에 따라 1칸 또는 2칸으로 갈려 짝눈이 됐다(12차). 한 칸짜리는 늘 같은 크기로 그린다.
+  // 반올림(1.25배면 1칸)으로 줄이면 네 칸마다 틈이 생겨 사람에 격자 줄이 비쳤다(2026-12-02). 올림으로 틈을 덮는다(왼쪽 위부터 찍으니 넘친 칸은 다음 점이 덮는다)
+  const W = (x: number, w: number) => (w <= 1 ? Math.ceil(w * k) : X(x + w) - X(x));
+  const H = (y: number, h: number) => (h <= 1 ? Math.ceil(h * k) : Y(y + h) - Y(y));
   return {
     width: p.width, height: p.height,
     rect: (x, y, w, h, c) => p.rect(X(x), Y(y), W(x, w), H(y, h), c),
@@ -337,11 +341,13 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
   rbox(p, 96, 140, 140, 32, tone("#B5533C"), 3);
   rbox(p, 104, 146, 124, 20, tone("#D98A5A"), 2);
 
-  // 바닥: 취미 물건(왼쪽), 지팡이, 지금 함께 사는 반려동물(오른쪽), 창가 화분
-  it.hobbies.forEach((h, i) => drawHobby(p, h, 40 + i * 30));
+  // 바닥: 취미 물건(왼쪽), 지팡이, 지금 함께 사는 반려동물(오른쪽), 창가 화분.
+  // 취미 물건과 지팡이는 벽에 붙여 세운다. 바닥 앞쪽에 두면 앞줄 사람과 겹쳤다(2026-12-02)
+  const back = scaledPainter(p, 1, 0, -HOBBY_LIFT);
+  it.hobbies.forEach((h, i) => drawHobby(back, h, 40 + i * 30));
   if (it.elder) {
-    p.rect(252, 100, 3, 40, "#7A5A3C");
-    p.rect(252, 100, 10, 3, "#7A5A3C");
+    p.rect(252, 88, 3, 36, "#7A5A3C");
+    p.rect(252, 88, 10, 3, "#7A5A3C");
   }
   rbox(p, 2, 98, 14, 14, tone("#B5533C"), 2);
   disc(p, 9, 88, 7, tone("#4FAE5F"));

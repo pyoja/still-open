@@ -122,7 +122,7 @@ export function turningPoints(l: Life, n = 3): Turning[] {
     if (Math.abs(dAsset) >= 500) chips.push(`자산 ${signed(dAsset)}`);
     if (Math.abs(dMonth) >= 10) chips.push(`월소득 ${signed(dMonth)}`);
     if (statusChange) chips.push(`${STATUS_NAME[p.status]} → ${STATUS_NAME[r.status]}`);
-    if (Math.abs(dHealth) >= 10) chips.push(`건강 ${dHealth > 0 ? "▲" : "▼"}${Math.round(Math.abs(dHealth))}`);
+    if (Math.abs(dHealth) >= 10) chips.push(`건강 ${dHealth > 0 ? "+" : "−"}${Math.round(Math.abs(dHealth))}`);
     if (pick?.roll) chips.push(`🎲 ${pick.roll.pct}% ${pick.roll.ok ? "성공" : "실패"}`);
     scored.push({ age: r.age, text, chips, score });
   }
