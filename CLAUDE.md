@@ -49,6 +49,7 @@
 - 함정(2026-11-19): 새 선택 카드는 선택지마다 메아리(`echo.ts`, `EARLY_ECHO`)가 있어야 하고(`echo.test.ts`), 자녀나 배우자 말이 들어가면 `when`에 가족 조건을 건다(`consistency.test.ts`). 어린 시절 정해진 나이 카드는 `EARLY_CHOICES`(나이 중복 불가) 대신 `CHILD_CHOICES`에 둔다.
 - 시험 세 가지(2026-11-27 갱신): 평소엔 `npm test`(빠른 묶음, 지문·메아리·가족 조건 같은 보호 시험은 모두 포함, 느린 19개 파일만 뺌). 엔진이나 카드를 바꿨을 땐 푸시 전에 `npm run test:slow`(느린 묶음 19개 파일, `vitest.config.mts`의 `SLOW_TESTS`)도 한 번 돈다. 엔진을 크게 바꿨거나 큰 작업을 마쳤을 땐 `npm run test:deep`(1만 명, 오래 걸림). 전부 한 번에는 `npx vitest run`. 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다. 시험을 겹쳐 돌리면 시간 초과가 나니 하나씩 돌린다.
 - 함정(2026-11-19): 자동 시뮬레이션은 투자를 늘 예금으로 굴려서, 투자 서술과 `chosen` 연애 이별은 `lifeRun(seed, {interactive:true})`로만 확인된다. 가상자산 한 해 수익률은 `CRYPTO_CAP`(+50%, D 등급 가정)으로 자른다.
+- 함정(2026-12-02): PR을 합치거나 `git pull`로 남의 변경을 받은 뒤에는 `npm install`을 한 번 돈다. 새 패키지(예: `postgres`)가 안 깔려 있으면 `db.test.ts`와 `tsc`가 엉뚱하게 실패한다.
 
 ## 플레이 지적을 받으면 (2026-11-19)
 사용자가 N차 플레이 메모나 스크린샷을 붙이면 `play-round` 스킬(`.claude/skills/play-round/`)로 접수부터 보고까지 돌린다. 기계 점검은 `npm run audit:play`, 점검 에이전트는 `play-auditor`와 `writing-auditor`.

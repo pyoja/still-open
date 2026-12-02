@@ -33,3 +33,4 @@ B1 이름과 주소(born-in-korea, vercel.app 무료 주소면 충분). B2 보�
 - 2026-11-29: 사용자 결정 반영. 게임과 무관한 스킬 3개(context-budget, strategic-compact, token-budget-advisor) 삭제 확정(git에서 복구 가능). 학원 3년 생존율(70.1%, C 등급, 국세청 2023 보도 인용 기사)은 등급 C 그대로 두고 원본 PDF 찾기는 출시 뒤로 미룸. 첫 화면 개인정보 안내를 습니다체로 맞추고, 출생증명서 칸의 낱말 중간 줄바꿈을 막음(break-keep)
 - 2026-11-29: 배포 주소가 https://borninkorea.vercel.app 로 바뀜(Vercel 프로젝트 이름 변경). 옛 주소는 Vercel에 남아 계속 열림. `app/layout.tsx` 기본 주소와 홍보 문구의 주소를 새 주소로 바꿈
 - 2026-12-02: 사용자 결정으로 의견 폼(A4)은 만들지 않음. 코드는 `NEXT_PUBLIC_FEEDBACK_URL`이 없으면 링크를 숨기므로 그대로 둠. 의견은 홍보 글 댓글로 받음. 방문 측정 켜짐 확인
+- 2026-12-02: 검색 유입용으로 `app/sitemap.ts`, `app/robots.ts` 추가(주소는 `lib/site.ts` 한 곳). 구글 서치 콘솔과 네이버 서치어드바이저 등록은 사용자 몫

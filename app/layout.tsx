@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Black_Han_Sans, IBM_Plex_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 const blackHanSans = Black_Han_Sans({
   variable: "--font-sign",
@@ -18,10 +19,6 @@ const plexMono = IBM_Plex_Mono({
 const description =
   "태어날 동네는 추첨이고 학교와 일, 가족과 집은 실제 통계대로 굴러갑니다. 한국에서 태어난 한 사람의 일생 게임.";
 
-// 미리보기 그림 주소의 기준. Vercel이 운영 주소를 넣어 주므로 프로젝트 이름을 바꿔도 따라간다.
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "https://borninkorea.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
