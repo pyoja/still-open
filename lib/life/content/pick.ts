@@ -19,7 +19,7 @@ export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "�
 /** 연봉 슬롯: 지금 연봉에 배수를 곱한 값(선택지 설명용). 위로금은 월급 서른 달 치 */
 const SALARY_MULT: Record<string, number> = { 연봉: 1, 연봉조금: 1.05, 연봉올림: 1.08, 연봉이직: 1.1, 연봉크게: 1.12 };
 const SALARY_SLOTS = [...Object.keys(SALARY_MULT), "위로금"];
-export const SLOTS = ["이름", "엄마", "아빠", "내호칭", "가운데", "첫째나이", "꿈", "조부모", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "엄마", "아빠", "부모", "내호칭", "가운데", "첫째나이", "꿈", "자녀", "조부모", "떠난부모", "동네", "시도", "집", "동생", "손위", "형제", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -98,10 +98,13 @@ export function slotValue(slot: string, c: SCtx): string {
     case "이름": return c.name;
     case "엄마": return parentWord(c, true);
     case "아빠": return parentWord(c, false);
+    // 두 분이 다 계시면 "부모님", 한 분이면 그분 호칭, 아무도 안 계시면 "가족"(가족 깊이 M: 한 분만 계신 해의 "부모님" 복수 문장)
+    case "부모": return !c.par || (c.par.mother && c.par.father) ? "부모님" : c.par.mother ? parentWord(c, true) : c.par.father ? parentWord(c, false) : "가족";
     case "내호칭": return c.sex === "male" ? "아빠" : "엄마";
     case "가운데": return c.kidList?.[1]?.name ?? "둘째";
     case "첫째나이": return c.kidList?.[0] ? nativeAge(c.kidList[0].age) : "어린";
-    case "꿈": return dreamOf(c.kidList?.[0]?.name ?? c.name);
+    case "꿈": return c.focus?.dream ?? dreamOf(c.kidList?.[0]?.name ?? c.name);
+    case "자녀": return c.focus?.name ?? c.kidList?.[0]?.name ?? "아이";
     case "조부모": return c.par?.mother ? "할아버지" : "할머니"; // 아이 쪽에서 본 떠난 분. 두 분 다 떠났으면 어머니 쪽으로 부른다
     case "동네": return c.region.split(" ").slice(1).join(" ") || c.region;
     case "시도": return c.sido;
@@ -109,6 +112,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "집": return homeNoun(c.area, c.quintile);
     case "동생": return c.family.youngerAt === null ? "동생" : `${c.family.youngerSex === "male" ? "남동생" : "여동생"} ${c.family.youngerName}`;
     case "손위": return `${c.sex === "male" ? (c.family.elderSex === "male" ? "형" : "누나") : c.family.elderSex === "male" ? "오빠" : "언니"} ${c.family.elderName}`;
+    case "형제": return c.family.order > 1 ? slotValue("손위", c) : slotValue("동생", c); // 손위가 있으면 손위, 없으면 동생(형제 이야기, 가족 깊이 M5)
     case "월급": case "통장": case "밀린돈": case "가게": return c.money[slot];
     case "위로금": return c.annual === undefined ? "월급 두어 해 치" : formatMan(Math.round(c.annual * 2));
     case "연봉": case "연봉조금": case "연봉올림": case "연봉이직": case "연봉크게": return c.annual === undefined ? "지금 연봉" : formatMan(Math.round(c.annual * SALARY_MULT[slot]));
@@ -158,6 +162,18 @@ export function kinOk(text: string, c: SCtx): boolean {
   if (text.includes("{첫째}") && text.includes("{막내}") && n < 2) return false;
   return true;
 }
+/** 자녀 이정표 게이트(가족 깊이 M): 손주, 자녀 결혼, 자녀 입대를 말하는 줄은 아이의 기록(kidlife.ts)이 그 단계에 왔을 때만 */
+const GRAND_WORDS = /손주|손녀|손자/;
+export function kinLifeOk(text: string, tags: readonly string[], c: SCtx): boolean {
+  const k = c.kin;
+  if (!k) return true;
+  if (tags.includes("손주없음")) return !k.grand;
+  if (GRAND_WORDS.test(text) && !k.grand) return false;
+  if ((tags.includes("자녀결혼") || tags.includes("자녀결혼지원")) && !k.wed) return false;
+  if (tags.includes("자녀결혼앞") && !k.wedSoon) return false;
+  if (tags.includes("자녀입대") && !k.enlist) return false;
+  return true;
+}
 const storyIntro = (d: StoryDef, v: number) => (mem: string) => !!d.sets?.includes(mem) || !!d.vsets?.[v]?.includes(mem) || ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
 const choiceIntro = (d: ChoiceDef) => (mem: string) => ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
 
@@ -202,6 +218,7 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (w.younger === "now" && f.youngerAt !== c.age) return false;
   if (w.younger === "has" && !(f.youngerAt !== null && f.youngerAt <= c.age)) return false;
   if (w.younger === "none" && !(f.youngerAt === null || f.youngerAt > c.age)) return false;
+  if (w.sib && !(f.order > 1 || (f.youngerAt !== null && f.youngerAt <= c.age))) return false;
   if (w.grand !== undefined && w.grand !== f.grand) return false;
   if (w.yin && (c.yin < w.yin[0] || c.yin > w.yin[1])) return false;
   if (w.marital && !w.marital.includes(c.marital)) return false;
@@ -229,6 +246,7 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
     if (n < w.parents[0] || n > w.parents[1]) return false;
   }
   if (w.parLeft && !(c.par && c.par.left)) return false;
+  if (w.focus && !c.focus) return false;
   return true;
 }
 
@@ -306,7 +324,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
     const explicit = parentExplicit(d.when);
-    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => (explicit || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c));
+    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => (explicit || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c) && kinLifeOk(d.variants[v], d.tags, c));
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
     const memAt = d.recall && d.when?.mem !== undefined ? c.mem.get(d.when.mem) : undefined;
@@ -321,7 +339,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     if (!militaryOk(d, c)) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c) && d.variants.some((v, vi) => (parentExplicit(d.when) || parentWordsOk(v, c)) && castOk(v, c, storyIntro(d, vi)) && kinOk(v, c));
+    return matches(d.when, c) && d.variants.some((v, vi) => (parentExplicit(d.when) || parentWordsOk(v, c)) && castOk(v, c, storyIntro(d, vi)) && kinOk(v, c) && kinLifeOk(v, d.tags, c));
   };
   const pool = forAge(defs, c.age).filter(ok);
   for (const d of pool) if (d.at === c.age || d.when?.parLeft) take(d); // 부모님이 떠난 해의 작별 줄은 반드시 낸다
@@ -330,7 +348,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   // 아이가 열여덟 살까지인 해에는 아이 곁의 한 줄을 먼저 하나 고른다(가족 깊이 S3, 2026-12-08)
   // 새 변주가 남은 이야기를 먼저 쓰고, 다 쓴 이야기는 변주를 모두 본 뒤에만 되풀이한다(가족 조건으로 못 쓰는 변주가 있으면 건너뛴다)
   if (c.kidAge !== null && c.kidAge <= 18) {
-    const vOk = (d: StoryDef, v: number) => (parentExplicit(d.when) || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c);
+    const vOk = (d: StoryDef, v: number) => (parentExplicit(d.when) || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c) && kinLifeOk(d.variants[v], d.tags, c);
     const kd = free.filter((d) => d.id.startsWith(KID_DAILY));
     const fresh = kd.filter((d) => d.variants.some((_, v) => !s.seenV.get(d.id)?.has(v) && vOk(d, v)));
     const done = kd.filter((d) => (s.seenV.get(d.id)?.size ?? 0) >= d.variants.length);
@@ -364,7 +382,7 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     if (!militaryOk(d, c)) return false;
-    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d)) && kinOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c);
+    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d)) && kinOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c) && kinLifeOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), d.tags, c);
   };
   const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);

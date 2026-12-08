@@ -11,6 +11,7 @@ import { INVEST_WAYS, investTo, shapeFx, type Ctx, type LifeEvent } from "@/lib/
 import { BIRTH_YEAR, HOME_NAME, QUINTILE_NAME, parentJobOf, parentsOf, religionOf, survivalCurve, type BirthFacts } from "@/lib/life/facts";
 import { formatMan, narrate, storyLine, statusOf, type LogLine } from "@/lib/life/narrate";
 import { belongOf } from "@/lib/life/belong";
+import { peopleOfTies, tieHint, tieLabel } from "@/lib/life/ties";
 import { replayRecorder, type Replay } from "@/lib/life/replay";
 import { lifeRun, type Answer, type DecisionId, type Job, type Life, type Status, type YearRow } from "@/lib/life/simulate";
 import { stageOf, type Outfit } from "@/lib/art/avatar";
@@ -80,6 +81,8 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   // 사이 한 마디(2026-11-05 사용자: 80억분의 1처럼). 관계 능력치 하나로 정한다
   const bond = cur?.state.bond ?? 50;
   const rel = bond >= 60 ? "가까운 사이" : bond >= 35 ? "무난한 사이" : "서먹한 사이";
+  // 가족 깊이 M4(2026-12-08): 엔진이 사람마다 따로 센 사이가 있으면 그것을 쓴다
+  const relOf = (key: string) => (cur?.ties?.[key] !== undefined ? tieLabel(cur.ties[key]) : rel);
   const bl = useMemo(() => belongOf(rows, undefined, seed), [rows, seed]);
   const FR = { met: "알게 된 사이", close: "친해진 사이", best: "단짝", drift: "멀어진 사이" } as const;
   // 함께한 사람(2026-11-17 C): 엔진이 정해 둔 이름, 나이, 직업. 헤어지거나 떠난 사람은 흐리게 줄을 긋는다
@@ -99,13 +102,13 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
   const items: { who: string; name?: string; v: string; gone?: boolean; rel?: string }[] = [
     ...parents.map((p) => {
       const pa = p.ageAtBirth + age;
-      return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세 · ${parentJobOf(seed, fam, p.role, pa)}`, rel };
+      return pa >= p.deathAge ? { who: p.role, name: p.name, v: `${p.deathAge}세에 떠남`, gone: true } : { who: p.role, name: p.name, v: `${pa}세 · ${parentJobOf(seed, fam, p.role, pa)}`, rel: relOf(p.role === "어머니" ? "엄마" : "아빠") };
     }),
-    ...facts.older.map((s) => ({ who: s.term, name: s.name, v: `${s.age + age}세`, rel })),
-    ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel }] : []),
-    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel }] : ppl.length === 0 && cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : ppl.length === 0 && cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
+    ...facts.older.map((s) => ({ who: s.term, name: s.name, v: `${s.age + age}세`, rel: relOf("sib:" + s.name) })),
+    ...(younger ? [{ who: younger.term, name: younger.name, v: `${younger.age}세`, rel: relOf("sib:" + younger.name) }] : []),
+    ...(cur?.spouse ? [{ who: facts.sex === "male" ? "아내" : "남편", name: cur.spouse.name, v: `${cur.spouse.age}세 · 결혼 ${wedYears}년 차`, rel: relOf("배우자") }] : ppl.length === 0 && cur?.marital === "divorced" ? [{ who: "배우자", v: "이혼, 연락 끊김" }] : ppl.length === 0 && cur?.marital === "widowed" ? [{ who: "배우자", v: "사별", gone: true }] : []),
     ...ppl.filter((p) => p.rel === "배우자" && p.gone).map((p) => ({ who: "전 배우자", name: p.name, v: p.gone === "사별" ? "사별" : "이혼, 연락 끊김", gone: true })),
-    ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel })),
+    ...kids.map((k) => ({ who: `${["첫째", "둘째", "셋째"][k.order - 1] ?? `${k.order}째`} ${k.sex === "male" ? "아들" : "딸"}`, name: k.name, v: `${k.age}세${k.age < 27 ? " · 함께 삶" : ""}`, rel: relOf("kid:" + k.name.slice(1)) })),
     ...lifeItems,
   ];
   return (
@@ -115,7 +118,7 @@ function FamilyPanel({ age, rows, facts, seed }: { age: number; rows: YearRow[];
           <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-2 rounded bg-sheet-2 px-2 py-1.5">
             <span className="min-w-0"><span className="text-[13px] text-ink-2">{x.who}</span>{x.name && <b className={`ml-1.5 ${x.gone ? "text-ink-2 line-through" : ""}`}>{x.name}</b>}</span>
             <span className={`shrink-0 text-[13px] ${x.gone ? "text-ink-2" : "font-bold"}`}>{x.v}</span>
-            {x.rel && age >= 3 && <span className={`basis-full text-[12px] ${x.rel === "가까운 사이" ? "text-open" : "text-ink-2"}`}>{x.rel}</span>}
+            {x.rel && age >= 3 && <span className={`basis-full text-[12px] ${x.rel === "가까운 사이" || x.rel === "각별한 사이" ? "text-open" : "text-ink-2"}`}>{x.rel}</span>}
           </li>
         ))}
       </ul>
@@ -456,7 +459,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
       {isModal && folded && <FoldStrip title={modalTitle} onOpen={() => setFolded(false)} />}
       {!folded && pending?.kind === "event" && (
-        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event)} defIndex={pending.event.def} auto={!noAuto} nameField={pending.event.nameField} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
+        <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event, cur, pending.age)} defIndex={pending.event.def} auto={!noAuto} nameField={pending.event.nameField} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
       {investOpen && (
@@ -471,9 +474,14 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   );
 }
 
-function eventOptions(e: LifeEvent): ChoiceOption[] {
+function eventOptions(e: LifeEvent, cur?: YearRow, age = 0): ChoiceOption[] {
   // 게임 속 성공 확률은 보이지 않는다(2026-11-05 사용자)
-  return e.options.map((o) => ({ label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: o.desc ?? (outText(o) || undefined), hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined }));
+  // 가족 깊이 M4: 선택지가 부르는 사람과의 사이가 오르는지 내리는지 한 줄("하늘과 사이 ↑")
+  const people = cur?.ties ? peopleOfTies(cur.ties, cur.spouse?.name.slice(1)) : [];
+  return e.options.map((o) => {
+    const tie = people.length ? tieHint(`${o.label} ${o.line ?? ""}`, o.fx?.bond, people, age) : "";
+    return { label: o.label, fx: shapeFx(o.fx), cash: o.cash, out: [o.desc ?? (outText(o) || undefined), tie || undefined].filter(Boolean).join(" · ") || undefined, hint: o.hint ? `${o.hint.text} · ${cite(o.hint.id).source.split("·")[0].trim()} · ${cite(o.hint.id).year}` : undefined };
+  });
 }
 
 const signedMan = (v: number) => (v < 0 ? `−${formatMan(-v)}` : formatMan(v));

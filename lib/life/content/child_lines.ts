@@ -72,12 +72,13 @@ const o = (label: string, line: string, tone: Tone, fx: ChoiceOption["fx"], mem:
 const CARD_AGES: [number, number] = [20, 75];
 
 export const KID_Q_CHOICES: ChoiceDef[] = [
-  choice("L2", "kq_dream", ["가족", "아이물음"], CARD_AGES, "커서 뭐가 될 수 있을까", "{첫째}(이)가 장래 희망 칸에 {꿈}(이)라고 적은 숙제 종이를 내밀며 정말 될 수 있느냐고 묻습니다.", [
-    o("될 수 있다고 말해 준다", "될 수 있다고 하자 {첫째}(이)가 그 칸 옆에 별을 하나 더 그렸습니다.", "good", { bond: 2, mind: -1 }, "kq_dream_0"),
-    o("같이 찾아본다", "{꿈}(이)가 되는 길을 둘이 검색해 공책 한 장에 차례를 적었습니다.", "good", { skill: 2, mind: -1 }, "kq_dream_1"),
-    o("다른 꿈도 많다고 한다", "다른 것도 많다고 하자 {첫째}(이)가 칸을 지우개로 지웠다가 같은 글자를 다시 썼습니다.", "plain", { mind: 1 }, "kq_dream_2"),
+  choice("L2", "kq_dream", ["가족", "아이물음"], CARD_AGES, "커서 뭐가 될 수 있을까", "{자녀}(이)가 장래 희망 칸에 {꿈}(이)라고 적은 숙제 종이를 내밀며 정말 될 수 있느냐고 묻습니다.", [
+    o("될 수 있다고 말해 준다", "될 수 있다고 하자 {자녀}(이)가 그 칸 옆에 별을 하나 더 그렸습니다.", "good", { bond: 2, mind: -1 }, "kq_dream_0"),
+    o("같이 찾아본다", "{꿈}(이)가 되는 길을 {자녀}(과)와 검색해 공책 한 장에 차례를 적었습니다.", "good", { skill: 2, mind: -1 }, "kq_dream_1"),
+    o("다른 꿈도 많다고 한다", "다른 것도 많다고 하자 {자녀}(이)가 칸을 지우개로 지웠다가 같은 글자를 다시 썼습니다.", "plain", { mind: 1 }, "kq_dream_2"),
   ], 1, {
-    when: { kid1: [7, 9] }, p: 0.5, cooldown: 50,
+    // 아이마다 한 번, 여덟 살에서 열한 살 사이에 엔진이 직접 묻는다(가족 깊이 M3). 그 아이를 focus로 세운 해에만 맞는다
+    when: { focus: true }, p: 0.5, cooldown: 1,
     note: { id: "family.child_hope_job.elementary", text: () => `초등학생 희망 직업 일 위는 운동선수로 ${share("family.child_hope_job.elementary", "운동선수")}%입니다` },
   }),
   choice("L2", "kq_grand", ["가족", "아이물음"], CARD_AGES, "{조부모}(은)는 어디 갔어?", "장례를 치른 뒤 어느 일요일, {막내}(이)가 {조부모}(은)는 이제 어디 있느냐고 묻습니다.", [
@@ -103,9 +104,9 @@ const e = (line: string, tone: Tone = "plain"): Echo => ({ after: 1, line, tone 
 /** 아이 물음 카드의 메아리(echo.ts의 ECHO_LATERS에 합친다) */
 export const KID_ECHO: Record<string, Record<number, Echo>> = {
   kq_dream: {
-    0: e("{첫째}(은)는 {꿈} 이야기가 나올 때마다 그해 그린 별 그림을 꺼내 왔습니다.", "good"),
-    1: e("{첫째}의 책상 앞에는 그날 차례를 적은 공책 한 장이 아직 붙어 있었습니다."),
-    2: e("이듬해 장래 희망 칸에도 {첫째}(은)는 같은 글자를 썼습니다."),
+    0: e("{자녀}(은)는 {꿈} 이야기가 나올 때마다 그해 그린 별 그림을 꺼내 왔습니다.", "good"),
+    1: e("{자녀}의 책상 앞에는 그날 차례를 적은 공책 한 장이 아직 붙어 있었습니다."),
+    2: e("이듬해 장래 희망 칸에도 {자녀}(은)는 같은 글자를 썼습니다."),
   },
   kq_grand: {
     0: e("{막내}(이)가 구름 사진을 찍어 와 이건 {조부모} 구름이라고 했습니다."),

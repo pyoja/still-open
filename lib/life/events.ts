@@ -36,10 +36,12 @@ export interface Ctx {
   kidAge?: number;
   /** 공기업, 공공기관 근무자인가(구조조정 사건이 없다, 2026-11-19 10차) */
   pub?: boolean;
+  /** 자녀 기록상 손주가 있는가(가족 깊이 M). 없으면 손주 카드가 오지 않는다 */
+  grand?: boolean;
 }
 export const PROMO_SHORT_LABEL = "근무 시간을 줄여 맡는다";
 /** 한 인생에 이 사건이 나오는 최대 횟수(기본 2). 같은 일이 되풀이돼 지겹다는 사용자 플레이(2026-11-13)로, 술자리 같은 생활 습관 사건은 한 번만 묻는다 */
-export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1, pay_talk: 3 };
+export const LIFE_MAX: Record<string, number> = { drinking: 1, exercise: 1, hobby: 1, friends: 1, loneliness: 1, wkc_hoesik: 1, y_c_dinner_second: 1, home_campus: 1, home_alone: 1, home_senior: 1, job_rumor: 1, pay_cut: 1, pay_talk: 3, kq_dream: 6 }; // kq_dream은 아이마다 한 번(가족 깊이 M3)
 /** 같은 주제의 사건·선택 묶음: 묶음 안에서 한 인생에 max번, 한 번 물은 뒤 gap해는 다른 것도 묻지 않는다. 건강 검사류(checkup)는 묶지 않아 나이가 들수록 반복된다 */
 export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
   { ids: ["drinking", "wkc_hoesik", "y_c_dinner_second"], max: 1, gap: 10 },
@@ -264,7 +266,7 @@ export const EVENTS: LifeEvent[] = [
   },
   {
     id: "grandchild", title: "손주 돌봄 부탁", body: "자녀가 손주를 맡아 달라고 합니다.", p: 0.08,
-    when: (c) => c.children > 0 && c.age >= 58 && c.age <= 78,
+    when: (c) => c.children > 0 && c.grand !== false && c.age >= 58 && c.age <= 78,
     options: [
       { label: "돌봐 준다", line: "손주를 돌보며 정이 깊어졌습니다.", tone: "good", fx: { bond: 4, health: -3 }, desc: "손주와 가까워지지만 몸이 고됩니다." },
       { label: "정중히 사양한다", line: "체력이 따라 주지 않아 정중히 사양했습니다.", tone: "plain", fx: { health: 2, bond: -1 }, desc: "몸은 쉬지만 자녀와 서먹해질 수 있습니다." },

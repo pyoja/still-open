@@ -265,7 +265,7 @@ export const LATER_STORIES_3: StoryDef[] = [
     "주민센터 쌀 나눔 상자에 쌀 한 포대를 놓고 왔습니다.",
   ], { when: OLD, tone: "good", fx: { mind: 1, bond: 1, skill: -1 }, cooldown: 8 }),
   story("l3_grave_visit", ["가족", "성묘"], [75, 100], [
-    "가파른 부모님 산소 길을 올해는 이웃이 부축하다시피 모셔다 주었습니다.",
+    "가파른 산소 길을 올해는 이웃이 부축하다시피 모셔다 주었습니다.",
     "성묘 가서 잡초를 뽑다 허리를 펴니 산 아래 마을이 많이 바뀌어 있었습니다.",
     "산소 대신 집에서 사진을 놓고 절했습니다.",
   ], { when: { ...OLD, parents: [0, 1] }, tone: "plain", fx: { bond: 1, health: -1 }, cooldown: 4 }),
@@ -422,11 +422,11 @@ export const LATER_CHOICES_3: ChoiceDef[] = [
     { label: "다음에 하자며 넘긴다", line: "분위기를 깨기 싫어 웃으며 다음에 하자고 했습니다.", tone: "plain", fx: { mind: 1, bond: -1 } },
   ], 0, { when: { status: ["retired"], kid: [20, 80] }, p: 0.06, cooldown: 99 }),
   // 재미 기획 2차(2026-11-18): 자녀 결혼식, 복권, 노년 이사
-  choice("L2", "l3_c_kid_wedding", ["가족", "자녀결혼"], [55, 72], "자녀가 결혼을 앞두었습니다", "{막내}(이)가 결혼 날짜를 잡았습니다. 결혼식 비용을 어떻게 나눌지 이야기해야 합니다.", [
+  choice("L2", "l3_c_kid_wedding", ["가족", "자녀결혼앞"], [55, 72], "자녀가 결혼을 앞두었습니다", "{막내}(이)가 결혼 날짜를 잡았습니다. 결혼식 비용을 어떻게 나눌지 이야기해야 합니다.", [
     { label: "형편껏 보태 준다", line: "통장을 정리해 형편에 맞는 만큼을 건넸습니다. 아이는 고개를 숙여 고맙다고 했습니다.", tone: "good", fx: { bond: 2, skill: -1 } },
     { label: "아이들이 알아서 하게 둔다", line: "비용은 두 사람이 정하라고 했습니다. 결혼식 날 맨 앞줄에서 박수를 쳤습니다.", tone: "plain", fx: { mind: 2, bond: -1 } },
     { label: "작은 결혼식을 권한다", line: "가까운 사람만 부르는 작은 식을 권했고, 두 사람은 며칠 의논한 끝에 받아들였습니다.", tone: "plain", fx: { skill: 1, mind: 1, bond: -1 } },
-  ], 0, { when: { status: ["retired"], kid: [26, 40] }, p: 0.2, cooldown: 99 }),
+  ], 0, { when: { kid: [24, 40] }, p: 2, cooldown: 99 }),
   choice("L2", "l3_c_lotto", ["돈", "복권"], [40, 80], "복권을 살까요", "계산대 옆에 복권이 놓여 있습니다. 당첨은 하늘의 별 따기라고들 합니다.", [
     { label: "한 장 사 본다", line: "한 장을 사서 지갑에 넣어 두고 발표 날까지 기분 좋게 지냈습니다. 결과는 낙첨이었습니다.", tone: "plain", fx: { mind: 2, skill: -1 } },
     { label: "사지 않는다", line: "복권 대신 그 돈으로 간식을 사 집에 갔습니다.", tone: "plain", fx: { skill: 1, mind: 1, bond: -1 } },

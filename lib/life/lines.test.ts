@@ -38,7 +38,7 @@ describe("StoryLine.fx", () => {
         expect(Object.keys(x.fx).length).toBeGreaterThan(0);
         for (const v of Object.values(x.fx)) expect(v).not.toBe(0);
       }
-      if (x.variant === undefined || !x.id) continue;
+      if (x.variant === undefined || !x.id || x.id.startsWith("km_")) continue; // km_: 아이 이정표 줄은 이야기 정의가 아니라 kidlife가 만든다(2026-12-08)
       total++;
       // 칩은 정의 효과의 2배(D13)에서 80 넘는 오름을 줄인(D14) 실제 변화다: 방향은 같고 크기는 2배 이하
       const def = lineFx(((d) => (d.vfx ? d.vfx[x.variant!] : d.fx))(byId.get(x.id)!)) ?? {};

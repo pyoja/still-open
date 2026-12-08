@@ -3,7 +3,7 @@
 import type { States } from "./events";
 import type { Marital, Status } from "./simulate";
 
-export interface ShockCtx { age: number; status: Status; marital: Marital; children: number; dating?: boolean; /** 공공 일터(공기업은 구조조정이 없다) */ pub?: boolean }
+export interface ShockCtx { age: number; status: Status; marital: Marital; children: number; dating?: boolean; /** 공공 일터(공기업은 구조조정이 없다) */ pub?: boolean; /** 자녀 기록상 손주가 있는가(가족 깊이 M, 손주 탄생은 자녀 이정표 줄이 맡는다) */ grand?: boolean }
 export interface Shock {
   id: string;
   /** 나이로 고르는 문장들(구체적인 장면) */
@@ -110,8 +110,8 @@ export const SHOCKS: Shock[] = [
     "동네 모임에서 맡은 일을 잘 해냈다며 이웃들이 고맙다고 해, 오랜만에 어깨가 펴졌습니다.",
     "도와준 일이 고마웠다는 손 편지를 받아 서랍에 오래 넣어 두었습니다.",
   ] },
-  { id: "grandkid", tone: "good", w: 2, when: (c) => c.age >= 55 && c.children > 0, fx: { bond: 7, mind: 5 }, texts: [
-    "손주가 태어났다는 전화를 받고 병원 유리창 너머로 작은 얼굴을 한참 보았습니다.",
+  { id: "grandkid", tone: "good", w: 2, when: (c) => c.age >= 55 && c.children > 0, fx: { bond: 7, mind: 5 }, texts: (c) => [
+    ...(c.grand === undefined ? ["손주가 태어났다는 전화를 받고 병원 유리창 너머로 작은 얼굴을 한참 보았습니다."] : []),
     "아이가 오래 준비한 시험에 붙었다는 소식을 전해 와, 그날 저녁 온 식구가 모여 고기를 구웠습니다.",
   ] },
 ];

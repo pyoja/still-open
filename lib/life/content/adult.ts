@@ -9,7 +9,7 @@ export const ADULT_STORIES = [
     "첫 출근 날 거울 앞에서 옷매무새를 몇 번 고쳤습니다.",
     "입사 첫 주에는 이름과 직책을 외우고 퇴근길에 서서 졸았습니다.",
     "첫 월급이 들어와 통장을 세 번 확인하고 부모님 선물부터 떠올렸습니다.",
-  ], { when: { ...JOB, yin: [0, 0] }, once: true, w: 50, tone: "good", fx: { skill: 2, mind: 1 } }),
+  ], { when: { ...JOB, yin: [0, 0], noMem: "worked" }, once: true, w: 50, tone: "good", fx: { skill: 2, mind: 1 } }),
   story("a_job_colleague", ["사람", "동료"], [22, 55], [
     "점심을 같이 먹는 동료가 생겨 상사 흉도 같이 보는 사이가 되었습니다.",
     "옆자리 동료가 쪽지를 남기고 퇴사해 그 책상은 한동안 비어 있었습니다.",

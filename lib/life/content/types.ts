@@ -71,6 +71,10 @@ export interface SCtx {
   money: Record<MoneySlot, string>;
   /** 지금 연봉(만원, 월급 x 12). 연봉 슬롯과 선택지 설명에 쓴다. 시험용 상황에는 없을 수 있다 */
   annual?: number;
+  /** 지금 이야기의 주인공인 아이(가족 깊이 M, 2026-12-08). {자녀}와 {꿈} 슬롯이 이 아이를 부른다. 꿈 카드와 이정표 줄에서만 엔진이 잠깐 세운다 */
+  focus?: { name: string; dream: string };
+  /** 자녀들의 이정표가 지금 어디까지 왔는가(kidlife.ts). 손주, 자녀 결혼, 자녀 입대를 말하는 줄을 실제 기록에 맞춰 거른다. 없으면(시험용) 거르지 않는다 */
+  kin?: { grand: boolean; wed: boolean; wedSoon?: boolean; enlist: boolean };
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
@@ -85,6 +89,8 @@ export interface Cond {
   parent?: ParentWork[];
   /** now: 올해 동생이 태어남 · has: 동생이 있음 · none: 동생이 없음(아직 포함) */
   younger?: "now" | "has" | "none";
+  /** 형제(손위나 이미 태어난 동생)가 있음. {형제} 슬롯을 쓰는 카드에 건다 */
+  sib?: boolean;
   grand?: boolean;
   /** 지금 처지가 된 지 몇 해째(포함) */
   yin?: [number, number];
@@ -115,6 +121,8 @@ export interface Cond {
   parents?: [number, number];
   /** 올해 부모님 한 분이 떠났다 */
   parLeft?: boolean;
+  /** 엔진이 이 아이를 주인공으로 세운 해에만(SCtx.focus) */
+  focus?: boolean;
   /** 첫 중대 결정 풀(early_pool.ts)에서 이 사람이 받는 번호(0부터). 씨앗에서 정해져 한 판에는 한 가지만 맞는다 */
   early?: number;
   /** 두 번째 걸음마 결정 풀(toddler_pool.ts)의 번호(0부터). 첫 결정 번호와 소금이 달라 독립이다 */

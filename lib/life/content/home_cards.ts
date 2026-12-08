@@ -16,7 +16,7 @@ export const HOME_EVENTS: LifeEvent[] = [
   },
   {
     id: "home_alone", title: "혼자 살 집을 정할 때", body: "직장에 다닌 지 몇 해가 지났습니다. 부모님 집에서 계속 지낼지, 나가서 혼자 살지 정해야 합니다.", p: 0.12,
-    when: (c) => (c.status === "job" || c.status === "selfemp") && c.marital === "single" && !c.owner && c.age >= 25 && c.age <= 35,
+    when: (c) => (c.status === "job" || c.status === "selfemp") && c.marital === "single" && !c.owner && c.age >= 25 && c.age <= 35 && (c.parents ?? 2) >= 2, // "부모님 집"이라 두 분이 다 계실 때만(가족 깊이 M)
     options: [
       { label: "부모님 집에서 계속 지낸다", line: "출근길마다 부모님이 챙겨 주신 도시락 가방을 한 번 더 확인하고 현관을 나섰습니다.", tone: "plain", fx: { bond: 2, mind: -1 }, desc: "돈은 모이지만 마음 놓고 쉴 내 공간이 없습니다." },
       { label: "월세 원룸에서 독립한다", line: "월세 원룸 열쇠를 받고 첫날 밤 냉장고 소리만 들리는 방에서 라면을 끓였습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, cash: -400, desc: "내 공간이 생기지만 월세와 외로움이 따라옵니다." },

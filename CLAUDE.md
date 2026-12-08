@@ -51,6 +51,7 @@
 - 시험 세 가지(2026-11-27 갱신): 평소엔 `npm test`(빠른 묶음, 지문·메아리·가족 조건 같은 보호 시험은 모두 포함, 느린 19개 파일만 뺌). 엔진이나 카드를 바꿨을 땐 푸시 전에 `npm run test:slow`(느린 묶음 19개 파일, `vitest.config.mts`의 `SLOW_TESTS`)도 한 번 돈다. 엔진을 크게 바꿨거나 큰 작업을 마쳤을 땐 `npm run test:deep`(1만 명, 오래 걸림). 전부 한 번에는 `npx vitest run`. 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다. 시험을 겹쳐 돌리면 시간 초과가 나니 하나씩 돌린다.
 - 함정(2026-11-19): 자동 시뮬레이션은 투자를 늘 예금으로 굴려서, 투자 서술과 `chosen` 연애 이별은 `lifeRun(seed, {interactive:true})`로만 확인된다. 가상자산 한 해 수익률은 `CRYPTO_CAP`(+50%, D 등급 가정)으로 자른다.
 - 함정(2026-12-08): 요청마다 그리는 OG 그림(`app/r/[code]/opengraph-image.tsx`)에서 글꼴 바이트를 `"use cache"`로 담으면 두 번째 요청부터 "Unsupported OpenType signature"로 깨진다. 모듈 변수에 한 번 읽어 두고, 경로는 고정 문자열로 써야 배포 묶음에 실린다. 미리보기 로봇(카카오톡 등)이 og 태그를 `<head>`에서 받으려면 `next.config.ts`의 `htmlLimitedBots`에 들어 있어야 한다.
+- 함정(2026-12-08, 가족 깊이 M): 아이마다의 인생 기록은 `lib/life/kidlife.ts`(씨앗 `fork`)가 정하고 이정표 줄 `km_*`는 변주를 인생마다 돌려 쓴다(같은 변주 반복은 `mood.test.ts`가 잡음). 꿈 카드(`kq_dream`)와 아이 결혼 카드(`l3_c_kid_wedding`, 태그 `자녀결혼앞`)는 `simulate.ts`가 때가 되면 강제로 띄운다. 사람마다 사이(`lib/life/ties.ts`, `row.ties`)는 표시용이라 결과와 지문에 영향이 없다. `{형제}` 슬롯은 손위가 있으면 손위, 없으면 동생이고, 형제가 나오는 줄은 `when: { sib: true }`를 건다.
 - 함정(2026-12-02): PR을 합치거나 `git pull`로 남의 변경을 받은 뒤에는 `npm install`을 한 번 돈다. 새 패키지(예: `postgres`)가 안 깔려 있으면 `db.test.ts`와 `tsc`가 엉뚱하게 실패한다.
 
 ## 플레이 지적을 받으면 (2026-11-19)
