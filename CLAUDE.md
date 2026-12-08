@@ -47,6 +47,7 @@
 - 유료 호출(이미지 생성 AI 등)은 쓰기 전에 사용자에게 묻는다.
 - 함정(2026-11-17): 엔진(`lib/life/simulate.ts`)을 바꾸면 골든 지문 말고도 사망 나이 지문 시험 2개(`lib/life/cause.test.ts`, `lib/life/military_saving.test.ts`)의 기준값을 같이 고친다. 분포가 맞는지는 `calibration.test.ts`가 따로 지킨다. 새 카드만 더해도 인생이 바뀌어 지문 3개가 달라진다.
 - 함정(2026-11-19): 새 선택 카드는 선택지마다 메아리(`echo.ts`, `EARLY_ECHO`)가 있어야 하고(`echo.test.ts`), 자녀나 배우자 말이 들어가면 `when`에 가족 조건을 건다(`consistency.test.ts`). 어린 시절 정해진 나이 카드는 `EARLY_CHOICES`(나이 중복 불가) 대신 `CHILD_CHOICES`에 둔다.
+- 함정(2026-12-08): 내 부모는 글에 "어머니/아버지"로 박지 말고 `{엄마}`/`{아빠}` 슬롯을 쓴다(스무 살부터 어머니, 아버지로 바뀜). "부모님"은 두 분이 다 계실 때만 걸러진다. 아이 곁 한 줄은 아이디 머리 `kd_`로 한 해 한 줄 따로 뽑히니(`pick.ts`의 `KID_DAILY`), 새 아이 줄은 `child_lines.ts`에 이야기마다 다른 세부 태그로 더한다. `{가운데}`는 셋 이상, `{첫째}`와 `{막내}`를 함께 부르면 둘 이상일 때만 나온다(`kinOk`).
 - 시험 세 가지(2026-11-27 갱신): 평소엔 `npm test`(빠른 묶음, 지문·메아리·가족 조건 같은 보호 시험은 모두 포함, 느린 19개 파일만 뺌). 엔진이나 카드를 바꿨을 땐 푸시 전에 `npm run test:slow`(느린 묶음 19개 파일, `vitest.config.mts`의 `SLOW_TESTS`)도 한 번 돈다. 엔진을 크게 바꿨거나 큰 작업을 마쳤을 땐 `npm run test:deep`(1만 명, 오래 걸림). 전부 한 번에는 `npx vitest run`. 대량 시험에 인원을 넣을 땐 `process.env.DEEP_TEST`로 평소와 깊은 시험 값을 나눈다. 시험을 겹쳐 돌리면 시간 초과가 나니 하나씩 돌린다.
 - 함정(2026-11-19): 자동 시뮬레이션은 투자를 늘 예금으로 굴려서, 투자 서술과 `chosen` 연애 이별은 `lifeRun(seed, {interactive:true})`로만 확인된다. 가상자산 한 해 수익률은 `CRYPTO_CAP`(+50%, D 등급 가정)으로 자른다.
 - 함정(2026-12-08): 요청마다 그리는 OG 그림(`app/r/[code]/opengraph-image.tsx`)에서 글꼴 바이트를 `"use cache"`로 담으면 두 번째 요청부터 "Unsupported OpenType signature"로 깨진다. 모듈 변수에 한 번 읽어 두고, 경로는 고정 문자열로 써야 배포 묶음에 실린다. 미리보기 로봇(카카오톡 등)이 og 태그를 `<head>`에서 받으려면 `next.config.ts`의 `htmlLimitedBots`에 들어 있어야 한다.

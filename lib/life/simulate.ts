@@ -1584,7 +1584,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 19 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
-    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
+    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, kidList: births.map((b) => ({ name: b.name.slice(1), age: age - b.age })), par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
@@ -1716,6 +1716,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const due: number = (canAsk || (fp >= 0 && lastAsk < age - 1 && !soon)) && status !== "military" ? (fp >= 0 ? fp : arcs.findIndex((x) => x.due <= age)) : -1;
       if (due >= 0) { ev = ARC_EVENTS[arcs[due].id]; arcs.splice(due, 1); }
       if (ev?.id === "home_loan") ev = homeLoanEvent(loan, bank, P.loanRate); // 선택지에 대출과 통장 숫자를 붙인다(2026-11-17 E)
+      if (ev && (ev.body + ev.options.map((o) => o.line).join("")).includes("{")) ev = { ...ev, title: fill(ev.title, sctx), body: fill(ev.body, sctx), options: ev.options.map((o) => ({ ...o, label: fill(o.label, sctx), line: fill(o.line, sctx), ...(o.alt ? { alt: o.alt.map((x) => fill(x, sctx)) } : {}) })) }; // 아이 이름을 부르는 이어지는 이야기(가족 깊이 S2)
     } else ev = null;
     if (ev) {
       markAsk(age, ev.major);

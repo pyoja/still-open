@@ -1,6 +1,7 @@
 // 이야기 줄과 작은 선택을 "고르는 규칙". 별도 난수 줄기(root.fork("story"))만 쓴다 — 통계를 맞춘 줄기에 영향이 없다.
 // 반복 방지: 쿨다운 · 같은 해 같은 태그 금지 · 가까운 해에 쓴 태그 감점 · 처지 가산 · 오래 안 나온 영역 보정 · 변주 문장.
 import type { Rng } from "../../engine/rng";
+import { dist } from "../../engine/data";
 import { fillSlots } from "../josa";
 import { petKind, randomName, siblingName } from "../names";
 const formatMan = (man: number) => (man >= 10000 ? `${Math.floor(man / 10000)}억 ${(man % 10000).toLocaleString("ko-KR")}만 원`.replace(" 0만 원", " 원") : `${man.toLocaleString("ko-KR")}만 원`);
@@ -12,11 +13,13 @@ import { TODDLER_POOL_SIZE } from "./toddler_pool";
 import { KIND_MEM, PET_KINDS } from "./pet_cards";
 import { MONEY_SLOTS, type Area, type ChoiceDef, type Cond, type Family, type ParentWork, type SCtx, type StoryDef, type Tone } from "./types";
 
+/** 아이 곁 한 줄(child_lines.ts)의 아이디 머리. 세부 태그는 이야기마다 달라 연속한 해에 같은 태그가 나오지 않는다 */
+export const KID_DAILY = "kd_";
 export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "동네", "마음"];
 /** 연봉 슬롯: 지금 연봉에 배수를 곱한 값(선택지 설명용). 위로금은 월급 서른 달 치 */
 const SALARY_MULT: Record<string, number> = { 연봉: 1, 연봉조금: 1.05, 연봉올림: 1.08, 연봉이직: 1.1, 연봉크게: 1.12 };
 const SALARY_SLOTS = [...Object.keys(SALARY_MULT), "위로금"];
-export const SLOTS = ["이름", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "엄마", "아빠", "내호칭", "가운데", "첫째나이", "꿈", "조부모", "떠난부모", "동네", "시도", "집", "동생", "손위", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -68,9 +71,38 @@ const JOSA: [RegExp, (b: boolean, r: boolean) => string][] = [
   [/(.)\(으\)로/g, (b, r) => (b && !r ? "으로" : "로")],
 ];
 
+/** 문자열을 0 이상의 정수로(난수 줄기를 쓰지 않고 이름에서 정해지는 값) */
+function hashStr(key: string): number {
+  let h = 2166136261;
+  for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
+  return h >>> 0;
+}
+/** 스무 살이 넘어도 "엄마, 아빠"로 부르는 사람(가까운 사이). 비율은 게임 속 가정이다(어머니 쪽 40%, 아버지 쪽 25%) */
+const STAY_MOM = 40, STAY_DAD = 25;
+const parentWord = (c: SCtx, mom: boolean) => {
+  if (c.age < 20 || hashStr(`${mom ? "엄마" : "아빠"}|${c.name}|${c.region}`) % 100 < (mom ? STAY_MOM : STAY_DAD)) return mom ? "엄마" : "아빠";
+  return mom ? "어머니" : "아버지";
+};
+/** 초등학생 희망 직업 상위 다섯(교육부·직업능력연구원 2024, C 등급). 아이 이름으로 하나를 정해 평생 같은 꿈을 말한다 */
+const HOPE_JOB = dist("family.child_hope_job.elementary").filter((d) => d.label !== "그 밖의 직업" && d.label !== "희망 직업 없음"); // 꿈은 이름 있는 상위 5개 안에서
+export function dreamOf(kidName: string): string {
+  const total = HOPE_JOB.reduce((a, d) => a + d.value, 0);
+  let x = (hashStr(`꿈|${kidName}`) % 10000) / 10000 * total;
+  for (const d of HOPE_JOB) { if (x < d.value) return d.label; x -= d.value; }
+  return HOPE_JOB[0].label;
+}
+
 export function slotValue(slot: string, c: SCtx): string {
   switch (slot) {
     case "이름": return c.name;
+    case "엄마": return parentWord(c, true);
+    case "아빠": return parentWord(c, false);
+    case "내호칭": return c.sex === "male" ? "아빠" : "엄마";
+    case "가운데": return c.kidList?.[1]?.name ?? "둘째";
+    case "첫째나이": return c.kidList?.[0] ? nativeAge(c.kidList[0].age) : "어린";
+    case "꿈": return dreamOf(c.kidList?.[0]?.name ?? c.name);
+    case "조부모": return c.par?.mother ? "할아버지" : "할머니"; // 아이 쪽에서 본 떠난 분. 두 분 다 떠났으면 어머니 쪽으로 부른다
     case "동네": return c.region.split(" ").slice(1).join(" ") || c.region;
     case "시도": return c.sido;
     case "떠난부모": return c.par?.who || "부모님";
@@ -119,6 +151,13 @@ export function castOk(text: string, c: SCtx, intro: (mem: string) => boolean): 
   }
   return true;
 }
+/** 자녀 이름 게이트: {가운데}는 셋 이상일 때, {첫째}와 {막내}를 한 줄에 함께 부르면 둘 이상일 때만 */
+export function kinOk(text: string, c: SCtx): boolean {
+  const n = c.kidList?.length ?? c.children;
+  if (text.includes("{가운데}") && n < 3) return false;
+  if (text.includes("{첫째}") && text.includes("{막내}") && n < 2) return false;
+  return true;
+}
 const storyIntro = (d: StoryDef, v: number) => (mem: string) => !!d.sets?.includes(mem) || !!d.vsets?.[v]?.includes(mem) || ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
 const choiceIntro = (d: ChoiceDef) => (mem: string) => ([] as string[]).concat(d.when?.noMem ?? []).includes(mem);
 
@@ -128,6 +167,8 @@ export function parentWordsOk(text: string, c: SCtx): boolean {
   // 할아버지, 시어머니처럼 앞에 붙은 말은 내 부모가 아니다
   if (/(?<![할시])(어머니|어머님)|엄마/.test(text) && !p.mother) return false;
   if (/(?<![할시])(아버지|아버님)|아빠/.test(text) && !p.father) return false;
+  // "부모님"은 두 분이 다 계실 때만(가족 깊이 S5). 시부모님, 양가는 한 분이라도 계시면 된다
+  if (/(?<![시])부모님/.test(text) && !/양가/.test(text) && !(p.mother && p.father)) return false;
   if (/부모님|양가/.test(text) && !p.mother && !p.father) return false;
   return true;
 }
@@ -178,6 +219,10 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (w.jobType && !(c.job && w.jobType.includes(c.job.type))) return false;
   if (w.shop && !(c.shop && w.shop.includes(c.shop))) return false;
   if (w.kid && !(c.kidAge !== null && c.kidAge >= w.kid[0] && c.kidAge <= w.kid[1])) return false;
+  if (w.kid1) {
+    const a = c.kidList?.[0]?.age;
+    if (a === undefined || a < w.kid1[0] || a > w.kid1[1]) return false;
+  }
   if (w.mYears && (c.mYears < w.mYears[0] || c.mYears > w.mYears[1])) return false;
   if (w.parents && c.par) {
     const n = (c.par.mother ? 1 : 0) + (c.par.father ? 1 : 0);
@@ -261,7 +306,7 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
   const yearTags = new Set<string>();
   const take = (d: StoryDef) => {
     const explicit = parentExplicit(d.when);
-    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => (explicit || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)));
+    const vi = freshVariant(s, d.id, rs.int(0, d.variants.length - 1), d.variants.length, (v) => (explicit || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c));
     if (d.once || d.at !== undefined) s.used.add(d.id);
     const text = fill(d.variants[vi], c);
     const memAt = d.recall && d.when?.mem !== undefined ? c.mem.get(d.when.mem) : undefined;
@@ -276,16 +321,27 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
     if (!militaryOk(d, c)) return false;
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
-    return matches(d.when, c) && d.variants.some((v, vi) => (parentExplicit(d.when) || parentWordsOk(v, c)) && castOk(v, c, storyIntro(d, vi)));
+    return matches(d.when, c) && d.variants.some((v, vi) => (parentExplicit(d.when) || parentWordsOk(v, c)) && castOk(v, c, storyIntro(d, vi)) && kinOk(v, c));
   };
   const pool = forAge(defs, c.age).filter(ok);
   for (const d of pool) if (d.at === c.age || d.when?.parLeft) take(d); // 부모님이 떠난 해의 작별 줄은 반드시 낸다
   const free = pool.filter((d) => d.at === undefined && !d.when?.parLeft);
-  target = Math.min(target, out.length + Math.floor(free.length / 3)); // 풀이 얇으면 줄 수를 줄인다: 같은 줄이 곧 되풀이되는 것보다 낫다
+  const others = free.filter((d) => !d.id.startsWith(KID_DAILY)); // 아이 곁 줄은 아래에서 한 해 한 줄만
+  // 아이가 열여덟 살까지인 해에는 아이 곁의 한 줄을 먼저 하나 고른다(가족 깊이 S3, 2026-12-08)
+  // 새 변주가 남은 이야기를 먼저 쓰고, 다 쓴 이야기는 변주를 모두 본 뒤에만 되풀이한다(가족 조건으로 못 쓰는 변주가 있으면 건너뛴다)
+  if (c.kidAge !== null && c.kidAge <= 18) {
+    const vOk = (d: StoryDef, v: number) => (parentExplicit(d.when) || parentWordsOk(d.variants[v], c)) && castOk(d.variants[v], c, storyIntro(d, v)) && kinOk(d.variants[v], c);
+    const kd = free.filter((d) => d.id.startsWith(KID_DAILY));
+    const fresh = kd.filter((d) => d.variants.some((_, v) => !s.seenV.get(d.id)?.has(v) && vOk(d, v)));
+    const done = kd.filter((d) => (s.seenV.get(d.id)?.size ?? 0) >= d.variants.length);
+    const pickFrom = fresh.length > 0 ? fresh : done;
+    if (pickFrom.length > 0) take(rs.pickWeighted(pickFrom, pickFrom.map((d) => d.w ?? 1)));
+  }
+  target = Math.min(target, out.length + Math.floor(others.length / 3)); // 풀이 얇으면 줄 수를 줄인다: 같은 줄이 곧 되풀이되는 것보다 낫다
   const domainCount = new Map<string, number>();
   for (const o of out) domainCount.set(o.tags[0], (domainCount.get(o.tags[0]) ?? 0) + 1);
   while (out.length < target) {
-    const cand = free.filter((d) => !out.some((o) => o.id === d.id) && !d.tags.some((t) => !isDomain(t) && yearTags.has(t)));
+    const cand = others.filter((d) => !out.some((o) => o.id === d.id) && !d.tags.some((t) => !isDomain(t) && yearTags.has(t)));
     if (cand.length === 0) break;
     const score = cand.map((d) => {
       let w = d.w ?? 1;
@@ -308,7 +364,7 @@ export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly Choic
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     if (!militaryOk(d, c)) return false;
-    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d));
+    return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d)) && kinOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c);
   };
   const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);

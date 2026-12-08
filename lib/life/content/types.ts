@@ -59,6 +59,8 @@ export interface SCtx {
   shop: string | null;
   /** 막내 자녀의 나이(자녀가 없으면 null) */
   kidAge: number | null;
+  /** 자녀 목록(태어난 순서, 성 뺀 이름과 올해 나이). 시험용 상황에는 없을 수 있다(가족 깊이 S2, 2026-12-08) */
+  kidList?: { name: string; age: number }[];
   /** 부모님이 살아 계신가(가족 칸과 같은 값: facts.parentsOf). 없으면(시험용) 가리지 않는다. left: 올해 한 분이 떠났다 */
   par?: { mother: boolean; father: boolean; left: boolean; /** 올해 떠난 분(어머니, 아버지, 둘이면 부모님) */ who: string };
   /** 지금 결혼 생활 몇 해째인가(결혼 중이 아니면 0) */
@@ -105,6 +107,8 @@ export interface Cond {
   shop?: string[];
   /** 막내 자녀 나이 범위(포함). 자녀가 없으면 맞지 않는다 */
   kid?: [number, number];
+  /** 첫째 자녀 나이 범위(포함). {첫째}를 부르는 줄과 아이가 묻는 카드에 쓴다(2026-12-08) */
+  kid1?: [number, number];
   /** 결혼 생활 햇수 범위(포함) */
   mYears?: [number, number];
   /** 살아 계신 부모님 수 범위(포함). 적으면 줄 속 "어머니, 아버지, 부모님" 말에 맞춰 자동으로 거른다 */

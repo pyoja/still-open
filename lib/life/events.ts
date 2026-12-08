@@ -497,7 +497,7 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       note: (c) => ({ text: `${c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세"} 가구의 ${share("money.debt.holding_rate.by_age", c.age < 40 ? "30~39세" : c.age < 50 ? "40~49세" : "50~59세")}%가 빚이 있습니다`, id: "money.debt.holding_rate.by_age" }),
     }),
     arc({
-      id: "child_school", title: "아이가 학교에 들어갑니다", body: "첫째가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
+      id: "child_school", title: "아이가 학교에 들어갑니다", body: "{첫째}(이)가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
         { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 되어 아이의 학업이 안정되지만, 학원비가 들고 아이도 바빠집니다. 비용은 초등 6년 합계입니다.` },
         { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이의 학업 성장 폭이 가장 크지만 아이의 마음 여유가 줄고, 선생님을 구하고 시간을 맞추는 일이 따릅니다. 비용은 초등 6년 합계입니다.` },
@@ -659,11 +659,11 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       note: () => ({ text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" }),
     }),
     arc({
-      id: "child_leave", title: "아이가 집을 떠납니다", body: "다 큰 첫째가 독립하겠다고 해서 방 하나가 비게 됩니다.",
+      id: "child_leave", title: "아이가 집을 떠납니다", body: "다 큰 {첫째}(이)가 독립하겠다고 해서 방 하나가 비게 됩니다.",
       options: [
-        { label: "보내 주고 방을 비워 둔다", line: "첫째 방을 그대로 두고 이불만 한 번씩 털었습니다.", tone: "plain", fx: { mind: 1, bond: -1 }, desc: "아이가 스스로 서게 두지만 집이 조용해집니다." },
+        { label: "보내 주고 방을 비워 둔다", line: "{첫째}의 방을 그대로 두고 이불만 한 번씩 털었습니다.", tone: "plain", fx: { mind: 1, bond: -1 }, desc: "아이가 스스로 서게 두지만 집이 조용해집니다." },
         { label: "이삿짐을 같이 싼다", line: "주말 내내 상자를 같이 싸면서 냄비 하나를 몰래 더 넣었습니다.", tone: "good", fx: { bond: 2, health: -1 }, desc: "몸은 고되지만 아이와 마지막 주말을 함께 보냅니다." },
-        { label: "보증금을 보태 준다", line: "보증금에 보태라며 봉투를 건네자 첫째가 고개를 숙인 채 받았습니다.", tone: "good", fx: { bond: 2, mind: -1 }, cash: -1000 },
+        { label: "보증금을 보태 준다", line: "보증금에 보태라며 봉투를 건네자 {첫째}(이)가 고개를 숙인 채 받았습니다.", tone: "good", fx: { bond: 2, mind: -1 }, cash: -1000 },
       ], def: 0,
     }),
   ].map((e) => [e.id, e]),

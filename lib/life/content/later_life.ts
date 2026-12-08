@@ -137,7 +137,7 @@ const LATER_STORIES_1: StoryDef[] = [
   ], { when: { owner: true, status: ["job", "selfemp", "retired"] }, tone: "plain", fx: { mind: -1 }, cooldown: 6, note: NOTE_HOME }),
   // ---------- 자녀 독립(빈 둥지) ----------
   story("l1_empty_nest", ["가족", "빈둥지"], [48, 64], [
-    "막내가 독립하자 집이 갑자기 조용해져, 빈 방 문을 닫지 않고 열어 두었습니다.",
+    "{막내}(이)가 독립하자 집이 갑자기 조용해져, 빈 방 문을 닫지 않고 열어 두었습니다.",
     "저녁 반찬 양이 저절로 줄어 불 꺼진 아이 방 앞을 지날 때마다 걸음이 느려졌습니다.",
     "아이 방을 서재로 바꿔 책장을 채우며 새 시작을 하는 기분이 들었습니다.",
   ], { when: { kids: true, kid: [22, 34] }, tone: "plain", fx: { mind: -2, bond: -1 }, cooldown: 12, once: true, w: 6 }),
@@ -206,7 +206,7 @@ const LATER_STORIES_1: StoryDef[] = [
     "{떠난부모}(이)가 세상을 떠나셨고 장례 내내 이웃이 건넨 흰 봉투가 상 위에 쌓였습니다.",
     "{떠난부모}(이)가 떠나신 뒤 빈 집을 정리하며 옷장 속 낡은 옷에 오래 눈길이 머물렀습니다.",
     "{떠난부모} 장례를 치르고 모인 가족이 사진 앞에서 말없이 서 있다가 식은 찻잔을 치웠습니다.",
-  ], { when: { parLeft: true }, heavy: true, tone: "bad", fx: { mind: -5, bond: 1 }, w: 60, cooldown: 0 }),
+  ], { when: { parLeft: true }, heavy: true, tone: "bad", fx: { mind: -5, bond: 1 }, w: 60, cooldown: 0, sets: ["par_left"] }),
   story("l1_parent_inheritance", ["돈", "상속"], [48, 70], [
     "부모님이 남기신 집을 두고 형제들이 모여 앉아 서두르지 않고 서로의 사정을 들었습니다.",
     "상속 서류를 챙기러 관공서를 오가는 일이 번거로웠는데 법무사 안내를 받아 하나씩 마쳤습니다.",
