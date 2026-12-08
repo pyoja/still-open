@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { sameDay } from "@/lib/life/cohort";
 import type { BirthFacts } from "@/lib/life/facts";
 import type { LogLine } from "@/lib/life/narrate";
-import { shareUrl } from "@/lib/life/share";
+import { resultOf, resultUrl } from "@/lib/life/shareResult";
 import { buildCard, CARD_H, CARD_KINDS, CARD_LABEL, CARD_W, cardAlt, SITE_NAME, STORY_H, storyOps, type CardKind } from "@/lib/life/shareCards";
 import type { Life } from "@/lib/life/simulate";
 import { renderCard } from "./share/renderCard";
@@ -27,7 +27,7 @@ export function ShareCards({ life, log, name, facts, seed, basis, line = "" }: {
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const input = useMemo(() => ({ life, log, name, facts, seed, basis, peers, siteUrl: origin }), [life, log, name, facts, seed, basis, peers, origin]);
   const ops = useMemo(() => (story ? storyOps(buildCard(kind, input)) : buildCard(kind, input)), [kind, input, story]);
-  const link = origin ? shareUrl(origin, { seed, basis, custom: facts.custom }) : ""; // 커스텀 판은 정한 값(이름 빼고)도 싣는다
+  const link = useMemo(() => (origin ? resultUrl(origin, resultOf(life, name)) : ""), [origin, life, name]); // 결과 링크(/r/…): 친구가 이 결과 카드를 먼저 본다
 
   useEffect(() => {
     const c = ref.current;
@@ -56,7 +56,7 @@ export function ShareCards({ life, log, name, facts, seed, basis, line = "" }: {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(line ? `${line}\n${link}` : link);
-      setNote("링크를 복사했습니다. 이 링크로 들어오면 같은 곳에서 태어난 같은 사람으로 시작합니다.");
+      setNote("링크를 복사했습니다. 받는 사람은 이 결과 카드부터 봅니다.");
     } catch {
       setNote("자동 복사가 막혔습니다. 아래 주소를 직접 복사해 주세요.");
     }

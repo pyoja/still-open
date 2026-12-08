@@ -148,6 +148,9 @@ const SCENES: Record<CauseKind | "child", [string[], string[]]> = {
   ],
 };
 
+/** 마지막 줄 후보 전체(결과 공유 링크가 문장 대신 이 번호를 싣는다, lib/life/shareResult.ts). 순서를 바꾸면 이미 퍼진 링크의 문장이 달라진다 */
+export const FINAL_LINES: string[] = [...new Set(Object.values(SCENES).flatMap((s) => s[1]))];
+
 /** 죽는 해 마지막 장면 두 줄: [전조, 마지막]. 어린 나이의 병은 어린이 장면을 쓴다. known이면 이미 진단받고 앓아 온 병이라 마지막 해 줄을 쓴다 */
 export function deathLines(cause: string, age: number, r: Rng, known = false): [string, string] {
   const kind = causeKind(cause, age);
