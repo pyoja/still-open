@@ -26,6 +26,11 @@ export const metadata: Metadata = {
   description,
   openGraph: { title: "태어나 보니 한국", description, siteName: "태어나 보니 한국", locale: "ko_KR", type: "website" },
   twitter: { card: "summary_large_image", title: "태어나 보니 한국", description },
+  // 구글 서치 콘솔, 네이버 서치어드바이저 소유 확인
+  verification: {
+    google: "2iqnaAdhdYFEKmgI2KYEE0z1BcJXyokKjicJ1-AX4h0",
+    other: { "naver-site-verification": "ab6ea7683ebdf786d8d0198d50507a2889d4c1d7" },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
