@@ -7,9 +7,10 @@ import { postNote, useVoices, type RunPayload } from "./api";
 
 const MSG: Record<string, string> = {
   short: "두 글자 이상 써 주세요.",
-  long: "두 글자 이상 써 주세요.",
+  long: "40자까지 쓸 수 있습니다.",
   link: "링크, 전화번호, 이메일은 남길 수 없습니다.",
-  banned: "쓸 수 없는 말이 들어 있습니다.",
+  ad: "광고나 홍보로 보이는 말은 남길 수 없습니다.",
+  banned: "쓸 수 없는 말이 들어 있습니다. 조금 고쳐서 다시 남겨 주세요.",
   limit: "오늘은 세 번까지 남길 수 있습니다. 내일 다시 와 주세요.",
   done: "이 인생에는 이미 한마디를 남겼습니다.",
   dup: "같은 말이 이미 올라와 있습니다.",
