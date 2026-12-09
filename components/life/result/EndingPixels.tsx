@@ -32,7 +32,7 @@ export function mourners(life: Life): Person[] {
   ];
   if (last?.marital === "married") out.push({ key: "spouse", label: "배우자", name: spouse, sex: other, stage: stageOfAge(life.deathAge), gone: false });
   else if (last?.marital === "widowed") out.push({ key: "spouse", label: "배우자", name: spouse, sex: other, stage: "elder", gone: true });
-  life.births.forEach((b, i) => out.push({ key: `kid${i}`, label: ["첫째", "둘째", "셋째", "넷째"][i] ?? "자녀", name: b.name, sex: b.sex, stage: stageOfAge(Math.max(0, life.deathAge - b.age)), gone: false }));
+  life.births.forEach((b, i) => out.push({ key: `kid${i}`, label: ["첫째", "둘째", "셋째", "넷째"][i] ?? "자녀", name: b.name, sex: b.sex, stage: b.diedAt !== undefined ? stageOfAge(b.diedAt) : stageOfAge(Math.max(0, life.deathAge - b.age)), gone: b.diedAt !== undefined }));
   const top = out.slice(0, friend ? 7 : 8);
   if (friend) top.push({ key: "friend", label: "친구", name: friend, sex: life.sex, stage: stageOfAge(life.deathAge), gone: false }); // 단짝 친구도 마지막 길에 온다
   return top;

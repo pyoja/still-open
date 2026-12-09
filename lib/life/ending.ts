@@ -29,7 +29,7 @@ export function lifeTitle(l: Life): LifeTitle {
     if (worked >= 38) return { title: "일로 채운 인생", why: `결혼과 출산 없이 일한 해가 ${worked}년이었습니다.` };
     if (avgMind >= 58 && avgBond >= 50) return { title: "혼자서도 충분했던 삶", why: "결혼과 출산 없이 자기 방식으로 살았습니다." };
   }
-  if (l.births.length >= 3) return { title: "북적이던 집", why: `아이 ${l.births.length}명과 함께한 인생입니다. 오늘날 한국에서는 드문 일입니다.` };
+  if (l.births.filter((b) => b.diedAt === undefined).length >= 3) return { title: "북적이던 집", why: `아이 ${l.births.filter((b) => b.diedAt === undefined).length}명과 함께한 인생입니다. 오늘날 한국에서는 드문 일입니다.` };
   if (l.shops.some((x) => x.closed) && shop < 15) return { title: "한 번 문을 닫은 사람", why: `가게를 열었다가 ${l.shops.filter((x) => x.closed).length}번 문을 닫았습니다. 새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다.` };
   if (seeking >= 8) return { title: "기다림이 길었던 인생", why: `일자리를 찾는 해가 ${seeking}년이었습니다.` };
   if (l.deathAge >= 95) return { title: "백세를 바라본 사람", why: `${l.deathAge}세까지 살았습니다.` };

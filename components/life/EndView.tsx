@@ -14,7 +14,7 @@ import { ShareCards } from "./ShareCards";
 import { CustomNote } from "./CustomNote";
 import { BlackEnding } from "./result/BlackEnding";
 import { LeftBehindRoom } from "./result/LeftBehindRoom";
-import { AssetDoc, CastDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
+import { AssetDoc, CastDoc, CompareDoc, LedgerDoc, LostDoc, PeersDoc, RemainingDoc, ScenesDoc, TitleRecord, TurningDoc, UnlivedDoc } from "./result/Sections";
 
 export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDay, replay }: {
   life: Life;
@@ -44,6 +44,7 @@ export function EndView({ life, log, name, facts, onAgain, seed, basis, onSameDa
       </div>
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <LeftBehindRoom life={life} />
+        <RemainingDoc life={life} />
         <TurningDoc life={life} />
         <AssetDoc life={life} />
         <LedgerDoc life={life} />

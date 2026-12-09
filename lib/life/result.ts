@@ -19,7 +19,7 @@ export const lifetimeIncome = (l: Life) => Math.round(l.rows.reduce((s, r) => s 
 // ───────── 1. 장례 한 줄 ─────────
 export function funeralLine(l: Life): string {
   const r = lastRow(l);
-  const kids = l.births.length;
+  const kids = l.births.filter((b) => b.diedAt === undefined).length; // 먼저 떠난 아이는 세지 않는다(가족 깊이 L)
   const tail = "마지막 길을 배웅했습니다. 3일 동안 빈소가 열렸습니다.";
   const spouse = r?.marital === "married";
   if (spouse && kids > 0) return `배우자와 자녀 ${kids}명이 ${tail}`;
@@ -32,7 +32,7 @@ export function funeralLine(l: Life): string {
 export function farewellLine(l: Life): string {
   const r = lastRow(l);
   const spouse = l.marriages[l.marriages.length - 1]?.spouseName;
-  const kid = l.births[0]?.name;
+  const kid = l.births.find((b) => b.diedAt === undefined)?.name;
   if (r?.marital === "married" && spouse) return `배우자 ${spouse}의 손은 오래도록 놓이지 않았습니다.`;
   if (kid) return `${kid}의 어릴 적 이야기가 빈소에서 오래 이어졌습니다.`;
   const friend = l.cast.find((c) => c.role === "친구")?.name;

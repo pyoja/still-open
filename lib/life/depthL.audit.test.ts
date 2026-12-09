@@ -4,6 +4,8 @@ import { describe, it } from "vitest";
 import { simulateLife } from "./simulate";
 import { tieLabel } from "./ties";
 import { familyOf, parentsOf } from "./facts";
+import { remaining } from "./remaining";
+import { QX } from "./tables";
 
 const N = Number(process.env.AUDIT_N ?? 1500);
 const AT = process.env.AUDIT_AT ?? "50";
@@ -43,7 +45,7 @@ describe.skipIf(!process.env.REPORT)("가족 깊이 L 측정", () => {
       for (const row of life.rows) {
         const alive = leave.filter((d) => row.age < d).length;
         for (const l of row.story) {
-          if (!/부모님/.test(l.text) || /시부모님|양가|친정|떠나|세상을|장례|남기신|기일/.test(l.text)) continue;
+          if (!/부모님/.test(l.text) || /시부모님|양가|친정|떠나|세상을|장례|남기신|기일|부모님 집/.test(l.text)) continue;
           plural++;
           if (alive >= 2) continue;
           bad++;
@@ -56,4 +58,34 @@ describe.skipIf(!process.env.REPORT)("가족 깊이 L 측정", () => {
     console.log([`"부모님" 복수 줄 ${plural}, 두 분이 다 계시지 않은 해 ${bad} (${pct(bad, plural)}), 바르게 쓴 줄을 뺀 오용 ${badStrict} (${pct(badStrict, plural)})`,
       `  오용 줄: ${[...ids].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "없음"}`].join("\n"));
   }, 600000);
+
+  it("2부: 손주, 남은 사람들, 부모 시점 군대, 아이가 먼저 떠난 비율, 내 운동부", () => {
+    let long = 0, longG = 0, longGNew = 0, res = 0, sons = 0, sonLeave = 0, sonDis = 0, kids = 0, gone = 0, expGone = 0, old = 0, oldLines = 0, ath = 0;
+    for (let s = 1; s <= N; s++) {
+      const life = simulateLife(s);
+      const ids = life.rows.flatMap((r) => r.story.map((l) => l.id ?? ""));
+      if (life.deathAge >= 80 && life.births.length > 0) {
+        long++;
+        if (ids.includes("km_grand")) longG++;
+        if (ids.some((x) => x === "km_gschool" || x === "km_gwed")) longGNew++;
+      }
+      if (remaining(life).length > 0) res++;
+      if (life.deathAge >= 74 && life.births.some((b) => b.diedAt === undefined || b.age + b.diedAt > 74)) { old++; if (ids.includes("km_old")) oldLines++; }
+      if (ids.includes("my_athlete")) ath++;
+      const armyN = ids.filter((x) => x === "km_army").length;
+      sons += armyN; sonLeave += ids.filter((x) => x === "km_leave").length; sonDis += ids.filter((x) => x === "km_discharge").length;
+      for (const b of life.births) {
+        kids++;
+        if (b.diedAt !== undefined) gone++;
+        const end = b.diedAt ?? life.deathAge - b.age;
+        for (let a = 1; a <= end; a++) expGone += QX[b.sex][Math.min(a, 100)];
+      }
+    }
+    console.log([`인생 ${N}판`,
+      `  여든 넘게 산 부모 ${long}명: 손주 탄생 줄 ${longG} (${pct(longG, long)}), 손주 입학이나 결혼 줄 ${longGNew} (${pct(longGNew, long)})`,
+      `  남은 사람들 칸이 보이는 결과 ${res} (${pct(res, N)})`,
+      `  아들 입대 줄 ${sons}, 첫 휴가 ${sonLeave} (${pct(sonLeave, sons)}), 전역 ${sonDis} (${pct(sonDis, sons)})`,
+      `  아이 ${kids}명 가운데 나보다 먼저 떠난 아이 ${gone} (${pct(gone, kids)}), 생명표 기댓값 ${expGone.toFixed(1)} (관측/기댓값 ${(gone / Math.max(1e-9, expGone)).toFixed(2)})`,
+      `  74세 넘게 산 부모 ${old}명 가운데 노년 자녀 줄 ${oldLines} (${pct(oldLines, old)}), 내 운동부 줄이 나온 인생 ${ath} (${pct(ath, N)})`].join("\n"));
+  }, 900000);
 });

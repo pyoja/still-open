@@ -8,9 +8,9 @@ import { simulateLife } from "./simulate";
 const slots = (t: string) => [...t.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
 
 describe("아이 기록(kidlife)", () => {
-  it("이정표 줄과 되돌아봄 줄은 {자녀} {꿈} {일터}만 쓴다", () => {
+  it("이정표 줄과 되돌아봄 줄은 {자녀} {꿈} {일터} {손주}만 쓴다", () => {
     const all = [...Object.values(KID_MILE_LINES).flat(), ...KID_RECALL.flat()];
-    for (const t of all) for (const s of slots(t)) expect(["자녀", "꿈", "일터"]).toContain(s);
+    for (const t of all) for (const s of slots(t)) expect(["자녀", "꿈", "일터", "손주"]).toContain(s);
     expect(KID_RECALL).toHaveLength(3); // 꿈 카드 선택지 셋
   });
 
@@ -39,7 +39,7 @@ describe("아이 기록(kidlife)", () => {
           const l = r.story[i];
           if (!l.id?.startsWith("km_")) continue;
           expect(l.text).not.toMatch(/\{|\}/);
-          expect(life.births.some((b) => l.text.includes(b.name.slice(1)))).toBe(true);
+          expect(life.births.some((b) => l.text.includes(b.name.slice(1))) || (life.grands ?? []).some((g) => l.text.includes(g.name))).toBe(true);
           if (l.id === "km_recall") { recall++; expect(["km_job", "km_pro"]).toContain(r.story[i - 1]?.id); }
         }
       }

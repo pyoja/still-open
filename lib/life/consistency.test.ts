@@ -64,6 +64,9 @@ describe("인생 기록 모순 없음(1만 명)", () => {
         const prev = i ? l.rows[i - 1] : null;
         const hadJob = l.rows.slice(0, i).some((x) => x.status === "job");
         if (r.kid) { if (!first) first = given(r.kid.name); last = given(r.kid.name); }
+        // 가족 깊이 L: 먼저 떠난 아이는 그해부터 첫째, 막내로 불리지 않는다
+        const alive = l.births.filter((b) => b.age <= r.age && (b.diedAt === undefined || b.age + b.diedAt > r.age));
+        if (alive.length && alive.length < l.births.filter((b) => b.age <= r.age).length) { first = given(alive[0].name); last = given(alive[alive.length - 1].name); }
         const lines = [...narrate(prev, r, hadJob).map((x) => ({ id: "", text: x.text })), ...r.story.map((x) => ({ id: x.id ?? "", text: x.text }))];
         for (const { id, text: t } of lines) {
           if (/[{}]|\([이은을과으]\)|^[가을를은는과와]( |$)|\s\s/.test(t)) bad.push(`${s}:${r.age} 빈칸이나 조사 찌꺼기 ${t.slice(0, 30)}`);

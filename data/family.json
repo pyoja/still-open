@@ -806,7 +806,7 @@
     "year": 2026,
     "url": "https://biz.newdaily.co.kr/site/data/html/2024/12/04/2024120400248.html",
     "grade": "D",
-    "note": "대체값. 꿈을 운동선수로 적은 초등학생 가운데 실제로 운동부에 드는 비율의 원표를 찾지 못했다(확인일 2026-12-08). url은 꿈 통계(family.child_hope_job.elementary) 기사다. 운동선수 이야기는 내 직업이 아니라 자녀 이야기로만 쓴다."
+    "note": "대체값. 꿈을 운동선수로 적은 초등학생 가운데 실제로 운동부에 드는 비율의 원표를 찾지 못했다(확인일 2026-12-08). url은 꿈 통계(family.child_hope_job.elementary) 기사다. 2026-12-09부터 꿈이 운동선수인 '나'의 학교 운동부 이야기(lib/life/simulate.ts, MY_ATHLETE)에도 같은 비율을 쓴다. 이야기 줄만 나오고 내 직업, 돈, 능력치에는 영향이 없다(어른 일자리 엔진에 프로 선수 길이 없어 고3 봄에 그만두는 데서 끝난다)."
   },
   {
     "id": "family.kid_life.athlete_pro",

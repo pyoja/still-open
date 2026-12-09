@@ -1,5 +1,5 @@
 // 가상의 이름. 실제 사람과 관계없이 흔한 성과 이름 글자를 씨앗값으로 섞는다(통계가 아니라 연출이다).
-import { createRng } from "../engine/rng";
+import { createRng, type Rng } from "../engine/rng";
 import type { Sex } from "./tables";
 
 const SURNAME = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권", "황", "안", "송", "류", "홍"];
@@ -26,6 +26,14 @@ export function siblingName(seed: number, sex: Sex, tag: string, avoid: string[]
     const n = pool[(start + k) % pool.length];
     if (!avoid.includes(n)) return n;
   }
+  return pool[start];
+}
+
+/** 주어진 난수 줄기로 흔한 이름 하나(성 뺀 이름). avoid에 든 이름과 겹치지 않게 다음 이름으로 넘긴다(손주 이름, 가족 깊이 L) */
+export function pickGiven(r: Rng, sex: Sex, avoid: string[]): string {
+  const pool = GIVEN[sex];
+  const start = pool.indexOf(r.pickWeighted(pool, pool.map(() => 1)));
+  for (let k = 0; k < pool.length; k++) { const n = pool[(start + k) % pool.length]; if (!avoid.includes(n)) return n; }
   return pool[start];
 }
 

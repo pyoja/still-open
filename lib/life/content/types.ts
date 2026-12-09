@@ -72,7 +72,7 @@ export interface SCtx {
   /** 지금 연봉(만원, 월급 x 12). 연봉 슬롯과 선택지 설명에 쓴다. 시험용 상황에는 없을 수 있다 */
   annual?: number;
   /** 지금 이야기의 주인공인 아이(가족 깊이 M, 2026-12-08). {자녀}와 {꿈} 슬롯이 이 아이를 부른다. 꿈 카드와 이정표 줄에서만 엔진이 잠깐 세운다 */
-  focus?: { name: string; dream: string };
+  focus?: { name: string; dream: string; grand?: string };
   /** 자녀들의 이정표가 지금 어디까지 왔는가(kidlife.ts). 손주, 자녀 결혼, 자녀 입대를 말하는 줄을 실제 기록에 맞춰 거른다. 없으면(시험용) 거르지 않는다 */
   kin?: { grand: boolean; wed: boolean; wedSoon?: boolean; enlist: boolean };
 }

@@ -20,7 +20,7 @@ import { bossOf, firstDayLine, groupOf, tierOf, workplaceName } from "./workplac
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
-import { DOMAINS, fill, optCash } from "./content/pick";
+import { DOMAINS, dreamOf, fill, optCash } from "./content/pick";
 import { SALARY_LINES, type SalaryKind } from "./content/salary";
 import { childEvent, marryEvent, MISCARRIAGE_LINES } from "./content/family_cards";
 import { cleanPetName, KIND_MEM, PET_ADOPT, PET_GRIEF, PET_KINDS, PET_LEAVE, PET_MID, petCostMonthly, petEvent, petLifespan, speciesWeights } from "./content/pet_cards";
@@ -31,8 +31,8 @@ import { LOVE_JOBS, LOVE_TRAITS, loveEvent, type LoveKind } from "./content/love
 import { nativeAge } from "./content/pick";
 import type { ChoiceOption } from "./content/types";
 import { randomName, uniqueName } from "./names";
-import { drawKidLife, kidMiles, workplace as kidWorkplace, type KidLife } from "./kidlife";
-import { KID_MILE_LINES, KID_RECALL, KID_TEMPER_MILE } from "./content/kid_milestones";
+import { ATHLETE, drawKidLife, kidMiles, workplace as kidWorkplace, type KidLife } from "./kidlife";
+import { KID_GONE_AFTER, KID_GONE_LINES, KID_MILE_LINES, KID_OLD_LINES, KID_RECALL, KID_TEMPER_MILE, MY_ATHLETE } from "./content/kid_milestones";
 import type { Custom } from "./custom";
 import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
@@ -156,7 +156,10 @@ export interface Life {
   /** 결혼·이혼·출산 기록(통계 시험용) */
   marriages: { age: number; remarriage: boolean; spouseName: string; spouseAge: number }[];
   divorces: { age: number; years: number }[];
-  births: { motherAge: number; order: number; age: number; name: string; sex: Sex }[];
+  /** diedAt: 아이가 나보다 먼저 떠났을 때 그 아이 나이(생명표, 가족 깊이 L) */
+  births: { motherAge: number; order: number; age: number; name: string; sex: Sex; diedAt?: number }[];
+  /** 손주(가족 깊이 L): 내가 살아 있을 때 태어난 아이마다의 첫 손주. bornAt은 내 나이 */
+  grands?: { name: string; parent: string; bornAt: number }[];
   job: Job | null;
   shops: ShopRecord[];
   finalState: States;
@@ -801,6 +804,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const divorces: Life["divorces"] = [];
   const births: Life["births"] = [];
   const kidLives: KidLife[] = []; // 아이마다 태어날 때 한 번 정하는 평생 이정표(가족 깊이 M1)
+  const kidEnd: Rng[] = []; // 아이마다 생명표를 굴리는 따로 줄기(가족 깊이 L): 다른 굴림을 건드리지 않는다
+  const myAthlete = dreamOf(childName) === "운동선수" && root.fork("pathlete").chance(ATHLETE); // 내 운동부 길(가족 깊이 L): 아이와 같은 비율, 따로 줄기
   let tieMap: Record<string, number> = {}; // 사람마다 사이(가족 깊이 M4)
   let tieSpouse = "";
   const kmUsed = new Map<string, number>(); // 이정표 문장 차례(이정표마다)
@@ -1370,8 +1375,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           const kidSex: Sex = rkid.chance(0.512) ? "male" : "female"; // 출생 성비 약 105(게임 연출)
           kid = { name: (sex === "male" ? surname : spouseName.slice(0, 1)) + uniqueName(Math.floor(rkid.next() * 2_000_000_000) + 1, kidSex, used).slice(1), sex: kidSex, order: children };
           births.push({ motherAge: wifeAge, order: children, age, name: kid.name, sex: kidSex });
-          kidLives.push(drawKidLife(root.fork("kidlife" + children), kidSex, kid.name.slice(1)));
-          if (children === 1) cast.첫째 = kid.name.slice(1);
+          kidLives.push(drawKidLife(root.fork("kidlife" + children), kidSex, kid.name.slice(1), [childName, spouseName.slice(1), ...births.map((b) => b.name.slice(1))]));
+          kidEnd.push(root.fork("kidend" + children));
+          if (!births.some((b) => b !== births[births.length - 1] && b.diedAt === undefined)) cast.첫째 = kid.name.slice(1); // 먼저 떠난 아이만 있었으면 이 아이가 첫째로 불린다
           cast.막내 = kid.name.slice(1);
           lastBirthAge = age;
           events.push(`${children}째 출생`);
@@ -1549,13 +1555,31 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const shopGone = status === "selfemp" && (shop as ShopRecord | null) === null;
     const stEff: Status = shopGone ? "seeking" : status;
     // 아이 기록으로 본 올해 가족 사정(가족 깊이 M): 손주가 있는지, 아이 결혼이나 입대가 올해나 지난해였는지. 이 조건이 맞지 않는 글은 걸러진다
+    // 아이가 나보다 먼저 떠나는 일(가족 깊이 L): 아이마다 따로 줄기로 생명표(QX)를 한 해 한 번 굴린다. 첫돌 전은 굴리지 않는다. 효과는 없고 공유 카드에는 싣지 않는다
+    births.forEach((b, i) => {
+      const a = age - b.age;
+      const nm = b.name.slice(1);
+      if (b.diedAt !== undefined) {
+        if (a === b.diedAt + 1) extra.push({ text: fill(KID_GONE_AFTER[(seed + i) % KID_GONE_AFTER.length]!, { focus: { name: nm, dream: "" } } as SCtx), tone: "plain", id: "kid_gone_after", tags: ["가족"] });
+        return;
+      }
+      if (a < 1 || !kidEnd[i]!.chance(QX[b.sex][Math.min(a, 100)])) return;
+      b.diedAt = a;
+      extra.push({ text: fill(KID_GONE_LINES[(seed + i) % KID_GONE_LINES.length]!, { focus: { name: nm, dream: "" } } as SCtx), tone: "bad", id: "kid_gone", tags: ["가족"], help: HELP.mind });
+      const alive = births.filter((x) => x.diedAt === undefined);
+      if (alive.length > 0) { cast.첫째 = alive[0]!.name.slice(1); cast.막내 = alive[alive.length - 1]!.name.slice(1); }
+    });
+    const kidsAlive = births.filter((b) => b.diedAt === undefined);
+    const nAlive = kidsAlive.length;
+    const youngAlive = kidsAlive[nAlive - 1]?.age ?? lastBirthAge;
+    const live = (i: number) => births[i]!.diedAt === undefined;
     const kin = kidLives.length ? {
-      grand: kidLives.some((k, i) => k.grandAge !== null && age - births[i]!.age >= k.grandAge),
-      wed: kidLives.some((k, i) => k.marryAge !== null && (age - births[i]!.age === k.marryAge || age - births[i]!.age === k.marryAge + 1)),
-      wedSoon: kidLives.length > 0 && kidLives[kidLives.length - 1].marryAge !== null && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) >= 1 && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) <= 2, // 막내가 한두 해 뒤 결혼(날짜를 잡는 카드)
-      enlist: kidLives.some((k, i) => k.army !== null && (age - births[i]!.age === k.army || age - births[i]!.age === k.army + 1)),
+      grand: kidLives.some((k, i) => live(i) && k.grandAge !== null && age - births[i]!.age >= k.grandAge),
+      wed: kidLives.some((k, i) => live(i) && k.marryAge !== null && (age - births[i]!.age === k.marryAge || age - births[i]!.age === k.marryAge + 1)),
+      wedSoon: kidLives.length > 0 && live(kidLives.length - 1) && kidLives[kidLives.length - 1].marryAge !== null && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) >= 1 && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) <= 2, // 막내가 한두 해 뒤 결혼(날짜를 잡는 카드)
+      enlist: kidLives.some((k, i) => live(i) && k.army !== null && (age - births[i]!.age === k.army || age - births[i]!.age === k.army + 1)),
     } : undefined;
-    const ctx: Ctx = { age, sex, status: stEff, marital, children, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: children > 0 ? age - lastBirthAge : undefined, pub: !!job && groupOf(job.industry) === "public", ...(kin ? { grand: kin.grand } : {}) };
+    const ctx: Ctx = { age, sex, status: stEff, marital, children: nAlive, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: nAlive > 0 ? age - youngAlive : undefined, pub: !!job && groupOf(job.industry) === "public", ...(kin ? { grand: kin.grand } : {}) };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
     const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older, name: childName, parents: parLeave.every((d) => d > 0) ? { motherAge: fo.motherAge, fatherAge: fo.fatherAge, work: family.parent } : undefined }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
@@ -1604,7 +1628,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     // 큰 사건이 있는 해에는 풍경 줄을 쉰다(결혼, 이혼, 사별, 출생, 집 장만, 일터가 바뀐 해)
     const bigYear = events.length > 0 || (age >= 19 && age === statusSince && (status === "job" || status === "selfemp" || status === "retired"));
-    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: children > 0 ? age - lastBirthAge : null, kidList: births.map((b) => ({ name: b.name.slice(1), age: age - b.age })), ...(kin ? { kin } : {}), par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
+    const sctx: SCtx = { bigYear, age, sex, status: stEff, marital, children: nAlive, owner, sido, region, area, quintile, family, yin: age - statusSince, name: childName, ...(earlyKey ? { earlyKey } : {}), mem: ss.mem, job: job ? { industry: job.industry, size: job.size, type: job.type } : null, shop: (shop as ShopRecord | null)?.path ?? null, kidAge: nAlive > 0 ? age - youngAlive : null, kidList: kidsAlive.map((b) => ({ name: b.name.slice(1), age: age - b.age })), ...(kin ? { kin } : {}), par: { mother: age < parLeave[0], father: age < parLeave[1], left: parLeave.some((d) => d === age), who: parLeave[0] === age && parLeave[1] === age ? "부모님" : parLeave[0] === age ? "어머니" : parLeave[1] === age ? "아버지" : "" }, mYears: marital === "married" ? age - marriedAt : 0, cast, money: { 월급: formatMan(income), 통장: formatMan(Math.max(0, Math.round(bank))), 밀린돈: formatMan(income * 2), 가게: (shop as ShopRecord | null)?.name ?? "가게" }, annual: income * 12 };
     for (const l of pickStories(rs, sctx, ss, STORIES)) {
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
@@ -1623,8 +1647,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     // 아이 이정표(가족 깊이 M2): 태어날 때 정한 기록대로 그 아이 나이에 한 줄. 꿈 카드에서 고른 대답은 첫 일자리 해에 되돌아본다(M3, 결과는 그대로)
     kidLives.forEach((k, i) => {
       const a = age - births[i]!.age;
-      if (a < 1) return;
-      const kc: SCtx = { ...sctx, focus: { name: k.name, dream: k.dream } };
+      if (a < 1 || !live(i)) return;
+      const kc: SCtx = { ...sctx, focus: { name: k.name, dream: k.dream, ...(k.grand ? { grand: k.grand.name } : {}) } };
       for (const mile of kidMiles(k, i + 1, a)) {
         const vs = KID_MILE_LINES[mile];
         const tms = KID_TEMPER_MILE[mile]; // 아홉 살, 사춘기, 다 큰 뒤 연락은 아이 기질대로 갈린다. 같은 기질 형제는 두 줄을 번갈아 받는다
@@ -1638,6 +1662,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           story.push({ text: fill(KID_RECALL[k.answer]![k.dreamJob ? 0 : 1], kc), tone: "good", id: "km_recall", tags: ["가족"], back: `${k.askedAt}세에 꿈을 물었던 날` });
       }
     });
+    // 노년의 자녀(가족 깊이 L): 74, 80, 86, 92세에 살아 있는 아이가 돌아가며 한 줄. 난수는 쓰지 않는다
+    if (nAlive > 0 && (age === 74 || age === 80 || age === 86 || age === 92)) {
+      const n = (age - 74) / 6;
+      const kb = kidsAlive[n % nAlive]!;
+      const kv = (seed + n) % KID_OLD_LINES.length;
+      story.push({ text: fill(KID_OLD_LINES[kv]!, { ...sctx, focus: { name: kb.name.slice(1), dream: "" } }), tone: "good", id: "km_old", variant: kv, tags: ["가족"], tie: 4 });
+    }
+    // 내 운동부 길(가족 깊이 L): 효과는 없고 나이에 맞춰 한 줄씩
+    if (myAthlete) for (const [at, t] of MY_ATHLETE) if (at === age) story.push({ text: fill(t, sctx), tone: "plain", id: "my_athlete", tags: ["학업"] });
 
     // ── L2·L3·L4: 해마다 오는 사건(통계 줄기 rv) ──
     // 다음 해에 반드시 나올 구조 선택(졸업, 은퇴, 대기업 결과)이 있으면 이번 해의 선택은 쉰다(두 해 연속 선택 방지)
@@ -1746,7 +1779,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const fpWaits = arcs.some((x) => x.id === "first_pay" && x.due <= age); // 첫 월급 선택이 밀려 있으면 정해진 나이 카드도 한 해 양보한다(늦게 취직한 사람은 결혼, 집 카드에 계속 밀렸다)
     // 아이마다 여덟에서 열한 살 사이에 꿈 카드를 한 번은 묻는다(가족 깊이 M3: 1%만 보던 것). 큰 카드 뒤 쉬는 햇수 대신 두 해만 쉬고, 정해진 나이 카드가 있는 해는 양보한다
     const dreamKid: KidLife | undefined = dieAt < 0 && age - lastAsk >= 2 && !soon && !fpWaits && status !== "military" && (cd === null || cd.at === undefined)
-      ? kidLives.find((k, i) => k.answer === undefined && age - births[i]!.age >= 8 && age - births[i]!.age <= 11) : undefined;
+      ? kidLives.find((k, i) => live(i) && k.answer === undefined && age - births[i]!.age >= 8 && age - births[i]!.age <= 11) : undefined;
     const dreamCard = dreamKid ? LIFE_CHOICES.find((c) => c.id === "kq_dream") : undefined;
     if (dreamKid && dreamCard) { sctx.focus = { name: dreamKid.name, dream: dreamKid.dream }; cd = dreamCard; }
     // 막내가 한두 해 뒤 결혼하면 날짜를 잡는 카드를 한 번 묻는다(가족 깊이 M: 결혼 이정표 창이 한두 해라 작은 선택 추첨으로는 거의 안 나왔다)
@@ -1977,7 +2010,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
   }
 
-  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: r === "상사" && rosterBoss ? rosterBoss : cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}), ...(custom ? { custom } : {}) };
+  const grands = kidLives.flatMap((k, i) => {
+    const b = births[i]!;
+    return k.grand && k.grandAge !== null && (b.diedAt === undefined || b.diedAt > k.grandAge) && b.age + k.grandAge <= deathAge ? [{ name: k.grand.name, parent: k.name, bornAt: b.age + k.grandAge }] : [];
+  });
+  return { seed, region: birth.region, sido: birth.sido, sex, quintile, deathAge, cause, ...(grands.length ? { grands } : {}), deathLines: drawDeathLines(cause, deathAge, root.fork("deathscene"), dxAt >= 0), rows, marriages, divorces, births, job: job ?? lastJob, shops, finalState: st, family, moves, finalRegion: region, edu: eduNow, cast: CAST_ROLES.filter((r) => met.has(r)).map((r) => ({ role: r, name: r === "상사" && rosterBoss ? rosterBoss : cast[r], first: met.get(r)![0], last: met.get(r)![1] })), ...(grown ? { grown } : {}), ...(petKind ? { pet: petKind } : {}), ...(custom ? { custom } : {}) };
 }
 
 /** 20세 전 선택지에서 돈 칩을 지운다 */

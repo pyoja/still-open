@@ -19,7 +19,7 @@ export const DOMAINS = ["가족", "건강", "돈", "사람", "학업", "일", "�
 /** 연봉 슬롯: 지금 연봉에 배수를 곱한 값(선택지 설명용). 위로금은 월급 서른 달 치 */
 const SALARY_MULT: Record<string, number> = { 연봉: 1, 연봉조금: 1.05, 연봉올림: 1.08, 연봉이직: 1.1, 연봉크게: 1.12 };
 const SALARY_SLOTS = [...Object.keys(SALARY_MULT), "위로금"];
-export const SLOTS = ["이름", "엄마", "아빠", "부모", "내호칭", "가운데", "첫째나이", "꿈", "자녀", "조부모", "떠난부모", "동네", "시도", "집", "동생", "손위", "형제", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
+export const SLOTS = ["이름", "엄마", "아빠", "부모", "내호칭", "가운데", "첫째나이", "꿈", "자녀", "손주", "조부모", "떠난부모", "동네", "시도", "집", "동생", "손위", "형제", "막내나이", "배우자호칭", "연인", "연인정보", "반려종", ...SALARY_SLOTS, ...CAST_ROLES, ...FAMILY_ROLES, ...MONEY_SLOTS];
 
 const METRO = ["서울", "경기", "인천"];
 export const areaOf = (region: string): Area => (region.endsWith("군") ? "rural" : METRO.includes(region.split(" ")[0]) ? "metro" : "city");
@@ -105,6 +105,7 @@ export function slotValue(slot: string, c: SCtx): string {
     case "첫째나이": return c.kidList?.[0] ? nativeAge(c.kidList[0].age) : "어린";
     case "꿈": return c.focus?.dream ?? dreamOf(c.kidList?.[0]?.name ?? c.name);
     case "자녀": return c.focus?.name ?? c.kidList?.[0]?.name ?? "아이";
+    case "손주": return c.focus?.grand ?? "손주";
     case "조부모": return c.par?.mother ? "할아버지" : "할머니"; // 아이 쪽에서 본 떠난 분. 두 분 다 떠났으면 어머니 쪽으로 부른다
     case "동네": return c.region.split(" ").slice(1).join(" ") || c.region;
     case "시도": return c.sido;

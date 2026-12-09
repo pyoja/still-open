@@ -10,6 +10,7 @@ import { formatMan, type LogLine } from "@/lib/life/narrate";
 import { assetCurve, compareTable, decades, ledger, lostThings, pickScenes, rankAmong, rollSummary, traitChips, turningPoints, unlivedLives, peerResults, lifetimeIncome, NETWORTH_ID, shareHook, earnings, familyWords, workplaces } from "@/lib/life/result";
 import type { BirthOptions, Life } from "@/lib/life/simulate";
 import { CAST_LABEL } from "@/lib/life/content/cast";
+import { remaining } from "@/lib/life/remaining";
 import { AssetChart } from "./AssetChart";
 
 const SEX = { male: "남성", female: "여성" } as const;
@@ -251,6 +252,19 @@ export function ScenesDoc({ log }: { log: LogLine[] }) {
 }
 
 /** 함께한 사람(S4): 이 판에서 만난 이름 있는 조연 */
+/** 남은 사람들(가족 깊이 L): 나보다 오래 사는 배우자, 자녀, 손주, 형제자매를 한 사람에 한 줄씩 */
+export function RemainingDoc({ life }: { life: Life }) {
+  const rest = useMemo(() => remaining(life), [life]);
+  if (rest.length === 0) return null;
+  return (
+    <Doc title="남은 사람들">
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {rest.map((r) => <li key={r.key}>{r.text}</li>)}
+      </ul>
+    </Doc>
+  );
+}
+
 export function CastDoc({ life }: { life: Life }) {
   if (life.cast.length === 0) return null;
   return (

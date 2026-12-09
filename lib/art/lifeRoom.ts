@@ -76,7 +76,7 @@ export function roomItems(life: Life): RoomItems {
     married: life.marriages.length > 0,
     divorced: life.divorces.length > 0,
     widowed: last?.marital === "widowed",
-    kids: Math.min(life.births.length, 4),
+    kids: Math.min(life.births.filter((b) => b.diedAt === undefined).length, 4),
     college: life.rows.some((r) => r.status === "college"),
     military: life.rows.some((r) => r.status === "military"),
     wealth: assets >= 100000 ? 2 : assets >= 20000 ? 1 : 0,

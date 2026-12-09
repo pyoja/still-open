@@ -136,11 +136,14 @@ export function importance(l: LogLine): number {
   return s + k;
 }
 
+/** 공유 카드에 싣지 않는 줄: 아이를 먼저 보낸 해와 그 이듬해(가족 깊이 L) */
+export const QUIET = new Set(["kid_gone", "kid_gone_after"]);
+
 /** 중요한 줄 n개: 점수가 높은 것부터, 한 나이·한 문장에서 한 줄만, 나이 순으로 돌려준다. 같은 점수면 이른 나이가 먼저 */
 export function pickHighlights(log: LogLine[], n: number, minAge = 0): LogLine[] {
   const ranked = log
     .map((l, i) => ({ l, i, s: importance(l) }))
-    .filter((x) => x.l.age >= minAge)
+    .filter((x) => x.l.age >= minAge && !QUIET.has(x.l.id ?? ""))
     .sort((a, b) => b.s - a.s || a.i - b.i);
   const out: LogLine[] = [];
   const ages = new Set<number>();

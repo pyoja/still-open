@@ -93,7 +93,7 @@ describe("이야기 다양성(2천 인생)", () => {
     for (const l of lives) {
       const last = new Map<string, number>();
       for (const r of l.rows) for (const x of r.story) {
-        if (!x.id || x.variant !== undefined || x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$|checkup|sal_|symptom_|terminal_|pet_grief|pre_symptom|km_recall$)/.test(x.id ?? "") || x.id.startsWith("shock_")) continue; // 변주가 없는 줄 = 사건·선택(해마다 오는 흐름 줄·충격은 뺀다. 검진과 증상 카드는 결과 줄이 다음 해에 같은 id로 이어지고, 연봉 줄(sal_)과 진단 뒤 치료 줄(terminal_), 반려동물이 떠난 뒤 두 해 줄(pet_grief), 병으로 죽기 앞선 두 해 줄(pre_symptom)은 해마다 나오는 흐름 줄이다. 아이 꿈 회상(km_recall)은 아이마다 한 번이라 형제가 이어 취직하면 연달아 나온다)
+        if (!x.id || x.variant !== undefined || x.id === "flow" || x.id === "focus" || x.id === "ledger" || /^(house_|wedding_|divorce_|shop_|debt_|aging|track$|track_start$|pre_mil$|date_|retire$|partner$|checkup|sal_|symptom_|terminal_|pet_grief|pre_symptom|km_recall$|my_athlete$)/.test(x.id ?? "") || x.id.startsWith("shock_")) continue; // 변주가 없는 줄 = 사건·선택(해마다 오는 흐름 줄·충격은 뺀다. 검진과 증상 카드는 결과 줄이 다음 해에 같은 id로 이어지고, 연봉 줄(sal_)과 진단 뒤 치료 줄(terminal_), 반려동물이 떠난 뒤 두 해 줄(pet_grief), 병으로 죽기 앞선 두 해 줄(pre_symptom)은 해마다 나오는 흐름 줄이다. 내 운동부 길(my_athlete)은 나이마다 한 줄씩 정해진 흐름 줄이고, 아이 꿈 회상(km_recall)은 아이마다 한 번이라 형제가 이어 취직하면 연달아 나온다)
         if (last.has(x.id) && r.age - last.get(x.id)! < 2) close++;
         last.set(x.id, r.age);
       }
