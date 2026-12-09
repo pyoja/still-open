@@ -25,17 +25,22 @@ const STEP = 3;
 const TONE_STEP = { good: 2, bad: -3, plain: 0 } as const;
 
 /** 올해 줄들로 사이를 움직인다(새 객체를 돌려준다). 처음 보는 사람은 관계 능력치(base)에서 시작하고, 한 해 동안 아무 줄에도 불리지 않은 사람은 base 쪽으로 2칸 돌아간다 */
-export function moveTies(ties: Record<string, number>, lines: { text: string; tone?: "good" | "bad" | "plain"; fx?: { bond?: number } }[], people: TiePerson[], base = 50): Record<string, number> {
+export function moveTies(ties: Record<string, number>, lines: { text: string; id?: string; tone?: "good" | "bad" | "plain"; fx?: { bond?: number }; tie?: number }[], people: TiePerson[], base = 50): Record<string, number> {
   const next = { ...ties };
-  for (const p of people) if (next[p.key] === undefined) next[p.key] = Math.round(base);
+  // 아이는 관계 능력치와 '가까운 사이'(62)의 가운데서 시작한다. 그 뒤로는 그 아이와 겪은 일이 사이를 가른다
+  for (const p of people) if (next[p.key] === undefined) next[p.key] = p.key.startsWith("kid:") ? Math.round((base + 62) / 2) : Math.round(base);
   const named = new Set<string>();
   for (const l of lines) {
     const ks = tieTargets(l.text, people);
     ks.forEach((k) => named.add(k));
-    const d = l.fx?.bond ? l.fx.bond * STEP : TONE_STEP[l.tone ?? "plain"];
+    // 해마다 오는 아이 곁 한 줄(kd_)은 일상이라 사이를 움직이지 않는다(가족 깊이 L 다듬기: 막내만 해마다 오르던 것)
+    if (l.id?.startsWith("kd_")) continue;
+    // 줄이 정한 사이 변화(tie)가 먼저, 다음이 관계 효과, 그다음이 장면의 결
+    const d = l.tie ?? (l.fx?.bond ? l.fx.bond * STEP : TONE_STEP[l.tone ?? "plain"]);
     if (d) for (const k of ks) next[k] = Math.max(0, Math.min(100, next[k] + d));
   }
-  for (const p of people) if (!named.has(p.key)) { const gap = Math.round(base) - next[p.key]; next[p.key] += Math.max(-2, Math.min(2, gap)); }
+  // 아이와의 사이는 관계 능력치 쪽으로 돌아가지 않는다. 그 아이와 겪은 일(물음 카드의 대답, 사춘기, 다 큰 뒤 연락)이 쌓인 채 남는다(가족 깊이 L 다듬기)
+  for (const p of people) if (!named.has(p.key) && !p.key.startsWith("kid:")) { const gap = Math.round(base) - next[p.key]; next[p.key] += Math.max(-2, Math.min(2, gap)); }
   return next;
 }
 

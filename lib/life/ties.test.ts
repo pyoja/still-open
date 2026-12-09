@@ -15,10 +15,15 @@ describe("사람마다 사이(ties)", () => {
     expect(tieTargets("어머니가 전화했습니다", people)).toEqual(["엄마"]);
     expect(tieTargets("회사 회식이 길었습니다", people)).toEqual([]);
     const t = moveTies({}, [{ text: "도윤과 공을 찼습니다", fx: { bond: 2 } }, { text: "회식", fx: { bond: 5 } }], people);
-    expect(t["kid:도윤"]).toBe(56);
-    expect(t["kid:하늘"]).toBe(50);
+    // 아이는 관계 능력치(50)와 62의 가운데(56)서 시작한다
+    expect(t["kid:도윤"]).toBe(62);
+    expect(t["kid:하늘"]).toBe(56);
     expect(t["배우자"]).toBe(50);
-    expect(tieLabel(t["kid:도윤"])).toBe("무난한 사이");
+    expect(tieLabel(t["kid:도윤"])).toBe("가까운 사이");
+    // 아이 곁 한 줄(kd_)은 움직이지 않고, 줄이 정한 사이 변화(tie)가 장면의 결보다 먼저다
+    const u = moveTies(t, [{ text: "하늘이 잠들었습니다", id: "kd_baby", tone: "good" }, { text: "도윤과 크게 다퉜습니다", tone: "good", tie: -12 }], people);
+    expect(u["kid:하늘"]).toBe(56);
+    expect(u["kid:도윤"]).toBe(50);
   });
 
   it("엔진의 사이 값은 0~100이고 아이마다 다르게 갈라진다", () => {

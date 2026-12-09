@@ -79,13 +79,14 @@ export function drawKidLife(rng: Rng, sex: Sex, name: string): KidLife {
   return { name, sex, temper, dream, track, pro, army, jobAge, job, dreamJob, marryAge, grandAge };
 }
 
-export type KidMile = "school" | "club" | "teen" | "match" | "suneung" | "grad" | "pro" | "quit" | "army" | "job" | "wedding" | "grand";
+export type KidMile = "school" | "club" | "teen" | "match" | "suneung" | "grad" | "pro" | "quit" | "army" | "job" | "wedding" | "grand" | "call" | "nine";
 
 /** 이 아이가 올해(아이 나이 a) 맞는 이정표. 첫째의 입학은 초등 입학 카드(child_school)가 맡는다 */
 export function kidMiles(k: KidLife, order: number, a: number): KidMile[] {
   const out: KidMile[] = [];
   if (a === 7 && order > 1) out.push("school");
   if (k.track === "athlete" && a === 10) out.push("club");
+  if (a === 9) out.push("nine"); // 아홉 살 기질 줄(가족 깊이 L 다듬기)
   if (a === 14) out.push("teen");
   if (k.track === "athlete" && a === 15) out.push("match");
   if (a === 18) out.push(k.track === "college" ? "suneung" : k.track === "athlete" ? (k.pro ? "pro" : "quit") : "grad");
@@ -93,6 +94,7 @@ export function kidMiles(k: KidLife, order: number, a: number): KidMile[] {
   if (!k.pro && k.jobAge === a) out.push("job");
   if (k.marryAge === a) out.push("wedding");
   if (k.grandAge === a) out.push("grand");
+  if (a === 27) out.push("call"); // 다 큰 아이와 연락하는 결(기질 따라, 가족 깊이 L 다듬기)
   return out;
 }
 

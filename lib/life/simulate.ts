@@ -32,7 +32,7 @@ import { nativeAge } from "./content/pick";
 import type { ChoiceOption } from "./content/types";
 import { randomName, uniqueName } from "./names";
 import { drawKidLife, kidMiles, workplace as kidWorkplace, type KidLife } from "./kidlife";
-import { KID_MILE_LINES, KID_RECALL } from "./content/kid_milestones";
+import { KID_MILE_LINES, KID_RECALL, KID_TEMPER_MILE } from "./content/kid_milestones";
 import type { Custom } from "./custom";
 import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
@@ -124,6 +124,8 @@ export interface StoryLine {
   back?: string;
   /** 게임 속 확률을 굴린 결과(보인 확률 %, 성공 여부) */
   roll?: { pct: number; ok: boolean };
+  /** 이 줄이 부른 사람과의 사이를 몇 칸 움직이는가(ties.ts, 표시용). 없으면 관계 효과와 결로 정한다 */
+  tie?: number;
 }
 
 /** 0인 항목을 빼고, 비면 undefined */
@@ -1613,6 +1615,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const x = laters[i];
       if (x.due > age || status === "military") continue;
       laters.splice(i, 1);
+      if ((ctx.parents ?? 2) < 2 && /(?<!시)부모님/.test(x.line)) continue; // 그 사이 한 분이 떠나셨으면 "부모님" 나중 일은 접는다(칠순 사진 줄)
       const xc = age < 20 ? undefined : x.cash;
       if (xc) bank += xc;
       story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc, back: fill(x.from, sctx) });
@@ -1624,9 +1627,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const kc: SCtx = { ...sctx, focus: { name: k.name, dream: k.dream } };
       for (const mile of kidMiles(k, i + 1, a)) {
         const vs = KID_MILE_LINES[mile];
-        const kv = (kmStart + (kmUsed.get(mile) ?? 0)) % vs.length; // 아이가 여럿이어도 같은 이정표 문장이 겹치지 않게 차례로 돈다
-        kmUsed.set(mile, (kmUsed.get(mile) ?? 0) + 1);
-        story.push({ text: fill(vs[kv]!.replaceAll("{일터}", kidWorkplace(k.job)), kc), tone: "plain", id: "km_" + mile, variant: kv, tags: ["가족"] });
+        const tms = KID_TEMPER_MILE[mile]; // 아홉 살, 사춘기, 다 큰 뒤 연락은 아이 기질대로 갈린다. 같은 기질 형제는 두 줄을 번갈아 받는다
+        const byTemper = tms !== undefined && tms.length === 6;
+        const key = byTemper ? mile + k.temper : mile;
+        const kv = byTemper ? k.temper * 2 + ((kmStart + (kmUsed.get(key) ?? 0)) % 2) : (kmStart + (kmUsed.get(key) ?? 0)) % vs.length; // 아이가 여럿이어도 같은 이정표 문장이 겹치지 않게 차례로 돈다
+        kmUsed.set(key, (kmUsed.get(key) ?? 0) + 1);
+        const tm = tms?.[kv];
+        story.push({ text: fill(vs[kv]!.replaceAll("{일터}", kidWorkplace(k.job)), kc), tone: tm?.tone ?? "plain", id: "km_" + mile, variant: kv, tags: ["가족"], ...(tm ? { tie: tm.tie } : {}) });
         if ((mile === "job" || mile === "pro") && k.answer !== undefined && k.askedAt !== undefined)
           story.push({ text: fill(KID_RECALL[k.answer]![k.dreamJob ? 0 : 1], kc), tone: "good", id: "km_recall", tags: ["가족"], back: `${k.askedAt}세에 꿈을 물었던 날` });
       }
