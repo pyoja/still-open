@@ -143,7 +143,8 @@ describe("한 해씩 굴리는 인생", () => {
     const dev = first(2);
     expect(dev.big).toBeGreaterThan(base.big + 0.15);
     expect(dev.startAge).toBeGreaterThan(base.startAge);
-    const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 3 : def)).life.job).filter((j) => j);
+    // 은퇴 뒤 일자리(bridge_start)는 다른 업종일 수 있어 뺀다(2026-12-09)
+    const gov = Array.from({ length: 300 }, (_, i) => drive(i + 1, (_, d) => d, (id, def) => (id === "track" ? 3 : def)).life).filter((l) => !l.rows.some((r) => r.story.some((x) => x.id === "bridge_start"))).map((l) => l.job).filter((j) => j);
     expect(gov.every((j) => j!.industry.startsWith("공공 행정"))).toBe(true);
   }, 240000);
 
