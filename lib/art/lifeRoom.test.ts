@@ -56,7 +56,7 @@ describe("결말 방 겹침과 격자(2026-12-02)", () => {
       return out;
     };
     const plain = new Set(record(items));
-    const tallest = Math.max(...(["young", "middle", "elder", "teen"] as const).map((s) => avatarSize(s).h * 1.5));
+    const tallest = Math.max(...(["young", "middle", "elder", "teen"] as const).map((s) => avatarSize(s).h));
     const headTop = 176 - tallest;
     const kinds: HobbyKind[] = ["hike", "camera", "ball", "music", "books"];
     for (const a of kinds) for (const b of kinds) {

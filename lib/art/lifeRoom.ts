@@ -197,7 +197,7 @@ export function peopleRow(n: number, petW: number) {
 function drawPeople(p: Painter, people: RoomPerson[], petW = 0) {
   const n = people.length;
   if (n === 0) return;
-  const k = n >= 6 ? 1.25 : 1.5; // 방에 비해 작다는 지적(11차): 1.5배, 여섯 명부터는 한 줄에 들어가도록 1.25배
+  const k = 1; // 꼬마 모양 그림은 처음부터 방에 맞는 크기(2026-12-10)
   const { step, x0 } = peopleRow(n, petW);
   people.forEach((m, i) => {
     const s = avatarSize(m.stage);
