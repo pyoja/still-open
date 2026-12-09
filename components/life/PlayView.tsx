@@ -23,6 +23,7 @@ import { ChoiceModal, FoldStrip, NoticeModal, outText, type ChoiceOption } from 
 import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
 import { StandingBar } from "./play/StandingBar";
+import { occOf } from "@/lib/life/occupation";
 import { useReducedMotion } from "./play/useReducedMotion";
 import { autoAllowed, digitAction, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, workLines, STATE_LABEL } from "./play/pure";
 
@@ -414,7 +415,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
 
         {/* 가운데: 머리줄 · 인생 기록 · 컨트롤 */}
         <div className="flex h-[calc(100dvh-1.5rem)] min-h-0 min-w-0 flex-col gap-2 lg:sticky lg:top-3">
-          <StandingBar age={age} standing={cur?.status === "job" ? cur.rank ?? "임시직" : standingLong(standing)} place={cur?.status === "job" && cur.company ? `${cur.company} · ${cur.tier ?? ""} ${cur.tenure}년 차` : undefined}
+          <StandingBar age={age} standing={cur?.status === "job" ? cur.rank ?? "임시직" : standingLong(standing)} place={cur?.status === "job" && cur.company ? `${cur.company}${occOf(cur.occ) ? ` ${occOf(cur.occ)!.name}` : ""} · ${cur.tier ?? ""} ${cur.tenure}년 차` : undefined}
             net={cur?.status === "job" ? cur.net ?? 0 : cur?.income ?? 0} netLabel={cur?.status === "job" ? "월급(세후)" : cur?.status === "selfemp" ? "월 수입(가게)" : "월 수입"} bank={cur && cur.age >= 20 ? cur.bank : 0}
             clock={<YearClock running={!paused && !blocked} ms={ff ? 250 : YEAR_MS / speed} skip={skip} onYear={onYear} onProgress={onProgress} />}
             controls={<>

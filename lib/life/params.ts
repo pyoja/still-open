@@ -48,6 +48,14 @@ export const P = {
   // 연금 금액과 시작 나이는 data(life.pension.by_years, life.pension.start_age)에서 읽는다(2026-11-16 15차, 예전 일괄 월 80만 원 가정 삭제)
   studentSpendShare: 0.5, // D: 부모 집에 사는 학생이 아르바이트, 연구비 수입 가운데 용돈으로 쓰는 몫(통계 없음). 나머지가 통장에 쌓인다
   richSpendBankCap: 0.1, // D: 60세부터 재산 분위에 따라 평균보다 더 쓰는 몫은 한 해 통장(양수)의 이 비율까지만(집만 있고 현금이 없는 사람이 빚지지 않게)
+  jobMoveScale: 0.85, // D: 스스로 일터를 옮기는 비율 = 연령대 이직률(work.job_move.rate.by_age, A) x 이 값. 실직, 가게, 이직 제안으로 옮기는 몫이 따로 있어 조금 낮췄다(2026-12-09)
+  jobMovePublic: 0.3, // D: 공무원과 공공기관은 옮기는 비율이 이 배(통계 없음, 정년까지 다니는 사람이 많다)
+  jobMoveMinPay: 0.8, // D: 스스로 옮길 때 받아들이는 직업 월급 배수의 하한(옛 직업 대비, 통계 없음)
+  jobMoveKeep: 0.7, // D: 옮겨도 같은 업종, 같은 직업에 남는 몫(통계 없음)
+  bridgeStart: 0.5, // D: 주된 일을 떠난 55~69세 가운데 다시 일하고 싶은 사람(work.senior.want_work, A)이 한 해에 은퇴 뒤 일자리를 얻는 확률. 55~64세 고용률(work.senior.employment_rate)에 맞춰 고른 값
+  bridgeYears: [2, 4] as const, // D: 은퇴 뒤 일자리 한 번의 길이(해). 70세(rehireMaxAge)를 넘지 않는다
+  /** 은퇴 뒤 일하고 싶은데 올해 일을 못 얻은 사람이 구직 중으로 세어질 확률(D: 60세 이상 실업률 2.8%에 맞춘 값) */
+  bridgeSeek: 0.1,
   rehireMaxAge: 70, // D: 정년 뒤 계약직이나 60세 넘어 새로 얻은 일자리는 늦어도 이 나이에 끝난다("길어야 70세 전후", 2026-11-16 사용자 결정). 가게 주인은 해당 없음
   depositRate: 0.02,
   debtRate: 0.06,

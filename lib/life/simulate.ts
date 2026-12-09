@@ -17,6 +17,9 @@ import { buyHome, settleYear } from "./ledger";
 import { netMonthly } from "./pay";
 import { ASSET_NAME, MIXES, cpiOf, houseRealChange, investGain, yearReturns, type Asset } from "./invest";
 import { bossOf, firstDayLine, groupOf, tierOf, workplaceName } from "./workplace";
+import { majorWageMan, occOf, occPay, pickOcc, pickSeniorOcc } from "./occupation";
+import { OCC_LINES } from "./content/occupation_lines";
+import { BRIDGE_LINES, JOB_MOVE_LINES } from "./content/career_lines";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
 import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
@@ -95,6 +98,8 @@ export interface YearRow {
   tier?: string;
   /** 운영하는 가게 이름(가게를 하는 해만, 2026-11-17 E) */
   shop?: string;
+  /** 직업 아이디(occupation.ts). 직장인으로 일하는 해만(2026-12-09) */
+  occ?: string;
   /** 함께한 사람(2026-11-17 C): 연인, 배우자, 친구, 상사, 선배. 이름, 나이, 직업은 처음 정한 그대로이고 떠난 사람은 gone에 까닭 */
   people?: PersonRow[];
 }
@@ -137,7 +142,7 @@ export function lineFx(fx: Partial<States> | undefined): Partial<States> | undef
 }
 
 /** 첫 일자리 통지서: 업종·규모·고용형태를 통계 비중대로 뽑는다 */
-export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number }; /** 지어낸 회사 이름 */ name?: string }
+export interface Job { industry: string; size: string; type: string; pct: { industry: number; size: number; type: number }; /** 지어낸 회사 이름 */ name?: string; /** 직업 아이디(occupation.ts, 2026-12-09) */ occ?: string }
 
 /** 인생 안의 창업 줄기: 가게 엔진이 굴린 결과를 자영업 구간으로 쓴다 */
 export interface ShopRecord { age: number; name: string; path: Path; years: number; closed: boolean; ending: string; aftermath: string | null; netWorth: number; startupCost: number; /** 회사로 큰 가게: 법인으로 바꾼 나이(희귀 성장 줄기, 게임 가정) */ grownAt?: number }
@@ -317,6 +322,16 @@ const SIZE_5UP = SIZE.filter((d) => d.label !== "5인 미만");
 const SIZE_WAGE_MEAN = SIZE_5UP.reduce((s, d) => s + d.value * (SIZE_WAGE.get(d.label) ?? 0), 0) / SIZE_5UP.reduce((s, d) => s + d.value, 0);
 const sizeWageMult = (size: string) => (SIZE_WAGE.get(size) ?? SIZE_WAGE_MEAN) / SIZE_WAGE_MEAN;
 const TEMP = new Map(dist("work.temp_share.by_size").map((d) => [d.label, d.value]));
+// 스스로 옮기기(2026-12-09, intent/job-diversity.md): 연령대 이직률(A) x 규모 비율(대기업 ÷ 중소기업, A) x 보정(D). 공공은 더 낮춘다(D)
+const MOVE_AGE = dist("work.job_move.rate.by_age");
+const MOVE_SIZE = new Map(dist("work.job_move.rate.by_size").map((d) => [d.label, d.value]));
+const moveChance = (a: number, j: Job): number => {
+  const lab = a < 30 ? "15-29세" : a < 40 ? "30-39세" : a < 50 ? "40-49세" : a < 60 ? "50-59세" : "60세 이상";
+  const r = MOVE_AGE.find((d) => d.label === lab)!.value / 100;
+  const sz = j.size === "300인 이상" ? MOVE_SIZE.get("대기업")! / MOVE_SIZE.get("중소기업")! : 1;
+  return r * sz * P.jobMoveScale * (groupOf(j.industry) === "public" ? P.jobMovePublic : 1);
+};
+const occPayOf = (j: Job | null): number => { const d = occOf(j?.occ); return d && j ? occPay(d, groupOf(j.industry)) : 1; };
 const WAIT = dist("work.first_job.wait.dist").map((d) => {
   const m: Record<string, [number, number]> = { "3개월 미만": [0, 3], "3~6개월 미만": [3, 6], "6개월~1년 미만": [6, 12], "1~2년 미만": [12, 24], "2~3년 미만": [24, 36], "3년 이상": [36, 60] };
   return { range: m[d.label], w: d.value };
@@ -509,6 +524,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let prevStatus: Status | null = null;
   let milSaved = 0; // 군 복무 중 봉급에서 모은 돈(만 원)
   let statusSince = 0;
+  let bridgeAt = -1; // 은퇴 뒤 일자리를 시작한 나이. 기간이 정해진 계약이라 해고, 구조조정 줄은 띄우지 않는다(공공과 같은 pub 처리)
 
   // 평생 한 번 정하는 것
   const zPerson = P.classZWeight * QUINTILE_Z[quintile - 1] + Math.sqrt(1 - P.classZWeight ** 2) * rb.normal(0, 1);
@@ -638,6 +654,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const rt = root.fork("startstat"); // 시작 능력치 전용 줄기: 다른 줄기를 건드리지 않는다
   let st: States = { health: 50 + rt.int(-15, 15), mind: 50 + rt.int(-15, 15), skill: 50 + rt.int(-15, 15), bond: 50 + rt.int(-15, 15) };
   let job: Job | null = null;
+  const wantWork = root.fork("want").chance(num("work.senior.want_work") / 100); // 나이 들어서도 일하고 싶은 사람(A, 사람마다 한 번)
+  let movedFrom: Job | null = null; // 올해 스스로 그만둔 직장(새 일터 줄을 쓰려고)
+  let movedYears = 0;
+  let bridge: { main: Job | null; left: number } | null = null; // 은퇴 뒤 일자리(2026-12-09). main은 주된 일자리 기록
+  let bridgeIncome = 0;
+  const momentSeen = new Set<string>(); // 직업 장면 줄은 직업마다 한 번
   let wageSize = 1; // 첫 일자리 규모의 임금 배수. 이직해도 그대로 둔다: 이직 제안의 "월급 약 5% 높게"가 소득과 어긋나지 않게(규모 차이는 협상된 월급에 이미 들어 있다고 본다)
   // 기본이 아닌 선택이 남기는 결과(기본 선택은 아무것도 남기지 않아 통계 그대로다)
   const mods: { kind: "income" | "mort"; mult: number; until: number }[] = [];
@@ -1014,7 +1036,42 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (milLeft > 0 && age >= milAge) { status = "military"; milLeft--; }
     else if (milLeft > 0 && studyLeft === 0) status = "prep"; // 입대를 기다리는 해
     else if (studyLeft > 0) { status = "college"; studyLeft--; }
-    else if (age >= retireAge) { status = "retired"; severancePay(age, extra); }
+    else if (age >= retireAge) {
+      status = "retired";
+      if (bridge && bridge.left > 0) { status = "job"; bridge.left--; }
+      else if (bridge) {
+        // 은퇴 뒤 일자리가 끝나는 해: 그 직업의 떠나는 날 한 줄. 결과 화면의 직장 기록은 주된 일자리로 되돌린다
+        const ol = OCC_LINES[job?.occ ?? ""];
+        if (ol) extra.push({ text: ol.leave, tone: "plain", id: "bridge_end", tags: ["일"] });
+        job = bridge.main; bridge = null; tenure = 0;
+      } else {
+        const ol = rows[rows.length - 1]?.status === "job" ? OCC_LINES[job?.occ ?? ""] : undefined;
+        severancePay(age, extra);
+        if (ol) extra.push({ text: ol.leave, tone: "plain", id: "occ_leave", tags: ["일"] });
+        // 은퇴 뒤 일자리(고령층 부가조사, A): 일하고 싶은 사람만, 70세 전까지. 주된 일과 관련 있는 일(71.1%)이면 같은 직업, 아니면 65~79세 취업자 직업 분포에서 고른다
+        if (wantWork && age >= 55 && age < P.rehireMaxAge && root.fork("bridge" + age).chance(P.bridgeStart)) {
+          const rb = root.fork("bridgejob" + age);
+          const main = (job ?? lastJob) as Job | null;
+          const mo = occOf(main?.occ);
+          const related = !!mo && !mo.noBridge && !rb.chance(num("work.senior.job_unrelated") / 100);
+          const oc = related ? mo! : pickSeniorOcc(rb, sido, sex, mo?.id);
+          const ind: (typeof INDUSTRY)[number] = (related && main && INDUSTRY.find((d) => d.label === main.industry)) || INDUSTRY.find((d) => groupOf(d.label) === oc.g[0])!;
+          const size = rb.pickWeighted(SIZE, SIZE.map((d) => d.value));
+          let name = companyName(seed + 53 * age, ind.label, size.label);
+          for (let k = 1; name === main?.name && k < 12; k++) name = companyName(seed + 53 * age + 977 * k, ind.label, size.label);
+          job = { name, industry: ind.label, size: size.label, type: "임시·일용", occ: oc.id, pct: { industry: ind.value, size: size.value, type: TEMP.get(size.label) ?? 14.6 } };
+          // 월급: 관련 있는 일은 지난 월급 x 60세 이상 임금 비율(A), 새 일은 그 직업 대분류 월임금총액(A) x 임시·일용 배수(D). 최저임금 밑으로는 내려가지 않는다
+          bridgeIncome = Math.max(Math.ceil(MIN_WAGE_MONTHLY), Math.round(related && prevJobIncome > 0 ? prevJobIncome * OLD_WAGE : majorWageMan(oc) * P.tempWageMult));
+          bridge = { main, left: Math.min(rb.int(P.bridgeYears[0], P.bridgeYears[1]), P.rehireMaxAge - age) - 1 };
+          contract = true; tenure = 0; status = "job"; bridgeAt = age;
+          const L = BRIDGE_LINES[related ? "related" : "new"];
+          extra.push({ text: L[(seed + age) % L.length].replace("{회사}", name).replace("{직업}", oc.name), tone: "plain", id: "bridge_start", tags: ["일"] });
+          if (interactive) yield { kind: "notice", age, job, income: bridgeIncome };
+        }
+        // 이미 은퇴했고 일하고 싶은데 올해 일을 못 얻은 사람 일부는 일자리를 찾는 해로 센다(60세 이상 실업률 2.8%, A에 맞춘 D 확률)
+        else if (wantWork && age >= 55 && age < P.rehireMaxAge && (rows[rows.length - 1]?.status === "retired" || rows[rows.length - 1]?.status === "seeking") && root.fork("bseek" + age).chance(P.bridgeSeek)) { status = "seeking"; extra.push({ text: BRIDGE_LINES.seek[(seed + age) % BRIDGE_LINES.seek.length], tone: "plain", id: "bridge_seek", tags: ["일"] }); }
+      }
+    }
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
     else if (leave > 0 && shopLeft === 0) { status = "leave"; leave--; }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
@@ -1100,7 +1157,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         status = "selfemp";
         shopLeft--;
         if (shopLeft === 0) endShop(age);
-      } else status = "job";
+      } else {
+        status = "job";
+        // 스스로 일터를 옮긴다(2026-12-09): 일한 지 한 해가 넘은 직장인, 60세 전, 계약직 아님. 새 일터는 아래 첫 일자리 자리에서 뽑는다
+        if (job && !contract && age < TEINEN_AGE && tenure >= 1 && root.fork("move" + age).chance(moveChance(age, job))) {
+          severancePay(age, extra);
+          lastJob = job; movedFrom = job; movedYears = tenure; job = null;
+        }
+      }
     }
 
     if (pendingTrack >= 0 && milLeft === 0 && status !== "military" && prevStatus === "military") {
@@ -1126,19 +1190,25 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (status === "job" && !job) {
       newJob = true;
       const ind0 = rj.pickWeighted(INDUSTRY, INDUSTRY.map((d) => d.value * majorIndustryMult(eduNow, d.label)));
-      const ind = (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
+      const mf = movedFrom as Job | null;
+      const keep = !!mf && root.fork("keep" + age).chance(P.jobMoveKeep); // 옮겨도 같은 업종, 같은 직업에 남는다(D)
+      const ind = (keep && INDUSTRY.find((d) => d.label === mf!.industry)) || (bias.industry && INDUSTRY.find((d) => d.label === bias.industry)) || ind0;
       const size0 = rj.pickWeighted(SIZE, SIZE.map((d) => d.value * (bias.size === d.label ? 3 : 1) * (d.label === "5인 미만" && eduNow && eduNow.degree >= 1 ? 0.3 : 1) * (d.label === "300인 이상" ? eduBig(eduNow) * (lowerHire ? 0 : 1) : 1)));
       const size = bigPass ? SIZE.find((d) => d.label === "300인 이상") ?? size0 : size0; // 대기업 합격이면 300인 이상(난수 소비는 그대로)
       const temp = rj.chance((TEMP.get(size.label) ?? 14.6) / 100) && !bigPass; // 대기업 공채 합격은 정규직(난수 소비는 그대로)
-      job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: temp ? "임시·일용" : "상용", pct: { industry: ind.value, size: size.value, type: temp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
+      const tp = mf ? mf.type === "임시·일용" : temp; // 스스로 옮길 때는 고용 형태를 그대로 둔다
+      const occ = keep && mf!.occ ? mf!.occ : pickOcc(root.fork("occ" + age), groupOf(ind.label), eduNow, sido, sex).id;
+      job = { name: companyName(seed, ind.label, size.label), industry: ind.label, size: size.label, type: tp ? "임시·일용" : "상용", occ, pct: { industry: ind.value, size: size.value, type: tp ? TEMP.get(size.label) ?? 14.6 : 100 - (TEMP.get(size.label) ?? 14.6) } };
+      // 스스로 옮기며 월급이 크게 깎이는 직업으로는 잘 가지 않는다: 새 직업 월급 배수가 옛 직업의 jobMoveMinPay배 밑이면 옛 업종, 옛 직업 그대로 일터만 옮긴다(D)
+      if (mf && !keep && occPayOf(job) < P.jobMoveMinPay * occPayOf(mf)) { const ki = INDUSTRY.find((d) => d.label === mf.industry); if (ki) job = { ...job, name: companyName(seed, ki.label, size.label), industry: ki.label, occ: mf.occ, pct: { ...job.pct, industry: ki.value } }; }
       lowerHire = false;
       // 이름이 seed, 업종, 규모로만 정해져 같은 업종에서 새로 구하면 직전 회사와 똑같은 이름이 나왔다. 직전 회사와 겹치면 이름만 다시 짓는다
       const prevName = (lastJob as Job | null)?.name;
-      for (let k = 1; prevName && job.name === prevName && k < 12; k++) job = { ...job, name: companyName(seed + 977 * k, ind.label, size.label) };
+      for (let k = 1; prevName && job.name === prevName && k < 12; k++) job = { ...job, name: companyName(seed + 977 * k, job.industry, size.label) };
       if (lossRehire && lastJob && root.fork("back" + age).chance(lossBack ?? P.rehireBackShare)) job = lastJob;
       if (lossRehire) lossBack = null;
       tenure = 0;
-      if (!rehire) wageSize = sizeWageMult(job.size); // 가게를 접고 다시 취업한 경우에는 첫 직장 규모 배수를 그대로 둔다(이직 규모 배수 = 첫 직장 배수 유지 결정)
+      if (!rehire && !mf) wageSize = sizeWageMult(job.size); // 가게를 접고 다시 취업한 경우에는 첫 직장 규모 배수를 그대로 둔다(이직 규모 배수 = 첫 직장 배수 유지 결정)
       // 가게를 접고 다시 취업한 경우: 근속은 0에서, 월급은 직전 직장의 일부에서 다시 시작한다(경력 단절 감액, D)
       if (rehire) {
         rehire = false;
@@ -1229,7 +1299,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         }
         wageAge = age;
         const tempJob = job?.type === "임시·일용";
-        income = Math.round(wage * wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * (tempJob ? P.tempWageMult : 1) * P.wageCalib);
+        income = Math.round(wage * wageRegion * wageSize * modMult("income", age) * eduIncome(eduNow) * (tempJob ? P.tempWageMult : 1) * occPayOf(job) * P.wageCalib);
         income = Math.max(income, Math.ceil(MIN_WAGE_MONTHLY * floorLift)); // 누구도 최저임금 환산 월급 밑으로 내려가지 않는다. 임시·일용 0.7배 바닥은 없앴다(6차 C2), 승진하면 바닥 위로 오른다(C3)
         // 해마다 연봉 통지서(2026-11-15 사용자 결정, 추천대로). 최저임금에 묶여 월급이 그대로인 해는 인상률 대신 그 사실을 말한다
         if (raiseRate !== null) {
@@ -1241,6 +1311,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
             else extra.push({ text: `${RAISE_HEAD[(seed + age) % RAISE_HEAD.length]} 올해 인상률은 ${pct}%입니다.${low ? ` 최근 물가 오름세(연 ${CPI_LATEST}%)보다 낮습니다.` : ""}`, tone: "plain", id: "sal_raise", tags: ["돈"], ...(low ? { note: { text: `소비자물가 상승률 ${CPI_LATEST}%(2025년)`, id: "money.inflation.annual" } } : {}) });
           }
         }
+        if (bridge) income = bridgeIncome; // 은퇴 뒤 일자리는 정한 월급 그대로
         prevJobIncome = income;
       } else {
         income = Math.round(med * wageRegion * Math.exp(sigma * zNow * spread) * modMult("income", age) * eduIncome(eduNow) * growMult);
@@ -1465,7 +1536,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const kidsUnder = children > 0 ? (age - lastBirthAge < 19 ? children : Math.max(0, children - 1)) : 0;
     if (status === "job" || status === "selfemp") paidYears++;
     // 학생 수입: 대학원생은 연구생활장려금, 대학생은 해마다 재학 중 일 경험 비율로 아르바이트(전용 줄기)
-    const side = housingPension + (age <= oldWorkUntil && status !== "military" ? OLD_WORK_YEAR : 0) + (status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0);
+    const side = housingPension + (age <= oldWorkUntil && status !== "military" && !bridge ? OLD_WORK_YEAR : 0) + (status !== "college" || !eduNow ? 0 : eduNow.degree > 0 ? STIPEND[eduNow.degree as 1 | 2] : root.fork("alba" + age).chance(STUDENT_WORK) ? ALBA_YEAR : 0);
     const led = settleYear({ age, status, marital, income, spouseMonthly: MEDIAN_WAGE(age) * wageRegion, owner, jeonse: jeonse > 0, kids: kidsUnder, region: Math.sqrt(wageRegion), bank, loan, loanAnnual, milPay: status === "military" ? milPayOf(2 - milLeft) : 0, pension: pensionOf(paidYears), side, cpi, wealth: bank + (owner ? houseValue : 0) + jeonse - loan });
     if (status === "military") milSaved += Math.round(milPayOf(2 - milLeft) * num("military.savings.game_rate") / 100);
     bank = led.bank;
@@ -1520,7 +1591,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         firstJobName = job.name;
         if (interactive) yield { kind: "notice", age, job, income };
         // 첫 출근 장면(업종별)과 상사(2026-11-15 D)
-        extra.push({ text: `${firstDayLine(job.industry, seed + age)} ${bossLine(job, age)}`, tone: "plain", id: "first_day", tags: ["일"] });
+        extra.push({ text: `${OCC_LINES[job.occ ?? ""]?.first ?? firstDayLine(job.industry, seed + age)} ${bossLine(job, age)}`, tone: "plain", id: "first_day", tags: ["일"] });
       }
       else if (lossRehire) {
         const back = job === lastJob;
@@ -1530,9 +1601,20 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         extra.push({ text: REHIRE_LINES[kind][k]!.replace("{회사}", job.name ?? "회사") + pay, tone: "plain", id: "rehire_" + kind, tags: ["일"] });
         lossRehire = false;
         if (interactive) yield { kind: "notice", age, job, income }; // 새 일터 정보 팝업(2026-11-17 5차)
+      } else if (movedFrom) {
+        // 스스로 옮긴 해: 어디서 몇 년 일하고 어디로 갔는지, 하는 일이 바뀌었으면 그것도
+        const mf = movedFrom as Job;
+        movedFrom = null;
+        const L = JOB_MOVE_LINES;
+        const nd = occOf(job.occ);
+        const what = nd && mf.occ !== job.occ ? ` 하는 일은 이제 ${nd.name}입니다.` : "";
+        extra.push({ text: L[(seed + age) % L.length].replace("{옛}", mf.name ?? "회사").replace("{새}", job.name ?? "회사").replace("{n}", String(movedYears)) + what, tone: "plain", id: "job_move", tags: ["일"] });
+        if (interactive) yield { kind: "notice", age, job, income };
       } else { if (interactive) yield { kind: "notice", age, job, income }; extra.push({ text: `${job.name}에 새로 출근했습니다. ${job.industry}, ${job.size} 규모의 일터입니다. ${bossLine(job, age)}`, tone: "plain", id: "rehire", tags: ["일"] }); }
     }
     // 입사 동기 소식(첫 직장에서 5, 12, 20년째) 과 은퇴 준비(55세, 일하는 중)(2026-11-15 D)
+    // 직업 장면(2026-12-09): 그 일을 한 지 세 해째에 한 번
+    if (status === "job" && job?.occ && !bridge && tenure === 3 && !momentSeen.has(job.occ) && OCC_LINES[job.occ]) { momentSeen.add(job.occ); extra.push({ text: OCC_LINES[job.occ].moment, tone: "plain", id: "occ_moment", tags: ["일"] }); }
     if (status === "job" && job && firstJobName === job.name && (tenure === 5 || tenure === 12 || tenure === 20)) {
       const k = seed + age;
       const a = DONGI_NAMES[k % DONGI_NAMES.length], b = DONGI_NAMES[(k + 5) % DONGI_NAMES.length];
@@ -1579,7 +1661,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       wedSoon: kidLives.length > 0 && live(kidLives.length - 1) && kidLives[kidLives.length - 1].marryAge !== null && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) >= 1 && kidLives[kidLives.length - 1].marryAge! - (age - births[kidLives.length - 1]!.age) <= 2, // 막내가 한두 해 뒤 결혼(날짜를 잡는 카드)
       enlist: kidLives.some((k, i) => live(i) && k.army !== null && (age - births[i]!.age === k.army || age - births[i]!.age === k.army + 1)),
     } : undefined;
-    const ctx: Ctx = { age, sex, status: stEff, marital, children: nAlive, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: nAlive > 0 ? age - youngAlive : undefined, pub: !!job && groupOf(job.industry) === "public", ...(kin ? { grand: kin.grand } : {}) };
+    const ctx: Ctx = { age, sex, status: stEff, marital, children: nAlive, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: nAlive > 0 ? age - youngAlive : undefined, pub: !!job && (groupOf(job.industry) === "public" || !!bridge), ...(kin ? { grand: kin.grand } : {}) };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
     const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older, name: childName, parents: parLeave.every((d) => d > 0) ? { motherAge: fo.motherAge, fatherAge: fo.fatherAge, work: family.parent } : undefined }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
@@ -1605,7 +1687,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (dxAt === age) story.push({ text: dxLine(dxCause, age, root.fork("dxline")), tone: "bad", id: "terminal_dx", tags: ["건강"], fx: sr({ health: -6, mind: -4 }) });
     else if (dieAt > age) story.push({ text: careLine(root.fork(`care${age}`)), tone: "plain", id: "terminal_care", tags: ["건강", "가족"], fx: sr({ health: -3, bond: 2 }) });
     if (age >= 7 && rk.chance(P.shockPerYear) && age - lastShockAge > 1) {
-      const sc = { age, status, marital, children, dating: ss.mem.has("dating") && !ss.mem.has("steady"), pub: !!job && groupOf(job.industry) === "public", ...(kin ? { grand: kin.grand } : {}) };
+      const sc = { age, status, marital, children, dating: ss.mem.has("dating") && !ss.mem.has("steady"), pub: !!job && (groupOf(job.industry) === "public" || !!bridge), ...(kin ? { grand: kin.grand } : {}) };
       const pool = SHOCKS.filter((x) => !x.when || x.when(sc));
       const sh = pool.length > 0 ? rk.pickWeighted(pool, pool.map((x) => x.w * (x.tone === "bad" ? P.shockBadW : 1))) : undefined;
       if (sh) {
@@ -1615,7 +1697,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
 
     // ── L1 일상 줄: 별도 난수 줄기. 선택 없이 해마다 자동으로 흐른다 ──
-    if (status !== prevStatus) { statusSince = age; prevStatus = status; }
+    if (status !== prevStatus || bridgeAt === age) { statusSince = age; prevStatus = status; } // 은퇴 뒤 일자리는 새 일터라 근속을 새로 센다
     if (status === "job" || status === "selfemp" || status === "retired") { ss.mem.delete("prep_on"); ss.mem.delete("prep_big"); }
     // 사귀는 사람 이름: 사귀는 동안만 따로 부르고, 결혼하면 그 이름이 배우자가 된다(이름은 순수 함수라 다른 난수 줄기를 건드리지 않는다)
     // 사귀는 사람이 없는 해에도 "올해 만날 사람"의 이름을 미리 정해 둔다. 소개팅 선택 줄이 그 이름으로 상대를 소개하고, 그 선택으로 만남이 시작되면 같은 이름이 이어진다
@@ -1770,7 +1852,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (eligible.length > 0 && rv.chance(Math.min(0.6, eligible.reduce((a, e) => a + evW(e), 0)))) ev = rv.pickWeighted(eligible, eligible.map(evW));
     // 이야기 선택(진짜 선택지가 있는 L2·L3): 기본 선택은 상태 4개와 기억 태그뿐이라 자동 인생(통계)에 영향이 없다. 직접 고른 선택만 돈·처지(out)를 바꾼다
     // 일자리를 잃기 한 해 전에 3분의 2는 전조 카드(소문 또는 감봉 제안)가 온다. 나머지는 갑자기 온다(2026-11-17 5차, 비율은 D)
-    const warnId: string | null = canAsk && status === "job" && job && groupOf(job.industry) !== "public" && age >= 29 && layoffAt(age + 1) && root.fork("warn" + age).chance(2 / 3) ? (age >= 40 && age <= 58 && root.fork("warnk" + age).chance(0.4) ? "pay_cut" : "job_rumor") : null;
+    const warnId: string | null = canAsk && status === "job" && job && groupOf(job.industry) !== "public" && !bridge && age >= 29 && layoffAt(age + 1) && root.fork("warn" + age).chance(2 / 3) ? (age >= 40 && age <= 58 && root.fork("warnk" + age).chance(0.4) ? "pay_cut" : "job_rumor") : null;
     if (warnId && (askN.get(warnId) ?? 0) < askMax(warnId)) ev = EVENTS.find((e) => e.id === warnId) ?? ev;
     let cd = canAsk ? pickChoice(rs, sctx, ss, LIFE_CHOICES) : null;
     if (cd && cd.id === "sx_hire" && shopLeft < 3) cd = null; // 곧 문 닫을 가게에서 사람을 뽑는 모순을 막는다
@@ -1866,7 +1948,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         evN.set(ev.id, nth + 1);
         const moved: Job | undefined = offer && pick === 0 ? offer.job : undefined;
         const sev: StoryLine[] = [];
-        if (moved) { severancePay(age, sev); job = moved; } // 새 직장으로 옮기면 상단 회사 이름도 바뀐다. 다니던 곳의 퇴직금을 받는다
+        if (moved) {
+          severancePay(age, sev);
+          // 이직 제안으로 옮긴 회사의 직업: 지금 직업이 그 업종에도 있으면 그대로, 아니면 그 업종에서 새로 고른다
+          const cur = occOf(job?.occ);
+          moved.occ = cur && cur.g.includes(groupOf(moved.industry)) ? cur.id : pickOcc(root.fork("occoffer" + age), groupOf(moved.industry), eduNow, sido, sex).id;
+          job = moved;
+        } // 새 직장으로 옮기면 상단 회사 이름도 바뀐다. 다니던 곳의 퇴직금을 받는다
         if (o.chance?.move && status === "job") tenure = 0; // 이직에 성공하면 새 회사 근속은 0부터(직급을 정하는 경력 햇수는 이어진다)
         story.splice(decAt++, 0, { text: moved ? `새 직장 ${moved.name}에 첫 출근을 했습니다. ${moved.industry}, ${moved.size} 규모의 일터입니다.${income > 0 ? ` 세후 월급은 약 ${formatMan(netMonthly(income))}에서 ${formatMan(netMonthly(Math.round(income * 1.05)))}이 됩니다.` : ""} ${bossLine(moved, age)}` : optLine(o, nth), tone: o.tone, note: ev.note?.(ctx), id: ev.id, tags: ev.tags, fx: evShown, cash, roll: r });
         for (const x of sev) story.splice(decAt++, 0, x);
@@ -1985,7 +2073,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const assets = age < 20 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 20 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 20 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
-      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, shop: status === "selfemp" ? (shop as ShopRecord | null)?.name : undefined, rank: status === "job" && income > 0 && job?.type === "임시·일용" && eduNow && eduNow.degree > 0 ? "연구원(계약직)" : status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : isExec && careerYears >= 22 ? "임원" : rankOf(careerYears)) : undefined,
+      annual: income > 0 ? income * 12 : undefined, net: status === "job" && income > 0 ? netMonthly(income) : undefined, tier: status === "job" && job ? tierOf(job.industry, job.size) : undefined, tenure: status === "job" ? tenure : 0, shop: status === "selfemp" ? (shop as ShopRecord | null)?.name : undefined, occ: status === "job" ? job?.occ : undefined, rank: status === "job" && bridge ? "계약직" : status === "job" && income > 0 && job?.type === "임시·일용" && eduNow && eduNow.degree > 0 ? "연구원(계약직)" : status === "job" && income > 0 && job?.type !== "임시·일용" ? (contract ? "계약직" : isExec && careerYears >= 22 ? "임원" : rankOf(careerYears)) : undefined,
       money: age < 20 ? undefined : { earn: led.earn, tax: led.tax, spend: led.spend, interest: led.interest, loanPay: led.loanPay, other: bank - bank0 - ledSaved - investG, change: bank - bank0, invest: investG || undefined, pension: ownPension || undefined, side: ownSide || undefined } };
     row.people = peopleRows(age, status === "job");
     if (mileFx.retire || mileFx.kid) row.mileFx = mileFx;

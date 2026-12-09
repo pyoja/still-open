@@ -9,7 +9,7 @@ const pickBy = <T,>(a: readonly T[], n: number): T => a[((n % a.length) + a.leng
 const hash = (seed: number, salt: number) => (Math.imul(seed + salt * 7919, 2654435761) >>> 0);
 
 /** 업종(통계 라벨)을 이름 풀의 묶음으로 */
-type Group = "mfg" | "it" | "fin" | "retail" | "build" | "logi" | "food" | "pro" | "biz" | "public" | "edu" | "health" | "art" | "svc" | "agri";
+export type Group = "mfg" | "it" | "fin" | "retail" | "build" | "logi" | "food" | "pro" | "biz" | "public" | "edu" | "health" | "art" | "svc" | "agri";
 export function groupOf(industry: string): Group {
   if (industry.includes("제조")) return "mfg";
   if (industry.includes("정보통신")) return "it";

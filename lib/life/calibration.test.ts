@@ -153,7 +153,9 @@ describe("인생 엔진 — 일과 돈과 집", () => {
     let n = 0;
     for (const l of lives) {
       // 60세 정년 뒤 계약직 월급은 정년 전의 약 0.69배(work.wage.total.55_59_60plus, A)라 이어진 경력이 아니다(2026-11-16 15차). 정년 전 해만 본다
-      const j = l.rows.filter((r) => r.status === "job" && r.income > 0 && r.age < 60);
+      // 60세 전에 은퇴하고 얻은 은퇴 뒤 일자리(2026-12-09, bridge_start)도 같은 이유로 은퇴한 해부터 뺀다
+      const ret = l.rows.find((r) => r.story.some((x) => x.id === "retire"))?.age ?? 60;
+      const j = l.rows.filter((r) => r.status === "job" && r.income > 0 && r.age < Math.min(60, ret));
       if (j.length < 31 || l.shops.length > 0 || l.rows.some((r) => r.story.some((x) => x.id === "job_loss"))) continue; // 일자리를 잃고 다시 취업한 경력(월급 10% 감액, 직급 한 단계 아래)도 같은 이유로 제외
       // // 가게를 열었다 접고 다시 취업한 경력(경력 단절 감액)은 이어진 경력이 아니라 제외
       n++;

@@ -16,7 +16,7 @@ beforeAll(() => {
     const l: Life = simulateLife(s);
     if (!l.job) continue;
     const row = l.rows.find((r) => r.status === "job" && r.income > 0);
-    if (!row) continue;
+    if (!row || row.company !== l.job.name) continue; // 스스로 옮긴 사람(2026-12-09 이직)은 마지막 직장 규모가 첫 직장과 달라 뺀다
     (first[l.job.size] ??= []).push(row.income);
     sizeCount[l.job.size] = (sizeCount[l.job.size] ?? 0) + 1;
   }

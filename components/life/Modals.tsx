@@ -6,6 +6,7 @@ import { cite } from "@/lib/engine/data";
 import type { EventOption, States } from "@/lib/life/events";
 import { formatMan } from "@/lib/life/narrate";
 import type { Job } from "@/lib/life/simulate";
+import { occOf, perThousand } from "@/lib/life/occupation";
 import { AUTO_PICK_MS } from "./play/pure";
 import { useAutoPick } from "./useAutoPick";
 
@@ -118,10 +119,12 @@ export function FoldStrip({ title, onOpen }: { title: string; onOpen: () => void
 }
 
 export function NoticeModal({ age, job, income, onOk, onFold }: { age: number; job: Job; income: number; onOk: () => void; onFold: () => void }) {
+  const occ = occOf(job.occ);
   const young = age <= 29; // 서른 넘어 나오는 통지서는 새 일터라 "첫"이라 하지 않는다
   const rows: { k: string; v: string; pct: string; id: string }[] = [
     ...(job.name ? [{ k: "회사", v: job.name, pct: "", id: "" }] : []),
     { k: "업종", v: job.industry, pct: `청년 취업자의 ${job.pct.industry}%`, id: "work.first_job.industry.dist" },
+    ...(occ ? [{ k: "하는 일", v: occ.name, pct: `취업자 1,000명 중 약 ${perThousand(occ)}명`, id: "work.occupation.count" }] : []),
     { k: "일터 규모", v: job.size, pct: `전체 종사자의 ${job.pct.size}%`, id: "work.firm_size.workers.dist" },
     { k: "고용 형태", v: job.type, pct: `근로자의 ${job.pct.type.toFixed(1)}%`, id: job.type === "상용" ? "work.employment_type.dist" : "work.temp_share.by_size" },
     young ? { k: "첫 월급(세전)", v: formatMan(income), pct: "일터 규모별 25~29세 월급 통계에 맞춘 값", id: "work.wage.by_size.25_29" } : { k: "월급(세전)", v: formatMan(income), pct: "나이대 월급 통계에 학력과 경력을 더해 정한 값", id: "work.wage.by_size.25_29" },
