@@ -1615,7 +1615,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const x = laters[i];
       if (x.due > age || status === "military") continue;
       laters.splice(i, 1);
-      if ((ctx.parents ?? 2) < 2 && /(?<!시)부모님/.test(x.line)) continue; // 그 사이 한 분이 떠나셨으면 "부모님" 나중 일은 접는다(칠순 사진 줄)
+      if ((ctx.parents ?? 2) < 2 && /(?<!시)부모님(?! 집)/.test(x.line)) continue; // 그 사이 한 분이 떠나셨으면 "부모님" 나중 일은 접는다(칠순 사진 줄). "부모님 집"은 한 분만 계셔도 맞아 남긴다
       const xc = age < 20 ? undefined : x.cash;
       if (xc) bank += xc;
       story.push({ text: fill(x.line, sctx), tone: x.tone, id: x.id, tags: x.tags, fx: sr(x.fx), cash: xc, back: fill(x.from, sctx) });

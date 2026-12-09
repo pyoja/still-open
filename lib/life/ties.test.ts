@@ -1,7 +1,8 @@
 // 가족 깊이 M4: 사이는 그 사람을 부른 줄만 움직인다.
 import { describe, expect, it } from "vitest";
 import { moveTies, tieLabel, tieTargets } from "./ties";
-import { simulateLife } from "./simulate";
+import { peekFamily, simulateLife } from "./simulate";
+import { familyOf, parentsOf } from "./facts";
 
 const people = [
   { key: "엄마", name: "" }, { key: "아빠", name: "" }, { key: "배우자", name: "서연" },
@@ -36,5 +37,28 @@ describe("사람마다 사이(ties)", () => {
       if (new Set(kids).size > 1) split++;
     }
     expect(split).toBeGreaterThan(0);
+  });
+});
+
+describe("기질 이정표(가족 깊이 L 1부)", () => {
+  it("nine, teen, call은 기질마다 두 줄씩 여섯 줄이고 tie 배열과 길이가 같다", async () => {
+    const { KID_MILE_LINES, KID_TEMPER_MILE } = await import("./content/kid_milestones");
+    for (const m of ["nine", "teen", "call"] as const) {
+      expect(KID_MILE_LINES[m]).toHaveLength(6);
+      expect(KID_TEMPER_MILE[m]).toHaveLength(6);
+    }
+  });
+
+  it("부모님 한 분만 계신 해에는 '부모님' 나중 줄이 나오지 않는다(부모님 집은 예외)", () => {
+    for (let s = 1; s <= 120; s++) {
+      const life = simulateLife(s);
+      const f = peekFamily(s);
+      const fo = familyOf(s, life.sex, f);
+      const leave = parentsOf(s, life.sex, fo.motherAge, fo.fatherAge).map((p) => p.deathAge - p.ageAtBirth);
+      for (const r of life.rows) {
+        if (leave.filter((d) => r.age < d).length !== 1) continue;
+        for (const l of r.story) if (l.id?.endsWith("_later")) expect(l.text).not.toMatch(/(?<!시)부모님(?! 집)/);
+      }
+    }
   });
 });
