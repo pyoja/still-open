@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IntFit } from "@/components/IntFit";
 import { ALLEY_H, ALLEY_W, drawAlley } from "@/lib/art/alley";
 import { CanvasPainter } from "../PixelScene";
 import { useReducedMotion } from "./hooks";
@@ -38,15 +39,17 @@ export function AlleyCanvas() {
 
   return (
     <div>
+      <IntFit w={ALLEY_W}>
       <canvas
         ref={ref}
         width={ALLEY_W}
         height={ALLEY_H}
         role="img"
         aria-label="움직이는 도트 그림: 골목의 가게들, 걷는 사람들, 배달 오토바이. 가게 하나가 셔터를 내리고 불이 꺼졌다가 공사를 거쳐 새 가게로 문을 엽니다."
-        className="w-full rounded-md border border-rule"
+        className="block w-full"
         style={{ aspectRatio: "16 / 9", imageRendering: "pixelated" }}
       />
+      </IntFit>
       {!animate && (
         <button type="button" onClick={() => setForced(true)} className="mt-2 text-xs text-ink-2 underline underline-offset-4">
           움직임 켜기

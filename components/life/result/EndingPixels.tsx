@@ -7,6 +7,7 @@ import { familyOf, parentsOf } from "@/lib/life/facts";
 import { placesOf } from "@/lib/life/lifeMap";
 import type { Life } from "@/lib/life/simulate";
 import { MAP_H, MAP_W, outlineDots, project, SIDO_LONLAT } from "@/lib/art/koreamap";
+import { IntFit } from "@/components/IntFit";
 import { PixelAvatar } from "../PixelAvatar";
 import css from "./EndingPixels.module.css";
 
@@ -63,26 +64,35 @@ export function LifeMap({ life }: { life: Life }) {
     ctx.clearRect(0, 0, MAP_W, MAP_H);
     ctx.fillStyle = "rgba(255,255,255,0.22)";
     for (const [x, y] of outlineDots()) ctx.fillRect(x - 2, y - 2, 4, 4);
+    // 모두 네모 점으로만 그린다(둥근 점·번짐·빛 번짐 없음). 길은 2칸 굵기 계단선.
     const pts = places.map((p) => project(SIDO_LONLAT[p.sido] ?? SIDO_LONLAT["서울"]));
-    ctx.strokeStyle = "rgba(255,211,107,0.7)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.stroke();
+    ctx.fillStyle = "#b8934a";
+    for (let i = 1; i < pts.length; i++) {
+      let [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (;;) {
+        ctx.fillRect(x0 - 1, y0 - 1, 2, 2);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
     pts.forEach(([x, y], i) => {
       const last = i === pts.length - 1;
-      ctx.fillStyle = last ? "#ffd36b" : "rgba(255,211,107,0.55)";
-      if (last) { ctx.shadowColor = "#ffd36b"; ctx.shadowBlur = 16; }
-      ctx.beginPath();
-      ctx.arc(x, y, last ? 7 : 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      const r = last ? 5 : 3; // 점 반지름(네모는 2r+1 칸)
+      if (last) { ctx.fillStyle = "#7a5a1c"; ctx.fillRect(x - r - 1, y - r - 1, 2 * r + 3, 2 * r + 3); }
+      ctx.fillStyle = last ? "#ffd36b" : "#b8934a";
+      ctx.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1);
+      if (last) { ctx.fillStyle = "#fff0b8"; ctx.fillRect(x - r, y - r, 2 * r + 1, 2); ctx.fillRect(x - r, y - r, 2, 2 * r + 1); }
     });
   }, [places]);
   const desc = places.map((p) => `${p.sido} ${p.years}년`).join(", ");
   return (
     <figure className="mx-auto mb-6 w-[min(84vw,300px)]">
-      <canvas ref={ref} width={MAP_W} height={MAP_H} role="img" aria-label={`내가 산 곳 지도: ${desc}`} style={{ width: "100%", height: "auto" }} />
+      <IntFit w={MAP_W}><canvas ref={ref} width={MAP_W} height={MAP_H} role="img" aria-label={`내가 산 곳 지도: ${desc}`} className="block w-full" style={{ imageRendering: "pixelated" }} /></IntFit>
       <figcaption className="mt-2 text-sm text-white/70 break-keep">{places.length === 1 ? `${places[0].sido}에서 ${places[0].years}년을 살았습니다.` : places.map((p) => `${p.sido} ${p.years}년`).join(" → ")}</figcaption>
     </figure>
   );

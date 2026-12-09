@@ -1,6 +1,7 @@
 "use client";
 // 한국 점 지도 + 내 시·도 위치 점(깜빡임). 근사 좌표 · 시·도 단위 위치 (lib/art/koreamap.ts)
 import { useEffect, useRef } from "react";
+import { IntFit } from "@/components/IntFit";
 import { drawKoreaMap, MAP_H, MAP_W } from "@/lib/art/koreamap";
 import type { Painter } from "@/lib/art/painter";
 
@@ -35,14 +36,16 @@ export function KoreaMap({ sido, label, mark }: { sido: string; label: string; m
     return () => clearInterval(id);
   }, [sido, mark]);
   return (
+    <IntFit w={MAP_W} className="mx-auto w-full max-w-[320px]">
     <canvas
       ref={ref}
       width={MAP_W}
       height={MAP_H}
       role="img"
       aria-label={label}
-      className="mx-auto w-full max-w-[260px]"
+      className="block w-full"
       style={{ imageRendering: "pixelated" }}
     />
+    </IntFit>
   );
 }

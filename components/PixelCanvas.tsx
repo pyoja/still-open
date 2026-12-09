@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { IntFit } from "./IntFit";
 import { GLOW_COLOR, type Painter } from "@/lib/art/painter";
 
 class Ctx2DPainter implements Painter {
@@ -53,14 +54,16 @@ export function PixelCanvas({
     return () => clearInterval(id);
   }, [width, height, draw, beatMs]);
   return (
+    <IntFit w={width}>
     <canvas
       ref={ref}
       width={width}
       height={height}
       role="img"
       aria-label={label}
-      className={className}
+      className={`block ${className ?? ""}`}
       style={{ width: "100%", height: "auto", aspectRatio: `${width} / ${height}`, imageRendering: "pixelated" }}
     />
+    </IntFit>
   );
 }

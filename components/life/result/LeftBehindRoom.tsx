@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { IntFit } from "@/components/IntFit";
 import { Doc } from "@/components/ui";
 import { CanvasPainter } from "@/lib/art/canvasPainter";
 import { drawLifeRoom, LIFEROOM_H, LIFEROOM_W, roomCaption, roomItems } from "@/lib/art/lifeRoom";
@@ -38,7 +39,7 @@ export function LeftBehindRoom({ life }: { life: Life }) {
   return (
     <Doc title="마지막으로 살던 집">
       <div>
-        <canvas ref={ref} width={LIFEROOM_W} height={LIFEROOM_H} role="img" aria-label={roomCaption(items)} className="w-full rounded-md border border-rule" style={{ imageRendering: "pixelated" }} />
+        <IntFit w={LIFEROOM_W}><canvas ref={ref} width={LIFEROOM_W} height={LIFEROOM_H} role="img" aria-label={roomCaption(items)} className="block w-full" style={{ imageRendering: "pixelated" }} /></IntFit>
       </div>
       {/* 사람은 방 그림 안에 전신으로 서 있고(9차 N6), 누가 누구인지는 아래 글로 적는다 */}
       <p className="mt-2 text-sm leading-relaxed text-ink">방에 선 사람: {people.map((m) => `${m.name ? `${m.name} ` : ""}${m.label}`).join(", ")}</p>

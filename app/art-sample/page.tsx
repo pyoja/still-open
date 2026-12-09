@@ -6,16 +6,32 @@ import { drawPerson, drawRoom, PERSON_H, PERSON_W, ROOM_H, ROOM_W } from "@/lib/
 import type { Painter } from "@/lib/art/painter";
 import { avatarSize, drawAvatar, drawFace, FACE_SIZE, STAGES, STAGE_LABEL } from "@/lib/art/avatar";
 import { drawLifeRoom, LIFEROOM_H, LIFEROOM_W, roomItems } from "@/lib/art/lifeRoom";
+import { drawYoung, FIG_H, FIG_W } from "@/lib/art/figure";
 import { simulateLife } from "@/lib/life/simulate";
 
 const male = (p: Painter) => drawPerson(p, false, 0, 0);
 const female = (p: Painter) => drawPerson(p, true, 0, 0);
+const newMale = (p: Painter) => drawYoung(p, "male", 0, 0);
+const newFemale = (p: Painter) => drawYoung(p, "female", 0, 0);
+const oldAvatar = (sx: "male" | "female") => (p: Painter) => { const s = avatarSize("young"); drawAvatar(p, (FIG_W - s.w) >> 1, FIG_H - s.h, "young", sx, 7); };
 
 export default function ArtSample() {
   return (
     <main className="mx-auto max-w-[900px] px-5 py-8">
       <Link href="/" className="text-sm underline">← 첫 화면</Link>
-      <h1 className="mt-3 text-2xl font-extrabold">그림체 견본 (1단계)</h1>
+      <h2 className="mt-3 text-lg font-bold">손으로 찍은 청년 시험 (2026-12-09) — 정수 4배와 3배, 지금 그림과 나란히</h2>
+      <p className="mt-1 text-sm text-ink-2">왼쪽 둘: 새 그림(8색 이하, 왼쪽 위 빛, 테두리 한 색, 팔·다리 분리). 가운데 둘: 지금 게임에서 쓰는 청년. 오른쪽 둘: 1단계 견본.</p>
+      <div className="mt-3 flex flex-wrap items-end gap-6 rounded-md border border-rule bg-sheet p-4">
+        <div className="w-[80px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={newMale} label="새 청년 남자 4배" /></div>
+        <div className="w-[80px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={newFemale} label="새 청년 여자 4배" /></div>
+        <div className="w-[80px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={oldAvatar("male")} label="지금 청년 남자 4배" /></div>
+        <div className="w-[80px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={oldAvatar("female")} label="지금 청년 여자 4배" /></div>
+        <div className="w-[80px]"><PixelCanvas width={PERSON_W} height={PERSON_H} draw={male} label="1단계 견본 남자 4배" /></div>
+        <div className="w-[80px]"><PixelCanvas width={PERSON_W} height={PERSON_H} draw={female} label="1단계 견본 여자 4배" /></div>
+        <div className="w-[60px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={newMale} label="새 청년 남자 3배" /></div>
+        <div className="w-[60px]"><PixelCanvas width={FIG_W} height={FIG_H} draw={newFemale} label="새 청년 여자 3배" /></div>
+      </div>
+      <h1 className="mt-8 text-2xl font-extrabold">그림체 견본 (1단계)</h1>
       <p className="mt-1 text-sm text-ink-2">둥근 모서리·테두리·3단 명암을 코드로 그린 시안이에요. 마음에 드시면 사람 전체·집·결말 방으로 넓혀요.</p>
       <div className="mt-4 flex gap-6">
         <div className="w-[120px]"><PixelCanvas width={PERSON_W} height={PERSON_H} draw={male} label="청년 남자 견본" /></div>

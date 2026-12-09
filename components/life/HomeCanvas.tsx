@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { IntFit } from "@/components/IntFit";
 import { drawHome, HOME_H, HOME_W, type HomeArt } from "@/lib/art/home";
 import type { Painter } from "@/lib/art/painter";
 import { GLOW_COLOR } from "@/lib/art/painter";
@@ -42,14 +43,16 @@ export function HomeCanvas({ kind, seed, label }: { kind: HomeArt; seed: number;
     return () => cancelAnimationFrame(raf);
   }, [kind, seed]);
   return (
+    <IntFit w={HOME_W}>
     <canvas
       ref={ref}
       width={HOME_W}
       height={HOME_H}
       role="img"
       aria-label={label}
-      className="w-full rounded-md border border-rule"
+      className="block w-full"
       style={{ aspectRatio: "16 / 9", imageRendering: "pixelated" }}
     />
+    </IntFit>
   );
 }
