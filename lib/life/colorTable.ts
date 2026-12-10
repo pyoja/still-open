@@ -37,6 +37,8 @@ export const COLOR_TABLE: Record<string, ColorRule> = {
   health_dx: B("bad", (l) => l.tone === "bad"), l1_cancer_year: B("bad"),
   l1_parent_farewell: A("bad"), l1_parent_farewell_child: A("bad"), // 부모 별세
   csat_pick: B("good", (l) => !!l.roll?.ok),
+  // 시대의 큰 사건(2026-12-10): 부모 기억 가운데 힘들었던 쪽
+  era_imf_hit: B("bad"), era_gfc_hit: B("bad"), era_covid_hit: B("bad"),
   // 3차 플레이(2026-11-14): 감동과 아픔을 조금 더 칠한다. 졸업식, 출생, 부부, 단짝
   c5_graduate_kinder: B("good"), c12_graduate: B("good"), s18_graduation: B("good"), partner: B("good"), early_sick_road: B("good"), love_card: A("good", (l) => l.tone === "good"), cast_friend_best: B("good"),
 };

@@ -18,6 +18,7 @@ import { netMonthly } from "./pay";
 import { ASSET_NAME, MIXES, cpiOf, houseRealChange, investGain, yearReturns, type Asset } from "./invest";
 import { bossOf, firstDayLine, groupOf, tierOf, workplaceName } from "./workplace";
 import { majorWageMan, occOf, occPay, pickOcc, pickSeniorOcc } from "./occupation";
+import { eraLines, eraPlan } from "./content/era";
 import { OCC_LINES } from "./content/occupation_lines";
 import { BRIDGE_LINES, JOB_MOVE_LINES } from "./content/career_lines";
 import { HELP, helpFor } from "./help";
@@ -508,6 +509,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   const fo = familyOf(seed, sex, family, custom?.name);
   const pars = parentsOf(seed, sex, fo.motherAge, fo.fatherAge, custom?.name);
   const parLeave = pars.map((p) => p.deathAge - p.ageAtBirth);
+  const era = eraPlan(root.fork("era"));
   const childName = fullName.slice(1);
   // 커스텀 이름 판: 첫 중대 결정 풀은 씨앗값 이름과 그 이름으로 뽑은 형제 이름으로 고른다(이름 없이 링크로 열어도 같은 인생)
   const earlyKey = custom?.name ? (() => { const pf = peekFamily(seed, opts.basis, { ...custom, name: undefined }); return `${randomName(seed, sex).slice(1)}|${pf.elderName}|${pf.youngerName}`; })() : undefined;
@@ -2070,6 +2072,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (events.includes("결혼")) { pushArc(age + 1, "newlywed_home"); }
     if (status === "selfemp" && statusSince === age) pushArc(age + 1, "shop_first_year");
 
+    // 시대의 큰 사건(intent/era-events.md): 효과 없는 줄이라 돈과 지문은 그대로다
+    story.push(...eraLines(era, { age, status, parents: pars, work: family.parent, story }));
     const assets = age < 20 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 20 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 20 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,
