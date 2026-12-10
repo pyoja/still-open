@@ -15,7 +15,7 @@ const YEAR: Record<Past, number> = { covid: 2020, imf: 1997, gfc: 2008 };
 const START_YEAR = 2026;
 
 const rate = (id: string, year: number): number => dist(id).find((d) => d.label === String(year))!.value;
-const jobless = (id: string, a: number, b: number) => `실업률은 ${a}년 ${rate(id, a).toFixed(1)}%에서 ${b}년 ${rate(id, b).toFixed(1)}%가 됐습니다(경제활동인구조사)`;
+const jobless = (id: string, a: number, b: number) => `실업률은 ${a}년 ${rate(id, a).toFixed(1)}%에서 ${b}년 ${rate(id, b).toFixed(1)}%가 됐습니다`;
 const PAST_NOTE: Record<Past, () => { text: string; id: string }> = {
   imf: () => ({ text: jobless("era.unemployment.imf", 1997, 1998), id: "era.unemployment.imf" }),
   gfc: () => ({ text: jobless("era.unemployment.gfc", 2008, 2009), id: "era.unemployment.gfc" }),
@@ -158,8 +158,8 @@ function weatherLine(kind: "typhoon" | "heat", age: number, status: Status, v: n
   const key = age <= 12 ? "child" : kind === "heat" && age >= 66 && status !== "job" && status !== "selfemp" ? "old" : status === "job" || status === "selfemp" || status === "military" ? status : "home";
   const lines = (kind === "typhoon" ? TYPHOON : HEAT)[key as keyof typeof TYPHOON];
   const note = kind === "typhoon"
-    ? { text: `우리나라에 영향을 주는 태풍은 평년(1991~2020년) 한 해 ${num("era.typhoon.affect_normal")}개입니다(기상청)`, id: "era.typhoon.affect_normal" }
-    : { text: `2025년 전국 폭염일수는 ${num("era.heat.days_2025")}일로 평년(${num("era.heat.days_normal")}일)보다 많았습니다(기상청)`, id: "era.heat.days_2025" };
+    ? { text: `우리나라에 영향을 주는 태풍은 평년(1991~2020년) 한 해 ${num("era.typhoon.affect_normal")}개입니다`, id: "era.typhoon.affect_normal" }
+    : { text: `2025년 전국 폭염일수는 ${num("era.heat.days_2025")}일로 평년(${num("era.heat.days_normal")}일)보다 많았습니다`, id: "era.heat.days_2025" };
   return { text: lines[v % lines.length], tone: "bad", note, id: `era_${kind}`, tags: ["시대", kind === "heat" ? "폭염" : "태풍"] };
 }
 

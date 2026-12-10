@@ -23,7 +23,7 @@ import { OCC_LINES } from "./content/occupation_lines";
 import { BRIDGE_LINES, JOB_MOVE_LINES } from "./content/career_lines";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
-import { CHOICES, STORIES, areaOf, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
+import { CHOICES, STORIES, areaOf, choiceFits, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { DOMAINS, dreamOf, fill, optCash } from "./content/pick";
 import { SALARY_LINES, type SalaryKind } from "./content/salary";
 import { childEvent, marryEvent, MISCARRIAGE_LINES } from "./content/family_cards";
@@ -695,6 +695,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   let noStartup = false;
   let seekLeft = 0;
   let forceShop = false;
+  let familyShop = false; // 부모 가게를 이어받는다: 동네 가게를 작게 연다
   let shopLeft = 0;
   let shop: ShopRecord | null = null;
   const shops: ShopRecord[] = [];
@@ -705,6 +706,14 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   /** 효과를 적용하고 화면에 보일 칩(실제로 바뀐 값)을 돌려준다. 막대는 이 칩만큼만 바뀐다 */
   const sr = (fx: Partial<States> | undefined, mult = 1): Partial<States> | undefined => { const r = applyShown(st, fx, mult); st = r.st; return r.shown; };
   let retireAsks = 0;
+  let quitForGood = false; // 스스로 일찍 은퇴하면 은퇴 뒤 일자리를 다시 잡지 않는다
+  // 문(gate)이 있는 카드: 이 인생에 오는지와 언제부터 묻는지를 카드마다 따로 한 번 정한다
+  const gated = LIFE_CHOICES.flatMap((d) => {
+    if (d.gate === undefined) return [];
+    const g = root.fork("gate" + d.id);
+    const due = g.int(d.ages[0], Math.max(d.ages[0], d.ages[1] - 8));
+    return g.chance(d.gate) ? [{ d, due: d.when?.mem ? d.ages[0] : due }] : [];
+  });
   let bias: { size?: string; industry?: string } = {};
   // ── 게임 속 확률(chance.ts) ──
   const laters: ({ due: number; id: string; tags: string[]; from: string } & NonNullable<ChoiceOption["later"]>)[] = []; // 선택이 남긴 나중 일
@@ -729,7 +738,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     for (const o of outs ?? []) {
       if (o.kind === "wait") { if (!job) waitLeft += o.years; }
       else if (o.kind === "seek") seekLeft += o.years;
-      else if (o.kind === "shop") { forceShop = true; retireAge = Math.max(retireAge, age + 1 + P.shopMinRows); } // 은퇴 직전에 연 가게도 문을 연다(가게는 다음 해에 열고 최소 두 해로 그리므로 은퇴를 그만큼 미룬다)
+      else if (o.kind === "shop" || o.kind === "family") { familyShop = o.kind === "family"; forceShop = true; retireAge = Math.max(retireAge, age + 1 + P.shopMinRows); } // 은퇴 직전에 연 가게도 문을 연다(가게는 다음 해에 열고 최소 두 해로 그리므로 은퇴를 그만큼 미룬다)
+      else if (o.kind === "retire") { retireAge = age + 1; retireAsks = 2; quitForGood = true; }
       else mods.push({ kind: o.kind, mult: o.mult ?? 1, until: age + o.years });
     }
   };
@@ -764,8 +774,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const { own, borrow } = costSplit(res);
     bank -= own;
     if (borrow > 0) { loan += borrow; loanAnnual += Math.round(borrow * P.loanAnnualShare); }
+    familyShop = false;
     lastStartup = age;
-    extra.push({ text: `${PATH_NAME[path]} ${name}${eulreul(name)} 열었습니다. 창업 비용 ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
+    extra.push({ text: `${familyShop ? "물려받은 가게를 손봐 " : ""}${PATH_NAME[path]} ${name}${eulreul(name)} 열었습니다. ${familyShop ? "손보는 데 든 돈" : "창업 비용"} ${formatWon(res.startupCost)}${borrow > 0 ? `, 모은 돈 ${formatMan(own)}과 대출 ${formatMan(borrow)}으로 마련했습니다` : ""}.`, tone: "plain", id: "shop_open", cash: -own, note: { text: `새로 연 사업체의 5년 생존율은 ${num("survival.firm.5y")}%입니다`, id: "survival.firm.5y" } });
   };
   const endShop = (atAge: number) => {
     if (!shop) return;
@@ -1051,7 +1062,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         severancePay(age, extra);
         if (ol) extra.push({ text: ol.leave, tone: "plain", id: "occ_leave", tags: ["일"] });
         // 은퇴 뒤 일자리(고령층 부가조사, A): 일하고 싶은 사람만, 70세 전까지. 주된 일과 관련 있는 일(71.1%)이면 같은 직업, 아니면 65~79세 취업자 직업 분포에서 고른다
-        if (wantWork && age >= 55 && age < P.rehireMaxAge && root.fork("bridge" + age).chance(P.bridgeStart)) {
+        if (wantWork && !quitForGood && age >= 55 && age < P.rehireMaxAge && root.fork("bridge" + age).chance(P.bridgeStart)) {
           const rb = root.fork("bridgejob" + age);
           const main = (job ?? lastJob) as Job | null;
           const mo = occOf(main?.occ);
@@ -1071,7 +1082,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           if (interactive) yield { kind: "notice", age, job, income: bridgeIncome };
         }
         // 이미 은퇴했고 일하고 싶은데 올해 일을 못 얻은 사람 일부는 일자리를 찾는 해로 센다(60세 이상 실업률 2.8%, A에 맞춘 D 확률)
-        else if (wantWork && age >= 55 && age < P.rehireMaxAge && (rows[rows.length - 1]?.status === "retired" || rows[rows.length - 1]?.status === "seeking") && root.fork("bseek" + age).chance(P.bridgeSeek)) { status = "seeking"; extra.push({ text: BRIDGE_LINES.seek[(seed + age) % BRIDGE_LINES.seek.length], tone: "plain", id: "bridge_seek", tags: ["일"] }); }
+        else if (wantWork && !quitForGood && age >= 55 && age < P.rehireMaxAge && (rows[rows.length - 1]?.status === "retired" || rows[rows.length - 1]?.status === "seeking") && root.fork("bseek" + age).chance(P.bridgeSeek)) { status = "seeking"; extra.push({ text: BRIDGE_LINES.seek[(seed + age) % BRIDGE_LINES.seek.length], tone: "plain", id: "bridge_seek", tags: ["일"] }); }
       }
     }
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
@@ -1114,7 +1125,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       if (enter && noStartup && !forceShop) enter = false;
       if (enter && contract && !forceShop) enter = false; // 정년 뒤 계약직은 계약 기간을 채운다(퇴직금이 두 해 잇달아 나오는 모순도 막는다)
       if (enter && retireAge - age < P.shopMinRows) enter = false; // 은퇴 한 해 전에는 가게를 열지 않는다(열자마자 닫는 모순)
-      let plan = enter ? planShop(age) : null;
+      let plan = !enter ? null : familyShop ? planShop(age, P.startupSmallScale, (["chicken", "cafe", "bunsik"] as const)[seed % 3]) : planShop(age);
       if (enter && !startupAsked && !forceShop) {
         startupAsked = true;
         markAsk(age, true);
@@ -1870,6 +1881,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const wedDef = LIFE_CHOICES.find((c) => c.id === "l3_c_kid_wedding");
     const wedCard = !dreamCard && canAsk && !fpWaits && kin?.wedSoon && wedDef && !ss.last.has(wedDef.id) && (cd === null || cd.at === undefined) && age >= wedDef.ages[0] && age <= wedDef.ages[1] && sctx.kidAge !== null && sctx.kidAge >= 24 && sctx.kidAge <= 40 ? wedDef : undefined;
     if (wedCard) cd = wedCard;
+    const gateCard = !dreamCard && !wedCard && canAsk && !fpWaits && (cd === null || cd.at === undefined)
+      ? gated.find((x) => age >= x.due && age <= x.d.ages[1] && !ss.last.has(x.d.id) && choiceFits(x.d, sctx, ss))?.d : undefined;
+    if (gateCard) cd = gateCard;
     const useCd = cd !== null && !fpWaits && (cd === dreamCard || cd === wedCard || cd.at !== undefined || !((ev && !(status === "military" && ev.id === "military_year")) || arcs.some((x) => x.due <= age))); // 군 복무 중에는 군대 선택이 일반 군 생활 사건(military_year)보다 먼저다(2026-11-11)
     if (!useCd) cd = null;
     // 연금 카드는 65세가 되는 해에 나온다(2026-11-16 15차: 은퇴한 다음 해에만 나와 86세에 뜨던 것). 아직 일하고 있어도 나온다. 진단 뒤 마지막 해들에는 묻지 않는다

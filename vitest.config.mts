@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 // 지문, 메아리, 가족 조건 시험은 빠른 쪽에 남겨 둔다. 엔진이나 카드를 바꿨으면 test:slow도 돌린다.
 const SLOW_TESTS = [
   "run", "health", "choiceExtras", "love", "ninthPlay", "growth10k", "friendGate", "badges", "early_pool", "belong",
-  "round11_pet_symptom", "petMarry", "names", "toddler_pool", "tenth8", "shopFlow", "newKinds", "sibling_posthumous", "sixth_stage1",
+  "round11_pet_symptom", "petMarry", "names", "toddler_pool", "tenth8", "shopFlow", "newKinds", "sibling_posthumous", "sixth_stage1", "hard_choices",
 ].map((n) => `lib/life/${n}.test.ts`);
 
 export default defineConfig(({ mode }) => ({

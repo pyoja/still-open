@@ -185,6 +185,8 @@ export interface ChoiceOption {
 
 /** L2 작은 선택 · L3 중대 결정 */
 export interface ChoiceDef {
+  /** 있으면 해마다 뽑는 풀에서 빠지고, 인생마다 이 확률로 한 번만 정해 둔 나이 뒤에 묻는다(게임 가정) */
+  gate?: number;
   id: string;
   layer: "L2" | "L3";
   /** 큰 갈림길이면 true(화면이 모달로 띄운다) */

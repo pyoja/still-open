@@ -51,7 +51,7 @@ export const TOPICS: { ids: string[]; max: number; gap: number }[] = [
   { ids: ["l3_c_hobby_class", "l3_c_hobby_class_later", "l_hobby_start", "l_hobby_start_later"], max: 2, gap: 6 },
 ];
 /** 선택의 결과(게임 가정). 기본 선택이 아닌 쪽을 고를 때만 적용돼서, 기본으로 굴린 인생은 통계 그대로다. */
-export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop"; mult?: number; years: number }
+export interface Out { kind: "income" | "mort" | "wait" | "seek" | "shop" | "retire" | "family"; mult?: number; years: number }
 export interface EventOption { /** 이 조건이 맞는 해에만 선택지로 보인다(없으면 항상) */ when?: (c: Ctx) => boolean; label: string; line: string; /** 같은 선택이 한 인생에 또 나올 때 차례로 쓰는 다른 문장(첫 번째는 line) */ alt?: string[]; tone: "good" | "bad" | "plain"; fx: Partial<States>; /** 통장 변화(만원). 선택지에 숫자로 보인다 */ cash?: number; out?: Out[]; /** 연봉 변화 등을 칩 대신 문장으로 */ desc?: string; /** 선택지 설명에 붙이는 자료 줄(이동 갈림길의 순이동 통계 등) */ hint?: { text: string; id: string };
   /** 게임 속 확률이 붙는 선택(chance.ts). 기본 선택에는 붙이지 않는다 */
   chance?: ChanceSpec;

@@ -378,19 +378,22 @@ export function pickStories(rs: Rng, c: SCtx, s: StoryState, defs: readonly Stor
 }
 
 // ───────── 작은 선택·중대 결정 ─────────
-export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly ChoiceDef[]): ChoiceDef | null {
-  const okWhen = (d: ChoiceDef) => {
+/** 이 처지에서 지금 물어도 되는 선택인가(나이 범위는 보지 않는다) */
+export function choiceFits(d: ChoiceDef, c: SCtx, s: StoryState): boolean {
     const last = s.last.get(d.id);
     if (last !== undefined && c.age - last < (d.cooldown ?? 8)) return false;
     if (!militaryOk(d, c)) return false;
     return matches(d.when, c) && (parentExplicit(d.when) || parentWordsOk(d.title + " " + d.body, c)) && castOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c, choiceIntro(d)) && kinOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), c) && kinLifeOk(d.title + " " + d.body + " " + d.options.map((o) => o.line).join(" "), d.tags, c);
-  };
+}
+
+export function pickChoice(rs: Rng, c: SCtx, s: StoryState, defs: readonly ChoiceDef[]): ChoiceDef | null {
+  const okWhen = (d: ChoiceDef) => choiceFits(d, c, s);
   const ok = (d: ChoiceDef) => c.age >= d.ages[0] && c.age <= d.ages[1] && okWhen(d);
   const pool = forAge(defs, c.age).filter(ok);
   // 정해진 나이의 선택은 그 해에 못 물었으면(간격 규칙으로 밀림) 두 해까지 다음 해로 미룬다
   const must = pool.find((d) => d.at === c.age) ?? defs.find((d) => d.at !== undefined && d.at < c.age && c.age <= d.at + 2 && (d.when?.early2 === undefined || c.age <= d.ages[1]) && !s.last.has(d.id) && okWhen(d));
   if (must) return must;
-  const cand = pool.filter((d) => d.at === undefined && !(d.major && c.age - s.lastMajor < 3) && !d.tags.some((t) => !isDomain(t) && tagCount(s, t, c.age) >= 1));
+  const cand = pool.filter((d) => d.at === undefined && d.gate === undefined && !(d.major && c.age - s.lastMajor < 3) && !d.tags.some((t) => !isDomain(t) && tagCount(s, t, c.age) >= 1));
   if (cand.length === 0) return null;
   const total = cand.reduce((a, d) => a + d.p, 0);
   if (!rs.chance(Math.min(0.5, total))) return null;

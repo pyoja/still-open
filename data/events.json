@@ -507,5 +507,64 @@
     "url": "https://borninkorea.vercel.app",
     "grade": "D",
     "note": "부모의 기억이 실직, 폐업, 대출처럼 힘든 쪽일 비율. 가구별 통계가 없어 정했다. 실업률이 가장 크게 뛴 1997~1998년을 가장 크게, 코로나 때 가게는 영업 제한을 반영해 따로 크게 잡았다."
+  },
+  {
+    "id": "hard.bully.experienced",
+    "value": 16.7,
+    "unit": "%",
+    "source": "고용노동부 2024년 직장 내 괴롭힘 실태조사(국정감사 자료 보도)",
+    "year": 2024,
+    "url": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=508296",
+    "grade": "C",
+    "note": "최근 1년 직접 경험 비율. 기사로만 확인했고 원문 보고서는 열지 못함."
+  },
+{
+    "id": "hard.dui.accidents",
+    "value": 11037,
+    "unit": "건/년",
+    "source": "경찰청 음주운전 교통사고 자료(보도)",
+    "year": 2024,
+    "url": "https://economist.co.kr/article/view/ecn202604300046",
+    "grade": "C",
+    "note": "2024년 발생 건수. 기사로만 확인."
+  },
+{
+    "id": "hard.recidivism",
+    "value": 21.2,
+    "unit": "%",
+    "source": "법무부 재복역률(e-나라지표)",
+    "year": 2025,
+    "url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=2818",
+    "grade": "A",
+    "note": "2021년 출소자 26,363명이 3년 안에 다시 수용된 비율(2025년 집계)."
+  },
+{
+    "id": "hard.gamble.patients",
+    "value": 3391,
+    "unit": "명/년",
+    "source": "사행산업통합감독위원회 자료(문화일보 보도)",
+    "year": 2024,
+    "url": "https://www.munhwa.com/article/11538237",
+    "grade": "C",
+    "note": "2024년 도박중독 진료 환자 수. 기사로만 확인."
+  },
+{
+    "id": "hard.cpr.survival",
+    "values": [
+      {
+        "label": "시행",
+        "value": 15.0
+      },
+      {
+        "label": "미시행",
+        "value": 6.1
+      }
+    ],
+    "unit": "생존율(퍼센트)",
+    "source": "질병관리청 2025년 급성심장정지조사 통계 발표",
+    "year": 2025,
+    "url": "https://www.kdca.go.kr/bbs/kdca/42/313670/artclView.do",
+    "grade": "B",
+    "note": "일반인 심폐소생술 시행 여부별 생존율. 보도자료로 확인."
   }
 ]
