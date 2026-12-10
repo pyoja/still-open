@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LIFEROOM_W, peopleRow } from "./lifeRoom";
+import { LIFEROOM_W, PERSON_SPAN, peopleRow, peopleSpots } from "./lifeRoom";
 import { PET_BOX } from "./pets";
 
 describe("결말 방 사람 줄", () => {
@@ -64,6 +64,23 @@ describe("결말 방 겹침과 격자(2026-12-02)", () => {
         if (plain.has(extra)) continue;
         const [, y, , hh] = extra.split(",").map(Number);
         expect(y + hh, `${a}, ${b}`).toBeLessThanOrEqual(headTop);
+      }
+    }
+  });
+});
+
+describe("붐비는 방(2026-12-10)", () => {
+  it("1~8명 모두 같은 줄 사람끼리 팔이 겹치지 않고, 방 밖이나 반려동물 자리로 나가지 않는다", () => {
+    const widths = [0, ...Object.values(PET_BOX).map((b) => b.w * 2 + 8)];
+    for (const petW of widths) for (let n = 1; n <= 8; n++) {
+      const spots = peopleSpots(Array.from({ length: n }, () => 34), petW);
+      for (const back of [true, false]) {
+        const xs = spots.filter((s) => s.back === back).map((s) => s.cx).sort((a, b) => a - b);
+        xs.slice(1).forEach((x, i) => expect(x - xs[i], `${n}명 ${petW}`).toBeGreaterThanOrEqual(PERSON_SPAN));
+        for (const x of xs) {
+          expect(x - PERSON_SPAN / 2).toBeGreaterThanOrEqual(0);
+          expect(x + PERSON_SPAN / 2).toBeLessThanOrEqual(LIFEROOM_W - petW);
+        }
       }
     }
   });

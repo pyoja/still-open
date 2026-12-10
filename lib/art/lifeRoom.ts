@@ -193,17 +193,38 @@ export function peopleRow(n: number, petW: number) {
   return { step, x0: (avail - step * n) / 2, avail };
 }
 
-/** 바닥 앞줄에 사람들을 가로로 고르게 세운다. 발끝은 바닥 아래쪽(y=176)에 맞춘다. 먼저 떠난 사람도 똑같이 그린다(11차 N5) */
+/** 두 배로 그린 어른 한 명의 그림 폭(점). 한 줄 간격이 이보다 좁으면 팔이 겹친다 */
+export const PERSON_SPAN = 40;
+/** 뒷줄 발끝이 앞줄보다 올라가는 높이(점). 뒷사람 얼굴이 앞사람 어깨 위로 보인다 */
+const BACK_LIFT = 26;
+
+/** 사람마다 설 자리(가운데 x, 뒷줄인지). 붐비면 가족사진처럼 두 줄로, 큰 사람이 뒤에 앞사람 사이로 선다(2026-12-10) */
+export function peopleSpots(heights: number[], petW: number): { cx: number; back: boolean }[] {
+  const n = heights.length;
+  const one = peopleRow(n, petW);
+  if (one.step >= PERSON_SPAN) return heights.map((_, i) => ({ cx: one.x0 + one.step * (i + 0.5), back: false }));
+  const nBack = Math.floor(n / 2);
+  const tall = new Set(heights.map((h, i) => [h, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, nBack).map(([, i]) => i));
+  const slots = n - nBack + (n % 2 === 0 ? 0.5 : 0); // 짝수면 뒷줄이 반 칸 더 나간다
+  const step = Math.min(52, (one.avail - 24) / slots);
+  const x0 = (one.avail - step * slots) / 2;
+  let f = 0, r = 0;
+  return heights.map((_, i) => tall.has(i) ? { cx: x0 + step * (r++ + 1), back: true } : { cx: x0 + step * (f++ + 0.5), back: false });
+}
+
+/** 바닥에 사람들을 가로로 고르게 세운다. 앞줄 발끝은 바닥 아래쪽(y=176)에 맞춘다. 먼저 떠난 사람도 똑같이 그린다(11차 N5) */
 function drawPeople(p: Painter, people: RoomPerson[], petW = 0) {
-  const n = people.length;
-  if (n === 0) return;
+  if (people.length === 0) return;
   const k = 2; // 방(320칸)은 이야기 장면(160칸)의 두 배라, 같은 크기로 보이게 두 배로 그린다(2026-12-10)
-  const { step, x0 } = peopleRow(n, petW);
-  people.forEach((m, i) => {
+  const spots = peopleSpots(people.map((m) => avatarSize(m.stage).h), petW);
+  // 뒷줄을 먼저 그려야 앞사람이 앞에 온다
+  for (const back of [true, false]) people.forEach((m, i) => {
+    if (spots[i].back !== back) return;
     const s = avatarSize(m.stage);
     const w = s.w * k, h = s.h * k;
-    const x = Math.round(x0 + step * i + (step - w) / 2), y = Math.round(176 - h);
-    shadow(p, x + Math.floor(w / 2), 175, Math.floor(w / 2) + 2, 2, "#7A5A3C");
+    const foot = back ? 176 - BACK_LIFT : 176;
+    const x = Math.round(spots[i].cx - w / 2), y = Math.round(foot - h);
+    shadow(p, x + Math.floor(w / 2), foot - 1, Math.floor(w / 2) + 2, 2, "#7A5A3C");
     drawAvatar(scaledPainter(p, k, x, y), 0, 0, m.stage, m.sex, m.seed);
   });
 }
