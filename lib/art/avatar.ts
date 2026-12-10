@@ -2,7 +2,7 @@
 // 실제 모양은 chibiAge.ts가 칠한다(한 사람 8색, 짙은 갈색 외곽선, 왼쪽 위 빛).
 import type { Painter } from "./painter";
 import { drawGrid } from "./sprite";
-import { avatarColors, chibiSize, faceGrid, figureColors, figureGrid, type Outfit, type Pose, type Sex, type Stage } from "./chibiAge";
+import { avatarColors, chibiSize, faceGrid, figureColors, figureGrid, FACE_H, FACE_W, FACE_ZOOM, type Outfit, type Pose, type Sex, type Stage } from "./chibiAge";
 
 export type { Outfit, Pose, Sex, Stage };
 export { avatarColors };
@@ -38,12 +38,14 @@ export function drawAvatar(
   drawGrid(p, figureGrid(stage, sex, outfit, seed, pose, tMs), figureColors(stage, sex, outfit, seed), x, y);
 }
 
-/** 신원 카드 얼굴 클로즈업 32×32 */
-export const FACE_SIZE = 32;
+/** 신원 카드 얼굴 클로즈업 64×64. 방 사람 머리 20×21을 3배로 찍는다 */
+export const FACE_SIZE = 64;
 const FACE_BG = "#E3EEF6", FACE_BG2 = "#CFE3F2";
 
 export function drawFace(p: Painter, stage: Stage, sex: Sex, seed: number, outfit: Outfit = defaultOutfit(stage), tMs = 0) {
   p.rect(0, 0, FACE_SIZE, FACE_SIZE, FACE_BG);
-  p.rect(0, 22, FACE_SIZE, 10, FACE_BG2);
-  drawGrid(p, faceGrid(stage, sex, outfit, seed, tMs), figureColors(stage, sex, outfit, seed), 0, 0);
+  p.rect(0, 44, FACE_SIZE, 20, FACE_BG2);
+  const x0 = (FACE_SIZE - FACE_W * FACE_ZOOM) >> 1, y0 = FACE_SIZE - FACE_H * FACE_ZOOM;
+  const zoomed: Painter = { width: p.width, height: p.height, glow: () => {}, rect: (x, y, w, h, c) => p.rect(x0 + x * FACE_ZOOM, y0 + y * FACE_ZOOM, w * FACE_ZOOM, h * FACE_ZOOM, c) };
+  drawGrid(zoomed, faceGrid(stage, sex, outfit, seed, tMs), figureColors(stage, sex, outfit, seed), 0, 0);
 }

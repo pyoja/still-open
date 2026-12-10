@@ -1,7 +1,7 @@
 // 나이별 꼬마 모양 사람(2026-12-10, 사장님 결정: 2.3등신 꼬마 모양을 게임 전체로).
 // 한 사람 8색만 쓴다: o 테두리·눈·입 / s·d 살색 밝음·어두움 / c 볼(또는 포인트) / h 머리 / t·T 윗옷 밝음·어두움 / p 아래옷.
 // 빛은 왼쪽 위. 모양을 칠한 뒤 빈 칸 중 칠한 칸과 닿는 칸에 테두리 o를 자동으로 두른다(팔다리가 몸에서 떨어져 보이는 것도 이 때문).
-// 나이 차이는 머리 크기 대비 몸 크기, 머리카락, 볼과 주름 점, 안경, 지팡이로 낸다.
+// 나이 차이는 머리 크기 대비 몸 크기, 머리카락, 볼과 주름 점, 지팡이로 낸다(안경은 쓰지 않는다).
 import { dim } from "./painter";
 import { HAIR, SHIRT, SKIN } from "./palette";
 
@@ -83,11 +83,11 @@ interface Opts { blink: boolean; step: number; wave: number }
 
 /** 머리 윤곽의 계단: 위아래 줄을 몇 칸씩 깎아 둥글게 만든다(2026-12-10 사장님 지적: 얼굴이 사각형에 가깝다) */
 function headInset(r: number, hw: number, hh: number): number {
-  const steps = hw >= 20 ? [6, 4, 2, 1, 1] : hw >= 14 ? [4, 2, 1] : [3, 1];
+  const steps = hw >= 14 ? [4, 2, 1] : [3, 1];
   return steps[r] ?? steps[hh - 1 - r] ?? 0;
 }
 
-/** 머리(살+머리카락+얼굴)를 (x0,y0)에서 hw×hh로 칠한다. 얼굴 카드도 같은 함수를 큰 치수로 쓴다 */
+/** 머리(살+머리카락+얼굴)를 (x0,y0)에서 hw×hh로 칠한다. 얼굴 카드도 같은 치수로 쓴다 */
 function paintHead(g: Grid, x0: number, y0: number, hw: number, hh: number, stage: Stage, sex: Sex, outfit: Outfit, L: Look, o: Opts) {
   const girl = sex === "female";
   const x1 = x0 + hw - 1, y1 = y0 + hh - 1;
@@ -157,14 +157,11 @@ function paintHead(g: Grid, x0: number, y0: number, hw: number, hh: number, stag
   fill(g, cxm - 1, cxm, my, my, "o");
   const cy = Math.min(my, ey + 1);
   if (stage !== "elder" || girl) { fill(g, ex1 - 2, ex1 - 1, cy, cy, "c"); fill(g, ex2 + 1, ex2 + 2, cy, cy, "c"); }
-  // 나이 단서: 주름 점과 안경, 콧수염
+  // 나이 단서: 주름 점, 콧수염
   if (stage === "middle" || stage === "elder") {
     fill(g, ex1 - 1, ex1 - 1, cy, cy, "d"); fill(g, ex2 + 1, ex2 + 1, cy, cy, "d");
     if (stage === "elder") { fill(g, ex1 - 1, ex1 - 1, ey - 2, ey - 2, "d"); fill(g, ex2 + 1, ex2 + 1, ey - 2, ey - 2, "d"); fill(g, cxm - 2, cxm - 2, my - 1, my - 1, "d"); fill(g, cxm + 1, cxm + 1, my - 1, my - 1, "d"); }
-    if (L.extra === 0) { // 안경: 모서리를 뺀 둥근 테(아래옷 색)
-      for (const ex of [ex1, ex2]) { fill(g, ex - 1, ex + 1, ey - 1, ey - 1, "p"); fill(g, ex - 1, ex + 1, ey + 1, ey + 1, "p"); g[ey][ex - 2] = "p"; g[ey][ex + 2] = "p"; }
-      fill(g, ex1 + 3, ex2 - 3, ey, ey, "p");
-    } else if (!girl && stage === "middle") fill(g, cxm - 2, cxm + 1, my - 1, my - 1, "h"); // 콧수염
+    if (L.extra !== 0 && !girl && stage === "middle") fill(g, cxm - 2, cxm + 1, my - 1, my - 1, "h"); // 콧수염
   }
 }
 
@@ -268,45 +265,42 @@ export function figureGrid(stage: Stage, sex: Sex, outfit: Outfit, seed: number,
   return v;
 }
 
-/** 얼굴 카드(32×32)용 큰 머리와 어깨. 배경은 건드리지 않는다. */
+/** 얼굴 카드: 방 사람과 똑같은 머리(같은 치수라 눈 비율이 같다)와 어깨. 배경은 건드리지 않는다. 화면에는 FACE_ZOOM배로 찍는다 */
+export const FACE_W = 20, FACE_H = 21, FACE_ZOOM = 3;
 export function faceGrid(stage: Stage, sex: Sex, outfit: Outfit, seed: number, tMs = 0): string[] {
   const blink = Math.floor((tMs + seed * 57) / 130) % 24 === 0;
   const L = lookOf(stage, seed);
-  const hw = stage === "baby" || stage === "toddler" || stage === "child" ? 22 : 20, hh = stage === "child" ? 17 : 18;
-  const SZ = 32;
-  const g = newGrid(SZ, SZ);
-  const hx0 = (SZ - hw) >> 1, hy0 = 3;
-  const D = DIM[stage];
+  const { hw, hh } = DIM[stage];
+  const g = newGrid(FACE_W, FACE_H);
+  const hx0 = (FACE_W - hw) >> 1, sy = 16; // 턱 아래를 맞춘다
   // 어깨
-  const sy = hy0 + hh;
-  fill(g, 4, SZ - 5, sy + 1, SZ - 1, "t");
-  fill(g, 6, SZ - 7, sy, sy, "t");
-  paintHead(g, hx0, hy0, hw, hh, stage, sex, outfit, L, { blink, step: 0, wave: 0 });
-  fill(g, 14, 17, sy - 1, sy, "s");
-  void D;
-  const cx = 16;
+  fill(g, 3, FACE_W - 4, sy + 1, FACE_H - 1, "t");
+  fill(g, 4, FACE_W - 5, sy, sy, "t");
+  paintHead(g, hx0, sy - hh, hw, hh, stage, sex, outfit, L, { blink, step: 0, wave: 0 });
+  const cx = FACE_W / 2;
+  fill(g, cx - 1, cx, sy - 1, sy, "s");
   switch (outfit) {
-    case "uniform": case "suit": fill(g, cx - 2, cx + 1, sy + 1, sy + 3, "s"); fill(g, cx - 1, cx, sy + 4, sy + 8, "c"); break;
-    case "hanbok": fill(g, cx - 1, cx, sy + 1, SZ - 1, "T"); break;
-    case "work": fill(g, cx - 2, cx + 1, sy + 1, sy + 2, "s"); break;
-    case "apron": fill(g, 8, SZ - 9, sy + 2, SZ - 1, "t"); fill(g, 10, 12, sy + 5, sy + 7, "c"); break;
-    case "military": fill(g, 8, 10, sy + 4, sy + 4, "T"); fill(g, 21, 23, sy + 6, sy + 6, "T"); break;
+    case "uniform": case "suit": fill(g, cx - 1, cx, sy + 1, sy + 2, "s"); fill(g, cx - 1, cx, sy + 3, sy + 4, "c"); break;
+    case "hanbok": fill(g, cx - 1, cx, sy + 1, FACE_H - 1, "T"); break;
+    case "work": fill(g, cx - 1, cx, sy + 1, sy + 1, "s"); break;
+    case "apron": fill(g, 5, FACE_W - 6, sy + 2, FACE_H - 1, "t"); fill(g, 6, 7, sy + 3, sy + 4, "c"); break;
+    case "military": fill(g, 5, 6, sy + 2, sy + 2, "T"); fill(g, 13, 14, sy + 3, sy + 3, "T"); break;
     default:
   }
   const dark: Record<string, string> = { s: "d", t: "T" };
   const snap = g.map((r) => r.slice());
-  for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
+  for (let y = 0; y < FACE_H; y++) for (let x = 0; x < FACE_W; x++) {
     const c = snap[y][x];
     if (c !== "s" && c !== "t") continue;
-    const right = x + 1 < SZ ? snap[y][x + 1] : ".", below = y + 1 < SZ ? snap[y + 1][x] : ".";
+    const right = x + 1 < FACE_W ? snap[y][x + 1] : ".", below = y + 1 < FACE_H ? snap[y + 1][x] : ".";
     if (right === "." || (below === "." && y > 1 && y < sy)) g[y][x] = dark[c];
   }
   const out = g.map((r) => r.slice());
-  for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
+  for (let y = 0; y < FACE_H; y++) for (let x = 0; x < FACE_W; x++) {
     if (g[y][x] !== ".") continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const xx = x + dx, yy = y + dy;
-      if (xx >= 0 && xx < SZ && yy >= 0 && yy < SZ && g[yy][xx] !== ".") { out[y][x] = "o"; break; }
+      if (xx >= 0 && xx < FACE_W && yy >= 0 && yy < FACE_H && g[yy][xx] !== ".") { out[y][x] = "o"; break; }
     }
   }
   return out.map((r) => r.join(""));

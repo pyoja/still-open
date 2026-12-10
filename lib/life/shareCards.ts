@@ -2,7 +2,7 @@
 // 브라우저 캔버스(components/life/share/renderCard.ts)가 그대로 그린다. 글자 폭은 어림값이라 어느 환경에서도 같은 줄바꿈이 나온다.
 import { causePhrase } from "./cause";
 import type { Painter } from "../art/painter";
-import { drawFace, stageOf, type Outfit, type Sex } from "../art/avatar";
+import { drawFace, FACE_SIZE, stageOf, type Outfit, type Sex } from "../art/avatar";
 import { pickScene, type SceneInput } from "../art/family";
 import type { HomeArt } from "../art/home";
 import { drawStage, STAGE_H, STAGE_W } from "../art/stage";
@@ -37,7 +37,7 @@ export type Op =
   | { t: "dot"; x: number; y: number; r: number; color: string }
   | { t: "art"; x: number; y: number; w: number; h: number; art: ArtSpec };
 
-export const ART_SIZE = { stage: { w: STAGE_W, h: STAGE_H }, face: { w: 32, h: 32 } };
+export const ART_SIZE = { stage: { w: STAGE_W, h: STAGE_H }, face: { w: FACE_SIZE, h: FACE_SIZE } };
 
 /** 도트 그림 한 장을 어떤 Painter 에든 그린다(캔버스·메모리 버퍼 공용) */
 export function paintArt(p: Painter, a: ArtSpec): void {

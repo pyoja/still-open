@@ -47,7 +47,7 @@ export default function ArtSample() {
     <main className="mx-auto max-w-[900px] px-5 py-8">
       <Link href="/" className="text-sm underline">← 첫 화면</Link>
       <h1 className="mt-3 text-xl font-bold">꼬마 모양 도트 그림 전체 견본 (2026-12-10)</h1>
-      <p className="mt-1 text-sm text-ink-2">2.3등신, 점 눈, 볼 한 점, 짙은 갈색 외곽선, 한 사람 8색, 빛은 왼쪽 위. 나이는 머리카락, 키, 주름 점, 안경, 지팡이로 나타낸다.</p>
+      <p className="mt-1 text-sm text-ink-2">2.3등신, 점 눈, 볼 한 점, 짙은 갈색 외곽선, 한 사람 8색, 빛은 왼쪽 위. 나이는 머리카락, 키, 주름 점, 지팡이로 나타낸다.</p>
 
       <h2 className="mt-6 text-lg font-bold">나이별 (남, 여)</h2>
       <div className="mt-2 grid grid-cols-7 gap-2 rounded-md border border-rule bg-sheet p-3">
