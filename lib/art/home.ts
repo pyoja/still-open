@@ -1,8 +1,6 @@
-// 0세 집 장면: 형편과 동네에 따라 집이 네 가지. 포대기에 싸인 아기와 곁의 부모. 시각 t(ms)만 받아 그리는 움직이는 도트 그림.
-import { HAIR, SHIRT, SKIN } from "./palette";
+// 방 배경: 형편과 동네에 따라 집이 네 가지. 시각 t(ms)만 받아 그리는 움직이는 도트 그림.
 import { softGlow, type Painter } from "./painter";
 import { disc, rbox, tone } from "./sprite";
-import { stylizeInto } from "./stylize";
 
 export const HOME_W = 160;
 export const HOME_H = 90;
@@ -86,20 +84,7 @@ function props(p: Painter, kind: HomeArt) {
   }
 }
 
-function adult(p: Painter, x: number, y: number, skin: string, hair: string, shirt: string, long: boolean, bob: number) {
-  p.rect(x + 2, y + bob, 6, 6, skin);
-  p.rect(x + 2, y + bob, 6, long ? 3 : 2, hair);
-  if (long) { p.rect(x + 1, y + 2 + bob, 1, 6, hair); p.rect(x + 8, y + 2 + bob, 1, 6, hair); }
-  p.rect(x + 3, y + 3 + bob, 1, 1, "#1A1F26");
-  p.rect(x + 6, y + 3 + bob, 1, 1, "#1A1F26");
-  p.rect(x + 3, y + 6 + bob, 4, 14, shirt);
-  p.rect(x + 1, y + 7 + bob, 2, 9, shirt);
-  p.rect(x + 7, y + 7 + bob, 2, 9, shirt);
-  p.rect(x + 3, y + 20, 2, 8, "#24406B");
-  p.rect(x + 5, y + 20, 2, 8, "#24406B");
-}
-
-/** 방 배경(벽·바닥·창). 0세 집과 가족 장면이 함께 쓴다. */
+/** 방 배경(벽·바닥·창). 이야기 장면(stage.ts)이 쓴다. */
 export function drawRoomBackdrop(p: Painter, kind: HomeArt, tMs: number) {
   const [w1, w2] = WALL[kind];
   p.rect(0, 0, HOME_W, HOME_H, w1);
@@ -115,52 +100,4 @@ export function drawRoomBackdrop(p: Painter, kind: HomeArt, tMs: number) {
   window_(p, kind, tMs);
   props(p, kind);
   softGlow(p, 58, kind === "basement" ? 8 : 6, 40, kind === "basement" ? 12 : 28, 0.1);
-}
-
-export function drawHome(p: Painter, kind: HomeArt, tMs: number, seed = 0) {
-  drawRoomBackdrop(p, kind, tMs);
-
-  // 벽 장식: 아기 사진 액자·시계
-  p.rect(20, 14, 14, 11, "#7A5A3C");
-  p.rect(22, 16, 10, 7, "#F7F7F4");
-  p.rect(25, 18, 4, 4, SKIN[seed % SKIN.length]);
-  p.rect(120, 14, 9, 9, "#F7F7F4");
-  p.rect(124, 15, 1, 4, "#1A1F26");
-  p.rect(124, 18, 3, 1, "#1A1F26");
-
-  // 아기 이불(요) — 집이 넉넉할수록 아기 침대가 보인다
-  const rich = kind === "apartment";
-  if (rich) {
-    p.rect(54, 52, 52, 4, "#B58B5A"); // 아기 침대 틀
-    p.rect(54, 44, 2, 12, "#B58B5A");
-    p.rect(104, 44, 2, 12, "#B58B5A");
-    for (let x = 58; x < 104; x += 6) p.rect(x, 44, 1, 8, "#D9B88A");
-    // 모빌
-    p.rect(78, 20, 1, 12, "#9FA7B3");
-    const sw = Math.floor(tMs / 500) % 4;
-    p.rect(72 + sw, 32, 3, 3, "#F2B630");
-    p.rect(82 - sw, 33, 3, 3, "#C2362B");
-  }
-  p.rect(58, 56, 44, 6, rich ? "#F7F7F4" : "#E9D9B0");
-  p.rect(58, 61, 44, 1, "#B9B2A0");
-
-  // 아기: 포대기에 싸여 숨 쉰다
-  const breathe = Math.floor(tMs / 900) % 2;
-  p.rect(70, 50 - breathe, 20, 8 + breathe, "#F7F7F4");
-  p.rect(70, 54 - breathe, 20, 1, "#D9DEE6");
-  p.rect(72, 42 - breathe, 16, 12, SKIN[seed % SKIN.length]);
-  p.rect(72, 42 - breathe, 16, 3, HAIR[seed % HAIR.length]);
-  const blink = Math.floor(tMs / 200) % 22 === 0;
-  p.rect(75, 48 - breathe, 3, blink ? 1 : 2, "#1A1F26");
-  p.rect(82, 48 - breathe, 3, blink ? 1 : 2, "#1A1F26");
-  p.rect(78, 52 - breathe, 4, 1, "#C97B3A");
-  p.rect(74, 51 - breathe, 2, 1, "#E8A99B");
-  p.rect(84, 51 - breathe, 2, 1, "#E8A99B");
-
-  // 부모: 아기를 내려다본다
-  const bob = Math.floor(tMs / 1100) % 2;
-  stylizeInto(p, 22, 28, 10, 30, (q) => adult(q, 0, 0, SKIN[(seed + 1) % SKIN.length], HAIR[seed % HAIR.length], SHIRT[(seed + 2) % SHIRT.length], true, bob));
-  stylizeInto(p, 124, 28, 10, 30, (q) => adult(q, 0, 0, SKIN[(seed + 2) % SKIN.length], HAIR[(seed + 1) % HAIR.length], SHIRT[(seed + 4) % SHIRT.length], false, 1 - bob));
-  // 문 바깥쪽 빛
-  p.glow(0, 62, HOME_W, 28, 0.04);
 }

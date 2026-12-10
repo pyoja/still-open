@@ -1,6 +1,6 @@
 # 랜딩 화면 기획 (2026-10-30, 사용자 요청: 두 참고 사이트를 최대한 따라 하기)
 
-> 2026-10-30 결정 5개 모두 추천대로 확정, **L1~L5 구현 완료**(공개 추모관·익명 한마디·플레이 수는 M4). 구현: `app/page.tsx`, `components/landing/`, `lib/landing/`, `lib/records/`, `lib/art/alley.ts`, `lib/game/daily.ts`.
+> 2026-10-30 결정 5개 모두 추천대로 확정, **L1~L5 구현 완료**(공개 추모관·익명 한마디·플레이 수는 M4). 구현: `app/page.tsx`, `components/landing/`, `lib/landing/`, `lib/records/`, (옛 골목 그림 `lib/art/alley.ts`는 2026-12-10 삭제), `lib/game/daily.ts`.
 > 참고: 80억분의 1 https://1in8b.life/ko/ · 랜덤입사게임 https://excelkospi.ai/random-hire (둘 다 2026-10-30 브라우저로 직접 확인)
 
 ## 0. 따라 하는 범위
