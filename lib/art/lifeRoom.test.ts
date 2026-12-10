@@ -57,7 +57,7 @@ describe("결말 방 겹침과 격자(2026-12-02)", () => {
     };
     const plain = new Set(record(items));
     const tallest = Math.max(...(["young", "middle", "elder", "teen"] as const).map((s) => avatarSize(s).h));
-    const headTop = 176 - tallest;
+    const headTop = 176 - tallest * 2; // 방 사람은 두 배로 그린다
     const kinds: HobbyKind[] = ["hike", "camera", "ball", "music", "books"];
     for (const a of kinds) for (const b of kinds) {
       for (const extra of record({ ...items, hobbies: [a, b], elder: true })) {

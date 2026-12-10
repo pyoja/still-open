@@ -138,7 +138,7 @@ function twoPeople(p: Painter, x: number, y: number, a: string, b: string) {
 }
 
 /** 취미 물건을 바닥 앞쪽(아래 끝 y=162)에서 벽 밑(아래 끝 y=124)으로 올리는 칸 수 */
-export const HOBBY_LIFT = 38;
+export const HOBBY_LIFT = 55;
 
 function drawHobby(p: Painter, h: HobbyKind, x: number) {
   if (h === "hike") {
@@ -189,7 +189,7 @@ export function scaledPainter(p: Painter, k: number, ox: number, oy: number): Pa
 /** 사람 줄의 간격과 왼쪽 시작점. 반려동물이 서는 오른쪽 petW만큼은 비워 둔다(시험이 줄 오른쪽 끝을 지킨다) */
 export function peopleRow(n: number, petW: number) {
   const avail = LIFEROOM_W - petW;
-  const step = Math.min(44, (avail - 24) / n);
+  const step = Math.min(52, (avail - 24) / n);
   return { step, x0: (avail - step * n) / 2, avail };
 }
 
@@ -197,7 +197,7 @@ export function peopleRow(n: number, petW: number) {
 function drawPeople(p: Painter, people: RoomPerson[], petW = 0) {
   const n = people.length;
   if (n === 0) return;
-  const k = 1; // 꼬마 모양 그림은 처음부터 방에 맞는 크기(2026-12-10)
+  const k = 2; // 방(320칸)은 이야기 장면(160칸)의 두 배라, 같은 크기로 보이게 두 배로 그린다(2026-12-10)
   const { step, x0 } = peopleRow(n, petW);
   people.forEach((m, i) => {
     const s = avatarSize(m.stage);
@@ -344,10 +344,10 @@ export function drawLifeRoom(p: Painter, it: RoomItems, people: RoomPerson[] = [
   // 바닥: 취미 물건(왼쪽), 지팡이, 지금 함께 사는 반려동물(오른쪽), 창가 화분.
   // 취미 물건과 지팡이는 벽에 붙여 세운다. 바닥 앞쪽에 두면 앞줄 사람과 겹쳤다(2026-12-02)
   const back = scaledPainter(p, 1, 0, -HOBBY_LIFT);
-  it.hobbies.forEach((h, i) => drawHobby(back, h, 40 + i * 30));
+  it.hobbies.forEach((h, i) => drawHobby(back, h, 24 + i * 30));
   if (it.elder) {
-    p.rect(252, 88, 3, 36, "#7A5A3C");
-    p.rect(252, 88, 10, 3, "#7A5A3C");
+    p.rect(188, 74, 3, 34, "#7A5A3C"); // 선반 왼쪽 빈 벽
+    p.rect(188, 74, 8, 3, "#7A5A3C");
   }
   rbox(p, 2, 98, 14, 14, tone("#B5533C"), 2);
   disc(p, 9, 88, 7, tone("#4FAE5F"));
