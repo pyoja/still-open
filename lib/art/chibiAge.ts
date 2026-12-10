@@ -81,81 +81,89 @@ function fill(g: Grid, x0: number, x1: number, y0: number, y1: number, c: string
 
 interface Opts { blink: boolean; step: number; wave: number }
 
+/** 머리 윤곽의 계단: 위아래 줄을 몇 칸씩 깎아 둥글게 만든다(2026-12-10 사장님 지적: 얼굴이 사각형에 가깝다) */
+function headInset(r: number, hw: number, hh: number): number {
+  const steps = hw >= 20 ? [6, 4, 2, 1, 1] : hw >= 14 ? [4, 2, 1] : [3, 1];
+  return steps[r] ?? steps[hh - 1 - r] ?? 0;
+}
+
 /** 머리(살+머리카락+얼굴)를 (x0,y0)에서 hw×hh로 칠한다. 얼굴 카드도 같은 함수를 큰 치수로 쓴다 */
-function paintHead(g: Grid, x0: number, y0: number, hw: number, hh: number, stage: Stage, sex: Sex, outfit: Outfit, L: Look, o: Opts, eye = 2) {
+function paintHead(g: Grid, x0: number, y0: number, hw: number, hh: number, stage: Stage, sex: Sex, outfit: Outfit, L: Look, o: Opts) {
   const girl = sex === "female";
   const x1 = x0 + hw - 1, y1 = y0 + hh - 1;
-  // 살: 위는 두 줄, 아래는 한 줄 모서리를 깎는다
-  for (let y = y0; y <= y1; y++) {
-    const r = y - y0;
-    const inset = r === 0 ? 2 : r === 1 ? 1 : y === y1 ? 1 : 0;
-    fill(g, x0 + inset, x1 - inset, y, y, "s");
-  }
+  const ins = (y: number) => headInset(y - y0, hw, hh);
+  /** 머리 윤곽 안의 줄만 칠한다. min은 좌우로 더 깎는 칸 수 */
+  const round = (ya: number, yb: number, c: string, min = 0) => {
+    for (let y = ya; y <= yb; y++) { const i = Math.max(min, ins(y)); fill(g, x0 + i, x1 - i, y, y, c); }
+  };
+  /** 좌우 대칭: 왼쪽 xa..xb(머리 왼쪽 끝 기준)를 오른쪽에도 */
+  const both = (xa: number, xb: number, ya: number, yb: number) => { fill(g, x0 + xa, x0 + xb, ya, yb, "h"); fill(g, x1 - xb, x1 - xa, ya, yb, "h"); };
+  round(y0, y1, "s");
   const small = stage === "baby" || stage === "toddler";
   const fr = Math.max(2, Math.round(hh * (L.style === 2 && !girl ? 0.3 : 0.42))); // 머리카락이 꽉 찬 줄 수
   const sideW = Math.max(2, Math.round(hw * 0.21));
-  const hair = (xa: number, xb: number, ya: number, yb: number) => fill(g, xa, xb, ya, yb, "h");
-  const hairTop = (c: string) => { // 머리 윗부분(모자는 윗옷 색으로 바꿔 칠한다)
-    for (let y = y0; y <= y0 + fr - 1; y++) {
-      const r = y - y0;
-      const inset = r === 0 ? 2 : r === 1 ? 1 : 0;
-      fill(g, x0 + inset, x1 - inset, y, y, c);
-    }
-  };
+  /** 옆머리: 줄마다 윤곽에서 w칸 */
+  const side = (ya: number, yb: number, w: number) => { for (let y = ya; y <= yb; y++) { const i = ins(y); both(i, i + w - 1, y, y); } };
   if (stage === "baby") {
-    hair(x0 + Math.floor(hw / 2) - 2, x0 + Math.floor(hw / 2) + 1, y0, y0 + 1); // 정수리 몇 가닥
-    if (girl) fill(g, x1 - 4, x1 - 2, y0, y0 + 1, "c"); // 머리핀
+    fill(g, x0 + Math.floor(hw / 2) - 2, x0 + Math.floor(hw / 2) + 1, y0, y0 + 1, "h"); // 정수리 몇 가닥
+    if (girl) fill(g, x1 - 4, x1 - 2, y0 + 1, y0 + 2, "c"); // 머리핀
   } else if (small) {
-    hairTop("h"); hair(x0, x0 + sideW - 1, y0 + fr, y0 + fr + 1); hair(x1 - sideW + 1, x1, y0 + fr, y0 + fr + 1);
+    round(y0, y0 + fr - 1, "h"); side(y0 + fr, y0 + fr + 1, sideW - 1); // 점 눈이 옆머리에 묻히지 않게
   } else if (stage === "elder" || (stage === "middle" && !girl && L.extra === 1)) {
     // 노년과 숱 적은 중년 남자: 윗머리가 줄고 옆머리만 남는다
     const topRows = stage === "elder" && !girl ? 2 : Math.max(2, fr - 2);
-    for (let y = y0; y <= y0 + topRows - 1; y++) { const r = y - y0; const ins = r === 0 ? 2 : 1; fill(g, x0 + ins, x1 - ins, y, y, "h"); }
-    if (!(stage === "elder" && !girl)) hair(x0, x0 + sideW - 1, y0 + topRows, y0 + fr + 1), hair(x1 - sideW + 1, x1, y0 + topRows, y0 + fr + 1);
-    else hair(x0, x0 + 1, y0 + 2, y0 + fr), hair(x1 - 1, x1, y0 + 2, y0 + fr);
+    round(y0, y0, "h"); round(y0 + 1, y0 + topRows - 1, "h", 1);
+    if (!(stage === "elder" && !girl)) side(y0 + topRows, y0 + fr + 1, sideW);
+    else side(y0 + 2, y0 + fr, 2);
     if (stage === "elder" && girl) { // 짧은 파마머리: 머리 둘레로 한 칸 더 부푼다
-      fill(g, x0, x1, y0 + 1, y0 + fr - 1, "h"); hair(x0 - 1, x0 + 1, y0 + 2, y0 + fr + 1); hair(x1 - 1, x1 + 1, y0 + 2, y0 + fr + 1);
+      for (let y = y0 + 1; y <= y0 + fr - 1; y++) { const i = Math.max(0, ins(y) - 1); fill(g, x0 + i, x1 - i, y, y, "h"); }
+      both(-1, 1, y0 + 3, y0 + fr); both(0, 1, y0 + 2, y0 + fr + 1);
     }
   } else {
-    hairTop("h"); hair(x0, x0 + sideW - 1, y0 + fr, y0 + fr + 1); hair(x1 - sideW + 1, x1, y0 + fr, y0 + fr + 1);
+    round(y0, y0 + fr - 1, "h"); side(y0 + fr, y0 + fr + 1, sideW);
     if (L.style === 1 && !girl) fill(g, x0 + Math.floor(hw / 2), x0 + Math.floor(hw / 2), y0 + 2, y0 + fr, "s"); // 가르마
   }
   if (girl && stage !== "baby") {
     const longEnd = L.style === 1 || stage === "toddler" ? y1 - 1 : y1 + 1;
     if (stage === "elder") { /* 짧은 파마 */ }
     else if (L.style === 2 && (stage === "child" || stage === "teen" || stage === "toddler")) { // 양 갈래
-      hair(x0 - 2, x0 - 1, y0 + Math.round(hh * 0.5), y0 + Math.round(hh * 0.5) + 3); hair(x1 + 1, x1 + 2, y0 + Math.round(hh * 0.5), y0 + Math.round(hh * 0.5) + 3);
-      hair(x0, x0 + sideW - 1, y0 + fr, y0 + Math.round(hh * 0.6)); hair(x1 - sideW + 1, x1, y0 + fr, y0 + Math.round(hh * 0.6));
-    } else { // 긴 머리나 단발: 머리 옆으로 흘러내린다
-      hair(x0, x0 + sideW - 1, y0 + fr, longEnd); hair(x1 - sideW + 1, x1, y0 + fr, longEnd);
-      if (stage !== "toddler") { hair(x0 - 3, x0 - 1, y0 + fr + 1, longEnd + (stage === "child" ? 0 : 0)); hair(x1 + 1, x1 + 3, y0 + fr + 1, longEnd); }
+      const py = y0 + Math.round(hh * 0.5);
+      both(-1, -1, py, py + 3); both(-2, -2, py + 1, py + 2);
+      side(y0 + fr, y0 + Math.round(hh * 0.6), sideW);
+    } else { // 긴 머리나 단발: 얼굴 윤곽을 따라 둥글게 흘러내린다
+      for (let y = y0 + fr; y <= longEnd; y++) {
+        const inner = y === y0 + fr ? sideW - 1 : y > y1 ? 1 : Math.max(1, ins(y));
+        const outer = stage === "toddler" || y === y0 + fr ? 0 : y === longEnd || y === y0 + fr + 1 ? -1 : -2;
+        both(outer, inner, y, y);
+      }
     }
   }
   // 모자
   if (outfit === "military") {
-    for (let y = y0; y <= y0 + Math.max(3, fr - 1); y++) { const r = y - y0; const ins = r === 0 ? 2 : r === 1 ? 1 : 0; fill(g, x0 + ins, x1 - ins, y, y, "T"); }
-    fill(g, x0 + 3, x1 - 1, y0 + Math.max(3, fr - 1) + 1, y0 + Math.max(3, fr - 1) + 1, "T"); // 챙
+    const capEnd = y0 + Math.max(3, fr - 1);
+    round(y0, capEnd, "T");
+    fill(g, x0 + 3, x1 - 1, capEnd + 1, capEnd + 1, "T"); // 챙
   }
-  if (outfit === "hanbok" && stage === "baby") { fill(g, x0, x1, y0, y0 + 4, "t"); fill(g, x0 + 1, x1 - 1, y0 + 4, y0 + 4, "T"); }
+  if (outfit === "hanbok" && stage === "baby") { round(y0, y0 + 3, "t"); fill(g, x0 + 1, x1 - 1, y0 + 4, y0 + 4, "T"); }
 
-  // 눈, 입, 볼
-  const off = Math.max(2, Math.round(hw * 0.21));
-  const ey = y0 + Math.round(hh * 0.5);
-  const ex1 = x0 + off, ex2 = x1 - off - eye + 1;
-  if (o.blink) { fill(g, ex1, ex1 + eye - 1, ey + eye - 1, ey + eye - 1, "o"); fill(g, ex2, ex2 + eye - 1, ey + eye - 1, ey + eye - 1, "o"); }
-  else { fill(g, ex1, ex1 + eye - 1, ey, ey + eye - 1, "o"); fill(g, ex2, ex2 + eye - 1, ey, ey + eye - 1, "o"); }
+  // 눈(한쪽에 점 하나), 입, 볼
+  const off = Math.round(hw * 0.28);
+  const ey = y0 + Math.round(hh * 0.55);
+  const ex1 = x0 + off, ex2 = x1 - off;
+  if (o.blink) { fill(g, ex1 - 1, ex1, ey, ey, "o"); fill(g, ex2, ex2 + 1, ey, ey, "o"); } // 감은 눈은 짧은 줄
+  else { fill(g, ex1, ex1, ey, ey, "o"); fill(g, ex2, ex2, ey, ey, "o"); }
   const my = y1 - 2;
   const cxm = x0 + Math.floor(hw / 2);
   fill(g, cxm - 1, cxm, my, my, "o");
-  const cy = Math.min(my - 1, ey + eye);
-  if (stage !== "elder" || girl) { fill(g, ex1 - 2, ex1 - 1, cy, cy, "c"); fill(g, ex2 + eye, ex2 + eye + 1, cy, cy, "c"); }
+  const cy = Math.min(my, ey + 1);
+  if (stage !== "elder" || girl) { fill(g, ex1 - 2, ex1 - 1, cy, cy, "c"); fill(g, ex2 + 1, ex2 + 2, cy, cy, "c"); }
   // 나이 단서: 주름 점과 안경, 콧수염
   if (stage === "middle" || stage === "elder") {
-    fill(g, ex1 - 1, ex1 - 1, cy, cy, "d"); fill(g, ex2 + eye, ex2 + eye, cy, cy, "d");
-    if (stage === "elder") { fill(g, ex1 - 1, ex1 - 1, ey - 2, ey - 2, "d"); fill(g, ex2 + eye, ex2 + eye, ey - 2, ey - 2, "d"); fill(g, cxm - 2, cxm - 2, my - 1, my - 1, "d"); fill(g, cxm + 1, cxm + 1, my - 1, my - 1, "d"); }
-    if (L.extra === 0) { // 안경(아래옷 색 테)
-      for (const ex of [ex1, ex2]) { fill(g, ex - 1, ex + eye, ey - 1, ey - 1, "p"); fill(g, ex - 1, ex + eye, ey + eye, ey + eye, "p"); g[ey][ex - 1] = "p"; g[ey + 1][ex - 1] = "p"; g[ey][ex + eye] = "p"; g[ey + 1][ex + eye] = "p"; }
-      fill(g, ex1 + eye + 1, ex2 - 2, ey, ey, "p");
+    fill(g, ex1 - 1, ex1 - 1, cy, cy, "d"); fill(g, ex2 + 1, ex2 + 1, cy, cy, "d");
+    if (stage === "elder") { fill(g, ex1 - 1, ex1 - 1, ey - 2, ey - 2, "d"); fill(g, ex2 + 1, ex2 + 1, ey - 2, ey - 2, "d"); fill(g, cxm - 2, cxm - 2, my - 1, my - 1, "d"); fill(g, cxm + 1, cxm + 1, my - 1, my - 1, "d"); }
+    if (L.extra === 0) { // 안경: 모서리를 뺀 둥근 테(아래옷 색)
+      for (const ex of [ex1, ex2]) { fill(g, ex - 1, ex + 1, ey - 1, ey - 1, "p"); fill(g, ex - 1, ex + 1, ey + 1, ey + 1, "p"); g[ey][ex - 2] = "p"; g[ey][ex + 2] = "p"; }
+      fill(g, ex1 + 3, ex2 - 3, ey, ey, "p");
     } else if (!girl && stage === "middle") fill(g, cxm - 2, cxm + 1, my - 1, my - 1, "h"); // 콧수염
   }
 }
@@ -273,7 +281,7 @@ export function faceGrid(stage: Stage, sex: Sex, outfit: Outfit, seed: number, t
   const sy = hy0 + hh;
   fill(g, 4, SZ - 5, sy + 1, SZ - 1, "t");
   fill(g, 6, SZ - 7, sy, sy, "t");
-  paintHead(g, hx0, hy0, hw, hh, stage, sex, outfit, L, { blink, step: 0, wave: 0 }, 3);
+  paintHead(g, hx0, hy0, hw, hh, stage, sex, outfit, L, { blink, step: 0, wave: 0 });
   fill(g, 14, 17, sy - 1, sy, "s");
   void D;
   const cx = 16;

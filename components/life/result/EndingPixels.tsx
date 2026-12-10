@@ -45,7 +45,7 @@ export function FamilyDots({ life, seed }: { life: Life; seed: number }) {
     <ul className="mt-6 flex flex-wrap items-end justify-center gap-3" aria-label="마지막 길을 함께한 사람들">
       {people.map((p, i) => (
         <li key={p.key} className={`${css.person} ${p.gone ? css.gone : ""}`} style={{ animationDelay: `${0.6 + i * 0.7}s`, ["--final" as string]: p.gone ? 0.35 : 1 }}>
-          <PixelAvatar stage={p.stage} sex={p.sex} seed={seed + i * 17} size={44} />
+          <PixelAvatar stage={p.stage} sex={p.sex} seed={seed + i * 17} size={64} />
           {p.name && <span className="mt-1 block text-center text-[11px] leading-tight opacity-80">{p.name}</span>}
           <span className="block text-center text-[10px] leading-tight opacity-60">{p.label}</span>
         </li>
