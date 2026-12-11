@@ -115,8 +115,6 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
         const next = l.rows.find((x) => x.age === a + 1);
         if (!next) continue;
         if (want === "seeking" && next.status === "retired") continue; // 떠난 이듬해가 은퇴 나이면 은퇴가 먼저다
-        // 은퇴 뒤 일자리에서 떠난 경우는 은퇴 갈래가 우선이라 구직으로 이어지지 않는다(엔진의 기존 동작)
-        if (want === "seeking" && l.rows.some((x) => x.age <= a && x.status === "retired")) continue;
         expect(next.status, `${id} seed ${s} age ${a}`).toBe(want);
         hit++;
       }

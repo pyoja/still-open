@@ -1051,7 +1051,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     else if (studyLeft > 0) { status = "college"; studyLeft--; }
     else if (age >= retireAge) {
       status = "retired";
-      if (bridge && bridge.left > 0) { status = "job"; bridge.left--; }
+      // 은퇴 뒤 일자리를 스스로 그만둔 이듬해는 구직이다. 그 뒤 해는 아래 은퇴 뒤 구직 확률을 따른다
+      if (bridge && seekLeft > 0 && age < P.rehireMaxAge) { status = "seeking"; seekLeft = 0; job = bridge.main; bridge = null; tenure = 0; }
+      else if (bridge && bridge.left > 0) { status = "job"; bridge.left--; }
       else if (bridge) {
         // 은퇴 뒤 일자리가 끝나는 해: 그 직업의 떠나는 날 한 줄. 결과 화면의 직장 기록은 주된 일자리로 되돌린다
         const ol = OCC_LINES[job?.occ ?? ""];
@@ -1077,6 +1079,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           bridgeIncome = Math.max(Math.ceil(MIN_WAGE_MONTHLY), Math.round(related && prevJobIncome > 0 ? prevJobIncome * OLD_WAGE : majorWageMan(oc) * P.tempWageMult));
           bridge = { main, left: Math.min(rb.int(P.bridgeYears[0], P.bridgeYears[1]), P.rehireMaxAge - age) - 1 };
           contract = true; tenure = 0; status = "job"; bridgeAt = age;
+          seekLeft = 0; // 은퇴 전에 남은 구직 햇수가 새 일자리를 바로 끝내지 않게
           const L = BRIDGE_LINES[related ? "related" : "new"];
           extra.push({ text: L[(seed + age) % L.length].replace("{회사}", name).replace("{직업}", oc.name), tone: "plain", id: "bridge_start", tags: ["일"] });
           if (interactive) yield { kind: "notice", age, job, income: bridgeIncome };
