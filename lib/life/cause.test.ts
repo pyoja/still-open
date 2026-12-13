@@ -5,7 +5,7 @@ import { causeLabel, causePhrase, causeShare, deathLines } from "./cause";
 import { simulateLife } from "./simulate";
 
 const BANNED = /자살|극단적|목숨을 끊|스스로 세상|투신|목을 매/;
-const GROUPS = ["age_0", "age_1_9", "age_10_19", "age_20_29", "age_30_39", "age_40_49", "age_50_59", "age_60_69", "age_70_79", "age_80_plus"];
+const GROUPS = ["age_0", "age_1_9", "age_10_19", "age_20_29", "age_30_39", "age_40_49", "age_50_59", "age_60_69", "age_70_79", "age_80_84", "age_85_89", "age_90_plus"];
 const labels = (() => {
   const out = new Set<string>();
   for (const sex of ["male", "female"]) for (const g of GROUPS) for (const d of dist(`death.cause.${sex}.${g}`)) out.add(d.label);
@@ -57,10 +57,11 @@ describe("시드 1~300 인생", () => {
   // 2026-11-14 죽음의 전조: 오래 앓는 사인을 1~2년 미리 굴리면서 사망 나이 줄기가 바뀌었다(이전 40198656). 분포는 calibration.test.ts가 지킨다
   // 2026-11-17 4차 플레이(정년과 연금, 연애 카드, 체력이 사망 위험에 주는 효과)로 사망 나이 줄기가 바뀌어 갱신(이전 5e63868d)
   // 2026-12-08 가족 깊이 M(아이 인생 기록과 이정표 줄, 꿈 카드와 아이 결혼 카드 강제, 형제 카드와 줄)로 인생 줄기가 바뀌어 갱신(이전 31881c2f)
-  it("사망 나이 지문이 기준과 같다(기준 해시 a7423012)", () => {
+  // 2026-12-11 사인 대조(80세 이상 나누기, 진단 앞당김 보정)로 사망 나이 줄기가 바뀌어 갱신(이전 a7423012)
+  it("사망 나이 지문이 기준과 같다(기준 해시 2d1c0256)", () => {
     let h = 2166136261;
     for (const l of lives) { const t = `${l.deathAge},`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
-    expect(h.toString(16)).toBe("a7423012");
+    expect(h.toString(16)).toBe("2d1c0256");
   });
   it("모든 죽음에 읽히는 사인과 마지막 장면이 있고 금지어가 없다", () => {
     for (const l of lives) {

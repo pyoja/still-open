@@ -45,7 +45,7 @@ describe("R10 생명표", () => {
 });
 
 describe("R10 사인별 사망 구성", () => {
-  const groups = ["age_0", "age_1_9", "age_10_19", "age_20_29", "age_30_39", "age_40_49", "age_50_59", "age_60_69", "age_70_79", "age_80_plus"];
+  const groups = ["age_0", "age_1_9", "age_10_19", "age_20_29", "age_30_39", "age_40_49", "age_50_59", "age_60_69", "age_70_79", "age_80_84", "age_85_89", "age_90_plus"];
   it("성별 2 × 연령대 10 = 20개이고 합이 100%다", () => {
     for (const sx of ["male", "female"])
       for (const g of groups) {
@@ -62,7 +62,7 @@ describe("R10 사인별 사망 구성", () => {
     const share = (id: string, label: string) => get(L, id).values!.find((v) => v.label === label)!.value;
     expect(share("death.cause.male.age_20_29", "운수사고")).toBeGreaterThan(10);
     expect(share("death.cause.male.age_60_69", "암")).toBeGreaterThan(25);
-    expect(share("death.cause.female.age_80_plus", "심장 질환")).toBeGreaterThan(5);
+    expect(share("death.cause.female.age_85_89", "심장 질환")).toBeGreaterThan(5);
   });
 });
 

@@ -228,6 +228,27 @@ function homeEvent(age: number, price: number, deposit: number, inJeonse: boolea
 }
 
 const causeDist = (sex: Sex, age: number) => dist(causeDistId(sex, age));
+/** 그 사인 분포에서 오래 앓는 사인이 차지하는 몫(0~1) */
+const chronicOf = (cd: { label: string; value: number }[]) => cd.reduce((s, d) => s + (CHRONIC_CAUSES.has(d.label) ? d.value : 0), 0) / cd.reduce((s, d) => s + d.value, 0);
+
+// 진단을 1~2년 앞당겨 굴릴 때의 보정(2026-12-11 사인 대조). 앞당겨 정한 죽음은 그 사이에 다른 이유로 죽을 몫이 빠지지 않아
+// 암, 치매 같은 병이 부풀려졌다(남자 암 사망이 통계보다 약 4%p 높았다). 생명표만 따라가는 인구에서 k년 뒤까지 살아 있을 몫(alive)과
+// 올해 아직 진단받지 않고 살아 있을 몫(free)을 미리 계산해 그 비를 곱한다. 죽는 나이와 사인의 몫이 둘 다 통계와 같아진다
+const DX_PREP: Record<Sex, { alive: number[]; free: number[] }> = (() => {
+  const build = (sex: Sex) => {
+    const q = (a: number) => (a >= P.maxAge ? 1 : QX[sex][Math.min(a, 100)]);
+    const alive = [1];
+    for (let a = 0; a < P.maxAge; a++) alive.push(alive[a] * (1 - q(a)));
+    const chronicDeaths = (a: number) => { const x = Math.min(a, P.maxAge); return alive[x] * q(x) * chronicOf(causeDist(sex, x)); };
+    const free = [1];
+    for (let a = 0; a < P.maxAge; a++) {
+      const out = a < P.dxMinAge ? alive[a] * q(a) : alive[a] * q(a) * (1 - chronicOf(causeDist(sex, a))) + (chronicDeaths(a + 1) + chronicDeaths(a + 2)) / 2;
+      free.push(free[a] - out);
+    }
+    return { alive, free };
+  };
+  return { male: build("male"), female: build("female") };
+})();
 
 const MARRY_AGE: Record<Sex, { lo: number; hi: number; w: number }[]> = {
   male: dist("family.first_marriage_age.husband.dist").map((d) => ({ ...rangeOf(d.label), w: d.value })),
@@ -859,12 +880,12 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     if (dieAt < 0) {
       const dzEx = excessHazard(dz, age); // 미룬 정밀검사의 숨은 병이 얹는 사망 확률(health.ts). 제때 받았거나 병이 없으면 0이라 통계 그대로
       const qb = (x: number) => QX[sex][Math.min(x, 100)] * mortMult * modMult("mort", x) * mortMultOf(st.health); // 체력 효과(D4): 중심 체력에서 평균 1배
-      const chronicOf = (cd: { label: string; value: number }[]) => cd.reduce((s, d) => s + (CHRONIC_CAUSES.has(d.label) ? d.value : 0), 0) / cd.reduce((s, d) => s + d.value, 0);
       const k = age >= P.dxMinAge && age < P.maxAge ? Math.min(1 + Math.floor(root.fork(`dxlead${age}`).next() * 2), P.maxAge - age) : 0;
       const cdNow = causeDist(sex, age);
       const cdLater = k > 0 ? causeDist(sex, age + k) : cdNow;
-      const qs = age >= P.maxAge ? 1 : Math.min(1, qb(age) * (k > 0 ? 1 - chronicOf(cdNow) : 1) + dzEx);
-      const qc = k > 0 ? Math.min(1, qb(age + k)) * chronicOf(cdLater) : 0;
+      const { alive, free } = DX_PREP[sex];
+      const qs = age >= P.maxAge ? 1 : Math.min(1, qb(age) * (k > 0 ? 1 - chronicOf(cdNow) : 1) * (alive[age] / free[age]) + dzEx);
+      const qc = k > 0 ? Math.min(1, qb(age + k)) * chronicOf(cdLater) * (alive[age + k] / free[age]) : 0;
       const q = Math.min(1, qs + qc);
       if (rd.chance(q)) {
         if (k > 0 && root.fork(`dxkind${age}`).chance(qc / (qs + qc))) {
@@ -874,7 +895,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           dieAt = age + k;
         } else {
           deathAge = age;
-          const cd = k > 0 ? cdNow.filter((d) => !CHRONIC_CAUSES.has(d.label)) : cdNow;
+          const cd = age >= P.dxMinAge ? cdNow.filter((d) => !CHRONIC_CAUSES.has(d.label)) : cdNow;
           cause = rd.pickWeighted(cd, cd.map((d) => d.value)).label;
           const dzCause = causeOf(dz);
           if (dzCause && dzEx > 0 && root.fork(`hcause${age}`).chance(dzEx / q)) cause = dzCause; // 얹힌 위험 몫만큼은 그 병이 죽음의 원인이다

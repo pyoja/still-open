@@ -1,10 +1,10 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 556개: A 원표·원문 388개 · B 보도자료·공식 안내 31개 · C 기사·정리 글 114개 · D 대체값(추정) 23개.
+> 총 583개: A 원표·원문 403개 · B 보도자료·공식 안내 35개 · C 기사·정리 글 118개 · D 대체값(추정) 27개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
-## D 대체값(추정) (23개)
+## D 대체값(추정) (27개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -13,6 +13,10 @@
 | edu.univ.sky.share | 4 | %(SKY 신입생 / 전국 4년제 일반대 입학자) | 2025 | 대학알리미(KNN 2026-01-23)와 교육통계서비스(위키트리 2025-01-06) 합성 | [열기](https://news.knn.co.kr/news/article_sns/867) |
 | edu.grad_school.advance_rate | 6.9 | %(고등교육기관 졸업자 전체 진학률. 대학원 진학률이 아님) | 2024 | 교육부·한국교육개발원 2024년도 고등교육기관 졸업자 취업통계, 파이낸셜뉴스 보도(2025-12-30) | [열기](https://www.fnnews.com/news/202512301015072365) |
 | edu.student.parttime_hours | 55 | 시간/월 | 2010 | 게임 가정(참고: 알바몬 대학생 설문 2010, 아르바이트 월 수입 56만 5천원) | [열기](https://biz.newdaily.co.kr/site/data/html/2010/07/30/2010073010015.html) |
+| era.game.hit_share | 4칸 분포 | 비율(0~1) | 2026 | 게임 가정 | [열기](https://borninkorea.vercel.app) |
+| family.kid_life.has_kids_if_married | 80 | % | 2026 | 게임 가정(D): 결혼한 자녀가 아이를 하나 이상 낳을 비율 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A12) |
+| family.kid_life.athlete_track | 25 | % | 2026 | 게임 가정(D): 꿈이 운동선수인 아이가 학교 운동부에 들어갈 비율 | [열기](https://biz.newdaily.co.kr/site/data/html/2024/12/04/2024120400248.html) |
+| family.kid_life.athlete_pro | 10 | % | 2026 | 게임 가정(D): 학교 운동부 아이가 열여덟 살에(고등학교 졸업 무렵) 실업, 프로 팀에 들어갈 비율 | [열기](https://biz.newdaily.co.kr/site/data/html/2024/12/04/2024120400248.html) |
 | health.exam.private_cost_man | 3칸 분포 | 만원 | 2026 | 글라스월렛 · 내시경 비용 비교(민간 사이트) | [열기](https://glasswallet.com/calculate/endoscopy-cost/) |
 | health.model.followup_result | 4칸 분포 | % | 2026 | 게임 가정(출처 없음) | [열기](https://www.nhis.or.kr/) |
 | health.model.assumptions | 7칸 분포 | 게임 가정(단위는 항목마다 다름) | 2026 | 게임 가정(출처 없음) | [열기](https://www.cancer.go.kr/lay1/S1T648C652/contents.do) |
@@ -32,7 +36,7 @@
 | pet.lifespan.small | 3칸 분포 | 년 | 2019 | 게임 가정 (PetMD 수의사 글의 범위에서 가운데 값) | [열기](https://petmd.com/exotic/care/life-expectancies-10-popular-unique-pets) |
 | household.single_earner.husband_share | 70 | % | 2025 | 게임 가정 (외벌이 가구에서 남편만 일하는 비중) | [열기](https://www.newsis.com/view/NISX20260618_0003673686) |
 
-## C 기사·정리 글 (114개)
+## C 기사·정리 글 (118개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -67,8 +71,12 @@
 | edu.bigco.local_univ_hire_share.2011 | 42.3 | %(2011년 전경련 조사 대기업 20곳 대졸 신규채용 25,751명 중 지방대 출신 10,885명) | 2011 | 전국경제인연합회 대학 소재별 채용 조사, 서울신문 보도(2013-05-21) | [열기](https://m.go.seoul.co.kr/news/2013/05/21/20130521003007) |
 | edu.csat.repeaters.share | 31.9 | %(2025학년도 수능 응시자 중 N수생) | 2025 | 지역 언론 보도(로컬내일), 2025학년도 수능 응시자 구성 | [열기](https://www.localnaeil.com/News/View/652468/1) |
 | edu.csat.explore.social_share | 57 | %(2026학년도 수능 응시 조합 중 사회탐구만 고른 비율) | 2025 | 금강일보 보도(평가원 원자료 아님) | [열기](https://www.ggilbo.com/news/articleView.html?idxno=1128423) |
+| hard.bully.experienced | 16.7 | % | 2024 | 고용노동부 2024년 직장 내 괴롭힘 실태조사(국정감사 자료 보도) | [열기](https://www.ilyoseoul.co.kr/news/articleView.html?idxno=508296) |
+| hard.dui.accidents | 11,037 | 건/년 | 2024 | 경찰청 음주운전 교통사고 자료(보도) | [열기](https://economist.co.kr/article/view/ecn202604300046) |
+| hard.gamble.patients | 3391 | 명/년 | 2024 | 사행산업통합감독위원회 자료(문화일보 보도) | [열기](https://www.munhwa.com/article/11538237) |
 | family.pet.household | 29.2 | %(반려동물 양육 가구) | 2025 | 농림축산식품부 「2025년 반려동물 양육현황 조사」(2026-02 발표), 데일리벳 보도 | [열기](https://www.dailyvet.co.kr/news/policy/273697) |
 | family.grandparent.care.paid_share | 24.1 | %(손주를 돌보는 조부모 중 자녀에게 대가를 받는 비율) | 2023 | 국민연금연구원 국민노후소득보장패널조사(2023.8~11, 50세 이상 8,736명), 2025-01 보도 | [열기](https://v.daum.net/v/20250128150031023) |
+| family.child_hope_job.elementary | 7칸 분포 | % | 2024 | 교육부·한국직업능력연구원 2024년 초·중등 진로교육 현황조사(뉴데일리 보도) | [열기](https://biz.newdaily.co.kr/site/data/html/2024/12/04/2024120400248.html) |
 | health.dementia.central_center | 2칸 분포 | %(유병률) | 2025 | 중앙치매센터 · 대한민국 치매현황(2025 기준), 검색 요약 인용 | [열기](https://weekly.khan.co.kr/article/202503121436001) |
 | work.wage.entry.bigco | 5001 | 만원/년 | 2023 | 한국경영자총협회 「우리나라 대졸 초임 분석 및 한·일 대졸 초임 비교」(2025-01 발표) 보도 | [열기](https://www.hankyung.com/article/202501120596Y) |
 | life.pension.avg | 3칸 분포 | 원/월 | 2025 | 국민연금공단 공표통계(2025년 말 기준), 한경Business 2026-05-03 보도 및 쿠키뉴스 인용 | [열기](https://magazine.hankyung.com/business/article/202605032406b) |
@@ -151,7 +159,7 @@
 | household.dual_income_rate | 48.6 | % | 2025 | 국가데이터처 「2025년 하반기 지역별고용조사 맞벌이 가구 현황」 (보도 기사 인용) | [열기](https://www.newsis.com/view/NISX20260618_0003673686) |
 | work.retire.legal_age | 60 | 세 | 2016 | 고용상 연령차별금지 및 고령자고용촉진에 관한 법률 제19조(정년) | [열기](https://www.law.go.kr/법령/고용상연령차별금지및고령자고용촉진에관한법률/제19조) |
 
-## B 보도자료·공식 안내 (31개)
+## B 보도자료·공식 안내 (35개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -167,6 +175,10 @@
 | events.wage.minimum | 10,320 | 원/시간 | 2026 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05 고시) | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
 | events.wage.minimum_2025 | 10,030 | 원/시간 | 2025 | 고용노동부 보도자료 '2026년 적용 최저임금 시간급 10,320원'(2025-08-05)에서 역산 | [열기](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18144) |
 | events.health.total_deaths | 362,968 | 명 | 2025 | 국가데이터처 2025년 사망원인통계(2026-09-22 발표 보도자료, KDI 게재본) | [열기](https://eiec.kdi.re.kr/policy/materialView.do?num=287300) |
+| era.unemployment.imf | 2칸 분포 | 실업률(퍼센트) | 2022 | 한국노동연구원 노동리뷰 2022년 1월호(통계청 경제활동인구조사 인용) | [열기](https://repository.kli.re.kr/bitstream/2021.oak/6872/2/%eb%85%b8%eb%8f%99%eb%a6%ac%eb%b7%b0_no.202_2022.1_9.pdf) |
+| era.heat.days_2025 | 29.7 | 일 | 2025 | 기상청 2025년 연 기후특성 보도자료(2026-01-06) | [열기](https://www.kma.go.kr/kma/flexer/html/press/2026/01/06/ATC202601060911462_7e624c59-f194-4470-91d0-20747cc19e92.hwp.files/Sections1.html) |
+| era.heat.days_normal | 11 | 일 | 2025 | 기상청 2025년 연 기후특성 보도자료(2026-01-06) | [열기](https://www.kma.go.kr/kma/flexer/html/press/2026/01/06/ATC202601060911462_7e624c59-f194-4470-91d0-20747cc19e92.hwp.files/Sections1.html) |
+| hard.cpr.survival | 2칸 분포 | 생존율(퍼센트) | 2025 | 질병관리청 2025년 급성심장정지조사 통계 발표 | [열기](https://www.kdca.go.kr/bbs/kdca/42/313670/artclView.do) |
 | family.wedding.service.avg | 2101 | 만 원(예식장과 스드메 합산 평균) | 2025 | 한국소비자원 결혼서비스 가격 조사 | [열기](https://www.kca.go.kr/webzine/board/view?menuId=MENU00307&linkId=868&div=kca_2507) |
 | health.social_support.korea | 79.8 | %(비율) | 2025 | 국가데이터처 삶의 질 지표 · 사회적 지원 (대한민국) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_2KAC003) |
 | health.dementia.by_age | 6칸 분포 | %(유병률) | 2023 | 보건복지부 · 2023년 치매역학조사 및 실태조사 결과 발표(2025-03-13 보도자료) | [열기](https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1484959&tag=&nPage=1) |
@@ -187,7 +199,7 @@
 | military.savings.monthly_cap | 55 | 만 원/월 | 2025 | 정책브리핑 정책뉴스 · 병무청 「장병내일준비적금 납입한도 상향」 안내 | [열기](https://www.korea.kr/news/policyNewsView.do?newsId=148938864) |
 | military.savings.example_total | 3칸 분포 | 만 원 | 2026 | 금융위원회 보도자료 (육군 18개월 복무, 월 55만 원 납입, 금리 5% 가정, 우대금리 미반영) | [열기](https://www.fsc.go.kr/no010101/87056) |
 
-## A 원표·원문 (388개)
+## A 원표·원문 (403개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -211,6 +223,7 @@
 | birth.mother_age.avg.sido | 17칸 분포 | 세 | 2025 | 국가데이터처 인구동향조사 · 시군구/모의 평균 출산연령, 모의 연령별(5세간격) 출생 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A28) |
 | birth.surname.top20 | 20칸 분포 | %(내국인 인구) | 2015 | 국가데이터처 인구주택총조사 · 성씨, 본관별 인구(5인 이상) - 전국 (KOSIS DT_1IN15SD) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1IN15SD) |
 | birth.parent_occupation.age30_49 | 9칸 분포 | %(30~49세 취업자) | 2026 | 국가데이터처 지역별고용조사 · 전국 직업/연령/교육정도/종사상지위별 취업자 (KOSIS DT_1ES3B28J) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ES3B28J) |
+| birth.yearly.count | 56칸 분포 | 명 | 2025 | 통계청 인구동향조사 「인구동태건수 및 동태율 추이(출생, 사망, 혼인, 이혼)」, 출생아수 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B8000F) |
 | early.daycare.children.by_age | 6칸 분포 | 명 | 2025 | 교육부 어린이집 현황 · 연령별 보육아동 현황 (매년 12월 말 기준) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005) |
 | early.daycare.rate.by_group | 2칸 분포 | %(같은 나이 인구 대비) | 2025 | 교육부 어린이집 현황 · 연령별 보육아동 현황 ÷ 국가데이터처 시군구/성/연령(1세)별 주민등록연앙인구 (2025) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=112&tblId=DT_15407_NN005) |
 | early.preschool.share.age3_5 | 2칸 분포 | %(만 3~5세 인구 대비) | 2025 | 교육부 어린이집 현황(만 3~5세 보육아동) · 유치원 원아수(전국, 국가데이터처 KOSIS) ÷ 주민등록연앙인구 만 3~5세 합 (2025) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1YL21211) |
@@ -249,6 +262,10 @@
 | events.wage.minimum_2027 | 10,700 | 원/시간 | 2026 | 고용노동부 고시 제2026-60호 '2027년 적용 최저임금'(2026-08-05 고시) — 최저임금위원회 공지와 고용노동부 고시 페이지 | [열기](https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20260800150) |
 | events.rent.increase_cap | 5 | % | 2018 | 상가건물 임대차보호법 시행령 제4조(차임 등 증액청구의 기준) — 한국법제연구원 법령 국·영문 서비스 | [열기](https://elaw.klri.re.kr/kor_service/lawViewMultiContent.do?hseq=69179) |
 | events.rent.renewal_years | 10 | 년 | 2025 | 상가건물 임대차보호법 제10조 제2항 (국가법령정보센터) | [열기](https://law.go.kr/LSW/lsLinkCommonInfo.do?ancYnChk=&chrClsCd=010202&lsJoLnkSeq=1013685301) |
+| era.unemployment.gfc | 2칸 분포 | 실업률(퍼센트) | 2009 | 국가데이터처 경제활동인구조사 · 연령별 경제활동인구 총괄 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7002S) |
+| era.unemployment.covid | 2칸 분포 | 실업률(퍼센트) | 2020 | 국가데이터처 경제활동인구조사 · 연령별 경제활동인구 총괄 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7002S) |
+| era.typhoon.affect_normal | 3.4 | 개/년 | 2020 | 기상청 날씨누리 태풍 통계 | [열기](https://www.weather.go.kr/w/hazard/typhoon/stat.do) |
+| hard.recidivism | 21.2 | % | 2025 | 법무부 재복역률(e-나라지표) | [열기](https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=2818) |
 | family.first_marriage_age.national | 2칸 분포 | 세 | 2025 | 국가데이터처 인구동향조사 · 시도별 평균초혼연령 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05) |
 | family.first_marriage_age.husband.sido | 17칸 분포 | 세 | 2025 | 국가데이터처 인구동향조사 · 시도별 평균초혼연령 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05) |
 | family.first_marriage_age.wife.sido | 17칸 분포 | 세 | 2025 | 국가데이터처 인구동향조사 · 시도별 평균초혼연령 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B83A05) |
@@ -311,7 +328,9 @@
 | death.cause.male.age_50_59 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 50대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.male.age_60_69 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 60대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.male.age_70_79 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 70대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
-| death.cause.male.age_80_plus | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 80세 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.male.age_80_84 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 80~84세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.male.age_85_89 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 85~89세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.male.age_90_plus | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (남자 90세 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.female.age_0 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 0세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.female.age_1_9 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 1~9세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.female.age_10_19 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 10대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
@@ -321,7 +340,9 @@
 | death.cause.female.age_50_59 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 50대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.female.age_60_69 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 60대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | death.cause.female.age_70_79 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 70대) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
-| death.cause.female.age_80_plus | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 80세 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.female.age_80_84 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 80~84세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.female.age_85_89 | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 85~89세) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
+| death.cause.female.age_90_plus | 32칸 분포 | % | 2025 | 국가데이터처 사망원인통계 · 사망원인(104항목)/성/연령(5세)별 사망자수 (여자 90세 이상) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B34E01) |
 | money.homeownership.by_age | 12칸 분포 | %(소유율) | 2024 | 국가데이터처 주택소유통계 · 주택소유 여부별 인구 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017) |
 | money.homeownership.count.dist | 3칸 분포 | % | 2024 | 국가데이터처 주택소유통계 · 주택소유 여부별 인구 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017) |
 | money.homeownership.all | 34.6 | %(소유율) | 2024 | 국가데이터처 주택소유통계 · 주택소유 여부별 인구 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1LC0017) |
@@ -579,4 +600,10 @@
 | work.wage.formal.by_age | 10칸 분포 | 만원/월 | 2025 | 고용노동부 고용형태별근로실태조사 연령별 월임금총액 (5인 이상 사업체, 상용·임시일용, 2025년 6월 기준, KOSIS DT_118N_PAY0004) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
 | work.wage.by_tenure | 5칸 분포 | 만원/월 | 2025 | 고용노동부 고용형태별근로실태조사 근속연수별 월임금총액 (5인 이상 사업체, 2025년 6월 기준, KOSIS DT_118N_PAYN49) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAYN49) |
 | work.wage.total.55_59_60plus | 2칸 분포 | 천원/월 | 2025 | 고용노동부 고용형태별근로실태조사 · 연령별 월임금총액(5인 이상, 전 규모, 항목 16118DD_10) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_PAY0004) |
+| work.occupation.count | 72칸 분포 | 천명 | 2026 | 국가데이터처 지역별고용조사 · 전국 직업/성별 취업자(소분류, 2026년 상반기) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ES3B32J) |
+| work.wage.by_occupation_major | 10칸 분포 | 천원/월 | 2025 | 고용노동부 고용형태별근로실태조사 · 직종별 임금 및 근로시간(표준직업분류 7차, 전체 근로자 월임금총액) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_LCE306) |
+| work.senior.want_work | 69.2 | % | 2026 | 국가데이터처 고령층 경제활동인구 부가조사 · 취업상태별 장래 근로 희망의사(55~79세, 2026년 5월 조사) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8045S) |
+| work.senior.employment_rate | 2칸 분포 | %(연령대 인구 대비 고용률) | 2026 | 국가데이터처 고령층 경제활동인구 부가조사 · 연령별 경제활동상태(2026년 5월 조사) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8031S) |
+| work.senior.job_dist.65_79 | 6칸 분포 | 천명 | 2026 | 국가데이터처 고령층 경제활동인구 부가조사 · 연령/직업별 취업분포(8차, 65~79세, 2026년 5월 조사) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8063_8) |
+| work.senior.job_unrelated | 28.9 | % | 2026 | 국가데이터처 고령층 경제활동인구 부가조사 · 성별 최근 일자리와 생애 주된 일자리와의 관련성(2026년 5월 조사) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8043S) |
 

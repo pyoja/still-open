@@ -51,3 +51,4 @@
 | [job-diversity](job-diversity.md) | 직업 다양성: 한국 직업 84개, 연령대 이직률대로 옮기기, 은퇴 뒤 일자리 | 구현 완료 |
 | [era-events](era-events.md) | 시대의 큰 사건: 1997, 2008, 코로나는 부모의 기억으로, 태풍과 폭염은 본인 인생에서 | 구현 완료 |
 | [hard-choice-cards](hard-choice-cards.md) — 빠진 고민 카드: 직장 괴롭힘, 술, 음주운전, 도박, 이른 은퇴, 가업, 심폐소생술, 출소 뒤 | 완료 |
+| [death-cause-check](death-cause-check.md) | 사망원인 공식 통계 대조: 80세 이상 나누기, 만성질환 부풀림 고치기 | 구현 완료 |
