@@ -31,7 +31,7 @@ describe("9차 플레이", () => {
   });
   it("N3: 의약 전공으로 일자리를 얻은 사람은 대부분 보건업이다", () => {
     let med = 0, health = 0;
-    for (let s = 1; s <= N * 10; s++) {
+    for (let s = 1; s <= N * 20; s++) {
       const { life } = play(s);
       if (life.edu?.major !== "의약" || !life.job) continue;
       med++;

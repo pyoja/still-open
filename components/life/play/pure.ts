@@ -21,7 +21,7 @@ export function workYearsOf(rows: YearRow[]): number {
 }
 
 const BASIC: Record<Exclude<Status, "school" | "job" | "selfemp">, string> = {
-  baby: "아기", college: "대학생", military: "군 복무", seeking: "구직 중", prep: "취업 준비", leave: "육아휴직", retired: "은퇴",
+  baby: "아기", college: "대학생", military: "군 복무", seeking: "구직 중", prep: "취업 준비", leave: "육아휴직", home: "전업", rest: "쉬는 중", retired: "은퇴",
 };
 
 /** 학교 단계가 시작되는 나이(narrate.ts의 6·13·16세와 같은 값). 경계는 여기서만 정한다 */
@@ -34,7 +34,7 @@ export function schoolName(age: number): string {
 /** 인생 지도 칸 한 개의 표시: 글자(처지가 바뀌는 해), 학교 단계(칸 색 농도), 사건 점 */
 export interface MapCell { char?: string; school?: 0 | 1 | 2; marks: string[] }
 
-const MAP_CHAR: Partial<Record<Status, string>> = { college: "대", military: "군", prep: "준", job: "직", selfemp: "자", seeking: "구", leave: "휴", retired: "은" };
+const MAP_CHAR: Partial<Record<Status, string>> = { college: "대", military: "군", prep: "준", job: "직", selfemp: "자", seeking: "구", leave: "휴", home: "집", rest: "쉼", retired: "은" };
 
 /** 해마다 칸 표시를 정한다. 학교는 6·13·16세에 초·중·고, 일은 처음 시작하거나 회사가 바뀐 해에 직, 사건 점은 혼(결혼)·아(아이)·집(내 집) */
 export function mapCells(rows: YearRow[]): MapCell[] {

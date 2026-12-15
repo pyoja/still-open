@@ -61,6 +61,8 @@ export const STATUS_NAME: Record<Status, string> = {
   seeking: "구직 중",
   prep: "취업 준비",
   leave: "육아휴직",
+  home: "전업",
+  rest: "쉬는 중",
   retired: "은퇴",
 };
 
@@ -110,6 +112,7 @@ export function narrate(prev: YearRow | null, row: YearRow, hadJob: boolean): Lo
     else if (row.status === "seeking" && row.story.some((x) => x.id === "bridge_seek")) { /* 은퇴 뒤 일을 찾는 해는 그 줄이 말한다 */ }
     else if (row.status === "seeking") add("일자리를 잃고 구직 중입니다.", "bad", { text: `이 나이대 실업률 ${bandTable("work.unemployment.by_age")(row.age)}%`, id: "work.unemployment.by_age" }, "n_jobloss", ["일"]);
     else if (row.status === "leave") add("육아휴직에 들어갑니다.", "plain", undefined, "n_leave", ["일"]);
+    else if ((row.status === "home" || row.status === "rest") && !row.story.some((x) => x.id === "home_in" || x.id === "rest_in")) add(row.status === "home" ? "일을 놓고 집에서 지냅니다." : "일을 쉬고 있습니다.", "plain", { text: "2025년 40~44세 고용률은 남성 91.3%, 여성 67.2%입니다", id: "work.employment.by_sex_age" }, "n_break", ["일"]);
     else if (row.status === "retired" && prev?.story.some((x) => x.id === "bridge_seek")) { /* 이미 은퇴한 사람이 일을 찾다 그친 해. 은퇴 장면을 다시 말하지 않는다 */ }
     else if (row.status === "retired") add(scene(was === "selfemp" ? [
       "일에서 물러납니다. 가게 문을 마지막으로 내리고 간판 불을 껐습니다.",

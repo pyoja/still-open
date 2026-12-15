@@ -44,7 +44,7 @@ import { P, QUINTILE_Z } from "./params";
 import { bandOf, csatEvent, csatLine, csatZ, CSAT_CHANCE, eduBig, eduIncome, eduLabel, enterLine, gradEvent, gradLine, majorEvent, majorLine, majorWeights, masterChance, offeredMajors, PHD_CHANCE, studyYears, type Degree, type Edu, type Major, type Tier } from "./edu";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
-export type Status = "baby" | "school" | "college" | "military" | "job" | "selfemp" | "seeking" | "prep" | "leave" | "retired";
+export type Status = "baby" | "school" | "college" | "military" | "job" | "selfemp" | "seeking" | "prep" | "leave" | "home" | "rest" | "retired";
 export type Marital = "single" | "married" | "divorced" | "widowed";
 
 export interface YearRow {
@@ -285,6 +285,11 @@ const drawWait = (u: number) => (u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.8 ? 3 : 4);
 const eulreul = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0 ? "을" : "를"; };
 const iga = (w: string) => (eulreul(w) === "을" ? "이" : "가");
 const JOB_LOSS = ["{회사}에서 구조조정 이야기가 나오더니 이름이 명단에 올랐습니다. 짐을 싸는 데는 오래 걸리지 않았습니다.", "{회사가} 일감이 줄어 사람을 줄이기로 했고, 권고사직 면담을 받았습니다. 구직급여 신청서를 챙겨 나왔습니다.", "{회사}에서 자리가 없어졌다는 말을 들었습니다. 서운함보다 막막함이 먼저 왔습니다."];
+/** 쉬는 해로 들어가는 줄(2026-12-13). 쉬었음 통계(경제활동인구조사 비경제활동 사유)에 맞춘 게임 가정 */
+const REST_IN = ["다니던 일터를 접고 한동안 쉬기로 했습니다. 어디로 가야 할지 정하지 못한 채 아침 알람만 껐습니다.", "퇴근길에 문득 더는 못 하겠다는 생각이 들어 사표를 냈습니다. 당분간은 아무 일도 하지 않기로 했습니다.", "몸도 마음도 바닥이라 일을 쉬기로 했습니다. 통장을 한 번 보고 덮었습니다."];
+const HOME_WED = ["결혼하고 나니 출퇴근과 살림을 함께 하기가 버거워 일을 접기로 했습니다.", "신혼집으로 옮기면서 직장이 너무 멀어졌습니다. 일을 그만두고 집에 있기로 했습니다.", "양가 어른들 말씀도 있고 해서 일은 여기까지 하기로 했습니다."];
+const HOME_IN = ["휴직이 끝나도 일터로 돌아가지 않기로 했습니다. 당분간은 집에서 아이를 돌봅니다.", "아이를 맡길 곳이 마땅치 않았고 맡기고 싶은 마음도 없어 일을 그만뒀습니다. 집이 일터가 됐습니다.", "퇴사 서류를 내고 나니 하루가 아이 시간표대로 흘러갑니다."];
+
 const REHIRE_LINES: Record<"back" | "new" | "temp", string[]> = {
   back: ["{회사}에서 다시 일하자고 연락이 왔습니다. 한 직급 내려 돌아갔습니다.", "{회사}의 예전 상사가 사람을 찾는다며 전화를 걸어 왔습니다. 조건을 낮추고 복귀했습니다.", "{회사}로 복귀했습니다. 낯익은 얼굴도 있고, 낯선 얼굴도 있었습니다."],
   new: ["{회사}에서 새 일을 시작했습니다. 경력은 인정받았지만 직급은 아래에서 시작합니다.", "몇 달의 구직 끝에 {회사}에 자리를 얻었습니다.", "{회사}에 출근하기 시작했습니다. 새 사무실의 동선부터 익혔습니다."],
@@ -628,6 +633,9 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   /** 입대 전에 고른 진로 준비는 전역한 해에 시작한다 */
   let pendingTrack = -1;
   let leave = 0;
+  /** 일을 쉬는 해(2026-12-13): 전업(home, 가사와 육아)이나 쉬는 중(rest). 남은 햇수가 0이 되면 일자리를 새로 구한다 */
+  let breakLeft = 0;
+  let breakKind: "home" | "rest" = "home";
   let owner = false;
   let bank = 0;
   // 첫 월급 카드에서 고른 돈 굴리는 법(2026-11-15 B2). 비어 있으면 예금만(자동 인생과 같다)
@@ -1063,6 +1071,11 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
     }
 
+    // ── 쉬는 해(2026-12-13): 직장인이 한동안 일을 놓는다(쉬었음). 다니던 해에 일이 없는 해로 넘어간다 ──
+    if (breakLeft === 0 && !arcs.some((x) => x.id === "first_pay") && leave === 0 && job && rows[rows.length - 1]?.status === "job" && tenure >= 1 && age >= 25 && age < P.restMaxAge && age < retireAge && !contract && !bridge && milLeft === 0 && studyLeft === 0 && waitLeft === 0 && seekLeft === 0 && shopLeft === 0) {
+      const rb = root.fork("rest" + age);
+      if (rb.chance(sex === "female" ? P.restHazardF : P.restHazardM)) { breakKind = "rest"; breakLeft = rb.int(P.restYears[0], P.restYears[1]); extra.push({ text: REST_IN[(seed + age) % REST_IN.length], tone: "plain", id: "rest_in", tags: ["일"] }); }
+    }
     // ── 일·학업 ──
     let status: Status;
     if (age < 7) status = "baby";
@@ -1111,6 +1124,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     }
     else if (waitLeft > 0) { status = rw.chance(P.waitSeekingShare) ? "seeking" : "prep"; waitLeft--; }
     else if (leave > 0 && shopLeft === 0) { status = "leave"; leave--; }
+    else if (breakLeft > 0 && shopLeft === 0) {
+      status = breakKind; breakLeft--;
+      if (job) {
+        severancePay(age, extra);
+        lastJob = job; job = null; tenure = 0; // 월급과 직급은 쉬기 전 그대로 이어진다(경력 단절 감액 통계가 없어 깎지 않는다, D)
+      }
+    }
     else if (seekLeft > 0) { status = "seeking"; seekLeft--; shopLeft = 0; shop = null; grow = null; }
     else if (shopLeft > 0) { status = "selfemp"; shopLeft--; if (shopLeft === 0) endShop(age); }
     else if (age >= 30 && !(job && groupOf(job.industry) === "public") && layoffAt(age) && !(contract && age === TEINEN_AGE)) { // 공기업과 공공기관은 구조조정이 없다. 나가는 건 정년이나 본인 선택(2026-11-19 사용자 결정)
@@ -1444,6 +1464,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       }
     }
 
+    // 결혼하며 일을 놓는 직장인 아내(D 가정): 이듬해부터 집에서 지낸다
+    if (sex === "female" && events.includes("결혼") && status === "job" && job && breakLeft === 0 && !arcs.some((x) => x.id === "first_pay")) {
+      const wb = root.fork("wed" + age);
+      if (wb.chance(P.homeAtMarriage)) {
+        breakKind = "home";
+        breakLeft = wb.chance(P.homeForever) ? 99 : wb.int(P.homeYears[0], P.homeYears[1]);
+        extra.push({ text: HOME_WED[(seed + age) % HOME_WED.length], tone: "plain", id: "home_in", tags: ["가족"] });
+      }
+    }
     // ── 출산: 부부 중 아내 나이로 ──
     if (marital === "married") {
       const wifeAge = sex === "female" ? age : spouseAge;
@@ -1492,6 +1521,15 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           if (lastAsk !== age) markAsk(age, false); // 출산을 정한 해에는 다른 선택이 겹치지 않는다
           if (status === "job" || status === "selfemp") {
             if (rw.chance(sex === "female" ? PARENTAL_MOTHER : PARENTAL_FATHER)) leave = 1;
+          }
+          // 아이를 낳고 일을 그만둔 어머니(경력단절여성 통계 기준 D 가정): 휴직이 끝난 해부터 집에서 아이를 돌본다
+          if (sex === "female" && status === "job" && job && breakLeft === 0 && !arcs.some((x) => x.id === "first_pay")) {
+            const hb = root.fork("home" + age);
+            if (hb.chance(P.homeAfterBirth[Math.min(children - 1, P.homeAfterBirth.length - 1)]!)) {
+              breakKind = "home";
+              breakLeft = hb.chance(P.homeForever) ? 99 : hb.int(P.homeYears[0], P.homeYears[1]);
+              extra.push({ text: HOME_IN[(seed + age) % HOME_IN.length], tone: "plain", id: "home_in", tags: ["가족"] });
+            }
           }
         }
       }

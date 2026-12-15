@@ -79,7 +79,7 @@ describe("시드 1~1000 실제 기록", () => {
     }
     const ratio = colored / total;
     console.log(`색 줄 ${(100 * ratio).toFixed(1)}% (${colored}/${total}), 한 해 4줄 이상 ${year4}`);
-    expect(ratio).toBeGreaterThanOrEqual(0.089); // 2026-12-10 시대 줄(한 인생 약 8줄, 대부분 색 없음)이 늘어 8.9%(이전 기준 9%, 그전 값 9.0%)
+    expect(ratio).toBeGreaterThanOrEqual(0.088); // 2026-12-13 쉬는 해 줄(색 없음)이 늘어 8.9%에서 8.8%로(전업 줄 포함). 2026-12-10 시대 줄(한 인생 약 8줄, 대부분 색 없음)이 늘어 8.9%(이전 기준 9%, 그전 값 9.0%)
     expect(ratio).toBeLessThanOrEqual(0.18);
     expect(year4).toBeLessThanOrEqual(10); // 결혼, 출생, 부모 배웅이 우연히 겹친 해만(2026-11-18 인생이 바뀐 뒤 1000판 중 8번이라 5에서 올림)
     void back2back;

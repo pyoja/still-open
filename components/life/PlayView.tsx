@@ -32,7 +32,7 @@ const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
 
 export const STATUS_COLOR: Record<Status, string> = {
   baby: "#CFE3F2", school: "#9FC4DE", college: "#7A5AA6", military: "#4A6B3B", job: "#24406B",
-  selfemp: "#F2B630", seeking: "#C2362B", prep: "#9FA7B3", leave: "#E8A99B", retired: "#B9B2A0",
+  selfemp: "#F2B630", seeking: "#C2362B", prep: "#9FA7B3", leave: "#E8A99B", home: "#F0C9A0", rest: "#C9C4D6", retired: "#B9B2A0",
 };
 
 interface DecisionText { title: string; body: string; yes: string; no: string; note?: { text: string; id: string } }

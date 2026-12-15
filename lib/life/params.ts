@@ -56,6 +56,15 @@ export const P = {
   bridgeYears: [2, 4] as const, // D: 은퇴 뒤 일자리 한 번의 길이(해). 70세(rehireMaxAge)를 넘지 않는다
   /** 은퇴 뒤 일하고 싶은데 올해 일을 못 얻은 사람이 구직 중으로 세어질 확률(D: 60세 이상 실업률 2.8%에 맞춘 값) */
   bridgeSeek: 0.1,
+  /** 일을 쉬는 상태(2026-12-13, D): 연령별 고용률(work.employment.by_sex_age, A)에 맞춘 게임 가정 */
+  homeAtMarriage: 0.42, // 결혼하며 일을 놓는 직장인 아내의 확률
+  homeAfterBirth: [0.7, 0.5, 0.4] as readonly number[], // 아이를 낳은 직장인 어머니가 일을 그만두고 집에 머무는 확률(첫째, 둘째, 셋째 이후)
+  homeYears: [2, 8] as const, // 전업으로 지내는 햇수(돌아오는 사람)
+  homeForever: 0.5, // 은퇴까지 돌아오지 않는 몫
+  restHazardM: 0.03, // 직장인이 한 해에 일을 쉬는 확률(남성)
+  restHazardF: 0.06, // (여성)
+  restYears: [1, 3] as const,
+  restMaxAge: 56, // 이 나이부터는 새로 쉬지 않는다(60세 고용률을 지키려고)
   rehireMaxAge: 70, // D: 정년 뒤 계약직이나 60세 넘어 새로 얻은 일자리는 늦어도 이 나이에 끝난다("길어야 70세 전후", 2026-11-16 사용자 결정). 가게 주인은 해당 없음
   depositRate: 0.02,
   debtRate: 0.06,

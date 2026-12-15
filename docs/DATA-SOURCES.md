@@ -1,7 +1,7 @@
 # 통계 출처 표 (자동 생성)
 
 > `node scripts/m1/sources-table.mjs`로 만든다. 직접 고치지 않는다. 숫자의 원본은 `data/*.json`.
-> 총 583개: A 원표·원문 403개 · B 보도자료·공식 안내 35개 · C 기사·정리 글 118개 · D 대체값(추정) 27개.
+> 총 584개: A 원표·원문 404개 · B 보도자료·공식 안내 35개 · C 기사·정리 글 118개 · D 대체값(추정) 27개.
 > 같은 이름의 지표라도 **조사마다 정의가 달라 값이 다를 수 있다**(예: 3년 생존율은 국세청 사업자 기준과 통계청 신생기업 기준이 다르다). 각 행의 설명(note)은 `data/*.json`에 있다.
 
 ## D 대체값(추정) (27개)
@@ -199,7 +199,7 @@
 | military.savings.monthly_cap | 55 | 만 원/월 | 2025 | 정책브리핑 정책뉴스 · 병무청 「장병내일준비적금 납입한도 상향」 안내 | [열기](https://www.korea.kr/news/policyNewsView.do?newsId=148938864) |
 | military.savings.example_total | 3칸 분포 | 만 원 | 2026 | 금융위원회 보도자료 (육군 18개월 복무, 월 55만 원 납입, 금리 5% 가정, 우대금리 미반영) | [열기](https://www.fsc.go.kr/no010101/87056) |
 
-## A 원표·원문 (403개)
+## A 원표·원문 (404개)
 
 | id | 값 | 단위 | 기준 연도 | 출처 | 링크 |
 |---|---|---|---|---|---|
@@ -594,6 +594,7 @@
 | work.job_move.rate.by_age | 5칸 분포 | %(이동률) | 2024 | 국가데이터처 일자리이동통계 · 연령별·기업규모별 일자리 이동 (1년 내 이동자 ÷ 근로자 총계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1JTJ_A011) |
 | work.job_move.rate.by_size | 2칸 분포 | %(이동률) | 2024 | 국가데이터처 일자리이동통계 · 연령별·기업규모별 일자리 이동 (1년 내 이동자 ÷ 근로자 총계) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1JTJ_A011) |
 | work.unemployment.by_age | 8칸 분포 | %(실업률) | 2025 | 국가데이터처 경제활동인구조사 · 성/연령별 실업률 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7102S) |
+| work.employment.by_sex_age | 14칸 분포 | %(연령대 인구 대비 고용률) | 2025 | 국가데이터처 경제활동인구조사 · 성/연령별 경제활동인구(연간, 고용률) | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7012S) |
 | work.unemployment.all | 2.8 | % | 2025 | 국가데이터처 경제활동인구조사 · 성/연령별 실업률 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DA7102S) |
 | work.wage.median.by_age | 12칸 분포 | 만원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
 | work.wage.avg.by_age | 12칸 분포 | 만원/월 | 2024 | 국가데이터처 임금근로일자리 소득(보수) 결과 · 연령대별 소득 | [열기](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1EP_2006) |
