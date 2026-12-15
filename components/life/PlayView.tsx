@@ -22,10 +22,11 @@ import type { Basis } from "./BirthStages";
 import { ChoiceModal, FoldStrip, NoticeModal, outText, type ChoiceOption } from "./Modals";
 import { LifeLog, type UiLine } from "./LifeLog";
 import { YearClock } from "./YearClock";
+import { MilestoneCard } from "./MilestoneCard";
 import { StandingBar } from "./play/StandingBar";
 import { occOf } from "@/lib/life/occupation";
 import { useReducedMotion } from "./play/useReducedMotion";
-import { autoAllowed, digitAction, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, workLines, STATE_LABEL } from "./play/pure";
+import { autoAllowed, digitAction, isMilestone, milestoneRecap, yearSum, isInstantReveal, linesAtProgress, mapCells, standingLong, SPEEDS, visibleCount, workYearsOf, workLines, STATE_LABEL } from "./play/pure";
 
 const TB = "min-h-10 rounded text-sm lg:min-h-0 lg:py-1"; // 툴바 버튼 공통: 모바일 터치 44px
 const YEAR_MS = 28000; // 1배속에서 1년 ≈ 28초(80억분의 1 기준)
@@ -204,6 +205,8 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const investReq = useRef<number | undefined>(undefined);
   const rec = useRef(replayRecorder()); // 한마디를 남길 때 서버가 이 판을 다시 굴려 보도록 답을 적어 둔다
   const [investOpen, setInvestOpen] = useState(false);
+  const [milestone, setMilestone] = useState<ReturnType<typeof milestoneRecap> | null>(null); // 잠시 멈춤 이정표 카드
+  const seenMilestones = useRef(new Set<number>());
   const [curRegion, setCurRegion] = useState(facts.region);
   const blockedRef = useRef(false);
   const advanceRef = useRef<(answer?: Answer) => void>(() => {});
@@ -240,13 +243,14 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       nRef.current = lines.length;
       setShown((s) => Math.max(s, baseRef.current));
       if (lines.length) { logRef.current = [...logRef.current, ...lines]; setLog(logRef.current); }
+      if (isMilestone(row.age, seenMilestones.current)) { seenMilestones.current.add(row.age); blockedRef.current = true; setFf(false); setMilestone(milestoneRecap(row)); }
     },
     [seed, basis, onEnd, facts.custom],
   );
   useEffect(() => { advanceRef.current = advance; }, [advance]);
 
   // 시간이 흐른다: 결정 창·사건 카드가 떠 있으면 엔진이 서 있다(YearClock도 멈춘다)
-  const blocked = !!(decision || pending || investOpen);
+  const blocked = !!(decision || pending || investOpen || milestone);
   const onYear = useCallback(() => { if (!blockedRef.current) advance(); }, [advance]);
 
   const addPick = (age: number, label: string) => {
@@ -463,6 +467,7 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         <ChoiceModal key={`ev-${pending.age}-${pending.event.id}`} kicker={eventMajor ? "중대 결정" : "한 해의 사건"} when={`${pending.age}세 · ${BIRTH_YEAR + pending.age}년`} title={pending.event.title} body={pending.event.body} note={pending.event.note?.(pending.ctx)} options={eventOptions(pending.event, cur, pending.age)} defIndex={pending.event.def} auto={!noAuto} nameField={pending.event.nameField} onPick={resume} onFold={() => setFolded(true)} onAutoAll={eventMajor || auto ? undefined : () => { setAuto(true); resume(pending.event.def); }} />
       )}
       {pending?.kind === "notice" && !folded && <NoticeModal key="notice" age={pending.age} job={pending.job} income={pending.income} onOk={() => resume()} onFold={() => setFolded(true)} />}
+      {milestone && <MilestoneCard recap={milestone} sex={facts.sex} onOk={() => { blockedRef.current = false; setMilestone(null); }} />}
       {investOpen && (
         <ChoiceModal key="invest-switch" kicker="투자 방식" when={`${age}세 · ${BIRTH_YEAR + age}년`} title="남는 돈을 어떻게 굴릴까요?" body={`지금은 ${curWay}입니다. 고르면 다음 해부터 적용합니다.`}
           options={[...otherWays.map((x) => ({ label: x.w.label, out: x.w.desc })), { label: "바꾸지 않는다" }]} defIndex={otherWays.length} auto={false}

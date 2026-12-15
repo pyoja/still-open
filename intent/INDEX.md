@@ -54,3 +54,4 @@
 | [death-cause-check](death-cause-check.md) | 사망원인 공식 통계 대조: 80세 이상 나누기, 만성질환 부풀림 고치기 | 구현 완료 |
 | [work-break-states](work-break-states.md) | 일을 쉬는 상태(전업, 쉬는 중)로 40세 고용률을 공식에 맞추기 | 구현 완료 |
 | [source-lines](source-lines.md) | 근거 줄 늘리기: 카드 id별 공식 통계 줄을 단계마다 고르게 | 구현 완료 |
+| [pause-milestones](pause-milestones.md) | 잠시 멈춤 이정표: 19, 30, 40, 65, 80세에 돌아보기 카드 | 구현 완료 |
