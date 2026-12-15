@@ -23,6 +23,7 @@ import { OCC_LINES } from "./content/occupation_lines";
 import { BRIDGE_LINES, JOB_MOVE_LINES } from "./content/career_lines";
 import { HELP, helpFor } from "./help";
 import { chancePct, type ChanceSpec } from "./chance";
+import { MILESTONE_NOTES } from "./content/milestone_notes";
 import { CHOICES, STORIES, areaOf, choiceFits, compileChoice, drawFamily, newStoryState, pickChoice, pickStories, record, recentTag, type Family, type SCtx } from "./content";
 import { DOMAINS, dreamOf, fill, optCash } from "./content/pick";
 import { SALARY_LINES, type SalaryKind } from "./content/salary";
@@ -824,6 +825,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
   };
 
   const rows: YearRow[] = [];
+  const usedNotes = new Set<string>(); // 이정표 근거 줄은 한 인생에서 같은 줄을 한 번만 붙인다(이미 나온 줄도 센다)
   const jong = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   /** 새 일터의 상사 한 줄(2026-11-15 D): "팀장은 김성민입니다. 회의는 짧게…" 이름과 버릇은 지어낸다 */
   // 만난 상사는 명부에 남긴다(2026-11-17 C): 이름은 판 안에서 겹치지 않고, 나이는 처음 만날 때 한 번 정한다(연출, 난수 없음). 이야기 줄의 {상사}는 가장 최근에 만난 상사다
@@ -2150,6 +2152,13 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
 
     // 시대의 큰 사건(intent/era-events.md): 효과 없는 줄이라 돈과 지문은 그대로다
     story.push(...eraLines(era, { age, status, parents: pars, work: family.parent, story }));
+    // 근거 줄이 없는 이정표 줄에 공식 통계 한 줄을 붙인다(content/milestone_notes.ts). 난수를 쓰지 않아 인생 결과는 그대로다
+    for (const sl of story) if (sl.note) usedNotes.add(`${sl.note.id}|${sl.note.text}`);
+    for (const sl of story) {
+      if (sl.note || !sl.id) continue;
+      const n = MILESTONE_NOTES[sl.id]?.({ age, sex, text: sl.text });
+      if (n && !usedNotes.has(`${n.id}|${n.text}`)) { usedNotes.add(`${n.id}|${n.text}`); sl.note = n; }
+    }
     const assets = age < 20 ? 0 : bank + (owner ? houseValue : 0) + jeonse - loan; // 줄을 만들기 직전에 센다(앞에서 센 뒤 통장이 바뀌어 순자산과 어긋나던 것을 고침)
     const row: YearRow = { age, status, marital, children, owner, income, investWay: age >= 20 ? investWay : undefined, assets, bank, houseValue: owner ? houseValue : 0, loan, events, state: st, story, company: job?.name,
       who: { 친구: met.has("친구") ? cast.친구 : undefined, 연인: loverP ? loverP.name.slice(1) : undefined, 반려: met.has("반려") ? cast.반려 : undefined }, edu: age >= 20 && eduNow ? eduLabel(eduNow, status === "college") : undefined, kid, spouse: marital === "married" ? { name: spouseName, age: spouseAge } : undefined,

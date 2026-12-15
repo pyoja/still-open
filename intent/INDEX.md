@@ -53,3 +53,4 @@
 | [hard-choice-cards](hard-choice-cards.md) — 빠진 고민 카드: 직장 괴롭힘, 술, 음주운전, 도박, 이른 은퇴, 가업, 심폐소생술, 출소 뒤 | 완료 |
 | [death-cause-check](death-cause-check.md) | 사망원인 공식 통계 대조: 80세 이상 나누기, 만성질환 부풀림 고치기 | 구현 완료 |
 | [work-break-states](work-break-states.md) | 일을 쉬는 상태(전업, 쉬는 중)로 40세 고용률을 공식에 맞추기 | 구현 완료 |
+| [source-lines](source-lines.md) | 근거 줄 늘리기: 카드 id별 공식 통계 줄을 단계마다 고르게 | 구현 완료 |
