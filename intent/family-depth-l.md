@@ -1,6 +1,6 @@
 # 가족 깊이 L: 세대가 이어지는 결말 (그리고 M 다듬기)
 
-- 상태: 1부(M 다듬기) 구현 완료, 2부(L) 구현 완료(배포 확인 대기)
+- 상태: 완료(1부 M 다듬기, 2부 L 모두 구현, master 반영. 자기가 직접 하는 운동선수 길만 남음)
 - 날짜: 2026-12-09
 - 관련: [family-depth-m](family-depth-m.md), [family-depth-s](family-depth-s.md), docs/LIFE-PLAN.md
 
