@@ -118,6 +118,7 @@ export const REQUIRED: Required[] = [
     "work.first_job.leave_reason.dist",
     "work.first_job.tenure_months",
     "work.longest_job.leave_age.dist",
+    "work.retire_age.game.dist",
     "work.longest_job.leave_reason.dist",
     "work.job_move.rate.by_age",
     "work.unemployment.by_age",

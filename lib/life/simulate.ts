@@ -364,10 +364,9 @@ const WAIT = dist("work.first_job.wait.dist").map((d) => {
   const m: Record<string, [number, number]> = { "3개월 미만": [0, 3], "3~6개월 미만": [3, 6], "6개월~1년 미만": [6, 12], "1~2년 미만": [12, 24], "2~3년 미만": [24, 36], "3년 이상": [36, 60] };
   return { range: m[d.label], w: d.value };
 });
-// 평생 가장 오래 한 일자리를 그만둔 나이. 50세 이상 구간만 "정년·은퇴"로 본다(그 앞은 이직·전직).
-const RETIRE = dist("work.longest_job.leave_age.dist")
-  .map((d) => ({ ...rangeOf(d.label), w: d.value, raw: parseBand(d.label) }))
-  .filter((d) => d.raw[0] >= 50)
+// 완전 은퇴 나이(D 등급 게임 조정값). 공식 "가장 오래 한 일자리를 그만둔 나이"는 50대가 가장 많은데, 그 뒤에도 다른 일을 잇는 사람이 많아 그대로 쓰면 은퇴가 너무 이르다
+const RETIRE = dist("work.retire_age.game.dist")
+  .map((d) => ({ raw: parseBand(d.label), w: d.value }))
   .map((d) => ({ lo: d.raw[0], hi: Math.min(d.raw[1], d.raw[0] + 9), w: d.w }));
 
 // ───────── 도우미 ─────────

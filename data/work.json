@@ -168,6 +168,20 @@
     "note": "55~79세가 평생 가장 오래 일한 일자리를 그만둔 나이 구간. 50대까지 그만둔 사람이 과반이다. 희망퇴직·정년 시기를 정할 때 쓴다."
   },
   {
+    "id": "work.retire_age.game.dist",
+    "values": [
+      { "label": "58~59세", "value": 38 },
+      { "label": "60~64세", "value": 42 },
+      { "label": "65~69세", "value": 20 }
+    ],
+    "unit": "%",
+    "source": "게임 조정값(공식 통계 아님). 바탕: work.longest_job.leave_age.dist(고령층 부가조사 2026)",
+    "year": 2026,
+    "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1DE8036S",
+    "grade": "D",
+    "note": "게임이 쓰는 완전 은퇴 나이 분포. 공식 통계는 주된 일자리를 그만둔 나이(50대 35.8%, 평균 53세)이고, 그 뒤 다른 일을 이어 하는 사람이 많은데 게임은 이 사람들을 은퇴로 처리해 50대 은퇴가 너무 많았다. 그래서 60세 안팎에 은퇴하도록 옮긴 임의 조정값이며 실제 비율이 아니다. 60세 고용률은 work.employment.by_sex_age와 맞춘다."
+  },
+  {
     "id": "work.longest_job.leave_age.avg",
     "value": 53,
     "unit": "세",
