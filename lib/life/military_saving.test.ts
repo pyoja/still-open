@@ -40,10 +40,10 @@ describe("군 저축과 순자산 정합", () => {
   // 2026-12-08 가족 깊이 M(아이 인생 기록과 이정표 줄, 꿈 카드와 아이 결혼 카드 강제, 형제 카드와 줄)로 다시 갱신(이전 adc33975)
   // 2026-12-11 사인 대조(진단 앞당김 보정)로 다시 갱신(이전 3aff0c7f)
   // 2026-12-17 이야기 흐름 고치기(전역 해 결정 창 없음, 결혼 한 해 미룸, 복학 해, 출산 겹침 비킴)로 다시 갱신(이전 8afbe7de)
-  it("사망 나이 지문이 기준과 같다(씨앗 1~1000, 기준 1f678e16)", () => {
+  it("사망 나이 지문이 기준과 같다(씨앗 1~1000, 기준 76aa87a)", () => {
     let h = 2166136261;
     for (let s = 1; s <= 1000; s++) { const l = simulateLife(s); const t = `${l.deathAge}|${l.sex}|${l.region}`; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }
-    expect(h.toString(16)).toBe("1f678e16");
+    expect(h.toString(16)).toBe("76aa87a");
   });
   it("군 복무 중 소득은 0이고 봉급은 가계부에만 있다", () => {
     for (const l of lives) for (const r of l.rows) if (r.status === "military") { expect(r.income).toBe(0); expect(r.money!.earn).toBeGreaterThan(0); }

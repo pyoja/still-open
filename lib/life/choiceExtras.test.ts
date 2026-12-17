@@ -115,6 +115,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
         const next = l.rows.find((x) => x.age === a + 1);
         if (!next) continue;
         if (want === "seeking" && next.status === "retired") continue; // 떠난 이듬해가 은퇴 나이면 은퇴가 먼저다
+        if (l.rows.find((x) => x.age === a)?.story.some((q) => q.id === "bridge_start")) continue; // 퇴직 뒤 일자리를 막 시작한 해의 카드는 건너뛴다(은퇴 나이를 60 안팎으로 옮긴 뒤 겹치는 해가 생김, 2026-12-17)
         expect(next.status, `${id} seed ${s} age ${a}`).toBe(want);
         hit++;
       }
