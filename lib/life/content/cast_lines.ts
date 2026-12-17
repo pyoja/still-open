@@ -79,7 +79,7 @@ export const CAST_STORIES: StoryDef[] = [
     "첫 출근 날 {상사}(이)가 자리부터 탕비실까지 직접 데리고 다녔습니다.",
     "{상사}(은)는 첫날 {이름}에게 귀퉁이마다 메모가 붙은 두꺼운 업무 파일을 건넸습니다.",
     "{상사}(이)가 점심에 국밥을 사 주며 회사 사람들 이름을 하나씩 알려 줬습니다.",
-  ], { when: { status: JOB, yin: [0, 1] }, once: true, w: 8, sets: ["c_boss"], tone: "plain", fx: { skill: 1 } }),
+  ], { when: { status: JOB, career: [0, 1] }, once: true, w: 8, sets: ["c_boss"], tone: "plain", fx: { skill: 1 } }),
   story("cast_boss_work", ["일", "상사일상"], [20, 60], [
     "{상사}(이)가 {이름}의 보고서를 작성자 이름도 지우지 않고 그대로 윗선에 올렸습니다.",
     "퇴근 직전 {상사}(이)가 자료를 처음부터 다시 만들라고 해 사무실 불을 마지막으로 껐습니다.",
@@ -101,7 +101,7 @@ export const CAST_STORIES: StoryDef[] = [
     "신입 연수에서 {동기}(과)와 같은 조가 되어 숙소에서 밤늦게까지 회사 소문을 나눴습니다.",
     "같은 날 입사한 {동기}(이)가 먼저 말을 걸었고 둘 다 사원증 사진이 마음에 들지 않았습니다.",
     "{동기}(은)는 입사 첫 주에 {이름}의 자리까지 와서 복사기 쓰는 법을 물었는데 둘 다 몰랐습니다.",
-  ], { when: { status: JOB, yin: [0, 1] }, once: true, w: 6, sets: ["c_peer"], tone: "good", fx: { bond: 2 } }),
+  ], { when: { status: JOB, career: [0, 1] }, once: true, w: 6, sets: ["c_peer"], tone: "good", fx: { bond: 2 } }),
   story("cast_peer_daily", ["사람", "동기일상"], [20, 60], [
     "점심마다 {동기}(과)와 회사 뒷골목 백반집에 가면 주인은 묻지도 않고 공기밥을 하나 더 줬습니다.",
     "{동기}(이)가 먼저 승진해 축하 자리 계산은 {이름}(이)가 했습니다.",

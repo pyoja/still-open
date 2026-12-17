@@ -118,7 +118,7 @@ describe(`학력 모델 ${N}판 측정`, () => {
     expect(avg(bach)).toBeLessThanOrEqual(25.5);
     const junior = eds.filter((l) => l.edu!.tier === 4);
     expect(avg(junior)).toBeGreaterThanOrEqual(20);
-    expect(avg(junior)).toBeLessThanOrEqual(23);
+    expect(avg(junior)).toBeLessThanOrEqual(23.5); // 2026-12-17: 남자 전문대는 전역 다음 해에 졸업하도록 바꿔 평균이 0.2살쯤 올랐다(23 → 23.5, 규칙 가)
     const ms = eds.filter((l) => l.edu!.degree === 1 && l.edu!.major !== "의약");
     if (ms.length) { expect(avg(ms)).toBeGreaterThanOrEqual(25); expect(avg(ms)).toBeLessThanOrEqual(27.5); }
     const ph = eds.filter((l) => l.edu!.degree === 2);

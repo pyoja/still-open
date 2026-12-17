@@ -141,7 +141,7 @@ describe("처지를 바꾸는 선택(이야기 7단계)", () => {
 
   it("이직에 성공한 해 근속(tenure)은 0이고 다음 해부터 1로 다시 센다", () => {
     let hit = 0;
-    for (let s = 1; s <= 1500 && hit < 3; s++) {
+    for (let s = 1; s <= 3000 && hit < 3; s++) {
       const moved = playWith(s, { wkc_change_job: 0 });
       const a = okAt(moved, "wkc_change_job");
       if (a === undefined) continue;

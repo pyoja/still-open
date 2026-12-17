@@ -3,7 +3,7 @@ import { num } from "../../engine/data";
 import { choice, story } from "./define";
 import type { Cond } from "./types";
 
-const NEW: Cond = { status: ["job"], yin: [0, 3] };
+const NEW: Cond = { status: ["job"], career: [0, 3] };
 const SINGLE: Cond = { status: ["college", "job", "prep", "seeking"], marital: ["single"] };
 const AFTER: Cond = { status: ["college", "job", "prep", "seeking"], sex: "male" };
 const SERVE: Cond = { status: ["military"] };
@@ -64,7 +64,7 @@ export const YOUTH_WORK_STORIES = [
     "첫 출근 날 사원증을 목에 걸고 거울을 몇 번이나 보다가, 책상에 앉자 비로소 실감이 났습니다.",
     "첫 출근 날은 이름과 얼굴을 외우다 지나갔고 퇴근길 지하철에서는 손잡이에 기대 눈을 감았습니다.",
     "입사 첫날 점심 메뉴 고르는 것마저 눈치가 보였는데 선배가 아무거나 괜찮다고 웃어 주었습니다.",
-  ], { when: { ...NEW, yin: [0, 0] }, once: true, w: 10, tone: "plain", fx: { mind: 1 }, note: INCOME }),
+  ], { when: { ...NEW, career: [0, 0] }, once: true, w: 10, tone: "plain", fx: { mind: 1 }, note: INCOME }),
   story("y_w_mistake", ["일", "신입실수"], [22, 32], [
     "중요한 서류를 잘못 보내 선배가 수습해 주며 다음엔 확인을 두 번 하라고 했습니다.",
     "회의 자료의 숫자를 잘못 적어 얼굴이 달아오른 채 사람들 앞에서 정정했고 이후로는 숫자를 두 번씩 맞춰 봤습니다.",
@@ -79,7 +79,7 @@ export const YOUTH_WORK_STORIES = [
     "첫 월급이 들어온 날 통장을 몇 번이나 확인했고 부모님께 드릴 내복을 산 뒤 남은 돈은 저축했습니다.",
     "세금과 보험료가 빠진 월급 명세서를 놓고 계산기를 두드리며 공제 항목을 하나씩 짚었습니다.",
     "첫 월급으로 친구들에게 한턱냈는데 계산서를 보고 잠깐 멈칫했어도 후회는 없었습니다.",
-  ], { when: { ...NEW, yin: [0, 1] }, once: true, w: 8, tone: "good", fx: { mind: 3 }, note: INCOME }),
+  ], { when: { ...NEW, career: [0, 1] }, once: true, w: 8, tone: "good", fx: { mind: 3 }, note: INCOME }),
   story("y_w_mentor", ["사람", "사수"], [22, 32], [
     "사수가 업무 순서를 차근차근 알려 주었는데 말투는 거칠어도 일하는 태도가 믿음직했습니다.",
     "사수가 바빠서 질문하기가 어려워, 매뉴얼을 먼저 읽고 정리해 물어보는 법을 익혔습니다.",
@@ -89,7 +89,7 @@ export const YOUTH_WORK_STORIES = [
     "월요일 아침이면 알람을 세 번 껐고 출근길 지하철에서는 한 정거장씩 뒤로 가는 상상을 했습니다.",
     "야근이 이어진 주에 퇴사 글을 검색하다 다음 달 월세를 떠올리고 창을 닫았습니다.",
     "친구들과 만나면 회사 이야기부터 꺼내 비슷한 푸념을 나누고 웃으면 조금 가벼워졌습니다.",
-  ], { when: { ...NEW, yin: [1, 3] }, tone: "bad", fx: { mind: -3 }, cooldown: 3, note: TENURE }),
+  ], { when: { ...NEW, career: [1, 3] }, tone: "bad", fx: { mind: -3 }, cooldown: 3, note: TENURE }),
   story("y_w_commute", ["일", "출퇴근"], [22, 34], [
     "만원 지하철에서 서서 졸다 한 정거장을 지나쳐 지각을 면하려 승강장을 달렸습니다.",
     "출퇴근길에 팟캐스트를 듣기 시작하자 의무 같던 이동 시간이 조금 즐거워졌습니다.",

@@ -179,7 +179,9 @@ describe("한 해씩 굴리는 인생", () => {
       if (i < 0) continue;
       const follow = run.slice(i + 1).find((e) => e.id === "care_burnout");
       if (!follow) continue; // 이야기 도중에 세상을 떠났을 수 있다
-      expect(follow.age - run[i].age).toBe(2);
+      // 2026-12-17 한 해에 결정 창이 하나뿐이라 다른 창과 겹치면 뒷이야기가 한두 해 밀린다(엔진은 3년 넘게 밀리면 버린다)
+      expect(follow.age - run[i].age).toBeGreaterThanOrEqual(2);
+      expect(follow.age - run[i].age).toBeLessThanOrEqual(5);
       return;
     }
     throw new Error("시험할 인생을 못 찾음");

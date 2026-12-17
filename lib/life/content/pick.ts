@@ -222,6 +222,7 @@ export function matches(w: Cond | undefined, c: SCtx): boolean {
   if (w.sib && !(f.order > 1 || (f.youngerAt !== null && f.youngerAt <= c.age))) return false;
   if (w.grand !== undefined && w.grand !== f.grand) return false;
   if (w.yin && (c.yin < w.yin[0] || c.yin > w.yin[1])) return false;
+  if (w.career) { const k = c.career ?? c.yin; if (k < w.career[0] || k > w.career[1]) return false; }
   if (w.marital && !w.marital.includes(c.marital)) return false;
   if (w.kids !== undefined && w.kids !== c.children > 0) return false;
   if (w.owner !== undefined && w.owner !== c.owner) return false;

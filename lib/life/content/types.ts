@@ -47,6 +47,8 @@ export interface SCtx {
   family: Family;
   /** 지금 처지(status)가 된 지 몇 해째인가(0부터) */
   yin: number;
+  /** 첫 일터에 들어간 지 몇 해째인가(0부터, 일한 적 없으면 -1). 신입 이야기가 일한 적 있는 사람에게 다시 나오지 않게 한다. 시험용 상황에는 없을 수 있다(없으면 yin으로 본다) */
+  career?: number;
   /** 아이 때 쓰는 이름(성 뺀 이름) */
   name: string;
   /** 커스텀 이름 판만: 첫 중대 결정 풀을 고를 때 쓰는 씨앗값 이름과 형제 이름("이름|형|동생"). 이름이 링크에 없어도 같은 인생이 나오게 한다 */
@@ -94,6 +96,8 @@ export interface Cond {
   grand?: boolean;
   /** 지금 처지가 된 지 몇 해째(포함) */
   yin?: [number, number];
+  /** 첫 일터에 들어간 지 몇 해째(포함). 일한 적 없으면 맞지 않는다 */
+  career?: [number, number];
   marital?: Marital[];
   kids?: boolean;
   owner?: boolean;
