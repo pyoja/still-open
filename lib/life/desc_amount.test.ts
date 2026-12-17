@@ -22,3 +22,21 @@ describe("선택지 금액 한 번만", () => {
     expect(bad).toEqual([]);
   });
 });
+
+// 2026-12-17: 선택지 설명이 너무 길고 "아쉬운 점"까지 붙어 있다는 지적. 설명은 40자 안, "아쉬운 점"은 없다.
+describe("선택지 설명 길이", () => {
+  const DESC = /\bdesc:\s*("(?:[^"\\]|\\.)*"|`[^`]*`)/g;
+  const MAX = 40;
+  it("설명은 40자 안이고 아쉬운 점이 없다(숫자나 {슬롯}은 6자로 센다)", () => {
+    const bad: string[] = [];
+    for (const f of walk("lib/life")) {
+      readFileSync(f, "utf-8").split("\n").forEach((line, i) => {
+        for (const m of line.matchAll(DESC)) {
+          const t = m[1].slice(1, -1).replace(/\$\{[^}]*\}/g, "가나다라마바").replace(/\{[^}]*\}/g, "가나다라마바");
+          if (t.length > MAX || t.includes("아쉬운 점")) bad.push(`${f}:${i + 1} (${t.length}자)`);
+        }
+      });
+    }
+    expect(bad).toEqual([]);
+  });
+});

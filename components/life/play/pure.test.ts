@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { YearRow } from "@/lib/life/simulate";
-import { AUTO_PICK_MS, autoAllowed, digitAction, SPEEDS, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount, MILESTONE_AGES, isMilestone, milestoneRecap } from "./pure";
+import { AUTO_PICK_MS, autoAllowed, digitAction, SPEEDS, fxChips, fxChipText, isInstantReveal, linesAtProgress, mapCells, rankOf, SCHOOL_START, schoolName, standingLong, standingShort, visibleCount } from "./pure";
 
 describe("직위", () => {
   it("일한 햇수로 직위가 정해진다", () => {
@@ -110,24 +110,5 @@ describe("숫자키", () => {
   });
   it("접힌 창에서는 배속도 선택도 바뀌지 않는다", () => {
     expect(digitAction("3", { modal: true, folded: true, optionCount: 4 })).toBeNull();
-  });
-});
-
-describe("잠시 멈춤 이정표", () => {
-  it("정해진 나이에만, 한 번씩만 멈춘다", () => {
-    expect([...MILESTONE_AGES]).toEqual([19, 30, 40, 65, 80]);
-    const seen = new Set<number>();
-    expect(isMilestone(18, seen)).toBe(false);
-    expect(isMilestone(30, seen)).toBe(true);
-    seen.add(30);
-    expect(isMilestone(30, seen)).toBe(false);
-  });
-  it("돌아보기 카드는 나이, 하는 일, 가족을 담는다", () => {
-    const row = { age: 40, status: "job", company: "한빛전자", rank: "과장", income: 400, marital: "married", children: 2 } as unknown as YearRow;
-    const r = milestoneRecap(row);
-    expect(r.age).toBe(40);
-    expect(r.job).toContain("한빛전자");
-    expect(r.family).toBe("결혼, 아이 2명");
-    expect(milestoneRecap({ age: 19, status: "school", income: 0, marital: "single", children: 0 } as unknown as YearRow).family).toBe("미혼");
   });
 });

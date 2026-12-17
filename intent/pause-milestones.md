@@ -1,6 +1,6 @@
 # 잠시 멈춤 이정표 (8단계)
 
-- 상태: 구현 완료
+- 상태: 보류(소유자 요청으로 끔, 2026-12-17)
 - 날짜: 2026-12-15
 - 관련: components/life/MilestoneCard.tsx, components/life/play/pure.ts, components/life/PlayView.tsx
 
@@ -16,3 +16,4 @@
 
 ## 변경 기록
 - 2026-12-15: 처음 정리와 구현.
+- 2026-12-17: 소유자 요청으로 화면에서 끔. 이유: 플레이 흐름이 멈춰 답답함. MilestoneCard, isMilestone, milestoneRecap과 시험을 지움(되살릴 땐 git 기록).

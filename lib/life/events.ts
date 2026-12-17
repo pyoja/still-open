@@ -9,14 +9,11 @@ import { assetStats, type Asset } from "./invest";
 import { HOME_EVENTS } from "./content/home_cards";
 import { formatMan } from "./narrate";
 
-/** 첫 월급 카드 자산 설명: 지난 실제 연도들의 수익률 요약(data/money.json money.return.*, 코스피 A, 나머지 C) */
+/** 첫 월급 카드 자산 설명: 지난 실제 연도들의 연평균 수익률 한 줄(data/money.json money.return.*, 코스피 A, 나머지 C) */
 function assetDesc(a: Exclude<Asset, "deposit">): string {
   const t = assetStats(a);
   const p = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v * 1000) / 10)}%`;
-  const hist = `지난 ${t.n}년(${t.from}~${t.to}) 연평균 ${p(t.avg)}. 가장 좋았던 ${t.bestYear}년은 ${p(t.best)}, 가장 나빴던 ${t.worstYear}년은 ${p(t.worst)}였고 ${t.n}년 가운데 ${t.down}년은 내렸습니다.`;
-  const pro = a === "index" ? "여러 회사에 나눠 담아 한 회사가 무너져도 버팁니다. 신경 쓸 일이 적습니다." : a === "stock" ? "잘 맞히면 지수보다 크게 오를 수 있습니다." : a === "global" ? "세계에서 가장 큰 시장에 걸고, 원화 가치가 떨어지는 때에는 환율이 도움이 됩니다." : "크게 오른 해의 폭이 가장 큽니다.";
-  const con = a === "index" ? "시장이 꺾이면 같이 꺾이고 회복까지 몇 해가 걸리기도 합니다." : a === "stock" ? `종목 운이 더해져 흔들림이 큽니다. 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다.` : a === "global" ? "오른 해에 세금 22%가 붙고, 환율이 오르면 수익이 줄어듭니다." : "반토막 이상 떨어지는 해가 있어 밤잠을 설칠 수 있습니다.";
-  return `${hist} 좋은 점: ${pro} 아쉬운 점: ${con} 남는 돈의 절반을 넣습니다.`;
+  return `지난 ${t.n}년 연평균 ${p(t.avg)}. 남는 돈의 절반을 넣습니다.`;
 }
 
 export interface States { health: number; mind: number; skill: number; bond: number }
@@ -169,9 +166,9 @@ export const EVENTS: LifeEvent[] = [
     id: "checkup", title: "건강검진에서 이상 소견", body: "검진 결과표에 정밀검사를 받아 보라는 안내가 나왔습니다. 검사는 하루면 끝나지만 결과에 따라 치료가 길어지고 치료비가 들 수 있습니다.", p: 0.08,
     when: (c) => between(c, 40, 69),
     options: [
-      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비와 휴가가 듭니다. 대부분은 이상 없음으로 끝나고, 병이 있으면 일찍 찾습니다." },
+      { label: "바로 정밀검사를 받는다", line: "휴가를 내고 검진센터에서 정밀검사를 받았습니다.", tone: "good", fx: { health: 2, mind: -1 }, cash: -100, desc: "검사비와 휴가가 듭니다. 병이 있으면 일찍 찾습니다." },
       { label: "검사 대신 건강식품과 민간요법으로 버틴다", line: "지인이 권한 건강식품과 민간요법에 기대 보기로 하고 안내문은 서랍에 넣었습니다.", tone: "bad", fx: { mind: 1, health: -1 } },
-      { label: "이번 일을 끝낸 뒤 받는다", line: "맡은 일이 끝나는 두 달 뒤로 검사 날짜를 잡고 안내문을 냉장고 문에 붙여 두었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, chance: { base: 75, min: 55, max: 90, bar: "health", fail: { line: "두 달 뒤 받은 검사에서는 처음 안내 때보다 소견이 나빠져 있었습니다. 치료 일정이 길어졌습니다.", fx: { health: -3, mind: -2 } } }, desc: "일은 지키지만 결과를 두 달 늦게 알게 됩니다. 그 사이 소견이 나빠졌을 수도 있습니다." },
+      { label: "이번 일을 끝낸 뒤 받는다", line: "맡은 일이 끝나는 두 달 뒤로 검사 날짜를 잡고 안내문을 냉장고 문에 붙여 두었습니다.", tone: "plain", fx: { mind: 2, health: -1 }, chance: { base: 75, min: 55, max: 90, bar: "health", fail: { line: "두 달 뒤 받은 검사에서는 처음 안내 때보다 소견이 나빠져 있었습니다. 치료 일정이 길어졌습니다.", fx: { health: -3, mind: -2 } } }, desc: "일은 지키지만 결과를 두 달 늦게 알게 됩니다." },
     ], def: 0,
     note: () => ({ text: `암은 일찍 찾으면 5년 뒤 살아 있을 확률이 ${share("health.cancer.survival5y_stage", "국한")}%, 다른 장기까지 퍼진 뒤에는 ${share("health.cancer.survival5y_stage", "원격")}%입니다`, id: "health.cancer.survival5y_stage" }),
   },
@@ -210,9 +207,9 @@ export const EVENTS: LifeEvent[] = [
     id: "burnout", title: "번아웃", body: "아침에 일어나기가 힘듭니다.", p: 0.04,
     when: (c) => working(c) && between(c, 30, 55),
     options: [
-      { label: "휴직하고 쉰다(1년 뒤 복귀)", line: "휴직하고 한동안 쉬며 마음을 돌봤습니다.", tone: "good", fx: { mind: 4, skill: -3 }, desc: "회사는 그만두지 않고 휴직합니다. 마음은 돌아오지만 일의 흐름이 끊기고 일 감각이 조금 무뎌집니다." },
+      { label: "휴직하고 쉰다(1년 뒤 복귀)", line: "휴직하고 한동안 쉬며 마음을 돌봤습니다.", tone: "good", fx: { mind: 4, skill: -3 }, desc: "회사는 그만두지 않고 휴직합니다. 일 감각이 조금 무뎌집니다." },
       { label: "그냥 버틴다", line: "쉬지 못하고 버텼습니다.", tone: "bad", fx: { skill: 3, mind: -2 }, desc: "일은 이어지지만 몸과 마음이 더 닳습니다." },
-      { label: "계속 출근하며 일을 줄이고 상담을 받는다", line: "맡은 일을 줄이고 상담을 받기 시작했습니다. 상담실 의자에 앉는 데 몇 번이 걸렸습니다.", tone: "good", fx: { mind: 3, skill: -2 }, desc: "휴직 없이 출근하며 맡은 일을 줄입니다. 마음은 돌보지만 상담 비용이 들고 일이 느려집니다." },
+      { label: "계속 출근하며 일을 줄이고 상담을 받는다", line: "맡은 일을 줄이고 상담을 받기 시작했습니다. 상담실 의자에 앉는 데 몇 번이 걸렸습니다.", tone: "good", fx: { mind: 3, skill: -2 }, desc: "휴직 없이 출근하며 일을 줄입니다. 상담비가 들고 일이 느려집니다." },
     ], def: 0,
   },
   {
@@ -365,7 +362,7 @@ export const EVENTS: LifeEvent[] = [
     options: [
       { label: "거절하고 남는다", line: "희망퇴직 권유를 거절하고 회사에 남았습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "월급은 이어지지만 회사 안에서 눈치가 보일 수 있습니다." },
       { label: "퇴직금을 받고 나온다", line: "희망퇴직을 받아들이고 회사를 떠났습니다.", tone: "bad", fx: { mind: 2, skill: -1 }, desc: "목돈과 시간이 생기지만 다음 일자리가 정해지지 않았습니다." },
-      { label: "일단 남고 조건만 알아 둔다", line: "인사팀에 퇴직금과 조건을 자세히 물어본 뒤 가족과 상의해, 이번에는 회사에 남기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이번에는 회사에 남는 것과 같습니다. 조건을 알아 두지만 결정을 나중으로 넘기는 건 아니고, 마음이 조금 불편합니다." },
+      { label: "일단 남고 조건만 알아 둔다", line: "인사팀에 퇴직금과 조건을 자세히 물어본 뒤 가족과 상의해, 이번에는 회사에 남기로 했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이번에는 회사에 남는 것과 같습니다. 마음이 조금 불편합니다." },
     ], def: 0,
     note: () => ({ text: `평생 가장 오래 일한 일자리를 그만둔 이유 가운데 권고사직·명예퇴직·정리해고가 ${share("work.longest_job.leave_reason.dist", "권고사직·명예퇴직·정리해고")}%입니다`, id: "work.longest_job.leave_reason.dist" }),
   },
@@ -501,9 +498,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "child_school", title: "아이가 학교에 들어갑니다", body: "{첫째}(이)가 초등학교에 입학합니다. 수업이 끝난 뒤의 시간을 어떻게 보낼지 정해야 합니다.",
       options: [
-        { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 되어 아이의 학업이 안정되지만, 학원비가 들고 아이도 바빠집니다. 비용은 초등 6년 합계입니다.` },
-        { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `아이의 학업 성장 폭이 가장 크지만 아이의 마음 여유가 줄고, 선생님을 구하고 시간을 맞추는 일이 따릅니다. 비용은 초등 6년 합계입니다.` },
-        { label: "학습지로 시작한다", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적게 들고 학습 습관은 잡히지만 아이가 스스로 해야 합니다. 비용은 초등 6년 합계입니다.` },
+        { label: "학원에 보낸다", line: "수업이 끝나면 아이가 다닐 학원을 정했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, cash: -TUTOR_ACADEMY, desc: `정해진 시간에 배우고 돌봄도 됩니다. 학원비가 듭니다(초등 6년 합계).` },
+        { label: "과외를 시킨다", line: "아이 수준에 맞춘 과외 선생님을 구했습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, cash: -TUTOR_PRIVATE, desc: `성장 폭이 가장 크지만 아이 마음 여유가 줄어듭니다(초등 6년 합계).` },
+        { label: "학습지로 시작한다", line: "매주 선생님이 오는 학습지를 시작했습니다.", tone: "plain", fx: { skill: 1 }, cash: -TUTOR_WORKBOOK, desc: `비용이 적고 습관은 잡히지만 스스로 해야 합니다(초등 6년 합계).` },
         { label: "스스로 공부하게 둔다", line: "따로 정하지 않고 아이가 알아서 공부하도록 믿고 지켜보기로 했습니다.", tone: "good", fx: { bond: 2, skill: -1 }, desc: "돈은 들지 않고 아이와 가까워지지만 부모의 시간과 체력이 듭니다." },
       ], def: 0,
       note: () => ({ text: `초등학생의 ${share("school.tutoring.participation", "초등학교")}%가 사교육을 받고, 월평균 ${share("school.tutoring.monthly_cost", "초등학교")}만 원을 씁니다`, id: "school.tutoring.monthly_cost" }),
@@ -619,12 +616,12 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
     arc({
       id: "first_pay", title: "남는 월급을 어디에 둘까요?", body: "첫 직장에서 한 해를 일하고 보니 월급이 통장에 들어왔다가 빠져나가는 일이 익숙해졌습니다. 남는 돈을 어디에 둘지 정합니다.",
       options: [
-        { label: "예금과 적금", line: "월급의 상당 부분을 적금에 넣었습니다. 이자는 적어도 숫자가 줄어드는 일은 없었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: `원금은 그대로이고 이자가 붙습니다. 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다.` },
+        { label: "예금과 적금", line: "월급의 상당 부분을 적금에 넣었습니다. 이자는 적어도 숫자가 줄어드는 일은 없었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, cash: 400, desc: `이자가 붙습니다. 정기예금 평균 금리는 연 ${dist("money.deposit_rate.annual").at(-1)!.value}%입니다.` },
         { label: "지수 펀드", line: "지수를 따라가는 펀드에 남는 돈의 절반을 넣었습니다. 계좌 숫자가 오르내리는 걸 한 해 내내 지켜봤습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("index") },
         { label: "국내 주식", line: "남는 돈의 절반으로 이름을 아는 회사 주식을 몇 개 샀습니다. 점심시간마다 시세 창을 열었습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: assetDesc("stock") },
         { label: "해외 주식", line: "남는 돈의 절반을 미국 대표 지수에 넣었습니다. 환율 뉴스를 챙겨 보는 버릇이 생겼습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: assetDesc("global") },
         { label: "가상자산", line: "남는 돈의 절반을 가상자산에 넣었습니다. 밤에도 시세 알림이 울렸습니다.", tone: "plain", fx: { skill: 3, mind: -2 }, desc: assetDesc("crypto") },
-        { label: "나눠 담기", line: "예금, 지수 펀드, 해외 주식, 가상자산에 조금씩 나눠 담았습니다. 한쪽이 떨어져도 덜 흔들렸습니다.", tone: "plain", fx: { skill: 2 }, desc: "예금 4, 지수 펀드 3, 해외 주식 2, 가상자산 1의 비율로 나눕니다. 한 곳이 크게 떨어져도 덜 흔들립니다." },
+        { label: "나눠 담기", line: "예금, 지수 펀드, 해외 주식, 가상자산에 조금씩 나눠 담았습니다. 한쪽이 떨어져도 덜 흔들렸습니다.", tone: "plain", fx: { skill: 2 }, desc: "예금 4, 지수 펀드 3, 해외 주식 2, 가상자산 1로 나눕니다." },
       ], def: 0,
       note: () => ({ text: `국내 주식 잔고가 있는 한 증권사 고객의 ${num("invest.stock.loss_share")}%가 손실 계좌였습니다(2025)`, id: "invest.stock.loss_share" }),
     }),
@@ -632,9 +629,9 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       id: "newlywed_home", title: "신혼집을 어디에 둘까요?", body: "결혼하고 한 해가 지났습니다. 지금 사는 곳을 그대로 둘지, 생활이 편한 곳으로 옮길지 이야기가 오갑니다.",
       options: [
         { label: "지금 사는 곳에 그대로 산다", line: "이사 대신 지금 집에 살림을 맞추고 현관 신발장부터 새로 정리했습니다.", tone: "plain", fx: { mind: 2, bond: -1 }, desc: "돈과 품이 들지 않지만 출퇴근이 길 수 있습니다." },
-        { when: (c) => c.parents !== 0, label: "부모님 가까운 곳으로 옮긴다", line: "부모님 집에서 걸어갈 만한 동네로 옮겨 주말마다 반찬 통이 오가기 시작했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 낮은 집으로 옮겨 차액이 통장이나 대출에 반영됩니다. 손 닿는 도움이 생기지만 간섭도 함께 가까워집니다." },
-        { label: "직장이 가까운 곳으로 옮긴다", line: "출퇴근 시간을 줄이려 직장 가까운 동네로 옮겼고 이삿짐 상자에서 아침 시간이 먼저 풀렸습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 높은 집으로 옮겨 모자란 돈은 대출로 맞춥니다. 하루가 넉넉해지지만 가까운 사람들과 멀어집니다." },
-        { when: (c) => c.parents === 0, label: "고향 근처로 옮긴다", line: "어릴 때 자란 동네 가까이로 옮겨 오랜 친구들과 다시 얼굴을 보게 됐습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원이 듭니다. 집이 있다면 값이 10% 낮은 집으로 옮겨 차액이 통장이나 대출에 반영됩니다. 익숙한 사람들이 가까워지지만 일자리는 줄어듭니다." },
+        { when: (c) => c.parents !== 0, label: "부모님 가까운 곳으로 옮긴다", line: "부모님 집에서 걸어갈 만한 동네로 옮겨 주말마다 반찬 통이 오가기 시작했습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원, 10% 낮은 집. 도움과 간섭이 가까워집니다." },
+        { label: "직장이 가까운 곳으로 옮긴다", line: "출퇴근 시간을 줄이려 직장 가까운 동네로 옮겼고 이삿짐 상자에서 아침 시간이 먼저 풀렸습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, desc: "이사비 300만 원, 10% 높은 집. 가까운 사람들과 멀어집니다." },
+        { when: (c) => c.parents === 0, label: "고향 근처로 옮긴다", line: "어릴 때 자란 동네 가까이로 옮겨 오랜 친구들과 다시 얼굴을 보게 됐습니다.", tone: "plain", fx: { bond: 2, skill: -1 }, desc: "이사비 300만 원, 10% 낮은 집. 일자리는 줄어듭니다." },
       ], def: 0,
     }),
     arc({
@@ -649,7 +646,7 @@ export const ARC_EVENTS: Record<string, LifeEvent> = Object.fromEntries(
       id: "housing_pension", title: "집을 담보로 연금을 받을 수 있습니다", body: "살고 있는 집에 계속 살면서, 집을 담보로 죽을 때까지 매달 연금을 받는 주택연금에 가입할 수 있습니다. 가입하면 집은 자식에게 그대로 물려주기 어려워집니다.",
       options: [
         { label: "가입하지 않는다", line: "집은 그대로 두기로 했고, 등기부 등본은 서랍에 다시 넣어 두었습니다.", tone: "plain", fx: { mind: 1 }, desc: "연금은 없지만 집이 온전히 남습니다." },
-        { label: "주택연금에 가입한다", line: "공사 창구에서 서류에 도장을 찍었고, 그 달부터 연금 통장에 돈이 들어왔습니다.", tone: "plain", fx: { mind: -1, health: 1 }, desc: "살던 집에 그대로 살면서 매달 연금이 들어옵니다. 집 값어치가 높을수록 많이 받고, 이 몫은 죽을 때까지 이어집니다(한국주택금융공사 2026 예시표)." },
+        { label: "주택연금에 가입한다", line: "공사 창구에서 서류에 도장을 찍었고, 그 달부터 연금 통장에 돈이 들어왔습니다.", tone: "plain", fx: { mind: -1, health: 1 }, desc: "살던 집에 살며 매달 연금을 받습니다(주택금융공사 2026)." },
       ], def: 0,
     }),
     arc({
@@ -739,11 +736,12 @@ export const TEINEN_EVENT = big({
 });
 /** 은퇴 카드에 숫자를 붙인다(2026-11-17 5차): 그만두면 월급이 끊기고 연금이 시작되는 때까지의 차이, 3년 더 일하면 월급과 체력 */
 export function retireEvent(netNow: number, pensionMonthly: number, years: number): LifeEvent {
+  const pen = pensionMonthly > 0 ? `연금 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `노령연금이 없습니다`;
   return {
     ...RETIRE_EVENT,
     options: [
-      { ...RETIRE_EVENT.options[0], desc: `월급 ${formatMan(netNow)}이 끊기고 퇴직금을 받습니다. ${pensionMonthly > 0 ? `국민연금은 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `국민연금 가입 ${years}년으로 10년이 안 되어 노령연금이 없습니다`}. 몸은 한결 쉽니다.` },
-      { ...RETIRE_EVENT.options[1], desc: `세후 월급 ${formatMan(netNow)}을 3년 더 받고 연금 시작도 그만큼 든든해집니다. 대신 체력이 더 듭니다.` },
+      { ...RETIRE_EVENT.options[0], desc: `월급이 끊기고 퇴직금을 받습니다. ${pen}.` },
+      { ...RETIRE_EVENT.options[1], desc: `세후 월급 ${formatMan(netNow)}을 3년 더 받습니다. 대신 체력이 더 듭니다.` },
     ],
   };
 }
@@ -755,7 +753,7 @@ export function homeLoanPrepay(loan: number, bank: number): number {
 export function homeLoanEvent(loan: number, bank: number, loanRate: number): LifeEvent {
   const base = ARC_EVENTS.home_loan;
   const x = homeLoanPrepay(loan, bank);
-  const o0 = { ...base.options[0], desc: `대출 ${formatMan(Math.round(loan))}과 통장은 그대로, 매달 정해진 원리금만 나갑니다.` };
+  const o0 = { ...base.options[0], desc: `대출 ${formatMan(Math.round(loan))}과 통장은 그대로, 매달 원리금만 나갑니다.` };
   if (x <= 0) return { ...base, options: [o0, { ...base.options[1], desc: "통장에 앞당겨 갚을 돈이 없어 3년 동안 일을 늘립니다. 체력이 듭니다." }] };
   const left = Math.round(loan) - x;
   return {
@@ -768,11 +766,12 @@ export function homeLoanEvent(loan: number, bank: number, loanRate: number): Lif
 }
 /** 정년 카드에 숫자를 붙인다: 계약직 세후 월급(지금과 견줘), 은퇴하면 65세부터 연금 월액 */
 export function teinenEvent(netNow: number, netAfter: number, pensionMonthly: number, years: number, def: number): LifeEvent {
+  const pen = pensionMonthly > 0 ? `연금 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `노령연금이 없습니다`;
   return {
     ...TEINEN_EVENT, def,
     options: [
-      { ...TEINEN_EVENT.options[0], desc: `세후 월급 ${formatMan(netNow)} → 약 ${formatMan(netAfter)}, 길어야 70세 무렵까지. 퇴직금은 지금 받습니다.` },
-      { ...TEINEN_EVENT.options[1], desc: `월급이 끊기고 퇴직금을 받습니다. ${pensionMonthly > 0 ? `65세부터 국민연금 월 약 ${formatMan(Math.round(pensionMonthly))}(가입 ${years}년)` : `국민연금 가입 ${years}년으로 10년이 안 되어 노령연금이 없습니다`}.` },
+      { ...TEINEN_EVENT.options[0], desc: `퇴직금을 받고 월급은 ${formatMan(netNow)} → 약 ${formatMan(netAfter)}, 70세까지.` },
+      { ...TEINEN_EVENT.options[1], desc: `월급이 끊기고 퇴직금을 받습니다. ${pen}.` },
     ],
   };
 }

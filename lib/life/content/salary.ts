@@ -46,11 +46,11 @@ export const SALARY_CHOICES: ChoiceDef[] = [
     { label: "성과를 정리해 인상을 요청한다", line: "성과표를 들고 인상을 요청했습니다. 인사팀이 받아 적더니 일부를 반영해 주었습니다.", tone: "good", fx: { skill: 2, mind: -1 }, mem: ["wk_negotiated"],
       chance: { base: 45, min: 20, max: 70, bar: "skill", fail: { line: "성과표를 내밀었지만 올해는 예산이 없다는 답만 돌아왔습니다. 자료는 폴더에 넣어 두었습니다.", fx: { mind: -2 } } },
       out: [{ kind: "income", mult: 1.08, years: 40 }],
-      desc: "통하면 연봉이 {연봉}에서 {연봉올림}쯤으로 오릅니다. 안 통하면 마음만 상합니다." },
+      desc: "통하면 연봉이 {연봉올림}쯤으로 오르고, 안 통하면 마음만 상합니다." },
     { label: "다른 회사 제안서를 근거로 협상한다", line: "받아 둔 제안서를 근거로 협상했습니다. 회사가 연봉을 맞춰 주었지만 분위기는 달라졌습니다.", tone: "plain", fx: { skill: 2, bond: -2 }, mem: ["wk_negotiated"],
       chance: { base: 35, min: 15, max: 60, bar: "skill", fail: { line: "제안서 이야기를 꺼내자 회사가 그럼 옮기라는 표정을 지었습니다. 그날 이후 면담 일정이 잡히지 않았습니다.", fx: { bond: -3, mind: -2 } } },
       out: [{ kind: "income", mult: 1.12, years: 40 }],
-      desc: "통하면 연봉이 {연봉}에서 {연봉크게}까지 오르지만, 실패하면 회사와 사이가 틀어집니다." },
+      desc: "통하면 연봉이 {연봉크게}까지 오르지만, 실패하면 사이가 틀어집니다." },
   ], 0, { p: 8, cooldown: 6, when: { ...JOB, yin: [2, 30] }, note: { id: "work.wage.formal.by_age", text: () => "회사 규모와 나이에 따라 월급 수준이 크게 다릅니다" } }),
 
   choice("L2", "sal_bonus", ["돈", "성과급"], [28, 55], "성과급이 나왔습니다", "올해는 성과급이 월급과 별도로 들어왔습니다. 쓸 곳은 이미 여러 군데 정해져 있습니다.", [
@@ -64,7 +64,7 @@ export const SALARY_CHOICES: ChoiceDef[] = [
     { label: "성과에 집중해 야근을 늘린다", line: "성과표를 채우려 야근을 늘렸습니다. 심사 날 이름이 앞에서 두 번째로 불렸습니다.", tone: "good", fx: { skill: 3, health: -2 }, mem: ["wk_focus_promo"],
       chance: { base: 50, min: 25, max: 75, bar: "skill", fail: { line: "야근을 늘렸지만 심사 명단에 이름이 없었습니다. 불 꺼진 사무실에서 모니터를 켜 둔 채 앉아 있었습니다.", fx: { health: -2, mind: -2 } } },
       out: [{ kind: "income", mult: 1.05, years: 40 }],
-      desc: "통하면 연봉이 {연봉}에서 {연봉조금}으로 오르지만, 몸과 저녁 시간이 줄어듭니다." },
+      desc: "통하면 연봉이 {연봉조금}으로 오르지만, 저녁 시간이 줄어듭니다." },
     { label: "퇴근 시간을 지키며 균형을 택한다", line: "정시에 퇴근하며 저녁을 지켰습니다. 승진은 한 해 늦어졌지만 아이 숙제를 같이 봤습니다.", tone: "plain", fx: { health: 1, mind: 1, bond: 1, skill: -1 }, desc: "연봉은 그대로지만 저녁과 건강이 남습니다." },
   ], 0, { p: 8, cooldown: 4, when: { ...JOB, yin: [2, 16] } }),
 

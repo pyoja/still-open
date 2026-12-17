@@ -220,8 +220,8 @@ function homeEvent(age: number, price: number, deposit: number, inJeonse: boolea
     title: "살 집을 정할 때입니다",
     body: `${age}세, ${where ? where + "에서 " : ""}마음에 드는 집이 나왔습니다. 평균 아파트는 ${formatMan(price)}${buy && buy.price < price * 0.98 ? `, 지금 형편(모은 돈과 대출 한도)으로 살 수 있는 집은 ${buy.sido} ${buy.type} 약 ${formatMan(buy.price)}` : ""}입니다.${rec}`,
     options: [
-      { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {}, desc: `내 집이 생기고 집값이 오르면 내 몫입니다. 대출 이자와 큰 목돈이 듭니다.` },
-      { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {}, desc: `보증금 ${formatMan(deposit)} 안팎이 묶이고 모자라면 전세 대출을 받습니다. 월세는 나가지 않습니다.` },
+      { label: "집을 산다", line: "집을 사기로 했습니다.", tone: "plain", fx: {}, desc: `집값이 오르면 내 몫입니다. 대출 이자와 목돈이 듭니다.` },
+      { label: inJeonse ? "지금 전세에 계속 산다" : "전세로 들어간다", line: inJeonse ? "지금 전셋집에 계속 살기로 했습니다." : "전세로 들어가기로 했습니다.", tone: "plain", fx: {}, desc: `보증금 ${formatMan(deposit)} 안팎이 묶입니다. 월세는 나가지 않습니다.` },
       { label: inJeonse ? "보증금을 빼서 월세로 옮긴다" : "월세로 계속 산다", line: inJeonse ? "전세 보증금을 돌려받고 월세로 옮겼습니다." : "월세로 계속 살기로 했습니다.", tone: "plain", fx: {}, desc: "목돈은 묶이지 않지만 매달 월세가 나가 모이는 돈이 적습니다." },
     ],
     note: () => ({ text: `가구의 ${TENURE_2019.get("전세")}%가 전세, ${Math.round(((TENURE_2019.get("보증금 있는 월세") ?? 0) + (TENURE_2019.get("보증금 없는 월세") ?? 0)) * 10) / 10}%가 월세에 삽니다(2019년)`, id: "money.tenure.detail_2019" }),

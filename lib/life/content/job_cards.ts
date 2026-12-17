@@ -21,7 +21,7 @@ export const JOB_EVENTS: LifeEvent[] = [
     when: (c) => working(c) && c.age >= 27 && c.age <= 55,
     options: [
       { label: "통보받은 대로 받아들인다", line: "통보서에 적힌 인상률을 확인하고 별말 없이 서명했습니다.", tone: "plain", fx: { mind: 1 }, desc: "마음은 편하지만 올해 월급은 회사가 정한 대로입니다." },
-      { label: "성과를 정리해 인상을 요청한다", line: "한 해 동안 한 일을 표로 정리해 팀장 앞에 내밀고 연봉을 올려 달라고 말했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, out: [{ kind: "income", mult: 1.03, years: 5 }], chance: { base: 60, min: 35, max: 85, bar: "skill", fail: { line: "팀장은 올해는 어렵다고 답했고, 통보받은 인상률 그대로 서명했습니다.", fx: { mind: -1 } } }, desc: "받아들여질 수도 있고 아닐 수도 있지만, 말하지 않으면 올라가지 않습니다." },
+      { label: "성과를 정리해 인상을 요청한다", line: "한 해 동안 한 일을 표로 정리해 팀장 앞에 내밀고 연봉을 올려 달라고 말했습니다.", tone: "plain", fx: { skill: 2, mind: -1 }, out: [{ kind: "income", mult: 1.03, years: 5 }], chance: { base: 60, min: 35, max: 85, bar: "skill", fail: { line: "팀장은 올해는 어렵다고 답했고, 통보받은 인상률 그대로 서명했습니다.", fx: { mind: -1 } } }, desc: "받아들여질지는 모르지만, 말하지 않으면 올라가지 않습니다." },
       { label: "다른 회사 제안을 내밀며 협상한다", line: "다른 회사에서 받은 제안서를 책상 위에 올려 두고 지금 조건을 다시 이야기하자고 했습니다.", tone: "plain", fx: { skill: 2, bond: -2 }, out: [{ kind: "income", mult: 1.06, years: 5 }], chance: { base: 45, min: 25, max: 75, bar: "skill", fail: { line: "제안서를 내밀었지만 그 조건은 안 된다는 답이 돌아왔고, 이후 회의에서 팀장과 눈을 덜 마주쳤습니다.", fx: { bond: -2, mind: -1 } } }, desc: "더 받을 수 있지만 회사와 사이가 서먹해집니다." },
     ], def: 0, tags: ["일", "연봉"], cooldown: 5, layer: "L2",
   },

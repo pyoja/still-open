@@ -147,19 +147,3 @@ export function workLines(x: YearRow | undefined): string[] {
   const head = x.status === "selfemp" ? [STATUS_NAME.selfemp, x.shop].filter(Boolean).join(", ") : statusOf(x);
   return [head, x.income > 0 ? `한 해 수입 ${formatMan(x.income * 12)}` : "", x.income > 0 ? `월 수입 ${formatMan(x.income)}` : ""].filter(Boolean);
 }
-
-/** 잠시 멈춤 이정표 나이(2026-12-15): 성인 문턱, 서른, 마흔, 환갑 무렵(65), 팔십. 확률과 결과는 건드리지 않고 화면만 한 번 멈춘다 */
-export const MILESTONE_AGES = [19, 30, 40, 65, 80] as const;
-
-/** 이 나이에 이정표 카드를 띄울지(이미 보여 준 나이는 다시 띄우지 않는다) */
-export function isMilestone(age: number, seen: ReadonlySet<number>): boolean {
-  return (MILESTONE_AGES as readonly number[]).includes(age) && !seen.has(age);
-}
-
-export interface MilestoneRecap { age: number; job: string; family: string }
-
-/** "여기까지 살았어요" 카드 내용: 나이, 하는 일, 가족 한 줄 */
-export function milestoneRecap(row: YearRow): MilestoneRecap {
-  const marital = { single: "미혼", married: "결혼", divorced: "이혼", widowed: "사별" }[row.marital];
-  return { age: row.age, job: workLines(row)[0], family: `${marital}${row.children ? `, 아이 ${row.children}명` : ""}` };
-}

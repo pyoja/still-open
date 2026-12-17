@@ -46,7 +46,7 @@ export function loveEvent(kind: LoveKind, who: LoveWho, scene: string, def: 0 | 
     title: t.title,
     body: `${scene ? scene + " " : ""}${t.lead} ${info}`,
     options: [
-      { label: t.yes, line: t.yesLine, tone: "good", fx: { mind: 2, bond: 2 }, desc: "사귀기 시작합니다. 몇 년 뒤 결혼 이야기가 나올 수 있고, 그 전에 헤어질 수도 있습니다." },
+      { label: t.yes, line: t.yesLine, tone: "good", fx: { mind: 2, bond: 2 }, desc: "사귀기 시작합니다. 결혼 이야기가 나올 수도, 헤어질 수도 있습니다." },
       { label: "이번엔 넘긴다", line: t.noLine, tone: "plain", fx: { mind: 1 }, desc: "이번 인연은 지나갑니다. 다음 인연은 또 옵니다." },
     ],
   };
