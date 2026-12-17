@@ -195,6 +195,9 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
   const nRef = useRef(0); // 이번 해 이야기 줄 수
   const reduced = useReducedMotion();
   const rowsRef = useRef<YearRow[]>([]);
+  const leadIdx = useRef(new Map<string, number>()); // 결정 창 앞에 먼저 보인 줄: 한 해가 닫힐 때 같은 줄을 다시 넣지 않고 그 자리를 최종 줄로 바꾼다
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
   const resShown = useRef(new Set<string>()); // 고른 직후 기록에 먼저 넣은 결과 줄(한 해가 끝날 때 다시 넣지 않는다)
   const peers = useMemo(() => sameDay(seed, { basis }), [seed, basis]);
   const logRef = useRef<UiLine[]>([]);
@@ -225,7 +228,21 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
         return;
       }
       if (r.value.kind !== "year") { blockedRef.current = true; setFf(false); setFolded(false); }
-      if (r.value.kind === "event") { setPending({ kind: "event", age: r.value.age, event: r.value.event, ctx: r.value.ctx }); return; }
+      if (r.value.kind === "event") {
+        const ev = r.value;
+        const show = () => setPending({ kind: "event", age: ev.age, event: ev.event, ctx: ev.ctx });
+        const fresh = (ev.lead ?? []).map((x) => storyLine(ev.age, x)).filter((l) => !leadIdx.current.has(`${l.age}|${l.text}`) && !resShown.current.has(`${l.age}|${l.text}`));
+        if (!fresh.length) { show(); return; }
+        // 결정 앞 이야기 줄을 먼저 한 줄씩 흘린 뒤 창을 띄운다(2026-12-17 사용자: 창이 늘 해 첫머리에 뜬다)
+        const start = logRef.current.length;
+        fresh.forEach((l, i) => leadIdx.current.set(`${l.age}|${l.text}`, start + i));
+        logRef.current = [...logRef.current, ...fresh]; setLog(logRef.current);
+        baseRef.current = logRef.current.length; nRef.current = 0;
+        const gap = isInstantReveal(ff, reduced) ? 0 : Math.round(700 / speed);
+        fresh.forEach((_, i) => { timers.current.push(setTimeout(() => setShown((c) => Math.max(c, start + i + 1)), gap * i)); });
+        timers.current.push(setTimeout(() => { setShown((c) => Math.max(c, logRef.current.length)); show(); }, gap * fresh.length + (gap ? 500 : 0)));
+        return;
+      }
       if (r.value.kind === "notice") { setIndustry(r.value.job.name ? `${r.value.job.name}(${r.value.job.industry})` : r.value.job.industry); setPending({ kind: "notice", age: r.value.age, job: r.value.job, income: r.value.income }); return; }
       if (r.value.kind === "decision") { setDecision({ id: r.value.id, age: r.value.age, default: r.value.default }); return; }
       const row = r.value.row;
@@ -235,13 +252,24 @@ export function PlayView({ seed, basis, name, facts, onEnd }: PlayProps) {
       const hadJob = rowsRef.current.some((x) => x.status === "job" || x.status === "selfemp");
       rowsRef.current = [...rowsRef.current, row];
       setRows(rowsRef.current);
-      const lines = narrate(prev, row, hadJob).filter((l) => !resShown.current.delete(`${l.age}|${l.text}`));
+      let patched = false;
+      const lines = narrate(prev, row, hadJob).filter((l) => {
+        const k = `${l.age}|${l.text}`;
+        if (resShown.current.delete(k)) return false;
+        const i = leadIdx.current.get(k);
+        if (i === undefined) return true;
+        leadIdx.current.delete(k); // 먼저 보인 줄은 칩과 근거를 갖춘 최종 줄로 바꾼다
+        if (!patched) { logRef.current = [...logRef.current]; patched = true; }
+        logRef.current[i] = l;
+        return false;
+      });
+      if (patched) setLog(logRef.current);
       baseRef.current = logRef.current.length; // 앞 해 이야기는 모두 보여 주고, 이번 해 이야기는 게이지를 따라 나온다
       nRef.current = lines.length;
       setShown((s) => Math.max(s, baseRef.current));
       if (lines.length) { logRef.current = [...logRef.current, ...lines]; setLog(logRef.current); }
     },
-    [seed, basis, onEnd, facts.custom],
+    [seed, basis, onEnd, facts.custom, ff, reduced, speed],
   );
   useEffect(() => { advanceRef.current = advance; }, [advance]);
 

@@ -395,7 +395,7 @@ export type DecisionId = "college" | "child";
 export type Step =
   | { kind: "year"; row: YearRow; life: { region: string; sex: Sex; /** 지금까지 나온 아는 사람의 이름(성 뺀 이름만, 화면이 굵게 칠한다) */ names: string[] } }
   | { kind: "decision"; id: DecisionId; age: number; default: boolean }
-  | { kind: "event"; age: number; event: LifeEvent; ctx: Ctx }
+  | { kind: "event"; age: number; event: LifeEvent; ctx: Ctx; /** 이 결정 앞에 먼저 보일 그해 이야기 줄(대화형일 때만, 아직 안 보인 것만). 화면이 먼저 흘린 뒤 창을 띄운다 */ lead?: StoryLine[] }
   | { kind: "notice"; age: number; job: Job; income: number }
   /** 방금 고른 선택의 결과(2026-11-05 사용자: 결과를 본 다음에 다음 선택을 하고 싶다) */
   | { kind: "result"; age: number; line: StoryLine };
@@ -1741,6 +1741,8 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
     const ctx: Ctx = { age, sex, status: stEff, marital, children: nAlive, owner, sido, parents: parLeave.filter((d) => age < d).length, kidAge: nAlive > 0 ? age - youngAlive : undefined, pub: !!job && (groupOf(job.industry) === "public" || !!bridge), ...(kin ? { grand: kin.grand } : {}) };
     // 0세 첫 소개: 출생 신고서와 같은 값(facts.familyOf)으로 한 번만
     const story: StoryLine[] = [...(age === 0 ? [{ text: introText({ month: fo.month, region: birthRegion, quintile, sex, older: fo.older, name: childName, parents: parLeave.every((d) => d > 0) ? { motherAge: fo.motherAge, fatherAge: fo.fatherAge, work: family.parent } : undefined }), tone: "plain" as const, id: "intro", tags: [] }] : []), ...extra];
+    const ledSet = new Set<StoryLine>();
+    const leadOf = (): StoryLine[] | undefined => { if (!interactive) return undefined; const l = story.filter((x) => !ledSet.has(x)); l.forEach((x) => ledSet.add(x)); return l.length ? l : undefined; };
     let decAt = story.length; // 방금 한 선택의 결과 줄은 이 자리부터 넣는다(고른 직후 결과가 먼저 보이도록)
     extra.length = 0;
     // 숨은 변화는 없다(2026-11-02 D1): 막대는 줄에 보이는 칩만큼만 바뀐다. 나이만 먹었다고 오르내리는 몫은 없다(2026-11-05 사용자)
@@ -1875,7 +1877,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
         if (late) retireInvestAsked = true; else { swingAsks++; swingLast = age; }
         let pick = ie.def;
         if (interactive) {
-          const v = yield { kind: "event", age, event: ie, ctx };
+          const v = yield { kind: "event", age, event: ie, ctx, lead: leadOf() };
           const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : ie.def;
           if (ie.options[i]) pick = i;
         }
@@ -1897,7 +1899,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       let pick = defK;
       let nm = cast.반려;
       if (interactive) {
-        const v = yield { kind: "event", age, event: petEvent(age, defK, cast.반려, childPet), ctx };
+        const v = yield { kind: "event", age, event: petEvent(age, defK, cast.반려, childPet), ctx, lead: leadOf() };
         const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : defK;
         if (i >= 0 && i <= 5) pick = i;
         if (typeof v === "object" && v) nm = cleanPetName(v.name) ?? nm;
@@ -1981,7 +1983,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
           asked = { ...asked, options: asked.options.map((o, k) => ({ ...o, desc: k === 1 ? `${cut(0.9)}. ${o.desc}` : k === 2 ? `${cut(0.95)}. ${o.desc}` : `월급은 ${formatMan(n0)} 그대로입니다. ${o.desc}` })) };
         }
         if (ev.id === "job_offer" && job) offer = makeJobOffer(root.fork(`joboffer${age}`), seed, job);
-        const v = yield { kind: "event", age, event: age < 20 ? noCash(asked) : offer ? { ...asked, body: offer.body } : asked, ctx };
+        const v = yield { kind: "event", age, event: age < 20 ? noCash(asked) : offer ? { ...asked, body: offer.body } : asked, ctx, lead: leadOf() };
         if (typeof v === "number" && avail[v] !== undefined) pick = avail[v];
         const pct = asked.options[avail.indexOf(pick)].pct;
         if (pct !== undefined) r = roll(pct); // 확률이 붙은 선택: 보인 확률 그대로 굴린다
@@ -2061,7 +2063,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       let r: { pct: number; ok: boolean } | undefined;
       if (interactive) {
         const asked = withPct(ce);
-        const v = yield { kind: "event", age, event: age < 20 ? noCash(asked) : asked, ctx };
+        const v = yield { kind: "event", age, event: age < 20 ? noCash(asked) : asked, ctx, lead: leadOf() };
         if (typeof v === "number" && ce.options[v]) pick = v;
         const pct = asked.options[pick].pct;
         if (pct !== undefined) r = roll(pct);
@@ -2115,7 +2117,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       const le = loveEvent(kind, { name: who.name.slice(1), age: age + who.gap, job: who.job, trait: who.trait }, scene, fated ? 0 : 1, by, prev);
       let pick = le.def;
       if (interactive) {
-        const v = yield { kind: "event", age, event: le, ctx };
+        const v = yield { kind: "event", age, event: le, ctx, lead: leadOf() };
         const i = typeof v === "number" ? v : typeof v === "object" && v ? v.i : le.def;
         if (i === 0 || i === 1) pick = i;
       }
