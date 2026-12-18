@@ -42,6 +42,7 @@ import type { Custom } from "./custom";
 import { familyOf, introText, parentsOf } from "./facts";
 import { CAST_ROLES, castIn, drawCast, type CastRole } from "./content/cast";
 import { P, QUINTILE_Z } from "./params";
+import { chronoOrder } from "./chrono";
 import { bandOf, csatEvent, csatLine, csatZ, CSAT_CHANCE, eduBig, eduIncome, eduLabel, enterLine, gradEvent, gradLine, majorEvent, majorLine, majorWeights, masterChance, offeredMajors, PHD_CHANCE, studyYears, type Degree, type Edu, type Major, type Tier } from "./edu";
 import { bandTable, LE, parseBand, QX, smoothTable, type Sex } from "./tables";
 
@@ -1812,6 +1813,7 @@ export function* lifeRun(seed: number, opts: BirthOptions = {}): Generator<Step,
       meet(l.def.variants[l.v], age);
       story.push({ text: l.text, tone: l.tone, note: l.def.note ? { text: l.def.note.text(), id: l.def.note.id } : undefined, id: l.id, tags: l.tags, variant: l.v, fx: l.def.vfx ? sr(l.fx) : undefined, help: l.def.heavy ? helpFor(l.tags, age) : undefined, back: l.back });
     }
+    if (age === 19) chronoOrder(story); // 수능, 졸업식, 합격 발표가 시간순으로 나오게
     if (status === "job" && !ss.mem.has("worked")) ss.mem.set("worked", age); // 첫 직장을 다닌 기억. 입사 첫 주 줄은 이 해까지만(G9: 15년 차 이직 해에 뜨던 것)
     // 몇 해 전 선택이 남긴 나중 일
     for (let i = laters.length - 1; i >= 0; i--) {
