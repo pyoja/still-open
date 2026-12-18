@@ -20,7 +20,7 @@
 | [life-engine-and-content.md](life-engine-and-content.md) | 인생 엔진과 이야기·선택·줄기 | 진행 |
 | [result-share-memorial.md](result-share-memorial.md) | 결과 화면·공유·추모관·도감 | 완료(눈 확인 일부 남음) |
 | [ui-and-content-polish.md](ui-and-content-polish.md) | 사용자 피드백 반영(랜딩·진행화면·밸런스) | 진행 |
-| [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구상 |
+| [game-hub.md](game-hub.md) | 여러 웹게임을 한 곳에(통계 구역 + 판타지 구역) | 구현 완료 |
 | [start-flow-and-play-ui.md](start-flow-and-play-ui.md) | 랜딩, 출생 신고서, 진행 화면 개편, 19세 갈림길 | 완료 |
 | [landing-redesign.md](landing-redesign.md) | 첫 화면 버튼 줄·업데이트 기록 새로 짜기 | 완료(1~3차, 시·군·구 점 지도는 좌표 자료가 없어 제외) |
 | [pixel-art-style.md](pixel-art-style.md) | 그림체를 둥글고 디테일 있게(버블 지도·사람·방·결말 방) | 완료(1~4단계, 창구 장면 보류, 폰 폭 눈 확인 남음) |
@@ -65,5 +65,6 @@
 | [source-lines](source-lines.md) | 근거 줄 늘리기: 카드 id별 공식 통계 줄을 단계마다 고르게 | 구현 완료 |
 | [pause-milestones](pause-milestones.md) | 잠시 멈춤 이정표: 19, 30, 40, 65, 80세에 돌아보기 카드 | 보류(2026-12-17 끔) |
 | [story-flow-engine](story-flow-engine.md) | 이야기 흐름: 한 해에 큰일과 결정 창 하나, 전역 해 창 없음, 첫 취업 이야기 | 구현 완료 |
+| [story-flow-fix-plan](story-flow-fix-plan.md) | 이야기 흐름 고치기: 큰일 몰림, 결정 창 위치, 은퇴 나이, 결과 화면 폭 | 구현 완료 |
 
 새 파일을 만들면 이 표에 한 줄 추가한다(맨 아래 표 안에, 위 규칙의 상태 낱말로).
