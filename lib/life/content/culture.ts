@@ -119,7 +119,7 @@ const RITUAL_STORIES: StoryDef[] = [
     "입대 전날 머리를 짧게 깎았더니 거울 속 낯선 얼굴에 친구들이 웃음을 참지 못했습니다.",
     "입영 날 훈련소 앞에서 가족과 인사를 나누는데 어머니는 눈이 붉어져서도 손을 끝까지 흔드셨습니다.",
     "친구들이 입대 전 마지막 술자리를 마련해 주어 서로 건강히 다녀오라고 했습니다.",
-  ], { when: { sex: "male", status: ["college", "job", "seeking", "prep"] }, once: true, w: 2, tone: "plain", fx: { mind: -1, bond: 1 } }),
+  ], { when: { sex: "male", status: ["college", "job", "seeking", "prep"], enlistNext: true }, once: true, w: 100, tone: "plain", fx: { mind: -1, bond: 1 } }),
   story("cu_discharge", ["사람", "전역"], [22, 29], [
     "전역하는 날 부대 문을 나서자 긴 숨이 나왔고 가족과 먹은 첫 끼가 유난히 맛있었습니다.",
     "전역 후 사복이 어색해 거리를 걷는 내내 세상은 그대로인데 나만 조금 달라진 것 같았습니다.",

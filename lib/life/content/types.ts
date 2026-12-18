@@ -77,6 +77,8 @@ export interface SCtx {
   focus?: { name: string; dream: string; grand?: string };
   /** 자녀들의 이정표가 지금 어디까지 왔는가(kidlife.ts). 손주, 자녀 결혼, 자녀 입대를 말하는 줄을 실제 기록에 맞춰 거른다. 없으면(시험용) 거르지 않는다 */
   kin?: { grand: boolean; wed: boolean; wedSoon?: boolean; enlist: boolean };
+  /** 내년에 입대한다(올해는 군 복무 전). 입대 전날 이야기를 입대 바로 전 해에만 두려고 쓴다. 없으면(시험용) 아니다 */
+  enlistNext?: boolean;
 }
 
 /** 조건: 적은 것은 모두 맞아야 한다 */
@@ -94,6 +96,8 @@ export interface Cond {
   /** 형제(손위나 이미 태어난 동생)가 있음. {형제} 슬롯을 쓰는 카드에 건다 */
   sib?: boolean;
   grand?: boolean;
+  /** 내년에 입대한다 */
+  enlistNext?: boolean;
   /** 지금 처지가 된 지 몇 해째(포함) */
   yin?: [number, number];
   /** 첫 일터에 들어간 지 몇 해째(포함). 일한 적 없으면 맞지 않는다 */
