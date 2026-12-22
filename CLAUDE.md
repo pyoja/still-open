@@ -10,7 +10,7 @@
 5. [docs/LIFE-PLAN.md](docs/LIFE-PLAN.md) — **현재 기획(v2.1)**. [docs/LIFE-DATA-PLAN.md](docs/LIFE-DATA-PLAN.md) — 필요한 통계 기획
 6. [docs/REFERENCE-PLAYTHROUGH.md](docs/REFERENCE-PLAYTHROUGH.md)·[-B](docs/REFERENCE-PLAYTHROUGH-B.md) — 두 참고 게임을 처음부터 끝까지 직접 플레이한 기록(REFERENCE.md는 이전 요약)
 
-- 원본 기록은 옵시디언 vault: `C:/Users/wjdgn/Desktop/mycode/obsidian/03 Projects/아직 영업 중/`. 결정은 `아직 영업 중 결정 기록.md`, 남은 일은 `아직 영업 중 할 일.md`에도 남긴다.
+- 원본 기록은 옵시디언 vault(개인 PC): `03 Projects/아직 영업 중/`. 결정은 `아직 영업 중 결정 기록.md`, 남은 일은 `아직 영업 중 할 일.md`에도 남긴다.
 - 기획의 뿌리: vault `03 Projects/창업/아이디어/아이디어 - 통계 인생 게임.md`
 
 ## 꼭 지킬 것
